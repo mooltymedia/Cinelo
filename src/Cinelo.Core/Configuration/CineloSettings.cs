@@ -15,4 +15,6 @@ public sealed class CineloSettings
     public string TmdbLanguage { get; set; } = "fr-FR";
 
     public bool QuickKeyboardChoice { get; set; }
+
+    public bool ShowDuelStats { get; set; }
 }

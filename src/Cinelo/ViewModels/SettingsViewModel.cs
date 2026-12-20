@@ -29,6 +29,7 @@ public partial class SettingsViewModel : ObservableObject
         MoviesDirectory = settings.MoviesDirectory;
         TmdbApiKey = settings.TmdbApiKey;
         QuickKeyboardChoice = settings.QuickKeyboardChoice;
+        ShowDuelStats = settings.ShowDuelStats;
         UpdateMoviesDirectoryStatus();
     }
 
@@ -46,6 +47,9 @@ public partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool QuickKeyboardChoice { get; set; }
+
+    [ObservableProperty]
+    public partial bool ShowDuelStats { get; set; }
 
     [ObservableProperty]
     public partial string MoviesDirectoryStatus { get; set; } = string.Empty;
@@ -108,10 +112,12 @@ public partial class SettingsViewModel : ObservableObject
         var previousMoviesDirectory = _settings.MoviesDirectory;
         var previousApiKey = _settings.TmdbApiKey;
         var previousQuickKeyboardChoice = _settings.QuickKeyboardChoice;
+        var previousShowDuelStats = _settings.ShowDuelStats;
 
         _settings.MoviesDirectory = MoviesDirectory.Trim();
         _settings.TmdbApiKey = TmdbApiKey.Trim();
         _settings.QuickKeyboardChoice = QuickKeyboardChoice;
+        _settings.ShowDuelStats = ShowDuelStats;
 
         try
         {
@@ -122,6 +128,7 @@ public partial class SettingsViewModel : ObservableObject
             _settings.MoviesDirectory = previousMoviesDirectory;
             _settings.TmdbApiKey = previousApiKey;
             _settings.QuickKeyboardChoice = previousQuickKeyboardChoice;
+            _settings.ShowDuelStats = previousShowDuelStats;
             ErrorMessage = $"Impossible d'enregistrer {_location.FilePath} : {exception.Message}";
             return;
         }

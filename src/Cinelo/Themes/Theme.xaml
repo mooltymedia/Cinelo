@@ -106,6 +106,9 @@
         </Setter>
     </Style>
 
+    <SolidColorBrush x:Key="GainBrush" Color="#FF6CCB8B" />
+    <SolidColorBrush x:Key="LossBrush" Color="#FFE06C6C" />
+
     <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
 
     <FontFamily x:Key="AppFontFamily">Segoe UI Variable Display, Segoe UI</FontFamily>

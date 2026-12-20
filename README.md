@@ -36,6 +36,8 @@ dotnet run --project src/Cinelo
 
 Un clic sur une affiche désigne le film préféré ; au survol, l'autre affiche s'estompe. Au clavier, les flèches ← → mettent un film en avant de la même façon, Entrée valide ce choix et Échap l'annule. Avec l'option "Choix rapide" des Paramètres, les flèches choisissent tout de suite, sans Entrée. "Je ne peux pas choisir" (flèche ↓) passe le duel sans toucher au classement, et "Annuler le dernier choix" (Ctrl+Z) défait le dernier duel puis le réaffiche.
 
+Après chaque choix, une carte montre pour le gagnant et le perdant leur nouveau rang (et combien de places ils ont gagnées ou perdues), leur Elo avec sa variation, et leur bilan de victoires et de défaites. Pendant le duel, rien n'est affiché par défaut pour ne pas influencer le choix ; l'option "Afficher le rang et les stats des films pendant les duels" des Paramètres ajoute ces infos sous chaque affiche.
+
 Sous chaque affiche, "Écarter" retire un film pas vu ou sans intérêt : il ne sort plus en duel et quitte le classement, sans que ses duels passés soient effacés. L'autre film reste à sa place et reçoit un nouvel adversaire, qu'on peut écarter à son tour. "Annuler le dernier choix" défait aussi un écartement. Un film écarté se réintègre depuis le classement.
 
 ### Classement Elo
@@ -58,7 +60,7 @@ Chaque film part de 1500 points. Après un duel, chaque film gagne ou perd `K ×
 
 ### Classement
 
-Le bouton "Classement" (Ctrl+L) liste les films triés par Elo, avec leur nombre de duels et leur taux de victoire. Deux films à égalité d'Elo partagent le même rang. Un film qui a moins de 10 duels est marqué "provisoire". Trois onglets séparent les films classés, les films sans duel et les films écartés, chacun avec son nombre de films. La recherche porte sur le titre, le titre original et le réalisateur.
+Le bouton "Classement" (Ctrl+L) liste les films triés par Elo, avec leur nombre de duels et leur taux de victoire. Deux films à égalité d'Elo partagent le même rang. Trois onglets séparent les films classés, les films sans duel et les films écartés, chacun avec son nombre de films. La recherche porte sur le titre, le titre original et le réalisateur.
 
 Un clic droit sur un film, ou le bouton ⋯ en bout de ligne, l'écarte ou le réintègre. Les films écartés n'ont pas de rang ; l'onglet "Écartés" les liste avec un bouton "Réintégrer". En base, `movies.exclusion_reason` vaut `not_seen` pour un film écarté (`not_interested` reste accepté pour ceux écartés en 1.1 et 1.2) et est vide sinon.
 

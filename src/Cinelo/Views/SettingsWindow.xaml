@@ -81,11 +81,14 @@
             rubrique Paramètres &gt; API. L'ancienne clé d'API marche aussi.
         </TextBlock>
 
-        <TextBlock Text="Duels au clavier" Style="{StaticResource LabelTextStyle}" Margin="0,22,0,8" />
+        <TextBlock Text="Duels" Style="{StaticResource LabelTextStyle}" Margin="0,22,0,8" />
+        <CheckBox Content="Afficher le rang et les stats des films pendant les duels"
+                  Margin="0,0,0,10"
+                  IsChecked="{Binding ShowDuelStats}" />
         <CheckBox Content="Choix rapide : les flèches ← → choisissent tout de suite, sans valider avec Entrée"
                   IsChecked="{Binding QuickKeyboardChoice}" />
         <TextBlock Style="{StaticResource HintTextStyle}">
-            Sans le choix rapide, les flèches mettent un film en avant, Entrée valide et Échap annule.
+            Les stats peuvent influencer ton choix : sans elles, tu votes à l'aveugle. Sans le choix rapide, les flèches mettent un film en avant, Entrée valide et Échap annule.
         </TextBlock>
 
         <TextBlock Style="{StaticResource HintTextStyle}" Margin="0,22,0,0">

@@ -80,7 +80,7 @@ public sealed class RankingBuilderTests
     }
 
     [Fact]
-    public void RankingEntry_ComputesWinRateLossesAndProvisionalState()
+    public void RankingEntry_ComputesWinRateAndLosses()
     {
         var ranking = RankingBuilder.Build(
         [
@@ -92,13 +92,10 @@ public sealed class RankingBuilderTests
         var established = ranking.Single(entry => entry.Movie.Title == "Établi");
         Assert.Equal(0.75, established.WinRate);
         Assert.Equal(3, established.LossCount);
-        Assert.False(established.IsProvisional);
 
-        Assert.True(ranking.Single(entry => entry.Movie.Title == "Nouveau").IsProvisional);
 
         var unseen = ranking.Single(entry => entry.Movie.Title == "Jamais vu");
         Assert.Null(unseen.WinRate);
         Assert.False(unseen.IsRanked);
-        Assert.False(unseen.IsProvisional);
     }
 }

@@ -1,4 +1,5 @@
 using Cinelo.Core.Movies;
+using Cinelo.Core.Ranking;
 
 namespace Cinelo.Core.Duels;
 
@@ -108,6 +109,9 @@ public sealed class DuelService(
             ? new DuelPair(left, right)
             : null;
     }
+
+    public async Task<IReadOnlyDictionary<long, RankingEntry>> GetRankingAsync(CancellationToken cancellationToken = default) =>
+        RankingBuilder.Build(await movieRepository.GetAllAsync(cancellationToken)).ToDictionary(entry => entry.Movie.Id);
 
     public Task<int> CountDecidedAsync(CancellationToken cancellationToken = default) =>
         duelRepository.CountDecidedAsync(cancellationToken);

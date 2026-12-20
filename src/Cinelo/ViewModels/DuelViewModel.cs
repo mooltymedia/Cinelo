@@ -2,6 +2,7 @@ using System.Globalization;
 using Cinelo.Core.Configuration;
 using Cinelo.Core.Duels;
 using Cinelo.Core.Movies;
+using Cinelo.Core.Ranking;
 using Cinelo.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -38,6 +39,12 @@ public partial class DuelViewModel(
 
     [ObservableProperty]
     public partial string LastResultMessage { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLastDuel))]
+    public partial DuelResultViewModel? LastDuel { get; private set; }
+
+    public bool HasLastDuel => LastDuel is not null;
 
     [ObservableProperty]
     public partial string DuelCountMessage { get; set; } = string.Empty;
@@ -146,7 +153,7 @@ public partial class DuelViewModel(
                 await duelService.SetExclusionAsync(exclusion.Movie.Id, null, cancellationToken);
                 _lastExclusion = null;
                 CanUndoLastDuel = false;
-                LastResultMessage = $"{exclusion.Movie.Title} réintégré";
+                ShowMessage($"{exclusion.Movie.Title} réintégré");
                 await ShowPairAsync(await duelService.RefreshPairAsync(exclusion.Pair, cancellationToken), cancellationToken);
             });
             return;
@@ -156,7 +163,7 @@ public partial class DuelViewModel(
         {
             var pair = await duelService.UndoLastAsync(cancellationToken);
             CanUndoLastDuel = false;
-            LastResultMessage = "Dernier choix annulé";
+            ShowMessage("Dernier choix annulé");
 
             if (pair is not null)
             {
@@ -176,8 +183,20 @@ public partial class DuelViewModel(
 
         await RunAsync(async () =>
         {
+            var before = await duelService.GetRankingAsync(cancellationToken);
             var result = await duelService.RecordAsync(_pair, outcome, cancellationToken);
-            LastResultMessage = FormatResult(result);
+
+            if (outcome == DuelOutcome.Skipped)
+            {
+                ShowMessage("Duel passé");
+            }
+            else
+            {
+                var after = await duelService.GetRankingAsync(cancellationToken);
+                LastResultMessage = string.Empty;
+                LastDuel = CreateResult(result, before, after);
+            }
+
             _lastExclusion = null;
             CanUndoLastDuel = true;
 
@@ -200,7 +219,7 @@ public partial class DuelViewModel(
             await duelService.SetExclusionAsync(movie.Id, MovieExclusion.NotSeen, cancellationToken);
             _lastExclusion = (movie, pair);
             CanUndoLastDuel = true;
-            LastResultMessage = $"{movie.Title} écarté des duels et du classement";
+            ShowMessage($"{movie.Title} écarté des duels et du classement");
 
             await ShowPairAsync(await duelService.ReplaceMovieAsync(pair, movie.Id, cancellationToken), cancellationToken);
         });
@@ -220,9 +239,10 @@ public partial class DuelViewModel(
 
         var leftPoster = posterImageLoader.LoadAsync(pair.Left, cancellationToken);
         var rightPoster = posterImageLoader.LoadAsync(pair.Right, cancellationToken);
+        var ranking = settings.ShowDuelStats ? await duelService.GetRankingAsync(cancellationToken) : null;
 
-        LeftMovie = new MovieCardViewModel(pair.Left, await leftPoster);
-        RightMovie = new MovieCardViewModel(pair.Right, await rightPoster);
+        LeftMovie = new MovieCardViewModel(pair.Left, await leftPoster, FormatStats(ranking, pair.Left.Id));
+        RightMovie = new MovieCardViewModel(pair.Right, await rightPoster, FormatStats(ranking, pair.Right.Id));
         UpdateHighlights();
     }
 
@@ -250,7 +270,7 @@ public partial class DuelViewModel(
         }
         catch (Exception exception)
         {
-            LastResultMessage = $"Erreur : {exception.Message}";
+            ShowMessage($"Erreur : {exception.Message}");
         }
         finally
         {
@@ -258,25 +278,56 @@ public partial class DuelViewModel(
         }
     }
 
-    private static string FormatResult(DuelResult result)
+    private void ShowMessage(string message)
     {
-        if (result.Outcome == DuelOutcome.Skipped)
-        {
-            return "Duel passé";
-        }
-
-        var (winner, winnerElo, winnerChange, loser, loserElo, loserChange) = result.Outcome == DuelOutcome.LeftWins
-            ? (result.Pair.Left, result.LeftEloAfter, result.LeftEloChange, result.Pair.Right, result.RightEloAfter, result.RightEloChange)
-            : (result.Pair.Right, result.RightEloAfter, result.RightEloChange, result.Pair.Left, result.LeftEloAfter, result.LeftEloChange);
-
-        return $"{winner.Title} {winnerElo:0} ({FormatChange(winnerChange)})  ·  {loser.Title} {loserElo:0} ({FormatChange(loserChange)})";
+        LastDuel = null;
+        LastResultMessage = message;
     }
 
-    private static string FormatChange(double change)
+    private static DuelResultViewModel CreateResult(
+        DuelResult result,
+        IReadOnlyDictionary<long, RankingEntry> before,
+        IReadOnlyDictionary<long, RankingEntry> after)
     {
-        var rounded = Math.Round(change);
-        return rounded >= 0
-            ? string.Create(CultureInfo.InvariantCulture, $"+{rounded:0}")
-            : string.Create(CultureInfo.InvariantCulture, $"−{Math.Abs(rounded):0}");
+        var leftWins = result.Outcome == DuelOutcome.LeftWins;
+        var left = CreateSide(result.Pair.Left, leftWins, result.LeftEloAfter, result.LeftEloChange, before, after);
+        var right = CreateSide(result.Pair.Right, !leftWins, result.RightEloAfter, result.RightEloChange, before, after);
+
+        return leftWins ? new DuelResultViewModel(left, right) : new DuelResultViewModel(right, left);
+    }
+
+    private static DuelResultSideViewModel CreateSide(
+        Movie movie,
+        bool isWinner,
+        double eloAfter,
+        double eloChange,
+        IReadOnlyDictionary<long, RankingEntry> before,
+        IReadOnlyDictionary<long, RankingEntry> after)
+    {
+        var updated = after.GetValueOrDefault(movie.Id);
+        var winCount = updated?.Movie.WinCount ?? movie.WinCount + (isWinner ? 1 : 0);
+        var lossCount = updated?.LossCount ?? movie.DuelCount - movie.WinCount + (isWinner ? 0 : 1);
+
+        return new DuelResultSideViewModel(
+            movie.Title,
+            isWinner,
+            before.GetValueOrDefault(movie.Id)?.Rank,
+            updated?.Rank,
+            eloAfter,
+            eloChange,
+            winCount,
+            lossCount);
+    }
+
+    private static string? FormatStats(IReadOnlyDictionary<long, RankingEntry>? ranking, long movieId)
+    {
+        if (ranking is null)
+        {
+            return null;
+        }
+
+        return ranking.GetValueOrDefault(movieId) is { Rank: { } rank } entry
+            ? string.Create(CultureInfo.InvariantCulture, $"{FrenchFormat.Ordinal(rank)} · {entry.Movie.EloRating:0} points · {FrenchFormat.Record(entry.Movie.WinCount, entry.LossCount)}")
+            : "Pas encore de duel";
     }
 }

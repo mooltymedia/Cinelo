@@ -200,6 +200,20 @@ public sealed class DuelServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task GetRankingAsync_RanksTheWinnerFirstAndLeavesOthersUnranked()
+    {
+        var pair = await AddMoviesAndGetPairAsync(3);
+        await _service.RecordAsync(pair, DuelOutcome.RightWins, CancellationToken);
+
+        var ranking = await _service.GetRankingAsync(CancellationToken);
+
+        Assert.Equal(3, ranking.Count);
+        Assert.Equal(1, ranking[pair.Right.Id].Rank);
+        Assert.Equal(2, ranking[pair.Left.Id].Rank);
+        Assert.Single(ranking.Values, entry => entry.Rank is null);
+    }
+
+    [Fact]
     public async Task UndoLastAsync_WithoutDuels_ReturnsNull() =>
         Assert.Null(await _service.UndoLastAsync(CancellationToken));
 }

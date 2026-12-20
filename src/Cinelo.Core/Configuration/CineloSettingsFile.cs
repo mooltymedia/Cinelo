@@ -43,6 +43,7 @@ public static class CineloSettingsFile
         section[nameof(CineloSettings.TmdbApiKey)] = settings.TmdbApiKey;
         section[nameof(CineloSettings.TmdbLanguage)] = settings.TmdbLanguage;
         section[nameof(CineloSettings.QuickKeyboardChoice)] = settings.QuickKeyboardChoice;
+        section[nameof(CineloSettings.ShowDuelStats)] = settings.ShowDuelStats;
 
         var temporaryPath = $"{filePath}.tmp";
         File.WriteAllText(temporaryPath, document.ToJsonString(SerializerOptions));

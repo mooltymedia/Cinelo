@@ -5,7 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Cinelo.ViewModels;
 
-public sealed partial class MovieCardViewModel(Movie movie, ImageSource? poster) : ObservableObject
+public sealed partial class MovieCardViewModel(Movie movie, ImageSource? poster, string? statsText = null) : ObservableObject
 {
     private const int MaximumGenreCount = 2;
 
@@ -17,6 +17,10 @@ public sealed partial class MovieCardViewModel(Movie movie, ImageSource? poster)
     public ImageSource? Poster { get; } = poster;
 
     public bool HasPoster => Poster is not null;
+
+    public string? StatsText { get; } = statsText;
+
+    public bool HasStats => StatsText is not null;
 
     public string Title => Movie.Title;
 

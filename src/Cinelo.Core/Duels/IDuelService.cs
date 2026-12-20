@@ -1,4 +1,5 @@
 using Cinelo.Core.Movies;
+using Cinelo.Core.Ranking;
 
 namespace Cinelo.Core.Duels;
 
@@ -15,6 +16,8 @@ public interface IDuelService
     Task<DuelPair?> ReplaceMovieAsync(DuelPair pair, long replacedMovieId, CancellationToken cancellationToken = default);
 
     Task<DuelPair?> RefreshPairAsync(DuelPair pair, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyDictionary<long, RankingEntry>> GetRankingAsync(CancellationToken cancellationToken = default);
 
     Task<int> CountDecidedAsync(CancellationToken cancellationToken = default);
 }

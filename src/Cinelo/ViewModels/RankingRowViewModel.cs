@@ -33,8 +33,6 @@ public sealed class RankingRowViewModel(RankingEntry entry, string? posterPath)
         ? Math.Round(Entry.Movie.EloRating).ToString("0", CultureInfo.InvariantCulture)
         : "–";
 
-    public bool IsProvisional => Entry.IsProvisional && !Entry.IsExcluded;
-
     public string DuelsText => Entry.Movie.DuelCount.ToString(CultureInfo.InvariantCulture);
 
     public string RecordText => Entry.Movie.DuelCount > 0
