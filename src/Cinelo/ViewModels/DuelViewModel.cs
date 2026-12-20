@@ -66,6 +66,37 @@ public partial class DuelViewModel(
         });
     }
 
+    public async Task ReloadAsync(CancellationToken cancellationToken = default)
+    {
+        if (_pair is null)
+        {
+            await LoadNextAsync(cancellationToken);
+            return;
+        }
+
+        OnPropertyChanged(nameof(KeyboardHint));
+        var current = _pair;
+
+        await RunAsync(async () =>
+        {
+            var pair = await duelService.RefreshPairAsync(current, cancellationToken);
+            if (pair is null || !pair.Left.CanDuel || !pair.Right.CanDuel)
+            {
+                pair = await duelService.GetNextPairAsync(cancellationToken);
+            }
+
+            var selectedSide = _selectedSide;
+            await ShowPairAsync(pair, cancellationToken);
+            if (pair is not null && pair.Left.Id == current.Left.Id && pair.Right.Id == current.Right.Id)
+            {
+                _selectedSide = selectedSide;
+                UpdateHighlights();
+            }
+
+            await UpdateDuelCountAsync(cancellationToken);
+        });
+    }
+
     public void PreviewSide(DuelSide? side)
     {
         _hoveredSide = side;
@@ -241,8 +272,8 @@ public partial class DuelViewModel(
         var rightPoster = posterImageLoader.LoadAsync(pair.Right, cancellationToken);
         var ranking = settings.ShowDuelStats ? await duelService.GetRankingAsync(cancellationToken) : null;
 
-        LeftMovie = new MovieCardViewModel(pair.Left, await leftPoster, FormatStats(ranking, pair.Left.Id));
-        RightMovie = new MovieCardViewModel(pair.Right, await rightPoster, FormatStats(ranking, pair.Right.Id));
+        LeftMovie = new MovieCardViewModel(pair.Left, await leftPoster, CreateStats(ranking, pair.Left.Id));
+        RightMovie = new MovieCardViewModel(pair.Right, await rightPoster, CreateStats(ranking, pair.Right.Id));
         UpdateHighlights();
     }
 
@@ -319,15 +350,6 @@ public partial class DuelViewModel(
             lossCount);
     }
 
-    private static string? FormatStats(IReadOnlyDictionary<long, RankingEntry>? ranking, long movieId)
-    {
-        if (ranking is null)
-        {
-            return null;
-        }
-
-        return ranking.GetValueOrDefault(movieId) is { Rank: { } rank } entry
-            ? string.Create(CultureInfo.InvariantCulture, $"{FrenchFormat.Ordinal(rank)} · {entry.Movie.EloRating:0} points · {FrenchFormat.Record(entry.Movie.WinCount, entry.LossCount)}")
-            : "Pas encore de duel";
-    }
+    private static MovieStatsViewModel? CreateStats(IReadOnlyDictionary<long, RankingEntry>? ranking, long movieId) =>
+        ranking?.GetValueOrDefault(movieId) is { } entry ? new MovieStatsViewModel(entry) : null;
 }

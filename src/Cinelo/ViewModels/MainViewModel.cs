@@ -61,6 +61,7 @@ public partial class MainViewModel(
     {
         if (dialogService.ShowSettings())
         {
+            await Duel.ReloadAsync(_lifetimeToken);
             await RefreshLibraryAsync(null, _lifetimeToken);
         }
     }
@@ -90,7 +91,7 @@ public partial class MainViewModel(
             var metadataResult = await metadataUpdater.UpdateAsync(progress, cancellationToken);
             StatusMessage = AppendMetadataStatus(libraryStatus, metadataResult);
 
-            await Duel.LoadNextAsync(cancellationToken);
+            await Duel.ReloadAsync(cancellationToken);
             return metadataResult;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

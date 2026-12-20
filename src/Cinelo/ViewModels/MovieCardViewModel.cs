@@ -5,10 +5,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Cinelo.ViewModels;
 
-public sealed partial class MovieCardViewModel(Movie movie, ImageSource? poster, string? statsText = null) : ObservableObject
+public sealed partial class MovieCardViewModel(Movie movie, ImageSource? poster, MovieStatsViewModel? stats = null) : ObservableObject
 {
-    private const int MaximumGenreCount = 2;
-
     [ObservableProperty]
     public partial CardHighlight Highlight { get; set; }
 
@@ -18,22 +16,16 @@ public sealed partial class MovieCardViewModel(Movie movie, ImageSource? poster,
 
     public bool HasPoster => Poster is not null;
 
-    public string? StatsText { get; } = statsText;
+    public MovieStatsViewModel? Stats { get; } = stats;
 
-    public bool HasStats => StatsText is not null;
+    public bool HasStats => Stats is not null;
 
     public string Title => Movie.Title;
 
     public string Details => string.Join(
         " · ",
-        new[] { Movie.ReleaseYear?.ToString(CultureInfo.InvariantCulture), FormatRuntime(Movie.RuntimeMinutes) }
+        new[] { Movie.ReleaseYear?.ToString(CultureInfo.InvariantCulture), FormatRuntime(Movie.RuntimeMinutes), Movie.Director }
             .Where(part => !string.IsNullOrEmpty(part)));
-
-    public string? Director => Movie.Director;
-
-    public string? Genres => Movie.Genres is null
-        ? null
-        : string.Join(", ", Movie.Genres.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Take(MaximumGenreCount));
 
     internal static string? FormatRuntime(int? minutes) => minutes switch
     {
