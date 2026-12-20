@@ -48,6 +48,9 @@ public partial class MainViewModel(
         }
     }
 
+    [RelayCommand]
+    private void OpenRanking() => dialogService.ShowRanking();
+
     private bool CanOpenSettings() => !IsBusy;
 
     [RelayCommand(CanExecute = nameof(CanOpenSettings))]

@@ -19,6 +19,16 @@ public sealed class DialogService(IServiceProvider services) : IDialogService
         return window.ShowDialog() == true;
     }
 
+    public void ShowRanking()
+    {
+        var window = new RankingWindow(services.GetRequiredService<RankingViewModel>())
+        {
+            Owner = Application.Current.MainWindow,
+        };
+
+        window.ShowDialog();
+    }
+
     public string? PickFolder(string title, string? initialDirectory)
     {
         var dialog = new OpenFolderDialog

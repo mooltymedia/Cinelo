@@ -20,6 +20,7 @@
         <KeyBinding Key="Right" Command="{Binding Duel.ChooseRightCommand}" />
         <KeyBinding Key="Down" Command="{Binding Duel.SkipCommand}" />
         <KeyBinding Key="Z" Modifiers="Control" Command="{Binding Duel.UndoCommand}" />
+        <KeyBinding Key="L" Modifiers="Control" Command="{Binding OpenRankingCommand}" />
     </Window.InputBindings>
 
     <Window.Resources>
@@ -131,17 +132,32 @@
                        Style="{StaticResource SubtitleTextStyle}"
                        HorizontalAlignment="Left"
                        VerticalAlignment="Center" />
-            <Button HorizontalAlignment="Right"
-                    VerticalAlignment="Center"
-                    Width="40"
-                    Height="40"
-                    Padding="0"
-                    Focusable="False"
-                    ToolTip="Paramètres"
-                    AutomationProperties.Name="Paramètres"
-                    Command="{Binding OpenSettingsCommand}">
-                <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" />
-            </Button>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Height="40"
+                        Padding="14,0"
+                        Margin="0,0,8,0"
+                        Focusable="False"
+                        ToolTip="Classement (Ctrl+L)"
+                        AutomationProperties.Name="Classement"
+                        Command="{Binding OpenRankingCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8FD;"
+                                   FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                   FontSize="16"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="Classement" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Width="40"
+                        Height="40"
+                        Padding="0"
+                        Focusable="False"
+                        ToolTip="Paramètres"
+                        AutomationProperties.Name="Paramètres"
+                        Command="{Binding OpenSettingsCommand}">
+                    <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" />
+                </Button>
+            </StackPanel>
         </Grid>
 
         <Viewbox Grid.Row="1"
@@ -197,7 +213,7 @@
                        Margin="0,12,0,0"
                        HorizontalAlignment="Center"
                        TextAlignment="Center" />
-            <TextBlock Text="Clic ou ← → pour choisir  ·  ↓ pour passer  ·  Ctrl+Z pour annuler"
+            <TextBlock Text="Clic ou ← → pour choisir  ·  ↓ pour passer  ·  Ctrl+Z pour annuler  ·  Ctrl+L pour le classement"
                        Style="{StaticResource SubtitleTextStyle}"
                        FontSize="12"
                        Margin="0,6,0,0"

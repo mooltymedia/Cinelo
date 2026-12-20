@@ -54,6 +54,10 @@ Chaque film part de 1500 points. Après un duel, chaque film gagne ou perd `K ×
 - Son adversaire est tiré parmi les films qu'il n'a pas encore affrontés, de préférence avec un Elo proche (écart large tant que le film a moins de 10 duels, plus serré ensuite).
 - Chaque film peut apparaître à gauche comme à droite.
 
+### Classement
+
+Le bouton "Classement" (Ctrl+L) liste les films triés par Elo, avec leur nombre de duels et leur taux de victoire. Deux films à égalité d'Elo partagent le même rang. Un film qui a moins de 10 duels est marqué "provisoire". Les films sans duel sont masqués, sauf si "Films sans duel" est coché. La recherche porte sur le titre, le titre original et le réalisateur.
+
 ## Données
 
 La base SQLite, les affiches et les journaux ne sont pas dans ce dépôt. L'application les crée elle-même dans son dossier de données :

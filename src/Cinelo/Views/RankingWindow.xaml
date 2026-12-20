@@ -1,0 +1,213 @@
+<Window x:Class="Cinelo.Views.RankingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:viewModels="clr-namespace:Cinelo.ViewModels"
+        xmlns:converters="clr-namespace:Cinelo.Converters"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=viewModels:RankingViewModel}"
+        Title="Classement - Cinelo"
+        Icon="/Assets/cinelo.ico"
+        Width="820"
+        Height="800"
+        MinWidth="640"
+        MinHeight="480"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BackgroundBrush}">
+
+    <Window.Resources>
+        <converters:PosterThumbnailConverter x:Key="PosterThumbnailConverter" DecodePixelWidth="80" />
+
+        <Style x:Key="HeaderTextStyle" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextStyle}">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="RowListItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Row" Background="Transparent" CornerRadius="8" Padding="0,6" Margin="0,0,0,2">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{StaticResource SurfaceBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="32,24,24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,8,0">
+            <TextBlock Text="Classement" FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+            <TextBlock Text="{Binding Summary}" Style="{StaticResource SubtitleTextStyle}" Margin="0,4,0,0" />
+        </StackPanel>
+
+        <Grid Grid.Row="1" Margin="0,20,8,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="SearchBox"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     AutomationProperties.Name="Rechercher un film" />
+            <TextBlock Text="Rechercher un titre ou un réalisateur"
+                       Margin="12,0,0,0"
+                       VerticalAlignment="Center"
+                       IsHitTestVisible="False">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextStyle}">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <CheckBox Grid.Column="1"
+                      Content="Films sans duel"
+                      Margin="20,0,0,0"
+                      VerticalAlignment="Center"
+                      IsChecked="{Binding ShowUnranked}" />
+        </Grid>
+
+        <Grid Grid.Row="2" Margin="0,0,8,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="52" />
+                <ColumnDefinition Width="56" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="80" />
+                <ColumnDefinition Width="64" />
+                <ColumnDefinition Width="110" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="#" Style="{StaticResource HeaderTextStyle}" HorizontalAlignment="Center" />
+            <TextBlock Grid.Column="2" Text="Film" Style="{StaticResource HeaderTextStyle}" Margin="12,0,0,0" />
+            <TextBlock Grid.Column="3" Text="Elo" Style="{StaticResource HeaderTextStyle}" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="4" Text="Duels" Style="{StaticResource HeaderTextStyle}" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="5" Text="Victoires" Style="{StaticResource HeaderTextStyle}" HorizontalAlignment="Right" Margin="0,0,8,0" />
+        </Grid>
+
+        <ListBox Grid.Row="3"
+                 ItemsSource="{Binding Rows}"
+                 ItemContainerStyle="{StaticResource RowListItemStyle}"
+                 Background="Transparent"
+                 BorderThickness="0"
+                 Padding="0"
+                 HorizontalContentAlignment="Stretch"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 VirtualizingPanel.IsVirtualizing="True"
+                 VirtualizingPanel.VirtualizationMode="Recycling"
+                 VirtualizingPanel.ScrollUnit="Pixel"
+                 AutomationProperties.Name="Classement">
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type viewModels:RankingRowViewModel}">
+                    <Grid Margin="0,0,8,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="52" />
+                            <ColumnDefinition Width="56" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="80" />
+                            <ColumnDefinition Width="64" />
+                            <ColumnDefinition Width="110" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock x:Name="Rank"
+                                   Grid.Column="0"
+                                   Text="{Binding RankText}"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+
+                        <Border Grid.Column="1"
+                                Width="44"
+                                Height="66"
+                                CornerRadius="4"
+                                Background="{StaticResource SurfaceBorderBrush}">
+                            <Border.Clip>
+                                <RectangleGeometry Rect="0,0,44,66" RadiusX="4" RadiusY="4" />
+                            </Border.Clip>
+                            <Image Source="{Binding PosterPath, Converter={StaticResource PosterThumbnailConverter}, IsAsync=True}"
+                                   Stretch="UniformToFill" />
+                        </Border>
+
+                        <StackPanel Grid.Column="2" Margin="12,0,12,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Title}"
+                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip="{Binding Title}" />
+                            <TextBlock Text="{Binding Details}"
+                                       Style="{StaticResource SubtitleTextStyle}"
+                                       FontSize="12"
+                                       Margin="0,2,0,0"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding EloText}"
+                                       Foreground="{StaticResource AccentBrush}"
+                                       FontSize="17"
+                                       FontWeight="Bold"
+                                       HorizontalAlignment="Right" />
+                            <TextBlock Text="provisoire"
+                                       Style="{StaticResource SubtitleTextStyle}"
+                                       FontSize="11"
+                                       HorizontalAlignment="Right"
+                                       ToolTip="Moins de 10 duels : le classement de ce film peut encore beaucoup bouger"
+                                       Visibility="{Binding IsProvisional, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                        </StackPanel>
+
+                        <TextBlock Grid.Column="4"
+                                   Text="{Binding DuelsText}"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   FontSize="14"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Center" />
+
+                        <StackPanel Grid.Column="5" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding WinRateText}"
+                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                       FontSize="14"
+                                       HorizontalAlignment="Right" />
+                            <TextBlock Text="{Binding RecordText}"
+                                       Style="{StaticResource SubtitleTextStyle}"
+                                       FontSize="11"
+                                       HorizontalAlignment="Right" />
+                        </StackPanel>
+                    </Grid>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsPodium}" Value="True">
+                            <Setter TargetName="Rank" Property="Foreground" Value="{StaticResource AccentBrush}" />
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <TextBlock Grid.Row="3"
+                   Text="Aucun film à afficher. Joue quelques duels, ou coche &quot;Films sans duel&quot;."
+                   Style="{StaticResource SubtitleTextStyle}"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Visibility="{Binding IsEmpty, Converter={StaticResource BooleanToVisibilityConverter}}" />
+    </Grid>
+</Window>
