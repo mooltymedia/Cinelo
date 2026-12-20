@@ -60,7 +60,9 @@ Le bouton "Classement" (Ctrl+L) liste les films triés par Elo, avec leur nombre
 
 ## Version portable
 
-Le profil `src/Cinelo/Properties/PublishProfiles/Portable.pubxml` publie un seul `Cinelo.exe` (Windows x64, .NET embarqué, rien à installer) dans `C:\Cinelo\app`.
+Le profil `src/Cinelo/Properties/PublishProfiles/Portable.pubxml` publie `Cinelo.exe` et `e_sqlite3.dll` (le moteur SQLite) dans `C:\Cinelo\app`, pour Windows x64.
+
+.NET n'est pas embarqué : le PC doit avoir le runtime ".NET 11 Desktop Runtime" (installé avec le SDK ou Visual Studio, sinon sur https://dotnet.microsoft.com/download/dotnet/11.0). Sans lui, Windows propose de le télécharger au lancement. Ses mises à jour de sécurité passent par Windows Update.
 
 - Visual Studio : clic droit sur le projet `Cinelo` > Publier > profil `Portable` > Publier.
 - Ligne de commande :
@@ -69,9 +71,7 @@ Le profil `src/Cinelo/Properties/PublishProfiles/Portable.pubxml` publie un seul
 dotnet publish src/Cinelo -p:PublishProfile=Portable
 ```
 
-La publication ne remplace que `Cinelo.exe` (`DeleteExistingFiles` à `false`) : `config.json`, la base, les affiches, les sauvegardes et les journaux, tous à côté de l'exe, sont conservés. Pour changer de PC, il suffit de copier le dossier.
-
-WPF contient une bibliothèque en code mixte C++/.NET (`DirectWriteForwarder.dll`) qui ne se charge pas depuis l'intérieur de l'exe. Le profil active donc `IncludeAllContentForSelfExtract` : au premier lancement, l'exe extrait ses bibliothèques dans `%TEMP%\.net\Cinelo` (environ 150 Mo), puis les réutilise. L'avertissement NETSDK1244, qui conseille le mode en mémoire, est désactivé pour cette raison. Les données restent dans le dossier de l'exe, jamais dans ce cache.
+La publication ne remplace que `Cinelo.exe` et `e_sqlite3.dll` (`DeleteExistingFiles` à `false`) : `config.json`, la base, les affiches, les sauvegardes et les journaux, tous à côté de l'exe, sont conservés. Pour changer de PC, il suffit de copier le dossier, si le runtime y est installé.
 
 ## Données
 
