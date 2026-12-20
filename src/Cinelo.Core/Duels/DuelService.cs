@@ -1,0 +1,78 @@
+using Cinelo.Core.Movies;
+
+namespace Cinelo.Core.Duels;
+
+public sealed class DuelService(
+    IMovieRepository movieRepository,
+    IDuelRepository duelRepository,
+    DuelPairSelector pairSelector,
+    TimeProvider timeProvider) : IDuelService
+{
+    public async Task<DuelPair?> GetNextPairAsync(CancellationToken cancellationToken = default)
+    {
+        var movies = await movieRepository.GetAllAsync(cancellationToken);
+        var history = await duelRepository.GetHistoryNewestFirstAsync(cancellationToken);
+
+        var pair = pairSelector.SelectPair(movies, history);
+        if (pair is not { } ids)
+        {
+            return null;
+        }
+
+        var moviesById = movies.ToDictionary(movie => movie.Id);
+        return new DuelPair(moviesById[ids.LeftMovieId], moviesById[ids.RightMovieId]);
+    }
+
+    public async Task<DuelResult> RecordAsync(DuelPair pair, DuelOutcome outcome, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(pair);
+
+        var (leftEloAfter, rightEloAfter) = EloCalculator.Compute(
+            pair.Left.EloRating,
+            pair.Left.DuelCount,
+            pair.Right.EloRating,
+            pair.Right.DuelCount,
+            outcome);
+
+        var winnerMovieId = outcome switch
+        {
+            DuelOutcome.LeftWins => pair.Left.Id,
+            DuelOutcome.RightWins => pair.Right.Id,
+            _ => (long?)null,
+        };
+
+        await duelRepository.SaveAsync(
+            new DuelRecord
+            {
+                LeftMovieId = pair.Left.Id,
+                RightMovieId = pair.Right.Id,
+                WinnerMovieId = winnerMovieId,
+                LeftEloBefore = pair.Left.EloRating,
+                RightEloBefore = pair.Right.EloRating,
+                LeftEloAfter = leftEloAfter,
+                RightEloAfter = rightEloAfter,
+                CreatedAt = timeProvider.GetUtcNow(),
+            },
+            cancellationToken);
+
+        return new DuelResult(pair, outcome, leftEloAfter, rightEloAfter);
+    }
+
+    public async Task<DuelPair?> UndoLastAsync(CancellationToken cancellationToken = default)
+    {
+        var undone = await duelRepository.UndoLastAsync(cancellationToken);
+        if (undone is null)
+        {
+            return null;
+        }
+
+        var movies = (await movieRepository.GetAllAsync(cancellationToken)).ToDictionary(movie => movie.Id);
+
+        return movies.TryGetValue(undone.LeftMovieId, out var left) && movies.TryGetValue(undone.RightMovieId, out var right)
+            ? new DuelPair(left, right)
+            : null;
+    }
+
+    public Task<int> CountDecidedAsync(CancellationToken cancellationToken = default) =>
+        duelRepository.CountDecidedAsync(cancellationToken);
+}

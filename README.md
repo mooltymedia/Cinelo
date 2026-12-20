@@ -32,6 +32,28 @@ dotnet test Cinelo.slnx
 dotnet run --project src/Cinelo
 ```
 
+## Duels
+
+Un clic sur une affiche (ou les flèches ← →) désigne le film préféré. "Je ne peux pas choisir" (flèche ↓) passe le duel sans toucher au classement, et "Annuler le dernier choix" (Ctrl+Z) défait le dernier duel puis le réaffiche.
+
+### Classement Elo
+
+Chaque film part de 1500 points. Après un duel, chaque film gagne ou perd `K × (résultat − résultat attendu)`, où le résultat attendu vaut `1 / (1 + 10^((Elo adverse − Elo) / 400))`. Le facteur K dépend du nombre de duels déjà joués par le film :
+
+| Duels joués | K |
+|---|---|
+| moins de 10 | 40 |
+| de 10 à 29 | 20 |
+| 30 et plus | 10 |
+
+### Choix des paires
+
+- Un film n'affronte jamais lui-même, et seuls les films présents dans le dossier sont proposés.
+- Les films vus dans les derniers duels (jusqu'à 10) sont mis de côté.
+- Le premier film est tiré au hasard, avec plus de chances pour ceux qui ont eu peu de duels, trois fois plus pour ceux qui en ont moins de 10, et moins de chances pour ceux souvent passés.
+- Son adversaire est tiré parmi les films qu'il n'a pas encore affrontés, de préférence avec un Elo proche (écart large tant que le film a moins de 10 duels, plus serré ensuite).
+- Chaque film peut apparaître à gauche comme à droite.
+
 ## Données
 
 La base SQLite, les affiches et les journaux ne sont pas dans ce dépôt. L'application les crée elle-même dans son dossier de données :

@@ -1,0 +1,137 @@
+using Cinelo.Core.Data.Migrations;
+using Cinelo.Core.Duels;
+using Cinelo.Core.Library;
+using Cinelo.Core.Movies;
+using Cinelo.Tests.Data;
+
+namespace Cinelo.Tests.Duels;
+
+public sealed class DuelServiceTests : IDisposable
+{
+    private readonly TemporaryDatabase _database = new();
+    private readonly MutableTimeProvider _timeProvider = new(new DateTimeOffset(2026, 12, 20, 21, 0, 0, TimeSpan.Zero));
+    private readonly MovieRepository _movieRepository;
+    private readonly DuelRepository _duelRepository;
+    private readonly DuelService _service;
+
+    public DuelServiceTests()
+    {
+        new DatabaseMigrator(_database.ConnectionFactory, _database.BackupsDirectory, TimeProvider.System)
+            .MigrateAsync()
+            .GetAwaiter()
+            .GetResult();
+
+        _movieRepository = new MovieRepository(_database.ConnectionFactory);
+        _duelRepository = new DuelRepository(_database.ConnectionFactory);
+        _service = new DuelService(_movieRepository, _duelRepository, new DuelPairSelector(new Random(1)), _timeProvider);
+    }
+
+    public void Dispose() => _database.Dispose();
+
+    private static CancellationToken CancellationToken => TestContext.Current.CancellationToken;
+
+    private async Task<DuelPair> AddMoviesAndGetPairAsync(int count = 2)
+    {
+        var moviesDirectory = Path.Combine(_database.Directory, "Films");
+        Directory.CreateDirectory(moviesDirectory);
+        for (var index = 1; index <= count; index++)
+        {
+            await File.WriteAllTextAsync(Path.Combine(moviesDirectory, $"Film {index} (2000) [tmdbid={index}].mkv"), string.Empty, CancellationToken);
+        }
+
+        await new LibrarySynchronizer(_movieRepository, _timeProvider).SynchronizeAsync(moviesDirectory, CancellationToken);
+
+        return (await _service.GetNextPairAsync(CancellationToken))!;
+    }
+
+    private async Task<Dictionary<long, Movie>> GetMoviesAsync() =>
+        (await _movieRepository.GetAllAsync(CancellationToken)).ToDictionary(movie => movie.Id);
+
+    [Fact]
+    public async Task GetNextPairAsync_WithoutMovies_ReturnsNull() =>
+        Assert.Null(await _service.GetNextPairAsync(CancellationToken));
+
+    [Fact]
+    public async Task RecordAsync_WhenLeftWins_UpdatesRatingsAndCounters()
+    {
+        var pair = await AddMoviesAndGetPairAsync();
+
+        var result = await _service.RecordAsync(pair, DuelOutcome.LeftWins, CancellationToken);
+
+        Assert.Equal(1520, result.LeftEloAfter, 10);
+        Assert.Equal(20, result.LeftEloChange, 10);
+
+        var movies = await GetMoviesAsync();
+        var winner = movies[pair.Left.Id];
+        var loser = movies[pair.Right.Id];
+        Assert.Equal(1520, winner.EloRating, 10);
+        Assert.Equal(1480, loser.EloRating, 10);
+        Assert.Equal((1, 1), (winner.DuelCount, winner.WinCount));
+        Assert.Equal((1, 0), (loser.DuelCount, loser.WinCount));
+        Assert.Equal(_timeProvider.GetUtcNow(), winner.LastDuelAt);
+        Assert.Equal(1, await _service.CountDecidedAsync(CancellationToken));
+    }
+
+    [Fact]
+    public async Task RecordAsync_WhenSkipped_KeepsRatingsButRemembersTheDuel()
+    {
+        var pair = await AddMoviesAndGetPairAsync();
+
+        await _service.RecordAsync(pair, DuelOutcome.Skipped, CancellationToken);
+
+        var movies = await GetMoviesAsync();
+        Assert.All(movies.Values, movie =>
+        {
+            Assert.Equal(Movie.InitialEloRating, movie.EloRating);
+            Assert.Equal(0, movie.DuelCount);
+            Assert.Null(movie.LastDuelAt);
+        });
+
+        var history = await _duelRepository.GetHistoryNewestFirstAsync(CancellationToken);
+        Assert.True(Assert.Single(history).IsSkipped);
+        Assert.Equal(0, await _service.CountDecidedAsync(CancellationToken));
+    }
+
+    [Fact]
+    public async Task UndoLastAsync_RestoresRatingsAndReturnsTheSamePair()
+    {
+        var pair = await AddMoviesAndGetPairAsync();
+        await _service.RecordAsync(pair, DuelOutcome.RightWins, CancellationToken);
+
+        var undone = await _service.UndoLastAsync(CancellationToken);
+
+        Assert.NotNull(undone);
+        Assert.Equal((pair.Left.Id, pair.Right.Id), (undone.Left.Id, undone.Right.Id));
+        Assert.All((await GetMoviesAsync()).Values, movie =>
+        {
+            Assert.Equal(Movie.InitialEloRating, movie.EloRating);
+            Assert.Equal((0, 0), (movie.DuelCount, movie.WinCount));
+            Assert.Null(movie.LastDuelAt);
+        });
+        Assert.Empty(await _duelRepository.GetHistoryNewestFirstAsync(CancellationToken));
+    }
+
+    [Fact]
+    public async Task UndoLastAsync_AfterTwoDuels_KeepsTheFirstDuelDate()
+    {
+        var first = await AddMoviesAndGetPairAsync();
+        var firstDate = _timeProvider.GetUtcNow();
+        await _service.RecordAsync(first, DuelOutcome.LeftWins, CancellationToken);
+
+        _timeProvider.Advance(TimeSpan.FromMinutes(1));
+        var movies = await GetMoviesAsync();
+        var second = new DuelPair(movies[first.Left.Id], movies[first.Right.Id]);
+        await _service.RecordAsync(second, DuelOutcome.LeftWins, CancellationToken);
+
+        await _service.UndoLastAsync(CancellationToken);
+
+        movies = await GetMoviesAsync();
+        Assert.Equal(1520, movies[first.Left.Id].EloRating, 10);
+        Assert.Equal(1, movies[first.Left.Id].DuelCount);
+        Assert.Equal(firstDate, movies[first.Left.Id].LastDuelAt);
+    }
+
+    [Fact]
+    public async Task UndoLastAsync_WithoutDuels_ReturnsNull() =>
+        Assert.Null(await _service.UndoLastAsync(CancellationToken));
+}

@@ -3,6 +3,7 @@ using System.Windows;
 using Cinelo.Core.Configuration;
 using Cinelo.Core.Data;
 using Cinelo.Core.Data.Migrations;
+using Cinelo.Core.Duels;
 using Cinelo.Core.Library;
 using Cinelo.Core.Metadata;
 using Cinelo.Core.Movies;
@@ -138,7 +139,14 @@ public partial class App : Application
         builder.Services.AddSingleton<ITmdbClient, TmdbClient>();
         builder.Services.AddSingleton<IMetadataUpdater, MetadataUpdater>();
 
+        builder.Services.AddSingleton(Random.Shared);
+        builder.Services.AddSingleton<DuelPairSelector>();
+        builder.Services.AddSingleton<IDuelRepository, DuelRepository>();
+        builder.Services.AddSingleton<IDuelService, DuelService>();
+
         builder.Services.AddSingleton<IDialogService, DialogService>();
+        builder.Services.AddSingleton<IPosterImageLoader, PosterImageLoader>();
+        builder.Services.AddSingleton<DuelViewModel>();
         builder.Services.AddTransient<SettingsViewModel>();
         builder.Services.AddSingleton<MainViewModel>();
         builder.Services.AddSingleton<MainWindow>();

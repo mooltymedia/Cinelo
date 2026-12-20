@@ -1,0 +1,12 @@
+namespace Cinelo.Core.Duels;
+
+public interface IDuelService
+{
+    Task<DuelPair?> GetNextPairAsync(CancellationToken cancellationToken = default);
+
+    Task<DuelResult> RecordAsync(DuelPair pair, DuelOutcome outcome, CancellationToken cancellationToken = default);
+
+    Task<DuelPair?> UndoLastAsync(CancellationToken cancellationToken = default);
+
+    Task<int> CountDecidedAsync(CancellationToken cancellationToken = default);
+}

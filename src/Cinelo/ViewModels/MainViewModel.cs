@@ -12,9 +12,12 @@ public partial class MainViewModel(
     CineloSettings settings,
     ILibrarySynchronizer librarySynchronizer,
     IMetadataUpdater metadataUpdater,
-    IDialogService dialogService) : ObservableObject
+    IDialogService dialogService,
+    DuelViewModel duel) : ObservableObject
 {
     private CancellationToken _lifetimeToken;
+
+    public DuelViewModel Duel { get; } = duel;
 
     [ObservableProperty]
     public partial string StatusMessage { get; set; } = string.Empty;
@@ -80,6 +83,8 @@ public partial class MainViewModel(
 
             var metadataResult = await metadataUpdater.UpdateAsync(progress, cancellationToken);
             StatusMessage = AppendMetadataStatus(libraryStatus, metadataResult);
+
+            await Duel.LoadNextAsync(cancellationToken);
             return metadataResult;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

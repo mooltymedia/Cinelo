@@ -186,13 +186,4 @@ public sealed class LibrarySynchronizerTests : IDisposable
             File.WriteAllBytes(Path.Combine(_moviesDirectory, fileName), []);
         }
     }
-
-    private sealed class MutableTimeProvider(DateTimeOffset now) : TimeProvider
-    {
-        private DateTimeOffset _now = now;
-
-        public override DateTimeOffset GetUtcNow() => _now;
-
-        public void Advance(TimeSpan duration) => _now += duration;
-    }
 }
