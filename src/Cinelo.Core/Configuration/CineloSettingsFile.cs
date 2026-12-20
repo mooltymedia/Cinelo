@@ -1,5 +1,6 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Cinelo.Core.Configuration;
 
@@ -13,22 +14,51 @@ public static class CineloSettingsFile
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
-    public static bool EnsureExists(string filePath)
+    public static bool EnsureExists(string filePath, bool includeDataDirectory = true)
     {
         if (File.Exists(filePath))
         {
             return false;
         }
 
-        Save(filePath, new CineloSettings());
+        Save(filePath, new CineloSettings(), includeDataDirectory);
         return true;
     }
 
-    public static void Save(string filePath, CineloSettings settings)
+    public static void SaveUserSettings(string filePath, CineloSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
 
-        var document = new Dictionary<string, CineloSettings> { [CineloSettings.SectionName] = settings };
-        File.WriteAllText(filePath, JsonSerializer.Serialize(document, SerializerOptions));
+        var document = File.Exists(filePath)
+            ? JsonNode.Parse(File.ReadAllText(filePath)) as JsonObject ?? []
+            : [];
+
+        if (document[CineloSettings.SectionName] is not JsonObject section)
+        {
+            section = [];
+            document[CineloSettings.SectionName] = section;
+        }
+
+        section[nameof(CineloSettings.MoviesDirectory)] = settings.MoviesDirectory;
+        section[nameof(CineloSettings.TmdbApiKey)] = settings.TmdbApiKey;
+        section[nameof(CineloSettings.TmdbLanguage)] = settings.TmdbLanguage;
+
+        var temporaryPath = $"{filePath}.tmp";
+        File.WriteAllText(temporaryPath, document.ToJsonString(SerializerOptions));
+        File.Move(temporaryPath, filePath, overwrite: true);
+    }
+
+    public static void Save(string filePath, CineloSettings settings, bool includeDataDirectory = true)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        var section = JsonSerializer.SerializeToNode(settings, SerializerOptions)!.AsObject();
+        if (!includeDataDirectory)
+        {
+            section.Remove(nameof(CineloSettings.DataDirectory));
+        }
+
+        var document = new JsonObject { [CineloSettings.SectionName] = section };
+        File.WriteAllText(filePath, document.ToJsonString(SerializerOptions));
     }
 }

@@ -1,4 +1,5 @@
 using Cinelo.Core.Data;
+using Cinelo.Core.Tmdb;
 using Dapper;
 
 namespace Cinelo.Core.Movies;
@@ -82,5 +83,60 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
             cancellationToken: cancellationToken));
 
         await transaction.CommitAsync(cancellationToken);
+    }
+
+    public async Task SaveMetadataAsync(
+        long movieId,
+        TmdbMovieDetails details,
+        DateTimeOffset timestamp,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(details);
+
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+
+        await connection.ExecuteAsync(new CommandDefinition(
+            """
+            UPDATE movies
+            SET title = @Title,
+                original_title = @OriginalTitle,
+                release_year = COALESCE(@ReleaseYear, release_year),
+                runtime_minutes = @RuntimeMinutes,
+                genres = @Genres,
+                director = @Director,
+                overview = @Overview,
+                tmdb_poster_path = @PosterPath,
+                metadata_updated_at = @Timestamp,
+                updated_at = @Timestamp
+            WHERE id = @MovieId;
+            """,
+            new
+            {
+                MovieId = movieId,
+                details.Title,
+                details.OriginalTitle,
+                details.ReleaseYear,
+                details.RuntimeMinutes,
+                details.Genres,
+                details.Director,
+                details.Overview,
+                details.PosterPath,
+                Timestamp = timestamp,
+            },
+            cancellationToken: cancellationToken));
+    }
+
+    public async Task SavePosterFileNameAsync(
+        long movieId,
+        string posterFileName,
+        DateTimeOffset timestamp,
+        CancellationToken cancellationToken = default)
+    {
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+
+        await connection.ExecuteAsync(new CommandDefinition(
+            "UPDATE movies SET poster_file_name = @PosterFileName, updated_at = @Timestamp WHERE id = @MovieId;",
+            new { MovieId = movieId, PosterFileName = posterFileName, Timestamp = timestamp },
+            cancellationToken: cancellationToken));
     }
 }

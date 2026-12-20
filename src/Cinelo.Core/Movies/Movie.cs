@@ -24,6 +24,8 @@ public sealed class Movie
 
     public string? Overview { get; init; }
 
+    public string? TmdbPosterPath { get; init; }
+
     public string? PosterFileName { get; init; }
 
     public DateTimeOffset? MetadataUpdatedAt { get; init; }

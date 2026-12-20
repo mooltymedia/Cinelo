@@ -4,12 +4,16 @@ using Cinelo.Core.Configuration;
 using Cinelo.Core.Data;
 using Cinelo.Core.Data.Migrations;
 using Cinelo.Core.Library;
+using Cinelo.Core.Metadata;
 using Cinelo.Core.Movies;
+using Cinelo.Core.Tmdb;
+using Cinelo.Services;
 using Cinelo.ViewModels;
 using Cinelo.Views;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
 namespace Cinelo;
 
@@ -21,17 +25,23 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        var stopping = CancellationToken.None;
+
         try
         {
             _host = CreateHost(e.Args);
             await _host.StartAsync();
+            stopping = _host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping;
 
-            var migrationResult = await _host.Services.GetRequiredService<IDatabaseMigrator>().MigrateAsync();
+            var migrationResult = await _host.Services.GetRequiredService<IDatabaseMigrator>().MigrateAsync(stopping);
 
             MainWindow = _host.Services.GetRequiredService<MainWindow>();
             MainWindow.Show();
 
-            await _host.Services.GetRequiredService<MainViewModel>().InitializeAsync(migrationResult);
+            await _host.Services.GetRequiredService<MainViewModel>().InitializeAsync(migrationResult, stopping);
+        }
+        catch (OperationCanceledException) when (stopping.IsCancellationRequested)
+        {
         }
         catch (Exception exception)
         {
@@ -58,8 +68,29 @@ public partial class App : Application
     private static IHost CreateHost(string[] args)
     {
         var applicationDirectory = AppContext.BaseDirectory;
-        var settingsFilePath = Path.Combine(applicationDirectory, CineloSettingsFile.FileName);
-        CineloSettingsFile.EnsureExists(settingsFilePath);
+        var applicationSettingsFilePath = Path.Combine(applicationDirectory, CineloSettingsFile.FileName);
+        CineloSettingsFile.EnsureExists(applicationSettingsFilePath);
+
+        var bootstrapConfiguration = new ConfigurationBuilder()
+            .AddJsonFile(applicationSettingsFilePath, optional: false, reloadOnChange: false)
+            .AddEnvironmentVariables()
+            .AddCommandLine(args)
+            .Build();
+        var bootstrapSettings = bootstrapConfiguration.GetSection(CineloSettings.SectionName).Get<CineloSettings>()
+            ?? new CineloSettings();
+        var paths = CineloPaths.FromSettings(bootstrapSettings, applicationDirectory);
+        paths.EnsureDirectoriesExist();
+
+        var dataSettingsFilePath = Path.Combine(paths.DataDirectory, CineloSettingsFile.FileName);
+        var hasSeparateDataSettings = !string.Equals(
+            Path.GetFullPath(dataSettingsFilePath),
+            Path.GetFullPath(applicationSettingsFilePath),
+            StringComparison.OrdinalIgnoreCase);
+
+        if (hasSeparateDataSettings)
+        {
+            CineloSettingsFile.EnsureExists(dataSettingsFilePath, includeDataDirectory: false);
+        }
 
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
         {
@@ -67,17 +98,25 @@ public partial class App : Application
             ContentRootPath = applicationDirectory,
         });
 
+        builder.Configuration.AddJsonFile(applicationSettingsFilePath, optional: false, reloadOnChange: false);
+
+        if (hasSeparateDataSettings)
+        {
+            builder.Configuration.AddJsonFile(dataSettingsFilePath, optional: false, reloadOnChange: false);
+        }
+
         builder.Configuration
-            .AddJsonFile(settingsFilePath, optional: false, reloadOnChange: false)
             .AddEnvironmentVariables()
             .AddCommandLine(args);
 
+        builder.Logging.AddFilter("System.Net.Http.HttpClient", LogLevel.Warning);
+
         var settings = builder.Configuration.GetSection(CineloSettings.SectionName).Get<CineloSettings>()
             ?? new CineloSettings();
-        var paths = CineloPaths.FromSettings(settings, applicationDirectory);
-        paths.EnsureDirectoriesExist();
 
         builder.Services.AddSingleton(settings);
+        builder.Services.AddSingleton(new CineloSettingsLocation(
+            hasSeparateDataSettings ? dataSettingsFilePath : applicationSettingsFilePath));
         builder.Services.AddSingleton(paths);
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddSingleton<ISqliteConnectionFactory>(new SqliteConnectionFactory(paths.DatabasePath));
@@ -86,9 +125,21 @@ public partial class App : Application
             paths.BackupsDirectory,
             services.GetRequiredService<TimeProvider>()));
 
+        builder.Services
+            .AddHttpClient(TmdbClient.HttpClientName, client =>
+            {
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("Cinelo/1.0");
+                client.Timeout = TimeSpan.FromMinutes(2);
+            })
+            .AddStandardResilienceHandler();
+
         builder.Services.AddSingleton<IMovieRepository, MovieRepository>();
         builder.Services.AddSingleton<ILibrarySynchronizer, LibrarySynchronizer>();
+        builder.Services.AddSingleton<ITmdbClient, TmdbClient>();
+        builder.Services.AddSingleton<IMetadataUpdater, MetadataUpdater>();
 
+        builder.Services.AddSingleton<IDialogService, DialogService>();
+        builder.Services.AddTransient<SettingsViewModel>();
         builder.Services.AddSingleton<MainViewModel>();
         builder.Services.AddSingleton<MainWindow>();
 

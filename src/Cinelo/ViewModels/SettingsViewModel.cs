@@ -1,0 +1,133 @@
+using System.IO;
+using System.Net.Http;
+using Cinelo.Core.Configuration;
+using Cinelo.Core.Tmdb;
+using Cinelo.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace Cinelo.ViewModels;
+
+public partial class SettingsViewModel : ObservableObject
+{
+    private readonly CineloSettings _settings;
+    private readonly CineloSettingsLocation _location;
+    private readonly ITmdbClient _tmdbClient;
+    private readonly IDialogService _dialogService;
+
+    public SettingsViewModel(
+        CineloSettings settings,
+        CineloSettingsLocation location,
+        ITmdbClient tmdbClient,
+        IDialogService dialogService)
+    {
+        _settings = settings;
+        _location = location;
+        _tmdbClient = tmdbClient;
+        _dialogService = dialogService;
+
+        MoviesDirectory = settings.MoviesDirectory;
+        TmdbApiKey = settings.TmdbApiKey;
+        UpdateMoviesDirectoryStatus();
+    }
+
+    public event EventHandler<bool>? CloseRequested;
+
+    public string SettingsFilePath => _location.FilePath;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial string MoviesDirectory { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(TestApiKeyCommand))]
+    public partial string TmdbApiKey { get; set; }
+
+    [ObservableProperty]
+    public partial string MoviesDirectoryStatus { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool IsMoviesDirectoryValid { get; set; }
+
+    [ObservableProperty]
+    public partial string ApiKeyStatus { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool? IsApiKeyValid { get; set; }
+
+    [ObservableProperty]
+    public partial string ErrorMessage { get; set; } = string.Empty;
+
+    partial void OnMoviesDirectoryChanged(string value) => UpdateMoviesDirectoryStatus();
+
+    partial void OnTmdbApiKeyChanged(string value)
+    {
+        IsApiKeyValid = null;
+        ApiKeyStatus = string.Empty;
+    }
+
+    [RelayCommand]
+    private void BrowseMoviesDirectory()
+    {
+        var folder = _dialogService.PickFolder("Dossier des films", MoviesDirectory);
+        if (folder is not null)
+        {
+            MoviesDirectory = folder;
+        }
+    }
+
+    private bool CanTestApiKey() => !string.IsNullOrWhiteSpace(TmdbApiKey);
+
+    [RelayCommand(CanExecute = nameof(CanTestApiKey))]
+    private async Task TestApiKeyAsync(CancellationToken cancellationToken)
+    {
+        IsApiKeyValid = null;
+        ApiKeyStatus = "Vérification...";
+
+        try
+        {
+            IsApiKeyValid = await _tmdbClient.IsApiKeyValidAsync(TmdbApiKey, cancellationToken);
+            ApiKeyStatus = IsApiKeyValid == true ? "Clé valide" : "Clé refusée par TMDb";
+        }
+        catch (HttpRequestException exception)
+        {
+            IsApiKeyValid = false;
+            ApiKeyStatus = $"TMDb injoignable : {exception.Message}";
+        }
+    }
+
+    private bool CanSave() => !string.IsNullOrWhiteSpace(MoviesDirectory);
+
+    [RelayCommand(CanExecute = nameof(CanSave))]
+    private void Save()
+    {
+        var previousMoviesDirectory = _settings.MoviesDirectory;
+        var previousApiKey = _settings.TmdbApiKey;
+
+        _settings.MoviesDirectory = MoviesDirectory.Trim();
+        _settings.TmdbApiKey = TmdbApiKey.Trim();
+
+        try
+        {
+            CineloSettingsFile.SaveUserSettings(_location.FilePath, _settings);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _settings.MoviesDirectory = previousMoviesDirectory;
+            _settings.TmdbApiKey = previousApiKey;
+            ErrorMessage = $"Impossible d'enregistrer {_location.FilePath} : {exception.Message}";
+            return;
+        }
+
+        CloseRequested?.Invoke(this, true);
+    }
+
+    [RelayCommand]
+    private void Cancel() => CloseRequested?.Invoke(this, false);
+
+    private void UpdateMoviesDirectoryStatus()
+    {
+        IsMoviesDirectoryValid = !string.IsNullOrWhiteSpace(MoviesDirectory) && Directory.Exists(MoviesDirectory);
+        MoviesDirectoryStatus = IsMoviesDirectoryValid ? "Dossier trouvé" : "Dossier introuvable";
+    }
+}

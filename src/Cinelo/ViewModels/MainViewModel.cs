@@ -1,33 +1,95 @@
 using Cinelo.Core.Configuration;
 using Cinelo.Core.Data.Migrations;
 using Cinelo.Core.Library;
+using Cinelo.Core.Metadata;
+using Cinelo.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace Cinelo.ViewModels;
 
-public partial class MainViewModel(CineloSettings settings, ILibrarySynchronizer librarySynchronizer) : ObservableObject
+public partial class MainViewModel(
+    CineloSettings settings,
+    ILibrarySynchronizer librarySynchronizer,
+    IMetadataUpdater metadataUpdater,
+    IDialogService dialogService) : ObservableObject
 {
+    private CancellationToken _lifetimeToken;
+
     [ObservableProperty]
     public partial string StatusMessage { get; set; } = string.Empty;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(OpenSettingsCommand))]
     public partial bool IsBusy { get; set; }
 
-    public async Task InitializeAsync(DatabaseMigrationResult migrationResult)
+    [ObservableProperty]
+    public partial double ProgressValue { get; set; }
+
+    [ObservableProperty]
+    public partial double ProgressMaximum { get; set; } = 1;
+
+    [ObservableProperty]
+    public partial bool IsProgressIndeterminate { get; set; } = true;
+
+    public async Task InitializeAsync(DatabaseMigrationResult migrationResult, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(migrationResult);
 
+        _lifetimeToken = cancellationToken;
+        var metadataResult = await RefreshLibraryAsync(migrationResult, cancellationToken);
+
+        if (metadataResult is { IsTmdbConfigured: false } && !cancellationToken.IsCancellationRequested)
+        {
+            await OpenSettingsAsync();
+        }
+    }
+
+    private bool CanOpenSettings() => !IsBusy;
+
+    [RelayCommand(CanExecute = nameof(CanOpenSettings))]
+    private async Task OpenSettingsAsync()
+    {
+        if (dialogService.ShowSettings())
+        {
+            await RefreshLibraryAsync(null, _lifetimeToken);
+        }
+    }
+
+    private async Task<MetadataUpdateResult?> RefreshLibraryAsync(
+        DatabaseMigrationResult? migrationResult,
+        CancellationToken cancellationToken)
+    {
         IsBusy = true;
+        IsProgressIndeterminate = true;
         StatusMessage = "Lecture du dossier des films...";
 
         try
         {
-            var result = await librarySynchronizer.SynchronizeAsync(settings.MoviesDirectory);
-            StatusMessage = FormatStatus(migrationResult, result);
+            var libraryResult = await librarySynchronizer.SynchronizeAsync(settings.MoviesDirectory, cancellationToken);
+            var libraryStatus = FormatStatus(migrationResult, libraryResult);
+            StatusMessage = libraryStatus;
+
+            var progress = new Progress<MetadataProgress>(value =>
+            {
+                IsProgressIndeterminate = false;
+                ProgressMaximum = Math.Max(1, value.Total);
+                ProgressValue = value.Processed;
+                StatusMessage = $"{libraryStatus} · Infos et affiches : {value.Processed} / {value.Total}";
+            });
+
+            var metadataResult = await metadataUpdater.UpdateAsync(progress, cancellationToken);
+            StatusMessage = AppendMetadataStatus(libraryStatus, metadataResult);
+            return metadataResult;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return null;
         }
         catch (Exception exception)
         {
-            StatusMessage = $"Erreur pendant la lecture du dossier des films : {exception.Message}";
+            StatusMessage = $"Erreur : {exception.Message}";
+            return null;
         }
         finally
         {
@@ -35,11 +97,48 @@ public partial class MainViewModel(CineloSettings settings, ILibrarySynchronizer
         }
     }
 
-    private string FormatStatus(DatabaseMigrationResult migrationResult, LibrarySynchronizationResult result)
+    private static string AppendMetadataStatus(string libraryStatus, MetadataUpdateResult result)
+    {
+        var parts = new List<string> { libraryStatus };
+
+        if (!result.IsTmdbConfigured)
+        {
+            parts.Add("clé TMDb manquante");
+        }
+
+        if (result.MetadataUpdatedCount > 0)
+        {
+            parts.Add(Pluralize(result.MetadataUpdatedCount, "fiche TMDb", "fiches TMDb"));
+        }
+
+        if (result.PostersSavedCount > 0)
+        {
+            parts.Add(Pluralize(result.PostersSavedCount, "affiche enregistrée", "affiches enregistrées"));
+        }
+
+        if (result.NotFoundCount > 0)
+        {
+            parts.Add(Pluralize(result.NotFoundCount, "film introuvable sur TMDb", "films introuvables sur TMDb"));
+        }
+
+        if (result.FailedCount > 0)
+        {
+            parts.Add(Pluralize(result.FailedCount, "échec (nouvel essai au prochain lancement)", "échecs (nouvel essai au prochain lancement)"));
+        }
+
+        if (result.WithoutPosterCount > 0)
+        {
+            parts.Add(Pluralize(result.WithoutPosterCount, "film sans affiche", "films sans affiche"));
+        }
+
+        return string.Join(" · ", parts);
+    }
+
+    private string FormatStatus(DatabaseMigrationResult? migrationResult, LibrarySynchronizationResult result)
     {
         var parts = new List<string>();
 
-        if (migrationResult.WasUpgraded)
+        if (migrationResult is { WasUpgraded: true })
         {
             parts.Add($"base mise à jour en version {migrationResult.CurrentVersion}");
         }
