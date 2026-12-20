@@ -42,6 +42,12 @@ public sealed class DuelPairSelector(Random random)
             firstPool = pool;
         }
 
+        var unplayed = firstPool.Where(movie => movie.DuelCount == 0).ToList();
+        if (unplayed.Count > 0)
+        {
+            firstPool = unplayed;
+        }
+
         var first = PickWeighted(firstPool, movie => FirstWeight(movie, statistics));
         var second = PickOpponent(first, pool, candidates, playedOpponentsByMovie, statistics);
 

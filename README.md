@@ -54,7 +54,8 @@ Chaque film part de 1500 points. Après un duel, chaque film gagne ou perd `K ×
 
 - Un film n'affronte jamais lui-même, et seuls les films présents dans le dossier et non écartés sont proposés.
 - Les films vus dans les derniers duels (jusqu'à 10) sont mis de côté.
-- Le premier film est tiré au hasard, avec plus de chances pour ceux qui ont eu peu de duels, trois fois plus pour ceux qui en ont moins de 10, et moins de chances pour ceux souvent passés.
+- Tant qu'il reste des films sans aucun duel, le premier film est tiré parmi eux : chaque duel fait entrer au moins un nouveau film au classement. Son adversaire, lui, peut être déjà classé.
+- Parmi les films possibles, le premier est tiré au hasard, avec plus de chances pour ceux qui ont eu peu de duels, trois fois plus pour ceux qui en ont moins de 10, et moins de chances pour ceux souvent passés.
 - Son adversaire est tiré parmi les films qu'il n'a pas encore affrontés, de préférence avec un Elo proche (écart large tant que le film a moins de 10 duels, plus serré ensuite).
 - Chaque film peut apparaître à gauche comme à droite.
 

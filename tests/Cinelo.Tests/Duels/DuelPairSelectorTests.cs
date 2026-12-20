@@ -173,6 +173,39 @@ public sealed class DuelPairSelectorTests
     }
 
     [Fact]
+    public void SelectPair_AlwaysIncludesAMovieWithoutDuelWhileThereIsOne()
+    {
+        var selector = new DuelPairSelector(new Random(12));
+        var movies = new List<Movie>();
+        movies.AddRange(Enumerable.Range(1, 60).Select(id => CreateMovie(id, duelCount: 3)));
+        movies.AddRange(Enumerable.Range(61, 3).Select(id => CreateMovie(id)));
+
+        for (var attempt = 0; attempt < 500; attempt++)
+        {
+            var (left, right) = selector.SelectPair(movies, [])!.Value;
+
+            Assert.True(left > 60 || right > 60, $"Duel {left} contre {right} sans film neuf.");
+        }
+    }
+
+    [Fact]
+    public void SelectPair_OnceEveryMovieHasPlayed_PicksAmongAllMovies()
+    {
+        var selector = new DuelPairSelector(new Random(13));
+        var movies = CreateMovies(20, duelCount: 2);
+        var seen = new HashSet<long>();
+
+        for (var attempt = 0; attempt < 500; attempt++)
+        {
+            var (left, right) = selector.SelectPair(movies, [])!.Value;
+            seen.Add(left);
+            seen.Add(right);
+        }
+
+        Assert.Equal(20, seen.Count);
+    }
+
+    [Fact]
     public void SelectPair_PrefersOpponentsWithCloseRatings()
     {
         var movies = new List<Movie>();
