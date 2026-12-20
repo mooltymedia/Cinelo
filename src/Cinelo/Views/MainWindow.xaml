@@ -168,7 +168,6 @@
 
         <Style x:Key="ChipButtonStyle" TargetType="Button">
             <Setter Property="Focusable" Value="False" />
-            <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Padding" Value="14,5" />
@@ -410,7 +409,7 @@
                     <Button Content="Passer"
                             Style="{StaticResource CenterButtonStyle}"
                             Margin="0,28,0,0"
-                            ToolTip="Je ne peux pas choisir : passe ce duel sans toucher au classement (flèche bas)"
+                            ToolTip="Passer ce duel (↓)"
                             Command="{Binding Duel.SkipCommand}" />
 
                 </StackPanel>
@@ -435,7 +434,7 @@
                         Style="{StaticResource ChipButtonStyle}"
                         Margin="0,14,0,0"
                         HorizontalAlignment="Center"
-                        ToolTip="Pas vu ou sans intérêt : écarte ce film des duels et du classement et lui trouve un remplaçant (réintégrable depuis le classement)"
+                        ToolTip="Pas vu ou sans intérêt"
                         Command="{Binding Duel.ExcludeLeftCommand}" />
 
                 <Button Grid.Row="2" Grid.Column="2"
@@ -443,7 +442,7 @@
                         Style="{StaticResource ChipButtonStyle}"
                         Margin="0,14,0,0"
                         HorizontalAlignment="Center"
-                        ToolTip="Pas vu ou sans intérêt : écarte ce film des duels et du classement et lui trouve un remplaçant (réintégrable depuis le classement)"
+                        ToolTip="Pas vu ou sans intérêt"
                         Command="{Binding Duel.ExcludeRightCommand}" />
             </Grid>
         </Viewbox>
@@ -480,13 +479,18 @@
                             Style="{StaticResource ChipButtonStyle}"
                             Margin="22,0,0,0"
                             VerticalAlignment="Center"
-                            ToolTip="Annuler ce dernier choix ou écartement : il est défait et le duel réapparaît (Ctrl+Z)"
+                            ToolTip="Défaire (Ctrl+Z)"
                             Command="{Binding Duel.UndoCommand}" />
                 </StackPanel>
             </Border>
         </Grid>
 
         <StackPanel Grid.Row="3" HorizontalAlignment="Center">
+            <TextBlock Text="{Binding Duel.LibrarySummary}"
+                       Style="{StaticResource SubtitleTextStyle}"
+                       FontSize="12"
+                       Margin="0,0,0,4"
+                       HorizontalAlignment="Center" />
             <TextBlock Text="{Binding Duel.KeyboardHint}"
                        Style="{StaticResource SubtitleTextStyle}"
                        FontSize="12"

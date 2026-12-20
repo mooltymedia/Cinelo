@@ -53,6 +53,9 @@ public partial class DuelViewModel(
     [ObservableProperty]
     public partial string DuelCountMessage { get; set; } = string.Empty;
 
+    [ObservableProperty]
+    public partial string LibrarySummary { get; set; } = string.Empty;
+
     public bool HasDuel => LeftMovie is not null && RightMovie is not null;
 
     public string KeyboardHint => settings.QuickKeyboardChoice
@@ -192,6 +195,7 @@ public partial class DuelViewModel(
                 CanUndoLastDuel = false;
                 ShowMessage($"{exclusion.Movie.Title} réintégré");
                 await ShowPairAsync(await duelService.RefreshPairAsync(exclusion.Pair, cancellationToken), cancellationToken);
+                await UpdateDuelCountAsync(cancellationToken);
             });
             return;
         }
@@ -259,6 +263,7 @@ public partial class DuelViewModel(
             ShowMessage($"{movie.Title} écarté des duels et du classement");
 
             await ShowPairAsync(await duelService.ReplaceMovieAsync(pair, movie.Id, cancellationToken), cancellationToken);
+            await UpdateDuelCountAsync(cancellationToken);
         });
     }
 
@@ -292,6 +297,15 @@ public partial class DuelViewModel(
             1 => "1 duel",
             _ => string.Create(CultureInfo.GetCultureInfo("fr-FR"), $"{count:N0} duels"),
         };
+        var entries = (await duelService.GetRankingAsync(cancellationToken)).Values.ToList();
+        var ranked = entries.Count(entry => entry.IsRanked);
+        var excluded = entries.Count(entry => entry.IsExcluded);
+        LibrarySummary = string.Join(
+            "  ·  ",
+            FrenchFormat.Count(entries.Count, "film", "films"),
+            FrenchFormat.Count(ranked, "classé", "classés"),
+            FrenchFormat.Count(entries.Count - ranked - excluded, "sans duel", "sans duel"),
+            FrenchFormat.Count(excluded, "écarté", "écartés"));
     }
 
     private async Task RunAsync(Func<Task> action)

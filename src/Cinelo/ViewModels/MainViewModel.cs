@@ -49,7 +49,11 @@ public partial class MainViewModel(
     }
 
     [RelayCommand]
-    private void OpenRanking() => dialogService.ShowRanking();
+    private async Task OpenRankingAsync()
+    {
+        dialogService.ShowRanking();
+        await Duel.ReloadAsync(_lifetimeToken);
+    }
 
     [RelayCommand]
     private void OpenAbout() => dialogService.ShowAbout();
@@ -85,7 +89,7 @@ public partial class MainViewModel(
                 IsProgressIndeterminate = false;
                 ProgressMaximum = Math.Max(1, value.Total);
                 ProgressValue = value.Processed;
-                StatusMessage = $"{libraryStatus} · Infos et affiches : {value.Processed} / {value.Total}";
+                StatusMessage = Capitalize(string.Join(" · ", new[] { libraryStatus, $"infos et affiches : {value.Processed} / {value.Total}" }.Where(part => part.Length > 0)));
             });
 
             var metadataResult = await metadataUpdater.UpdateAsync(progress, cancellationToken);
@@ -111,7 +115,7 @@ public partial class MainViewModel(
 
     private static string AppendMetadataStatus(string libraryStatus, MetadataUpdateResult result)
     {
-        var parts = new List<string> { libraryStatus };
+        var parts = new List<string>();
 
         if (!result.IsTmdbConfigured)
         {
@@ -143,7 +147,7 @@ public partial class MainViewModel(
             parts.Add(Pluralize(result.WithoutPosterCount, "film sans affiche", "films sans affiche"));
         }
 
-        return string.Join(" · ", parts);
+        return Capitalize(string.Join(" · ", parts));
     }
 
     private string FormatStatus(DatabaseMigrationResult? migrationResult, LibrarySynchronizationResult result)
@@ -161,26 +165,24 @@ public partial class MainViewModel(
             return Capitalize(string.Join(" · ", parts));
         }
 
-        parts.Add(Pluralize(result.PresentCount, "film", "films"));
-
         if (result.AddedCount > 0)
         {
-            parts.Add(Pluralize(result.AddedCount, "nouveau", "nouveaux"));
+            parts.Add(Pluralize(result.AddedCount, "nouveau film", "nouveaux films"));
         }
 
         if (result.ReturnedCount > 0)
         {
-            parts.Add(Pluralize(result.ReturnedCount, "revenu", "revenus"));
+            parts.Add(Pluralize(result.ReturnedCount, "film revenu", "films revenus"));
         }
 
         if (result.UpdatedCount > 0)
         {
-            parts.Add(Pluralize(result.UpdatedCount, "renommé", "renommés"));
+            parts.Add(Pluralize(result.UpdatedCount, "film renommé", "films renommés"));
         }
 
         if (result.MissingCount > 0)
         {
-            parts.Add(Pluralize(result.MissingCount, "disparu", "disparus"));
+            parts.Add(Pluralize(result.MissingCount, "film disparu", "films disparus"));
         }
 
         if (result.IgnoredDuplicateFiles.Count > 0)

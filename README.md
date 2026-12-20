@@ -60,7 +60,7 @@ Chaque film part de 1500 points. Après un duel, chaque film gagne ou perd `K ×
 
 ### Classement
 
-Le bouton "Classement" (Ctrl+L) liste les films triés par Elo, avec leur nombre de duels et leur taux de victoire. Deux films à égalité d'Elo partagent le même rang. Trois onglets séparent les films classés, les films sans duel et les films écartés, chacun avec son nombre de films. La recherche porte sur le titre, le titre original et le réalisateur.
+Le bouton "Classement" (Ctrl+L) liste les films triés par Elo, avec leur nombre de duels et leur taux de victoire. Deux films à égalité d'Elo partagent le même rang. Trois onglets séparent les films classés, les films sans duel et les films écartés, chacun avec son nombre de films. Le bas de l'écran du duel rappelle ces mêmes nombres. La recherche porte sur le titre, le titre original et le réalisateur.
 
 Un clic droit sur un film, ou le bouton ⋯ en bout de ligne, l'écarte ou le réintègre. Les films écartés n'ont pas de rang ; l'onglet "Écartés" les liste avec un bouton "Réintégrer". En base, `movies.exclusion_reason` vaut `not_seen` pour un film écarté (`not_interested` reste accepté pour ceux écartés en 1.1 et 1.2) et est vide sinon.
 
