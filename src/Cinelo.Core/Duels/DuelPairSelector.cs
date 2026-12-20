@@ -43,6 +43,44 @@ public sealed class DuelPairSelector(Random random)
         }
 
         var first = PickWeighted(firstPool, movie => FirstWeight(movie, statistics));
+        var second = PickOpponent(first, pool, candidates, playedOpponentsByMovie, statistics);
+
+        return random.Next(2) == 0 ? (first.Id, second.Id) : (second.Id, first.Id);
+    }
+
+    public long? SelectOpponent(
+        IReadOnlyList<Movie> movies,
+        IReadOnlyList<DuelSummary> historyNewestFirst,
+        long movieId)
+    {
+        ArgumentNullException.ThrowIfNull(movies);
+        ArgumentNullException.ThrowIfNull(historyNewestFirst);
+
+        var candidates = movies.Where(movie => movie.CanDuel).ToList();
+        var first = candidates.Find(movie => movie.Id == movieId);
+        if (first is null || candidates.Count < 2)
+        {
+            return null;
+        }
+
+        var statistics = ComputeStatistics(historyNewestFirst);
+        var cooldownMovieIds = GetCooldownMovieIds(historyNewestFirst, CooldownDuelCount(candidates.Count));
+        var pool = candidates.Where(movie => movie.Id == movieId || !cooldownMovieIds.Contains(movie.Id)).ToList();
+        if (pool.Count < 2)
+        {
+            pool = candidates;
+        }
+
+        return PickOpponent(first, pool, candidates, GetPlayedOpponents(historyNewestFirst), statistics).Id;
+    }
+
+    private Movie PickOpponent(
+        Movie first,
+        List<Movie> pool,
+        List<Movie> candidates,
+        Dictionary<long, HashSet<long>> playedOpponentsByMovie,
+        Dictionary<long, MovieDuelStatistics> statistics)
+    {
         var playedOpponents = playedOpponentsByMovie.GetValueOrDefault(first.Id) ?? [];
 
         var opponents = pool.Where(movie => movie.Id != first.Id && !playedOpponents.Contains(movie.Id)).ToList();
@@ -57,9 +95,7 @@ public sealed class DuelPairSelector(Random random)
         }
 
         var spread = first.DuelCount < EloCalculator.PlacementDuelCount ? PlacementEloSpread : EloSpread;
-        var second = PickWeighted(opponents, movie => OpponentWeight(first, movie, spread, statistics));
-
-        return random.Next(2) == 0 ? (first.Id, second.Id) : (second.Id, first.Id);
+        return PickWeighted(opponents, movie => OpponentWeight(first, movie, spread, statistics));
     }
 
     internal static int CooldownDuelCount(int candidateCount) =>

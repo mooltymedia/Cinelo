@@ -25,6 +25,7 @@
         <KeyBinding Key="Down" Command="{Binding Duel.SkipCommand}" />
         <KeyBinding Key="Z" Modifiers="Control" Command="{Binding Duel.UndoCommand}" />
         <KeyBinding Key="L" Modifiers="Control" Command="{Binding OpenRankingCommand}" />
+        <KeyBinding Key="F1" Command="{Binding OpenAboutCommand}" />
     </Window.InputBindings>
 
     <Window.Resources>
@@ -70,7 +71,7 @@
                                     </Border>
                                 </Grid>
                             </Border>
-                            <StackPanel Height="78" Margin="4,16,4,0">
+                            <StackPanel Height="80" Margin="4,16,4,0">
                                 <TextBlock Text="{Binding Title}"
                                            Style="{StaticResource TitleTextStyle}"
                                            TextAlignment="Center"
@@ -195,6 +196,16 @@
                 <Button Width="40"
                         Height="40"
                         Padding="0"
+                        Margin="0,0,8,0"
+                        Focusable="False"
+                        ToolTip="À propos (F1)"
+                        AutomationProperties.Name="À propos"
+                        Command="{Binding OpenAboutCommand}">
+                    <TextBlock Text="&#xE946;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" />
+                </Button>
+                <Button Width="40"
+                        Height="40"
+                        Padding="0"
                         Focusable="False"
                         ToolTip="Paramètres"
                         AutomationProperties.Name="Paramètres"
@@ -220,37 +231,25 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
-                    <Button Content="Pas vu"
-                            Style="{StaticResource ExcludeButtonStyle}"
-                            ToolTip="Pas encore vu : écarté des duels et du classement, réintégrable depuis le classement"
-                            Command="{Binding Duel.ExcludeLeftCommand}"
-                            CommandParameter="{x:Static movies:MovieExclusion.NotSeen}" />
-                    <Button Content="Sans intérêt"
-                            Style="{StaticResource ExcludeButtonStyle}"
-                            Margin="8,0,0,0"
-                            ToolTip="Sans intérêt pour le classement : écarté des duels et du classement, réintégrable depuis le classement"
-                            Command="{Binding Duel.ExcludeLeftCommand}"
-                            CommandParameter="{x:Static movies:MovieExclusion.NotInterested}" />
-                </StackPanel>
+                <Button Grid.Row="1" Grid.Column="0"
+                        Content="Écarter"
+                        Style="{StaticResource ExcludeButtonStyle}"
+                        HorizontalAlignment="Center"
+                        ToolTip="Pas vu ou sans intérêt : écarte ce film des duels et du classement et lui trouve un remplaçant (réintégrable depuis le classement)"
+                        Command="{Binding Duel.ExcludeLeftCommand}" />
 
-                <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
-                    <Button Content="Pas vu"
-                            Style="{StaticResource ExcludeButtonStyle}"
-                            ToolTip="Pas encore vu : écarté des duels et du classement, réintégrable depuis le classement"
-                            Command="{Binding Duel.ExcludeRightCommand}"
-                            CommandParameter="{x:Static movies:MovieExclusion.NotSeen}" />
-                    <Button Content="Sans intérêt"
-                            Style="{StaticResource ExcludeButtonStyle}"
-                            Margin="8,0,0,0"
-                            ToolTip="Sans intérêt pour le classement : écarté des duels et du classement, réintégrable depuis le classement"
-                            Command="{Binding Duel.ExcludeRightCommand}"
-                            CommandParameter="{x:Static movies:MovieExclusion.NotInterested}" />
-                </StackPanel>
+                <Button Grid.Row="1" Grid.Column="2"
+                        Content="Écarter"
+                        Style="{StaticResource ExcludeButtonStyle}"
+                        HorizontalAlignment="Center"
+                        ToolTip="Pas vu ou sans intérêt : écarte ce film des duels et du classement et lui trouve un remplaçant (réintégrable depuis le classement)"
+                        Command="{Binding Duel.ExcludeRightCommand}" />
 
                 <Button Grid.Column="0"
                         Style="{StaticResource MovieCardButtonStyle}"
                         DataContext="{Binding Duel.LeftMovie}"
+                        MouseEnter="OnLeftCardMouseEnter"
+                        MouseLeave="OnCardMouseLeave"
                         AutomationProperties.Name="{Binding Title}"
                         Command="{Binding DataContext.Duel.ChooseLeftCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
 
@@ -266,6 +265,8 @@
                 <Button Grid.Column="2"
                         Style="{StaticResource MovieCardButtonStyle}"
                         DataContext="{Binding Duel.RightMovie}"
+                        MouseEnter="OnRightCardMouseEnter"
+                        MouseLeave="OnCardMouseLeave"
                         AutomationProperties.Name="{Binding Title}"
                         Command="{Binding DataContext.Duel.ChooseRightCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
             </Grid>
@@ -289,7 +290,7 @@
                        Margin="0,12,0,0"
                        HorizontalAlignment="Center"
                        TextAlignment="Center" />
-            <TextBlock Text="Clic pour choisir  ·  ← → puis Entrée  ·  Échap pour désélectionner  ·  ↓ pour passer  ·  Ctrl+Z pour annuler  ·  Ctrl+L pour le classement"
+            <TextBlock Text="{Binding Duel.KeyboardHint}"
                        Style="{StaticResource SubtitleTextStyle}"
                        FontSize="12"
                        Margin="0,6,0,0"

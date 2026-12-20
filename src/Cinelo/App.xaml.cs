@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Windows;
 using Cinelo.Core.Configuration;
 using Cinelo.Core.Data;
@@ -149,6 +149,7 @@ public partial class App : Application
         builder.Services.AddSingleton<DuelViewModel>();
         builder.Services.AddTransient<RankingViewModel>();
         builder.Services.AddTransient<SettingsViewModel>();
+        builder.Services.AddTransient<AboutViewModel>();
         builder.Services.AddSingleton<MainViewModel>();
         builder.Services.AddSingleton<MainWindow>();
 

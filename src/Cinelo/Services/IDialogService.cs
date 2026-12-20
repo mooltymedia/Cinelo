@@ -6,5 +6,7 @@ public interface IDialogService
 
     void ShowRanking();
 
+    void ShowAbout();
+
     string? PickFolder(string title, string? initialDirectory);
 }

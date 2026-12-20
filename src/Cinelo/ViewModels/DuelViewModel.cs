@@ -1,4 +1,5 @@
 using System.Globalization;
+using Cinelo.Core.Configuration;
 using Cinelo.Core.Duels;
 using Cinelo.Core.Movies;
 using Cinelo.Services;
@@ -7,10 +8,15 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Cinelo.ViewModels;
 
-public partial class DuelViewModel(IDuelService duelService, IPosterImageLoader posterImageLoader) : ObservableObject
+public partial class DuelViewModel(
+    IDuelService duelService,
+    IPosterImageLoader posterImageLoader,
+    CineloSettings settings) : ObservableObject
 {
     private DuelPair? _pair;
     private (Movie Movie, DuelPair Pair)? _lastExclusion;
+    private DuelSide? _selectedSide;
+    private DuelSide? _hoveredSide;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasDuel))]
@@ -38,13 +44,25 @@ public partial class DuelViewModel(IDuelService duelService, IPosterImageLoader 
 
     public bool HasDuel => LeftMovie is not null && RightMovie is not null;
 
+    public string KeyboardHint => settings.QuickKeyboardChoice
+        ? "Clic ou ← → pour choisir  ·  ↓ pour passer  ·  Ctrl+Z pour annuler  ·  Ctrl+L pour le classement  ·  F1 à propos"
+        : "Clic pour choisir  ·  ← → puis Entrée  ·  Échap pour désélectionner  ·  ↓ pour passer  ·  Ctrl+Z pour annuler  ·  Ctrl+L pour le classement  ·  F1 à propos";
+
     public async Task LoadNextAsync(CancellationToken cancellationToken = default)
     {
+        OnPropertyChanged(nameof(KeyboardHint));
+
         await RunAsync(async () =>
         {
             await ShowPairAsync(await duelService.GetNextPairAsync(cancellationToken), cancellationToken);
             await UpdateDuelCountAsync(cancellationToken);
         });
+    }
+
+    public void PreviewSide(DuelSide? side)
+    {
+        _hoveredSide = side;
+        UpdateHighlights();
     }
 
     private bool CanChoose() => HasDuel && !IsWorking;
@@ -59,54 +77,64 @@ public partial class DuelViewModel(IDuelService duelService, IPosterImageLoader 
     private Task SkipAsync(CancellationToken cancellationToken) => RecordAsync(DuelOutcome.Skipped, cancellationToken);
 
     [RelayCommand(CanExecute = nameof(CanChoose))]
-    private void SelectLeft() => Select(LeftMovie, RightMovie);
+    private Task SelectLeftAsync(CancellationToken cancellationToken) => SelectAsync(DuelSide.Left, cancellationToken);
 
     [RelayCommand(CanExecute = nameof(CanChoose))]
-    private void SelectRight() => Select(RightMovie, LeftMovie);
+    private Task SelectRightAsync(CancellationToken cancellationToken) => SelectAsync(DuelSide.Right, cancellationToken);
 
     [RelayCommand(CanExecute = nameof(CanChoose))]
-    private Task ConfirmSelectionAsync(CancellationToken cancellationToken)
+    private Task ConfirmSelectionAsync(CancellationToken cancellationToken) => _selectedSide switch
     {
-        if (LeftMovie?.Highlight == CardHighlight.Selected)
-        {
-            return RecordAsync(DuelOutcome.LeftWins, cancellationToken);
-        }
-
-        if (RightMovie?.Highlight == CardHighlight.Selected)
-        {
-            return RecordAsync(DuelOutcome.RightWins, cancellationToken);
-        }
-
-        return Task.CompletedTask;
-    }
+        DuelSide.Left => RecordAsync(DuelOutcome.LeftWins, cancellationToken),
+        DuelSide.Right => RecordAsync(DuelOutcome.RightWins, cancellationToken),
+        _ => Task.CompletedTask,
+    };
 
     [RelayCommand]
     private void ClearSelection()
     {
-        LeftMovie?.Highlight = CardHighlight.None;
-        RightMovie?.Highlight = CardHighlight.None;
+        _selectedSide = null;
+        UpdateHighlights();
     }
 
-    private static void Select(MovieCardViewModel? selected, MovieCardViewModel? other)
+    private Task SelectAsync(DuelSide side, CancellationToken cancellationToken)
     {
-        if (selected is null || other is null)
+        if (settings.QuickKeyboardChoice)
         {
-            return;
+            return RecordAsync(side == DuelSide.Left ? DuelOutcome.LeftWins : DuelOutcome.RightWins, cancellationToken);
         }
 
-        selected.Highlight = CardHighlight.Selected;
-        other.Highlight = CardHighlight.Dimmed;
+        _selectedSide = side;
+        UpdateHighlights();
+        return Task.CompletedTask;
+    }
+
+    private void UpdateHighlights()
+    {
+        var side = _hoveredSide ?? _selectedSide;
+
+        LeftMovie?.Highlight = side switch
+        {
+            DuelSide.Left => CardHighlight.Selected,
+            DuelSide.Right => CardHighlight.Dimmed,
+            _ => CardHighlight.None,
+        };
+
+        RightMovie?.Highlight = side switch
+        {
+            DuelSide.Right => CardHighlight.Selected,
+            DuelSide.Left => CardHighlight.Dimmed,
+            _ => CardHighlight.None,
+        };
     }
 
     private bool CanUndo() => CanUndoLastDuel && !IsWorking;
 
     [RelayCommand(CanExecute = nameof(CanChoose))]
-    private Task ExcludeLeftAsync(MovieExclusion exclusion, CancellationToken cancellationToken) =>
-        ExcludeAsync(_pair?.Left, exclusion, cancellationToken);
+    private Task ExcludeLeftAsync(CancellationToken cancellationToken) => ExcludeAsync(_pair?.Left, cancellationToken);
 
     [RelayCommand(CanExecute = nameof(CanChoose))]
-    private Task ExcludeRightAsync(MovieExclusion exclusion, CancellationToken cancellationToken) =>
-        ExcludeAsync(_pair?.Right, exclusion, cancellationToken);
+    private Task ExcludeRightAsync(CancellationToken cancellationToken) => ExcludeAsync(_pair?.Right, cancellationToken);
 
     [RelayCommand(CanExecute = nameof(CanUndo))]
     private async Task UndoAsync(CancellationToken cancellationToken)
@@ -158,7 +186,7 @@ public partial class DuelViewModel(IDuelService duelService, IPosterImageLoader 
         });
     }
 
-    private async Task ExcludeAsync(Movie? movie, MovieExclusion exclusion, CancellationToken cancellationToken)
+    private async Task ExcludeAsync(Movie? movie, CancellationToken cancellationToken)
     {
         if (_pair is null || movie is null)
         {
@@ -169,20 +197,19 @@ public partial class DuelViewModel(IDuelService duelService, IPosterImageLoader 
 
         await RunAsync(async () =>
         {
-            await duelService.SetExclusionAsync(movie.Id, exclusion, cancellationToken);
+            await duelService.SetExclusionAsync(movie.Id, MovieExclusion.NotSeen, cancellationToken);
             _lastExclusion = (movie, pair);
             CanUndoLastDuel = true;
-            LastResultMessage = exclusion == MovieExclusion.NotSeen
-                ? $"{movie.Title} écarté : pas encore vu"
-                : $"{movie.Title} écarté : sans intérêt pour le classement";
+            LastResultMessage = $"{movie.Title} écarté des duels et du classement";
 
-            await ShowPairAsync(await duelService.GetNextPairAsync(cancellationToken), cancellationToken);
+            await ShowPairAsync(await duelService.ReplaceMovieAsync(pair, movie.Id, cancellationToken), cancellationToken);
         });
     }
 
     private async Task ShowPairAsync(DuelPair? pair, CancellationToken cancellationToken)
     {
         _pair = pair;
+        _selectedSide = null;
 
         if (pair is null)
         {
@@ -196,6 +223,7 @@ public partial class DuelViewModel(IDuelService duelService, IPosterImageLoader 
 
         LeftMovie = new MovieCardViewModel(pair.Left, await leftPoster);
         RightMovie = new MovieCardViewModel(pair.Right, await rightPoster);
+        UpdateHighlights();
     }
 
     private async Task UpdateDuelCountAsync(CancellationToken cancellationToken)

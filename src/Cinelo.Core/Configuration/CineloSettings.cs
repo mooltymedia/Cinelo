@@ -13,4 +13,6 @@ public sealed class CineloSettings
     public string TmdbApiKey { get; set; } = string.Empty;
 
     public string TmdbLanguage { get; set; } = "fr-FR";
+
+    public bool QuickKeyboardChoice { get; set; }
 }

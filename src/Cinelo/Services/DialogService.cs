@@ -29,6 +29,16 @@ public sealed class DialogService(IServiceProvider services) : IDialogService
         window.ShowDialog();
     }
 
+    public void ShowAbout()
+    {
+        var window = new AboutWindow(services.GetRequiredService<AboutViewModel>())
+        {
+            Owner = Application.Current.MainWindow,
+        };
+
+        window.ShowDialog();
+    }
+
     public string? PickFolder(string title, string? initialDirectory)
     {
         var dialog = new OpenFolderDialog

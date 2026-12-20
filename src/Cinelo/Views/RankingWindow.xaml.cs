@@ -1,5 +1,8 @@
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using Cinelo.ViewModels;
 
 namespace Cinelo.Views;
@@ -20,5 +23,42 @@ public partial class RankingWindow : Window
                 Close();
             }
         };
+    }
+
+    private void OnRowMenuClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement button || FindParent<ListBoxItem>(button) is not { ContextMenu: { } menu } item)
+        {
+            return;
+        }
+
+        var origin = button.TranslatePoint(new Point(0, button.ActualHeight), item);
+        menu.PlacementTarget = item;
+        menu.Placement = PlacementMode.Relative;
+        menu.HorizontalOffset = origin.X;
+        menu.VerticalOffset = origin.Y;
+        menu.Closed += ResetPlacement;
+        menu.IsOpen = true;
+
+        static void ResetPlacement(object sender, RoutedEventArgs e)
+        {
+            var closed = (ContextMenu)sender;
+            closed.Closed -= ResetPlacement;
+            closed.Placement = PlacementMode.MousePoint;
+            closed.HorizontalOffset = 0;
+            closed.VerticalOffset = 0;
+        }
+    }
+
+    private static T? FindParent<T>(DependencyObject child)
+        where T : DependencyObject
+    {
+        var current = VisualTreeHelper.GetParent(child);
+        while (current is not null and not T)
+        {
+            current = VisualTreeHelper.GetParent(current);
+        }
+
+        return current as T;
     }
 }

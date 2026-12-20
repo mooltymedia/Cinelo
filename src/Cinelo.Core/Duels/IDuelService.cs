@@ -12,6 +12,8 @@ public interface IDuelService
 
     Task SetExclusionAsync(long movieId, MovieExclusion? exclusion, CancellationToken cancellationToken = default);
 
+    Task<DuelPair?> ReplaceMovieAsync(DuelPair pair, long replacedMovieId, CancellationToken cancellationToken = default);
+
     Task<DuelPair?> RefreshPairAsync(DuelPair pair, CancellationToken cancellationToken = default);
 
     Task<int> CountDecidedAsync(CancellationToken cancellationToken = default);

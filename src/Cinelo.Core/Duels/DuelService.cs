@@ -72,6 +72,27 @@ public sealed class DuelService(
     public Task SetExclusionAsync(long movieId, MovieExclusion? exclusion, CancellationToken cancellationToken = default) =>
         movieRepository.SetExclusionAsync(movieId, exclusion, timeProvider.GetUtcNow(), cancellationToken);
 
+    public async Task<DuelPair?> ReplaceMovieAsync(DuelPair pair, long replacedMovieId, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(pair);
+
+        var keptOnLeft = pair.Right.Id == replacedMovieId;
+        var keptMovieId = keptOnLeft ? pair.Left.Id : pair.Right.Id;
+
+        var movies = await movieRepository.GetAllAsync(cancellationToken);
+        var history = await duelRepository.GetHistoryNewestFirstAsync(cancellationToken);
+        var opponentId = pairSelector.SelectOpponent(movies, history, keptMovieId);
+        if (opponentId is not { } id)
+        {
+            return await GetNextPairAsync(cancellationToken);
+        }
+
+        var moviesById = movies.ToDictionary(movie => movie.Id);
+        return keptOnLeft
+            ? new DuelPair(moviesById[keptMovieId], moviesById[id])
+            : new DuelPair(moviesById[id], moviesById[keptMovieId]);
+    }
+
     public Task<DuelPair?> RefreshPairAsync(DuelPair pair, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(pair);

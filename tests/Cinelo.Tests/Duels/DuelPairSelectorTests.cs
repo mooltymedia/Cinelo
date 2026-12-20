@@ -62,6 +62,35 @@ public sealed class DuelPairSelectorTests
     }
 
     [Fact]
+    public void SelectOpponent_PrefersAnUnplayedOpponentAndSkipsExcludedMovies()
+    {
+        var selector = new DuelPairSelector(new Random(11));
+        var movies = CreateMovies(4);
+        movies.Add(new Movie { Id = 10, FileName = "10.mkv", Title = "Écarté", Exclusion = MovieExclusion.NotSeen });
+        IReadOnlyList<DuelSummary> history =
+        [
+            new DuelSummary(1, 2, 1),
+            new DuelSummary(1, 3, 3),
+        ];
+
+        for (var attempt = 0; attempt < 100; attempt++)
+        {
+            Assert.Equal(4, selector.SelectOpponent(movies, history, 1));
+        }
+    }
+
+    [Fact]
+    public void SelectOpponent_ForAnUnknownOrExcludedMovie_ReturnsNull()
+    {
+        var selector = new DuelPairSelector(new Random(12));
+        var movies = CreateMovies(3);
+        movies.Add(new Movie { Id = 10, FileName = "10.mkv", Title = "Écarté", Exclusion = MovieExclusion.NotSeen });
+
+        Assert.Null(selector.SelectOpponent(movies, [], 10));
+        Assert.Null(selector.SelectOpponent(movies, [], 99));
+    }
+
+    [Fact]
     public void SelectPair_WhenOnlyOneMovieIsNotExcluded_ReturnsNull()
     {
         var selector = new DuelPairSelector(new Random(10));

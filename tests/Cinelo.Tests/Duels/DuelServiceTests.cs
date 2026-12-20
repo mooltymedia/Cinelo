@@ -177,6 +177,29 @@ public sealed class DuelServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task ReplaceMovieAsync_KeepsTheOtherMovieOnItsSide()
+    {
+        var pair = await AddMoviesAndGetPairAsync(6);
+        await _service.SetExclusionAsync(pair.Left.Id, MovieExclusion.NotSeen, CancellationToken);
+
+        var replaced = await _service.ReplaceMovieAsync(pair, pair.Left.Id, CancellationToken);
+
+        Assert.NotNull(replaced);
+        Assert.Equal(pair.Right.Id, replaced.Right.Id);
+        Assert.NotEqual(pair.Left.Id, replaced.Left.Id);
+        Assert.NotEqual(pair.Right.Id, replaced.Left.Id);
+    }
+
+    [Fact]
+    public async Task ReplaceMovieAsync_WhenNoOpponentRemains_FallsBackToANewPair()
+    {
+        var pair = await AddMoviesAndGetPairAsync(2);
+        await _service.SetExclusionAsync(pair.Right.Id, MovieExclusion.NotSeen, CancellationToken);
+
+        Assert.Null(await _service.ReplaceMovieAsync(pair, pair.Right.Id, CancellationToken));
+    }
+
+    [Fact]
     public async Task UndoLastAsync_WithoutDuels_ReturnsNull() =>
         Assert.Null(await _service.UndoLastAsync(CancellationToken));
 }

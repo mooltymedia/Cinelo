@@ -25,19 +25,66 @@
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
 
+        <Style x:Key="ViewTabStyle" TargetType="RadioButton">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Tab" Background="Transparent" CornerRadius="6" Padding="14,6" Margin="2">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Tab" Property="Background" Value="{StaticResource AccentBrush}" />
+                                <Setter Property="Foreground" Value="{StaticResource BackgroundBrush}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="RowMenuButtonStyle" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Chip" Width="32" Height="32" CornerRadius="16" Background="Transparent">
+                            <TextBlock Text="&#xE712;"
+                                       FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                       FontSize="16"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chip" Property="Background" Value="{StaticResource SurfaceBorderBrush}" />
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="RowListItemStyle" TargetType="ListBoxItem">
             <Setter Property="Focusable" Value="False" />
             <Setter Property="Tag" Value="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ListBox}}" />
             <Setter Property="ContextMenu">
                 <Setter.Value>
                     <ContextMenu DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
-                        <MenuItem Header="Pas encore vu"
-                                  Command="{Binding MarkNotSeenCommand}"
+                        <MenuItem Header="Écarter (pas vu ou sans intérêt)"
+                                  Command="{Binding ExcludeCommand}"
                                   CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
-                        <MenuItem Header="Sans intérêt pour le classement"
-                                  Command="{Binding MarkNotInterestedCommand}"
-                                  CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
-                        <Separator />
                         <MenuItem Header="Réintégrer dans les duels"
                                   Command="{Binding RestoreCommand}"
                                   CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
@@ -72,7 +119,7 @@
         <StackPanel Grid.Row="0" Margin="0,0,8,0">
             <TextBlock Text="Classement" FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
             <TextBlock Text="{Binding Summary}" Style="{StaticResource SubtitleTextStyle}" Margin="0,4,0,0" />
-            <TextBlock Text="Clic droit sur un film pour l'écarter (pas vu, sans intérêt) ou le réintégrer."
+            <TextBlock Text="Clic droit ou ⋯ sur un film pour l'écarter (pas vu, sans intérêt) ou le réintégrer."
                        Style="{StaticResource SubtitleTextStyle}"
                        FontSize="12"
                        Margin="0,2,0,0" />
@@ -81,38 +128,49 @@
 
         <Grid Grid.Row="1" Margin="0,20,8,16">
             <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBox x:Name="SearchBox"
-                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                     AutomationProperties.Name="Rechercher un film" />
-            <TextBlock Text="Rechercher un titre ou un réalisateur"
-                       Margin="12,0,0,0"
-                       VerticalAlignment="Center"
-                       IsHitTestVisible="False">
-                <TextBlock.Style>
-                    <Style TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextStyle}">
-                        <Setter Property="Visibility" Value="Collapsed" />
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
-                                <Setter Property="Visibility" Value="Visible" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </TextBlock.Style>
-            </TextBlock>
-            <CheckBox Grid.Column="1"
-                      Content="Films sans duel"
-                      Margin="20,0,0,0"
-                      VerticalAlignment="Center"
-                      IsChecked="{Binding ShowUnranked}" />
-            <CheckBox Grid.Column="2"
-                      Content="Films écartés"
-                      Margin="16,0,0,0"
-                      VerticalAlignment="Center"
-                      IsChecked="{Binding ShowExcluded}" />
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource SurfaceBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton GroupName="RankingView"
+                                 Style="{StaticResource ViewTabStyle}"
+                                 Content="{Binding RankedTabText}"
+                                 IsChecked="{Binding IsRankedView}" />
+                    <RadioButton GroupName="RankingView"
+                                 Style="{StaticResource ViewTabStyle}"
+                                 Content="{Binding UnrankedTabText}"
+                                 IsChecked="{Binding IsUnrankedView}" />
+                    <RadioButton GroupName="RankingView"
+                                 Style="{StaticResource ViewTabStyle}"
+                                 Content="{Binding ExcludedTabText}"
+                                 IsChecked="{Binding IsExcludedView}" />
+                </StackPanel>
+            </Border>
+            <Grid Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                <TextBox x:Name="SearchBox"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         AutomationProperties.Name="Rechercher un film" />
+                <TextBlock Text="Rechercher un titre ou un réalisateur"
+                           Margin="12,0,0,0"
+                           VerticalAlignment="Center"
+                           IsHitTestVisible="False">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextStyle}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
         </Grid>
 
         <Grid Grid.Row="2" Margin="0,0,28,6">
@@ -123,6 +181,7 @@
                 <ColumnDefinition Width="80" />
                 <ColumnDefinition Width="64" />
                 <ColumnDefinition Width="110" />
+                <ColumnDefinition Width="44" />
             </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Text="#" Style="{StaticResource HeaderTextStyle}" HorizontalAlignment="Center" />
             <TextBlock Grid.Column="2" Text="Film" Style="{StaticResource HeaderTextStyle}" Margin="12,0,0,0" />
@@ -154,6 +213,7 @@
                             <ColumnDefinition Width="80" />
                             <ColumnDefinition Width="64" />
                             <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="44" />
                         </Grid.ColumnDefinitions>
 
                         <TextBlock x:Name="Rank"
@@ -193,17 +253,7 @@
                             <StackPanel Orientation="Horizontal"
                                         Margin="0,6,0,0"
                                         Visibility="{Binding IsExcluded, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                <Border BorderBrush="{StaticResource SurfaceBorderBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="10"
-                                        Padding="8,1"
-                                        VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding ExclusionText}"
-                                               Style="{StaticResource SubtitleTextStyle}"
-                                               FontSize="11" />
-                                </Border>
                                 <Button Content="Réintégrer"
-                                        Margin="8,0,0,0"
                                         Padding="10,2"
                                         FontSize="11"
                                         Focusable="False"
@@ -243,6 +293,14 @@
                                        FontSize="11"
                                        HorizontalAlignment="Right" />
                         </StackPanel>
+
+                        <Button Grid.Column="6"
+                                Style="{StaticResource RowMenuButtonStyle}"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                ToolTip="Écarter ou réintégrer"
+                                AutomationProperties.Name="Actions"
+                                Click="OnRowMenuClick" />
                     </Grid>
                     <DataTemplate.Triggers>
                         <DataTrigger Binding="{Binding IsPodium}" Value="True">
@@ -257,7 +315,7 @@
         </ListBox>
 
         <TextBlock Grid.Row="3"
-                   Text="Aucun film à afficher. Joue quelques duels, ou coche &quot;Films sans duel&quot;."
+                   Text="{Binding EmptyMessage}"
                    Style="{StaticResource SubtitleTextStyle}"
                    HorizontalAlignment="Center"
                    VerticalAlignment="Center"

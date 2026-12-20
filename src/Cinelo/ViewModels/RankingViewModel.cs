@@ -21,10 +21,17 @@ public partial class RankingViewModel(IMovieRepository movieRepository, CineloPa
     public partial string SearchText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial bool ShowUnranked { get; set; }
+    [NotifyPropertyChangedFor(nameof(IsRankedView), nameof(IsUnrankedView), nameof(IsExcludedView), nameof(EmptyMessage))]
+    public partial RankingView View { get; set; }
 
     [ObservableProperty]
-    public partial bool ShowExcluded { get; set; }
+    public partial string RankedTabText { get; private set; } = "Classés";
+
+    [ObservableProperty]
+    public partial string UnrankedTabText { get; private set; } = "Sans duel";
+
+    [ObservableProperty]
+    public partial string ExcludedTabText { get; private set; } = "Écartés";
 
     [ObservableProperty]
     public partial string Summary { get; private set; } = string.Empty;
@@ -35,6 +42,33 @@ public partial class RankingViewModel(IMovieRepository movieRepository, CineloPa
     [ObservableProperty]
     public partial string ErrorMessage { get; private set; } = string.Empty;
 
+    public bool IsRankedView
+    {
+        get => View == RankingView.Ranked;
+        set => SetView(value, RankingView.Ranked);
+    }
+
+    public bool IsUnrankedView
+    {
+        get => View == RankingView.Unranked;
+        set => SetView(value, RankingView.Unranked);
+    }
+
+    public bool IsExcludedView
+    {
+        get => View == RankingView.Excluded;
+        set => SetView(value, RankingView.Excluded);
+    }
+
+    public string EmptyMessage => SearchText.Trim().Length > 0
+        ? "Aucun film ne correspond à la recherche."
+        : View switch
+        {
+            RankingView.Ranked => "Aucun film classé pour l'instant : joue quelques duels.",
+            RankingView.Unranked => "Tous les films ont déjà eu au moins un duel.",
+            _ => "Aucun film écarté. Clic droit ou ⋯ sur un film pour l'écarter.",
+        };
+
     [RelayCommand]
     private async Task LoadAsync(CancellationToken cancellationToken)
     {
@@ -42,21 +76,23 @@ public partial class RankingViewModel(IMovieRepository movieRepository, CineloPa
         var entries = RankingBuilder.Build(movies);
 
         _allRows = [.. entries.Select(entry => new RankingRowViewModel(entry, GetPosterPath(entry.Movie)))];
-        Summary = FormatSummary(entries);
+
+        var rankedCount = entries.Count(entry => entry.IsRanked);
+        var excludedCount = entries.Count(entry => entry.IsExcluded);
+        var unrankedCount = entries.Count - rankedCount - excludedCount;
+
+        RankedTabText = string.Create(French, $"Classés ({rankedCount:N0})");
+        UnrankedTabText = string.Create(French, $"Sans duel ({unrankedCount:N0})");
+        ExcludedTabText = string.Create(French, $"Écartés ({excludedCount:N0})");
+        Summary = FormatSummary(rankedCount, unrankedCount, excludedCount);
         ApplyFilter();
     }
 
-    private static bool CanMarkNotSeen(RankingRowViewModel? row) => row is not null && row.Exclusion != MovieExclusion.NotSeen;
+    private static bool CanExclude(RankingRowViewModel? row) => row is { IsExcluded: false };
 
-    [RelayCommand(CanExecute = nameof(CanMarkNotSeen))]
-    private Task MarkNotSeenAsync(RankingRowViewModel? row, CancellationToken cancellationToken) =>
+    [RelayCommand(CanExecute = nameof(CanExclude))]
+    private Task ExcludeAsync(RankingRowViewModel? row, CancellationToken cancellationToken) =>
         SetExclusionAsync(row, MovieExclusion.NotSeen, cancellationToken);
-
-    private static bool CanMarkNotInterested(RankingRowViewModel? row) => row is not null && row.Exclusion != MovieExclusion.NotInterested;
-
-    [RelayCommand(CanExecute = nameof(CanMarkNotInterested))]
-    private Task MarkNotInterestedAsync(RankingRowViewModel? row, CancellationToken cancellationToken) =>
-        SetExclusionAsync(row, MovieExclusion.NotInterested, cancellationToken);
 
     private static bool CanRestore(RankingRowViewModel? row) => row is { IsExcluded: true };
 
@@ -64,11 +100,21 @@ public partial class RankingViewModel(IMovieRepository movieRepository, CineloPa
     private Task RestoreAsync(RankingRowViewModel? row, CancellationToken cancellationToken) =>
         SetExclusionAsync(row, null, cancellationToken);
 
-    partial void OnSearchTextChanged(string value) => ApplyFilter();
+    partial void OnSearchTextChanged(string value)
+    {
+        OnPropertyChanged(nameof(EmptyMessage));
+        ApplyFilter();
+    }
 
-    partial void OnShowUnrankedChanged(bool value) => ApplyFilter();
+    partial void OnViewChanged(RankingView value) => ApplyFilter();
 
-    partial void OnShowExcludedChanged(bool value) => ApplyFilter();
+    private void SetView(bool isSelected, RankingView view)
+    {
+        if (isSelected)
+        {
+            View = view;
+        }
+    }
 
     private async Task SetExclusionAsync(RankingRowViewModel? row, MovieExclusion? exclusion, CancellationToken cancellationToken)
     {
@@ -94,13 +140,20 @@ public partial class RankingViewModel(IMovieRepository movieRepository, CineloPa
         var search = SearchText.Trim();
 
         var visible = _allRows
-            .Where(row => row.IsExcluded ? ShowExcluded : ShowUnranked || row.Entry.IsRanked)
+            .Where(IsInView)
             .Where(row => search.Length == 0 || row.Matches(search))
             .ToList();
 
         SyncRows(visible);
         IsEmpty = Rows.Count == 0;
     }
+
+    private bool IsInView(RankingRowViewModel row) => View switch
+    {
+        RankingView.Ranked => row.Entry.IsRanked,
+        RankingView.Unranked => !row.Entry.IsRanked && !row.IsExcluded,
+        _ => row.IsExcluded,
+    };
 
     private void SyncRows(List<RankingRowViewModel> visible)
     {
@@ -122,30 +175,17 @@ public partial class RankingViewModel(IMovieRepository movieRepository, CineloPa
         }
     }
 
-    private static string FormatSummary(IReadOnlyList<RankingEntry> entries)
+    private static string FormatSummary(int rankedCount, int unrankedCount, int excludedCount)
     {
-        var rankedCount = entries.Count(entry => entry.IsRanked);
-        var excludedCount = entries.Count(entry => entry.IsExcluded);
-        var unrankedCount = entries.Count - rankedCount - excludedCount;
+        var total = rankedCount + unrankedCount + excludedCount;
+        var summary = string.Create(French, $"{total:N0} films · {rankedCount:N0} classés · {unrankedCount:N0} sans duel");
 
-        var summary = rankedCount switch
+        return excludedCount switch
         {
-            0 => "Aucun film classé pour l'instant",
-            1 => "1 film classé",
-            _ => string.Create(French, $"{rankedCount:N0} films classés"),
+            0 => summary,
+            1 => $"{summary} · 1 écarté",
+            _ => string.Create(French, $"{summary} · {excludedCount:N0} écartés"),
         };
-
-        if (unrankedCount > 0)
-        {
-            summary += string.Create(French, $" · {unrankedCount:N0} sans duel");
-        }
-
-        if (excludedCount > 0)
-        {
-            summary += excludedCount == 1 ? " · 1 écarté" : string.Create(French, $" · {excludedCount:N0} écartés");
-        }
-
-        return summary;
     }
 
     private string? GetPosterPath(Movie movie) =>

@@ -29,13 +29,6 @@ public sealed class RankingRowViewModel(RankingEntry entry, string? posterPath)
 
     public MovieExclusion? Exclusion => Entry.Movie.Exclusion;
 
-    public string ExclusionText => Entry.Movie.Exclusion switch
-    {
-        MovieExclusion.NotSeen => "Pas vu",
-        MovieExclusion.NotInterested => "Sans intérêt",
-        _ => string.Empty,
-    };
-
     public string EloText => Entry.IsRanked
         ? Math.Round(Entry.Movie.EloRating).ToString("0", CultureInfo.InvariantCulture)
         : "–";

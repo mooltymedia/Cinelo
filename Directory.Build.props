@@ -8,8 +8,9 @@
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
 
     <Product>Cinelo</Product>
-    <Authors>mooltymedia</Authors>
-    <Version>1.2.0</Version>
+    <Authors>Mathieu Colin</Authors>
+    <Copyright>© 2026 Mathieu Colin</Copyright>
+    <Version>1.3.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 </Project>

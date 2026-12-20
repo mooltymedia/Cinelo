@@ -6,6 +6,15 @@ public static class AppInfo
 {
     public const string Name = "Cinelo";
 
+    public const string Author = "Mathieu Colin";
+
+    public const string RepositoryUrl = "https://github.com/mooltymedia/Cinelo";
+
+    public const string TmdbUrl = "https://www.themoviedb.org";
+
+    public static string Copyright { get; } =
+        typeof(AppInfo).Assembly.GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright ?? $"© {Author}";
+
     public static string Version { get; } = ReadVersion();
 
     public static string Title { get; } = $"{Name} {Version}";
