@@ -57,10 +57,25 @@ public partial class DuelViewModel(
     public partial int RankedCount { get; set; }
 
     [ObservableProperty]
+    public partial int StableCount { get; set; }
+
+    [ObservableProperty]
+    public partial int ReliableCount { get; set; }
+
+    [ObservableProperty]
     public partial int PlayableCount { get; set; } = 1;
 
     [ObservableProperty]
-    public partial string LibraryProgressText { get; set; } = string.Empty;
+    public partial string RankedText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string StableText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string ReliableText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string LibraryTotalText { get; set; } = string.Empty;
 
     public bool HasDuel => LeftMovie is not null && RightMovie is not null;
 
@@ -305,13 +320,16 @@ public partial class DuelViewModel(
         };
 
         var entries = (await duelService.GetRankingAsync(cancellationToken)).Values.ToList();
-        var ranked = entries.Count(entry => entry.IsRanked);
-        var excluded = entries.Count(entry => entry.IsExcluded);
-        RankedCount = ranked;
-        PlayableCount = Math.Max(1, entries.Count - excluded);
-        LibraryProgressText = string.Create(
-            CultureInfo.GetCultureInfo("fr-FR"),
-            $"{ranked:N0} {(ranked > 1 ? "classés" : "classé")} sur {entries.Count - excluded:N0} films · {FrenchFormat.Count(excluded, "écarté", "écartés")}");
+        var playing = entries.Where(entry => !entry.IsExcluded).ToList();
+        var excluded = entries.Count - playing.Count;
+        RankedCount = playing.Count(entry => entry.Movie.DuelCount > 0);
+        StableCount = playing.Count(entry => entry.Movie.DuelCount >= EloCalculator.PlacementDuelCount);
+        ReliableCount = playing.Count(entry => entry.Movie.DuelCount >= EloCalculator.EstablishedDuelCount);
+        PlayableCount = Math.Max(1, playing.Count);
+        RankedText = FrenchFormat.Count(RankedCount, "classé", "classés");
+        StableText = FrenchFormat.Count(StableCount, "stable", "stables");
+        ReliableText = FrenchFormat.Count(ReliableCount, "fiable", "fiables");
+        LibraryTotalText = $"sur {FrenchFormat.Count(playing.Count, "film", "films")} en jeu · {FrenchFormat.Count(excluded, "écarté", "écartés")}";
     }
 
     private async Task RunAsync(Func<Task> action)

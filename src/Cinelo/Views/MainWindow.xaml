@@ -335,22 +335,44 @@
             </StackPanel>
             <StackPanel HorizontalAlignment="Left"
                         VerticalAlignment="Center"
-                        Width="230"
-                        ToolTip="Films classés : ceux qui ont déjà joué un duel">
+                        Width="270"
+                        ToolTip="Classé : au moins 1 duel · Stable : 10 duels · Fiable : 30 duels">
                 <TextBlock Text="{Binding Duel.DuelCountMessage}"
                            Foreground="{StaticResource TextPrimaryBrush}"
                            FontSize="14"
                            FontWeight="SemiBold" />
-                <ProgressBar Height="4"
-                             Margin="0,7,0,5"
-                             Foreground="{StaticResource AccentBrush}"
-                             Background="{StaticResource SurfaceBorderBrush}"
-                             BorderThickness="0"
-                             Maximum="{Binding Duel.PlayableCount}"
-                             Value="{Binding Duel.RankedCount}" />
-                <TextBlock Text="{Binding Duel.LibraryProgressText}"
+                <Grid Height="5" Margin="0,7,0,6">
+                    <ProgressBar Height="5"
+                                 Foreground="{StaticResource RankedLevelBrush}"
+                                 Background="{StaticResource SurfaceBorderBrush}"
+                                 BorderThickness="0"
+                                 Maximum="{Binding Duel.PlayableCount}"
+                                 Value="{Binding Duel.RankedCount}" />
+                    <ProgressBar Height="5"
+                                 Foreground="{StaticResource StableLevelBrush}"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 Maximum="{Binding Duel.PlayableCount}"
+                                 Value="{Binding Duel.StableCount}" />
+                    <ProgressBar Height="5"
+                                 Foreground="{StaticResource AccentBrush}"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 Maximum="{Binding Duel.PlayableCount}"
+                                 Value="{Binding Duel.ReliableCount}" />
+                </Grid>
+                <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}">
+                    <Run Text="●" Foreground="{StaticResource RankedLevelBrush}" />
+                    <Run Text="{Binding Duel.RankedText, Mode=OneWay}" />
+                    <Run Text="  ●" Foreground="{StaticResource StableLevelBrush}" />
+                    <Run Text="{Binding Duel.StableText, Mode=OneWay}" />
+                    <Run Text="  ●" Foreground="{StaticResource AccentBrush}" />
+                    <Run Text="{Binding Duel.ReliableText, Mode=OneWay}" />
+                </TextBlock>
+                <TextBlock Text="{Binding Duel.LibraryTotalText}"
                            Style="{StaticResource SubtitleTextStyle}"
-                           FontSize="12" />
+                           FontSize="12"
+                           Margin="0,1,0,0" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                 <Button Height="40"

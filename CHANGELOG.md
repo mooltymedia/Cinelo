@@ -2,6 +2,10 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
+## 1.5.6 - 2026-12-21
+
+- La barre de progression en haut à gauche a trois niveaux de doré : films classés (au moins 1 duel), stables (10 duels) et fiables (30 duels), avec une légende. Elle reste utile une fois tous les films classés.
+
 ## 1.5.5 - 2026-12-21
 
 - En haut à gauche, sous le nombre de duels, une barre dorée montre la progression du classement : films classés sur les films en jeu, et nombre de films écartés. La ligne du bas ne garde que l'aide clavier.

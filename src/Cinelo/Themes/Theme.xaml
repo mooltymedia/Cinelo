@@ -16,6 +16,8 @@
     <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
 
     <SolidColorBrush x:Key="AccentHoverBrush" Color="#FFF2B53A" />
+    <SolidColorBrush x:Key="RankedLevelBrush" Color="#FF6B4E12" />
+    <SolidColorBrush x:Key="StableLevelBrush" Color="#FFB07A10" />
     <SolidColorBrush x:Key="AccentPressedBrush" Color="#FFC88A08" />
 
     <Style x:Key="PrimaryButtonStyle" TargetType="Button">
