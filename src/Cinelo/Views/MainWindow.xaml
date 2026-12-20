@@ -333,10 +333,25 @@
                 <TextBlock Text="elo" FontSize="32" FontWeight="Bold"
                            Foreground="{StaticResource AccentBrush}" />
             </StackPanel>
-            <TextBlock Text="{Binding Duel.DuelCountMessage}"
-                       Style="{StaticResource SubtitleTextStyle}"
-                       HorizontalAlignment="Left"
-                       VerticalAlignment="Center" />
+            <StackPanel HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        Width="230"
+                        ToolTip="Films classés : ceux qui ont déjà joué un duel">
+                <TextBlock Text="{Binding Duel.DuelCountMessage}"
+                           Foreground="{StaticResource TextPrimaryBrush}"
+                           FontSize="14"
+                           FontWeight="SemiBold" />
+                <ProgressBar Height="4"
+                             Margin="0,7,0,5"
+                             Foreground="{StaticResource AccentBrush}"
+                             Background="{StaticResource SurfaceBorderBrush}"
+                             BorderThickness="0"
+                             Maximum="{Binding Duel.PlayableCount}"
+                             Value="{Binding Duel.RankedCount}" />
+                <TextBlock Text="{Binding Duel.LibraryProgressText}"
+                           Style="{StaticResource SubtitleTextStyle}"
+                           FontSize="12" />
+            </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                 <Button Height="40"
                         Padding="14,0"
@@ -349,6 +364,7 @@
                         <TextBlock Text="&#xE8FD;"
                                    FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                                    FontSize="16"
+                                   Margin="0,3,0,0"
                                    VerticalAlignment="Center" />
                         <TextBlock Text="Classement" Margin="8,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
@@ -361,7 +377,7 @@
                         ToolTip="À propos (F1)"
                         AutomationProperties.Name="À propos"
                         Command="{Binding OpenAboutCommand}">
-                    <TextBlock Text="&#xE946;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" />
+                    <TextBlock Text="&#xE946;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" Margin="1,1,0,0" />
                 </Button>
                 <Button Width="40"
                         Height="40"
@@ -486,11 +502,6 @@
         </Grid>
 
         <StackPanel Grid.Row="3" HorizontalAlignment="Center">
-            <TextBlock Text="{Binding Duel.LibrarySummary}"
-                       Style="{StaticResource SubtitleTextStyle}"
-                       FontSize="12"
-                       Margin="0,0,0,4"
-                       HorizontalAlignment="Center" />
             <TextBlock Text="{Binding Duel.KeyboardHint}"
                        Style="{StaticResource SubtitleTextStyle}"
                        FontSize="12"

@@ -11,5 +11,7 @@ public sealed class MovieStatsViewModel(RankingEntry entry)
         ? entry.Movie.EloRating.ToString("0", CultureInfo.InvariantCulture)
         : "–";
 
-    public string RecordText => FrenchFormat.Record(entry.Movie.WinCount, entry.LossCount);
+    public string RecordText => entry.Movie.WinCount + entry.LossCount == 0
+        ? "–"
+        : FrenchFormat.Record(entry.Movie.WinCount, entry.LossCount);
 }

@@ -54,7 +54,13 @@ public partial class DuelViewModel(
     public partial string DuelCountMessage { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string LibrarySummary { get; set; } = string.Empty;
+    public partial int RankedCount { get; set; }
+
+    [ObservableProperty]
+    public partial int PlayableCount { get; set; } = 1;
+
+    [ObservableProperty]
+    public partial string LibraryProgressText { get; set; } = string.Empty;
 
     public bool HasDuel => LeftMovie is not null && RightMovie is not null;
 
@@ -297,15 +303,15 @@ public partial class DuelViewModel(
             1 => "1 duel",
             _ => string.Create(CultureInfo.GetCultureInfo("fr-FR"), $"{count:N0} duels"),
         };
+
         var entries = (await duelService.GetRankingAsync(cancellationToken)).Values.ToList();
         var ranked = entries.Count(entry => entry.IsRanked);
         var excluded = entries.Count(entry => entry.IsExcluded);
-        LibrarySummary = string.Join(
-            "  ·  ",
-            FrenchFormat.Count(entries.Count, "film", "films"),
-            FrenchFormat.Count(ranked, "classé", "classés"),
-            FrenchFormat.Count(entries.Count - ranked - excluded, "sans duel", "sans duel"),
-            FrenchFormat.Count(excluded, "écarté", "écartés"));
+        RankedCount = ranked;
+        PlayableCount = Math.Max(1, entries.Count - excluded);
+        LibraryProgressText = string.Create(
+            CultureInfo.GetCultureInfo("fr-FR"),
+            $"{ranked:N0} {(ranked > 1 ? "classés" : "classé")} sur {entries.Count - excluded:N0} films · {FrenchFormat.Count(excluded, "écarté", "écartés")}");
     }
 
     private async Task RunAsync(Func<Task> action)

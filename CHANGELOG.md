@@ -2,6 +2,12 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
+## 1.5.5 - 2026-12-21
+
+- En haut à gauche, sous le nombre de duels, une barre dorée montre la progression du classement : films classés sur les films en jeu, et nombre de films écartés. La ligne du bas ne garde que l'aide clavier.
+- Tiret dans la tuile Bilan pour un film qui n'a encore joué aucun duel.
+- Icônes des boutons Classement et À propos mieux centrées.
+
 ## 1.5.4 - 2026-12-21
 
 - Le bas de l'écran du duel détaille les films : total, classés, sans duel et écartés. Il se met à jour après chaque duel, écartement ou annulation, et à la fermeture du classement.
