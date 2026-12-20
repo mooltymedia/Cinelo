@@ -58,6 +58,21 @@ Chaque film part de 1500 points. Après un duel, chaque film gagne ou perd `K ×
 
 Le bouton "Classement" (Ctrl+L) liste les films triés par Elo, avec leur nombre de duels et leur taux de victoire. Deux films à égalité d'Elo partagent le même rang. Un film qui a moins de 10 duels est marqué "provisoire". Les films sans duel sont masqués, sauf si "Films sans duel" est coché. La recherche porte sur le titre, le titre original et le réalisateur.
 
+## Version portable
+
+Le profil `src/Cinelo/Properties/PublishProfiles/Portable.pubxml` publie un seul `Cinelo.exe` (Windows x64, .NET embarqué, rien à installer) dans `C:\Cinelo\app`.
+
+- Visual Studio : clic droit sur le projet `Cinelo` > Publier > profil `Portable` > Publier.
+- Ligne de commande :
+
+```powershell
+dotnet publish src/Cinelo -p:PublishProfile=Portable
+```
+
+La publication ne remplace que `Cinelo.exe` (`DeleteExistingFiles` à `false`) : `config.json`, la base, les affiches, les sauvegardes et les journaux, tous à côté de l'exe, sont conservés. Pour changer de PC, il suffit de copier le dossier.
+
+WPF contient une bibliothèque en code mixte C++/.NET (`DirectWriteForwarder.dll`) qui ne se charge pas depuis l'intérieur de l'exe. Le profil active donc `IncludeAllContentForSelfExtract` : au premier lancement, l'exe extrait ses bibliothèques dans `%TEMP%\.net\Cinelo` (environ 150 Mo), puis les réutilise. L'avertissement NETSDK1244, qui conseille le mode en mémoire, est désactivé pour cette raison. Les données restent dans le dossier de l'exe, jamais dans ce cache.
+
 ## Données
 
 La base SQLite, les affiches et les journaux ne sont pas dans ce dépôt. L'application les crée elle-même dans son dossier de données :

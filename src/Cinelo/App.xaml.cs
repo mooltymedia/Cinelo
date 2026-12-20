@@ -68,7 +68,7 @@ public partial class App : Application
 
     private static IHost CreateHost(string[] args)
     {
-        var applicationDirectory = AppContext.BaseDirectory;
+        var applicationDirectory = Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
         var applicationSettingsFilePath = Path.Combine(applicationDirectory, CineloSettingsFile.FileName);
         CineloSettingsFile.EnsureExists(applicationSettingsFilePath);
 
