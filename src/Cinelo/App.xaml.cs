@@ -129,7 +129,7 @@ public partial class App : Application
         builder.Services
             .AddHttpClient(TmdbClient.HttpClientName, client =>
             {
-                client.DefaultRequestHeaders.UserAgent.ParseAdd("Cinelo/1.0");
+                client.DefaultRequestHeaders.UserAgent.ParseAdd(AppInfo.UserAgent);
                 client.Timeout = TimeSpan.FromMinutes(2);
             })
             .AddStandardResilienceHandler();

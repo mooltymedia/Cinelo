@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:viewModels="clr-namespace:Cinelo.ViewModels"
+        xmlns:cinelo="clr-namespace:Cinelo"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=viewModels:SettingsViewModel}"
         Title="Paramètres - Cinelo"
@@ -84,6 +85,11 @@
         <TextBlock Style="{StaticResource HintTextStyle}" Margin="0,22,0,0">
             <Run Text="Enregistré dans" />
             <Run Text="{Binding SettingsFilePath, Mode=OneWay}" />
+        </TextBlock>
+
+        <TextBlock Style="{StaticResource HintTextStyle}" Margin="0,4,0,0">
+            <Run Text="Version" />
+            <Run Text="{x:Static cinelo:AppInfo.Version}" />
         </TextBlock>
 
         <TextBlock Text="{Binding ErrorMessage}" Foreground="#FFE06C6C" TextWrapping="Wrap" Margin="0,8,0,0" />
