@@ -199,9 +199,21 @@
         </Style>
 
         <DataTemplate x:Key="ResultSideTemplate" DataType="{x:Type viewModels:DuelResultSideViewModel}">
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Grid Margin="0,2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition SharedSizeGroup="Role" />
+                    <ColumnDefinition SharedSizeGroup="Title" />
+                    <ColumnDefinition SharedSizeGroup="Rank" />
+                    <ColumnDefinition SharedSizeGroup="RankMove" />
+                    <ColumnDefinition SharedSizeGroup="Elo" />
+                    <ColumnDefinition SharedSizeGroup="Change" />
+                    <ColumnDefinition SharedSizeGroup="Record" />
+                </Grid.ColumnDefinitions>
                 <Border x:Name="RoleChip"
-                        CornerRadius="8"
+                        Grid.Column="0"
+                        Height="18"
+                        MinWidth="62"
+                        CornerRadius="9"
                         Padding="7,0"
                         VerticalAlignment="Center"
                         Background="{StaticResource SurfaceBorderBrush}">
@@ -209,43 +221,58 @@
                                Text="{Binding RoleText}"
                                FontSize="11"
                                FontWeight="SemiBold"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
                                Foreground="{StaticResource TextSecondaryBrush}" />
                 </Border>
-                <TextBlock Text="{Binding Title}"
-                           Margin="8,0,0,0"
-                           MaxWidth="190"
+                <TextBlock Grid.Column="1"
+                           Text="{Binding Title}"
+                           Margin="10,0,0,0"
+                           MaxWidth="280"
                            FontSize="13"
                            FontWeight="SemiBold"
                            Foreground="{StaticResource TextPrimaryBrush}"
                            TextTrimming="CharacterEllipsis"
                            ToolTip="{Binding Title}"
                            VerticalAlignment="Center" />
-                <TextBlock Text="{Binding RankText}"
-                           Margin="10,0,0,0"
+                <TextBlock Grid.Column="2"
+                           Text="{Binding RankText}"
+                           Margin="18,0,0,0"
                            FontSize="13"
                            FontWeight="SemiBold"
                            Foreground="{StaticResource TextPrimaryBrush}"
+                           HorizontalAlignment="Right"
                            VerticalAlignment="Center" />
                 <TextBlock x:Name="RankMove"
+                           Grid.Column="3"
                            Text="{Binding RankMoveText}"
-                           Margin="5,0,0,0"
+                           Margin="6,0,0,0"
                            FontSize="12"
                            Foreground="{StaticResource TextSecondaryBrush}"
                            VerticalAlignment="Center" />
-                <TextBlock Text="{Binding EloText}"
-                           Margin="10,0,0,0"
+                <TextBlock Grid.Column="4"
+                           Text="{Binding EloText}"
+                           Margin="18,0,0,0"
                            FontSize="13"
                            FontWeight="SemiBold"
                            Foreground="{StaticResource AccentBrush}"
+                           HorizontalAlignment="Right"
                            VerticalAlignment="Center" />
                 <TextBlock x:Name="Change"
+                           Grid.Column="5"
                            Text="{Binding ChangeText}"
-                           Margin="4,0,0,0"
+                           Margin="5,0,0,0"
                            FontSize="12"
                            FontWeight="SemiBold"
                            Foreground="{StaticResource GainBrush}"
                            VerticalAlignment="Center" />
-            </StackPanel>
+                <TextBlock Grid.Column="6"
+                           Text="{Binding RecordText}"
+                           Margin="18,0,0,0"
+                           FontSize="12"
+                           Foreground="{StaticResource TextSecondaryBrush}"
+                           VerticalAlignment="Center" />
+            </Grid>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding IsWinner}" Value="True">
                     <Setter TargetName="RoleChip" Property="Background" Value="{StaticResource AccentBrush}" />
@@ -385,11 +412,11 @@
             </Grid>
         </Viewbox>
 
-        <Grid Grid.Row="2" MinHeight="44" Margin="0,0,0,12">
+        <Grid Grid.Row="2" MinHeight="64" Margin="0,0,0,12">
             <Border BorderBrush="{StaticResource SurfaceBorderBrush}"
                     BorderThickness="1"
                     CornerRadius="10"
-                    Padding="14,6,6,6"
+                    Padding="16,6,8,6"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     Visibility="{Binding Duel.HasLastAction, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -397,15 +424,14 @@
                     <TextBlock Text="Dernier duel"
                                FontSize="12"
                                Foreground="{StaticResource TextSecondaryBrush}"
-                               Margin="0,0,14,0"
+                               Margin="0,0,18,0"
                                VerticalAlignment="Center"
                                Visibility="{Binding Duel.HasLastDuel, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                    <StackPanel Orientation="Horizontal"
+                    <StackPanel Grid.IsSharedSizeScope="True"
                                 VerticalAlignment="Center"
                                 Visibility="{Binding Duel.HasLastDuel, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <ContentPresenter Content="{Binding Duel.LastDuel.Winner}"
                                           ContentTemplate="{StaticResource ResultSideTemplate}" />
-                        <Border Width="1" Height="16" Margin="16,0" Background="{StaticResource SurfaceBorderBrush}" />
                         <ContentPresenter Content="{Binding Duel.LastDuel.Loser}"
                                           ContentTemplate="{StaticResource ResultSideTemplate}" />
                     </StackPanel>
@@ -415,7 +441,7 @@
                                VerticalAlignment="Center" />
                     <Button Content="Annuler"
                             Style="{StaticResource ChipButtonStyle}"
-                            Margin="18,0,0,0"
+                            Margin="22,0,0,0"
                             VerticalAlignment="Center"
                             ToolTip="Annuler ce dernier choix ou écartement : il est défait et le duel réapparaît (Ctrl+Z)"
                             Command="{Binding Duel.UndoCommand}" />

@@ -136,6 +136,7 @@ public partial class DuelViewModel(
     private void ClearSelection()
     {
         _selectedSide = null;
+        _hoveredSide = null;
         UpdateHighlights();
     }
 
@@ -147,6 +148,7 @@ public partial class DuelViewModel(
         }
 
         _selectedSide = side;
+        _hoveredSide = null;
         UpdateHighlights();
         return Task.CompletedTask;
     }

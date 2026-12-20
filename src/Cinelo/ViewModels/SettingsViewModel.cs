@@ -14,6 +14,7 @@ public partial class SettingsViewModel : ObservableObject
     private readonly CineloSettingsLocation _location;
     private readonly ITmdbClient _tmdbClient;
     private readonly IDialogService _dialogService;
+    private int _directoryCheck;
 
     public SettingsViewModel(
         CineloSettings settings,
@@ -55,7 +56,7 @@ public partial class SettingsViewModel : ObservableObject
     public partial string MoviesDirectoryStatus { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial bool IsMoviesDirectoryValid { get; set; }
+    public partial bool? IsMoviesDirectoryValid { get; set; }
 
     [ObservableProperty]
     public partial string ApiKeyStatus { get; set; } = string.Empty;
@@ -139,9 +140,27 @@ public partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private void Cancel() => CloseRequested?.Invoke(this, false);
 
-    private void UpdateMoviesDirectoryStatus()
+    private void UpdateMoviesDirectoryStatus() => _ = CheckMoviesDirectoryAsync(MoviesDirectory);
+
+    private async Task CheckMoviesDirectoryAsync(string directory)
     {
-        IsMoviesDirectoryValid = !string.IsNullOrWhiteSpace(MoviesDirectory) && Directory.Exists(MoviesDirectory);
-        MoviesDirectoryStatus = IsMoviesDirectoryValid ? "Dossier trouvé" : "Dossier introuvable";
+        var check = ++_directoryCheck;
+        if (string.IsNullOrWhiteSpace(directory))
+        {
+            IsMoviesDirectoryValid = false;
+            MoviesDirectoryStatus = "Dossier introuvable";
+            return;
+        }
+
+        IsMoviesDirectoryValid = null;
+        MoviesDirectoryStatus = "Vérification du dossier...";
+        var exists = await Task.Run(() => Directory.Exists(directory));
+        if (check != _directoryCheck)
+        {
+            return;
+        }
+
+        IsMoviesDirectoryValid = exists;
+        MoviesDirectoryStatus = exists ? "Dossier trouvé" : "Dossier introuvable";
     }
 }
