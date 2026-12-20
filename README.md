@@ -85,11 +85,11 @@ La publication ne remplace que `Cinelo.exe` et `e_sqlite3.dll` (`DeleteExistingF
 
 ### Versions
 
-Le numéro de version est défini à un seul endroit, `<Version>` dans `Directory.Build.props`, au format `majeur.mineur.correctif` (semver). Il apparaît dans le titre de la fenêtre, dans la fenêtre À propos et dans les propriétés de l'exe.
+Le numéro de version est défini à un seul endroit, `<Version>` dans `Directory.Build.props`, au format `majeur.mineur.correctif` (semver). Il apparaît dans le titre de la fenêtre, dans la fenêtre À propos et dans les propriétés de l'exe. Les nouveautés de chaque version sont listées dans [CHANGELOG.md](CHANGELOG.md).
 
 Pour sortir une version :
 
-1. Monter `<Version>` dans `Directory.Build.props`, puis commiter et pousser.
+1. Monter `<Version>` dans `Directory.Build.props`, ajouter la version en tête de `CHANGELOG.md`, puis commiter et pousser.
 2. Poser le tag `vX.Y.Z` sur ce commit et le pousser.
 3. Publier avec le profil `Portable` dans un dossier vide, puis zipper `Cinelo.exe` et `e_sqlite3.dll` en `Cinelo-X.Y.Z-win-x64.zip`, rangé dans `C:\Cinelo\releases`, hors du dépôt. Le zip ne contient ni `config.json` ni la base : la clé TMDb n'y est jamais.
 

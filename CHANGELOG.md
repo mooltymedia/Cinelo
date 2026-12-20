@@ -1,0 +1,69 @@
+# Historique des versions
+
+Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
+
+## 1.5.4 - 2026-12-21
+
+- Le bas de l'écran du duel détaille les films : total, classés, sans duel et écartés. Il se met à jour après chaque duel, écartement ou annulation, et à la fermeture du classement.
+- La ligne d'état ne signale plus que les changements de la bibliothèque (nouveaux films, disparus, affiches en cours).
+- Infobulles plus courtes sur Passer, Écarter ce film et Annuler.
+- Les boutons gardent la flèche au survol ; seule l'affiche montre la main.
+
+## 1.5.3 - 2026-12-21 (sans release)
+
+- Étiquette verte "Nouveau" pour un film qui entre au classement, à la place de "entre au classement".
+- Ligne de séparation entre le gagnant et le perdant du dernier duel.
+- Seule l'affiche réagit au survol et au clic, pas la fiche du film.
+
+## 1.5.2 - 2026-12-21 (sans release)
+
+- Le dernier duel tient sur deux lignes alignées en colonnes, bilan V/D compris.
+- Échap efface aussi la mise en avant au survol, et les flèches reprennent la main sur la souris.
+- Les Paramètres s'ouvrent tout de suite : le dossier des films est vérifié en arrière-plan, sans attendre le NAS.
+
+## 1.5.1 - 2026-12-21 (sans release)
+
+- Annuler passe dans une bande "Dernier duel" compacte, à côté du duel qu'il défait.
+- Seul Passer reste sous VS.
+
+## 1.5.0 - 2026-12-20
+
+- Écran du duel retravaillé : chaque film a sa fiche (titre, année, durée, réalisateur).
+- Avec l'option des stats, la fiche affiche des tuiles Rang, Elo et Bilan.
+- L'option des stats s'applique dès l'enregistrement des Paramètres, sur le duel en cours.
+- Passer et Annuler au centre, sous VS.
+
+## 1.4.0 - 2026-12-20
+
+- Après chaque choix, une carte montre le nouveau rang, l'Elo et sa variation, et le bilan V/D du gagnant et du perdant.
+- Option dans les Paramètres pour afficher le rang et les stats des films pendant les duels, désactivée par défaut.
+- La mention provisoire disparaît du classement.
+
+## 1.3.0 - 2026-12-20
+
+- Au survol d'une affiche, l'autre s'estompe.
+- Option Choix rapide dans les Paramètres pour choisir directement avec les flèches.
+- Un seul bouton Écarter, qui garde l'autre film et lui trouve un nouvel adversaire.
+- Classement en trois onglets (Classés, Sans duel, Écartés) avec un bouton ⋯ par film.
+- Nouvelle fenêtre À propos (F1).
+
+## 1.2.0 - 2026-12-20
+
+- Au clavier, les flèches mettent un film en avant (l'autre s'estompe), Entrée valide le choix et Échap l'annule.
+- Les boutons d'écartement sont placés juste sous leur film.
+
+## 1.1.0 - 2026-12-20
+
+- Écarter un film des duels et du classement (pas vu ou sans intérêt), avec annulation et réintégration depuis le classement.
+- Colonne Victoires lisible malgré la barre de défilement.
+- Cases à cocher dorées.
+- Plus d'infobulle de résumé sur les affiches.
+- Titres de fenêtres simplifiés.
+- La base est migrée automatiquement au premier lancement, après une sauvegarde dans backups.
+
+## 1.0.0 - 2026-12-20
+
+- Première version : duels entre deux affiches, classement Elo à facteur K variable, choix intelligent des paires.
+- Infos et affiches récupérées sur TMDb.
+- Fenêtre de classement.
+- Nécessite le runtime .NET 11 Desktop. Décompresser dans un dossier puis lancer Cinelo.exe ; la clé TMDb se saisit au premier lancement.
