@@ -34,11 +34,11 @@ dotnet run --project src/Cinelo
 
 ## Duels
 
-Un clic sur une affiche désigne le film préféré ; au survol, l'autre affiche s'estompe. Au clavier, les flèches ← → mettent un film en avant de la même façon, Entrée valide ce choix et Échap l'annule. Avec l'option "Choix rapide" des Paramètres, les flèches choisissent tout de suite, sans Entrée. Au centre, sous "VS", "Passer" (flèche ↓) passe le duel sans toucher au classement, et "Annuler" (Ctrl+Z) défait le dernier duel puis le réaffiche.
+Un clic sur une affiche désigne le film préféré ; au survol, l'autre affiche s'estompe. Au clavier, les flèches ← → mettent un film en avant de la même façon, Entrée valide ce choix et Échap l'annule. Avec l'option "Choix rapide" des Paramètres, les flèches choisissent tout de suite, sans Entrée. Au centre, sous "VS", "Passer" (flèche ↓) passe le duel sans toucher au classement.
 
-Après chaque choix, la carte "Dernier duel" montre pour le gagnant et le perdant leur nouveau rang (et combien de places ils ont gagnées ou perdues), leur Elo avec sa variation, et leur bilan de victoires et de défaites. Pendant le duel, rien n'est affiché par défaut pour ne pas influencer le choix ; l'option "Afficher le rang et les stats des films pendant les duels" des Paramètres ajoute à la fiche de chaque film les mêmes tuiles Rang, Elo et Bilan, et s'applique dès l'enregistrement, au duel en cours.
+Après chaque choix, une bande discrète "Dernier duel" rappelle sous les affiches le nouveau rang du gagnant et du perdant (et combien de places ils ont gagnées ou perdues) et leur Elo avec sa variation. Son bouton "Annuler" (Ctrl+Z) défait ce duel et le réaffiche. Pendant le duel, rien n'est affiché par défaut pour ne pas influencer le choix ; l'option "Afficher le rang et les stats des films pendant les duels" des Paramètres ajoute à la fiche de chaque film les mêmes tuiles Rang, Elo et Bilan, et s'applique dès l'enregistrement, au duel en cours.
 
-Sous chaque fiche, "Écarter ce film" retire un film pas vu ou sans intérêt : il ne sort plus en duel et quitte le classement, sans que ses duels passés soient effacés. L'autre film reste à sa place et reçoit un nouvel adversaire, qu'on peut écarter à son tour. "Annuler" défait aussi un écartement. Un film écarté se réintègre depuis le classement.
+Sous chaque fiche, "Écarter ce film" retire un film pas vu ou sans intérêt : il ne sort plus en duel et quitte le classement, sans que ses duels passés soient effacés. L'autre film reste à sa place et reçoit un nouvel adversaire, qu'on peut écarter à son tour. Le bouton "Annuler" de la bande du bas défait aussi un écartement. Un film écarté se réintègre depuis le classement.
 
 ### Classement Elo
 

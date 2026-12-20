@@ -38,13 +38,17 @@ public partial class DuelViewModel(
     public partial bool CanUndoLastDuel { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLastAction))]
     public partial string LastResultMessage { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLastDuel))]
+    [NotifyPropertyChangedFor(nameof(HasLastAction))]
     public partial DuelResultViewModel? LastDuel { get; private set; }
 
     public bool HasLastDuel => LastDuel is not null;
+
+    public bool HasLastAction => HasLastDuel || !string.IsNullOrEmpty(LastResultMessage);
 
     [ObservableProperty]
     public partial string DuelCountMessage { get; set; } = string.Empty;
