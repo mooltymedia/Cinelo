@@ -1,3 +1,5 @@
+using Cinelo.Core.Movies;
+
 namespace Cinelo.Core.Duels;
 
 public interface IDuelService
@@ -7,6 +9,10 @@ public interface IDuelService
     Task<DuelResult> RecordAsync(DuelPair pair, DuelOutcome outcome, CancellationToken cancellationToken = default);
 
     Task<DuelPair?> UndoLastAsync(CancellationToken cancellationToken = default);
+
+    Task SetExclusionAsync(long movieId, MovieExclusion? exclusion, CancellationToken cancellationToken = default);
+
+    Task<DuelPair?> RefreshPairAsync(DuelPair pair, CancellationToken cancellationToken = default);
 
     Task<int> CountDecidedAsync(CancellationToken cancellationToken = default);
 }

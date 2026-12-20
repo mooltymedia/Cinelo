@@ -50,6 +50,22 @@ public sealed class RankingBuilderTests
     }
 
     [Fact]
+    public void Build_PutsExcludedMoviesLastWithoutRank()
+    {
+        var ranking = RankingBuilder.Build(
+        [
+            CreateMovie(1, "Premier", 1560, 3, 3),
+            new Movie { Id = 2, FileName = "2.mkv", Title = "Écarté", EloRating = 1600, DuelCount = 5, WinCount = 5, Exclusion = MovieExclusion.NotSeen },
+            CreateMovie(3, "Second", 1480, 1, 0),
+            CreateMovie(4, "Jamais vu"),
+        ]);
+
+        Assert.Equal(["Premier", "Second", "Jamais vu", "Écarté"], ranking.Select(entry => entry.Movie.Title));
+        Assert.Equal([1, 2, null, null], ranking.Select(entry => entry.Rank));
+        Assert.True(ranking[^1].IsExcluded);
+    }
+
+    [Fact]
     public void Build_GivesTheSameRankToEqualRatings()
     {
         var ranking = RankingBuilder.Build(

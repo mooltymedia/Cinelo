@@ -1,5 +1,6 @@
 using System.Globalization;
 using Cinelo.Core.Duels;
+using Cinelo.Core.Movies;
 using Cinelo.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -9,19 +10,20 @@ namespace Cinelo.ViewModels;
 public partial class DuelViewModel(IDuelService duelService, IPosterImageLoader posterImageLoader) : ObservableObject
 {
     private DuelPair? _pair;
+    private (Movie Movie, DuelPair Pair)? _lastExclusion;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasDuel))]
-    [NotifyCanExecuteChangedFor(nameof(ChooseLeftCommand), nameof(ChooseRightCommand), nameof(SkipCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ChooseLeftCommand), nameof(ChooseRightCommand), nameof(SkipCommand), nameof(ExcludeLeftCommand), nameof(ExcludeRightCommand))]
     public partial MovieCardViewModel? LeftMovie { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasDuel))]
-    [NotifyCanExecuteChangedFor(nameof(ChooseLeftCommand), nameof(ChooseRightCommand), nameof(SkipCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ChooseLeftCommand), nameof(ChooseRightCommand), nameof(SkipCommand), nameof(ExcludeLeftCommand), nameof(ExcludeRightCommand))]
     public partial MovieCardViewModel? RightMovie { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ChooseLeftCommand), nameof(ChooseRightCommand), nameof(SkipCommand), nameof(UndoCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ChooseLeftCommand), nameof(ChooseRightCommand), nameof(SkipCommand), nameof(ExcludeLeftCommand), nameof(ExcludeRightCommand), nameof(UndoCommand))]
     public partial bool IsWorking { get; set; }
 
     [ObservableProperty]
@@ -58,9 +60,30 @@ public partial class DuelViewModel(IDuelService duelService, IPosterImageLoader 
 
     private bool CanUndo() => CanUndoLastDuel && !IsWorking;
 
+    [RelayCommand(CanExecute = nameof(CanChoose))]
+    private Task ExcludeLeftAsync(MovieExclusion exclusion, CancellationToken cancellationToken) =>
+        ExcludeAsync(_pair?.Left, exclusion, cancellationToken);
+
+    [RelayCommand(CanExecute = nameof(CanChoose))]
+    private Task ExcludeRightAsync(MovieExclusion exclusion, CancellationToken cancellationToken) =>
+        ExcludeAsync(_pair?.Right, exclusion, cancellationToken);
+
     [RelayCommand(CanExecute = nameof(CanUndo))]
     private async Task UndoAsync(CancellationToken cancellationToken)
     {
+        if (_lastExclusion is { } exclusion)
+        {
+            await RunAsync(async () =>
+            {
+                await duelService.SetExclusionAsync(exclusion.Movie.Id, null, cancellationToken);
+                _lastExclusion = null;
+                CanUndoLastDuel = false;
+                LastResultMessage = $"{exclusion.Movie.Title} réintégré";
+                await ShowPairAsync(await duelService.RefreshPairAsync(exclusion.Pair, cancellationToken), cancellationToken);
+            });
+            return;
+        }
+
         await RunAsync(async () =>
         {
             var pair = await duelService.UndoLastAsync(cancellationToken);
@@ -87,10 +110,33 @@ public partial class DuelViewModel(IDuelService duelService, IPosterImageLoader 
         {
             var result = await duelService.RecordAsync(_pair, outcome, cancellationToken);
             LastResultMessage = FormatResult(result);
+            _lastExclusion = null;
             CanUndoLastDuel = true;
 
             await ShowPairAsync(await duelService.GetNextPairAsync(cancellationToken), cancellationToken);
             await UpdateDuelCountAsync(cancellationToken);
+        });
+    }
+
+    private async Task ExcludeAsync(Movie? movie, MovieExclusion exclusion, CancellationToken cancellationToken)
+    {
+        if (_pair is null || movie is null)
+        {
+            return;
+        }
+
+        var pair = _pair;
+
+        await RunAsync(async () =>
+        {
+            await duelService.SetExclusionAsync(movie.Id, exclusion, cancellationToken);
+            _lastExclusion = (movie, pair);
+            CanUndoLastDuel = true;
+            LastResultMessage = exclusion == MovieExclusion.NotSeen
+                ? $"{movie.Title} écarté : pas encore vu"
+                : $"{movie.Title} écarté : sans intérêt pour le classement";
+
+            await ShowPairAsync(await duelService.GetNextPairAsync(cancellationToken), cancellationToken);
         });
     }
 

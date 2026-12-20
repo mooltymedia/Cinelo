@@ -9,7 +9,7 @@
 
     <Product>Cinelo</Product>
     <Authors>mooltymedia</Authors>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 </Project>

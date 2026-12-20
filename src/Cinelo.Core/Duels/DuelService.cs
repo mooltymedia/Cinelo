@@ -66,9 +66,24 @@ public sealed class DuelService(
             return null;
         }
 
+        return await LoadPairAsync(undone.LeftMovieId, undone.RightMovieId, cancellationToken);
+    }
+
+    public Task SetExclusionAsync(long movieId, MovieExclusion? exclusion, CancellationToken cancellationToken = default) =>
+        movieRepository.SetExclusionAsync(movieId, exclusion, timeProvider.GetUtcNow(), cancellationToken);
+
+    public Task<DuelPair?> RefreshPairAsync(DuelPair pair, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(pair);
+
+        return LoadPairAsync(pair.Left.Id, pair.Right.Id, cancellationToken);
+    }
+
+    private async Task<DuelPair?> LoadPairAsync(long leftMovieId, long rightMovieId, CancellationToken cancellationToken)
+    {
         var movies = (await movieRepository.GetAllAsync(cancellationToken)).ToDictionary(movie => movie.Id);
 
-        return movies.TryGetValue(undone.LeftMovieId, out var left) && movies.TryGetValue(undone.RightMovieId, out var right)
+        return movies.TryGetValue(leftMovieId, out var left) && movies.TryGetValue(rightMovieId, out var right)
             ? new DuelPair(left, right)
             : null;
     }

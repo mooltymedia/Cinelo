@@ -18,7 +18,7 @@ public sealed class DuelPairSelector(Random random)
         ArgumentNullException.ThrowIfNull(movies);
         ArgumentNullException.ThrowIfNull(historyNewestFirst);
 
-        var candidates = movies.Where(movie => movie.IsPresent).ToList();
+        var candidates = movies.Where(movie => movie.CanDuel).ToList();
         if (candidates.Count < 2)
         {
             return null;

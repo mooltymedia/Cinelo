@@ -11,14 +11,18 @@ public static class RankingBuilder
         var present = movies.Where(movie => movie.IsPresent).ToList();
 
         var ranked = present
-            .Where(movie => movie.DuelCount > 0)
+            .Where(movie => !movie.IsExcluded && movie.DuelCount > 0)
             .OrderByDescending(movie => movie.EloRating)
             .ThenByDescending(movie => movie.DuelCount)
             .ThenBy(movie => movie.Title, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
         var unranked = present
-            .Where(movie => movie.DuelCount == 0)
+            .Where(movie => !movie.IsExcluded && movie.DuelCount == 0)
+            .OrderBy(movie => movie.Title, StringComparer.CurrentCultureIgnoreCase);
+
+        var excluded = present
+            .Where(movie => movie.IsExcluded)
             .OrderBy(movie => movie.Title, StringComparer.CurrentCultureIgnoreCase);
 
         var entries = new List<RankingEntry>(present.Count);
@@ -32,6 +36,7 @@ public static class RankingBuilder
         }
 
         entries.AddRange(unranked.Select(movie => new RankingEntry(null, movie)));
+        entries.AddRange(excluded.Select(movie => new RankingEntry(null, movie)));
         return entries;
     }
 }

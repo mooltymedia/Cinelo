@@ -3,6 +3,31 @@ using Microsoft.Data.Sqlite;
 
 namespace Cinelo.Tests.Data;
 
+public sealed class ExclusionReasonConstraintTests : IDisposable
+{
+    private readonly TemporaryDatabase _database = new();
+
+    public ExclusionReasonConstraintTests() =>
+        new DatabaseMigrator(_database.ConnectionFactory, _database.BackupsDirectory, TimeProvider.System)
+            .MigrateAsync()
+            .GetAwaiter()
+            .GetResult();
+
+    public void Dispose() => _database.Dispose();
+
+    [Fact]
+    public async Task ExclusionReason_RejectsUnknownValues()
+    {
+        await _database.ExecuteAsync(
+            "INSERT INTO movies (file_name, title, created_at, updated_at) VALUES ('a.mkv', 'A', '2026-12-20T00:00:00Z', '2026-12-20T00:00:00Z');");
+
+        await _database.ExecuteAsync("UPDATE movies SET exclusion_reason = 'not_seen';");
+        await _database.ExecuteAsync("UPDATE movies SET exclusion_reason = 'not_interested';");
+
+        await Assert.ThrowsAsync<SqliteException>(() => _database.ExecuteAsync("UPDATE movies SET exclusion_reason = 'bored';"));
+    }
+}
+
 public sealed class SchemaConstraintTests : IDisposable
 {
     private const string Now = "'2026-12-20T10:00:00Z'";

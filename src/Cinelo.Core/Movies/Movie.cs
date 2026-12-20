@@ -38,6 +38,12 @@ public sealed class Movie
 
     public bool IsPresent { get; init; } = true;
 
+    public MovieExclusion? Exclusion { get; init; }
+
+    public bool IsExcluded => Exclusion is not null;
+
+    public bool CanDuel => IsPresent && !IsExcluded;
+
     public DateTimeOffset? LastDuelAt { get; init; }
 
     public DateTimeOffset CreatedAt { get; init; }

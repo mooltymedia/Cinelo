@@ -36,6 +36,8 @@ dotnet run --project src/Cinelo
 
 Un clic sur une affiche (ou les flèches ← →) désigne le film préféré. "Je ne peux pas choisir" (flèche ↓) passe le duel sans toucher au classement, et "Annuler le dernier choix" (Ctrl+Z) défait le dernier duel puis le réaffiche.
 
+Sous chaque affiche, "Pas vu" et "Sans intérêt" écartent le film : il ne sort plus en duel et quitte le classement, sans que ses duels passés soient effacés. "Annuler le dernier choix" défait aussi un écartement. Un film écarté se réintègre depuis le classement.
+
 ### Classement Elo
 
 Chaque film part de 1500 points. Après un duel, chaque film gagne ou perd `K × (résultat − résultat attendu)`, où le résultat attendu vaut `1 / (1 + 10^((Elo adverse − Elo) / 400))`. Le facteur K dépend du nombre de duels déjà joués par le film :
@@ -48,7 +50,7 @@ Chaque film part de 1500 points. Après un duel, chaque film gagne ou perd `K ×
 
 ### Choix des paires
 
-- Un film n'affronte jamais lui-même, et seuls les films présents dans le dossier sont proposés.
+- Un film n'affronte jamais lui-même, et seuls les films présents dans le dossier et non écartés sont proposés.
 - Les films vus dans les derniers duels (jusqu'à 10) sont mis de côté.
 - Le premier film est tiré au hasard, avec plus de chances pour ceux qui ont eu peu de duels, trois fois plus pour ceux qui en ont moins de 10, et moins de chances pour ceux souvent passés.
 - Son adversaire est tiré parmi les films qu'il n'a pas encore affrontés, de préférence avec un Elo proche (écart large tant que le film a moins de 10 duels, plus serré ensuite).
@@ -57,6 +59,8 @@ Chaque film part de 1500 points. Après un duel, chaque film gagne ou perd `K ×
 ### Classement
 
 Le bouton "Classement" (Ctrl+L) liste les films triés par Elo, avec leur nombre de duels et leur taux de victoire. Deux films à égalité d'Elo partagent le même rang. Un film qui a moins de 10 duels est marqué "provisoire". Les films sans duel sont masqués, sauf si "Films sans duel" est coché. La recherche porte sur le titre, le titre original et le réalisateur.
+
+Un clic droit sur un film l'écarte ("Pas encore vu", "Sans intérêt pour le classement") ou le réintègre. Les films écartés n'ont pas de rang et n'apparaissent que si "Films écartés" est coché, avec leur raison et un bouton "Réintégrer". En base, la raison est dans `movies.exclusion_reason` (`not_seen`, `not_interested` ou vide).
 
 ## Version portable
 

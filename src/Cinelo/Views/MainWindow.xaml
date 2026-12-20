@@ -7,6 +7,7 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=viewModels:MainViewModel}"
         xmlns:cinelo="clr-namespace:Cinelo"
+        xmlns:movies="clr-namespace:Cinelo.Core.Movies;assembly=Cinelo.Core"
         Title="{x:Static cinelo:AppInfo.Title}"
         Icon="/Assets/cinelo.ico"
         Width="1100"
@@ -50,8 +51,7 @@
                                     BorderThickness="3"
                                     BorderBrush="Transparent"
                                     Background="{StaticResource SurfaceBrush}"
-                                    RenderTransformOrigin="0.5,0.5"
-                                    ToolTip="{Binding Overview}">
+                                    RenderTransformOrigin="0.5,0.5">
                                 <Grid>
                                     <TextBlock Text="{Binding Title}"
                                                Style="{StaticResource SubtitleTextStyle}"
@@ -100,6 +100,36 @@
                                         <ScaleTransform ScaleX="0.99" ScaleY="0.99" />
                                     </Setter.Value>
                                 </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ExcludeButtonStyle" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Chip"
+                                Background="Transparent"
+                                BorderBrush="{StaticResource SurfaceBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                Padding="12,4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chip" Property="Background" Value="{StaticResource SurfaceBrush}" />
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Chip" Property="Opacity" Value="0.4" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -172,6 +202,38 @@
                     <ColumnDefinition Width="120" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
+                    <Button Content="Pas vu"
+                            Style="{StaticResource ExcludeButtonStyle}"
+                            ToolTip="Pas encore vu : écarté des duels et du classement, réintégrable depuis le classement"
+                            Command="{Binding Duel.ExcludeLeftCommand}"
+                            CommandParameter="{x:Static movies:MovieExclusion.NotSeen}" />
+                    <Button Content="Sans intérêt"
+                            Style="{StaticResource ExcludeButtonStyle}"
+                            Margin="8,0,0,0"
+                            ToolTip="Sans intérêt pour le classement : écarté des duels et du classement, réintégrable depuis le classement"
+                            Command="{Binding Duel.ExcludeLeftCommand}"
+                            CommandParameter="{x:Static movies:MovieExclusion.NotInterested}" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
+                    <Button Content="Pas vu"
+                            Style="{StaticResource ExcludeButtonStyle}"
+                            ToolTip="Pas encore vu : écarté des duels et du classement, réintégrable depuis le classement"
+                            Command="{Binding Duel.ExcludeRightCommand}"
+                            CommandParameter="{x:Static movies:MovieExclusion.NotSeen}" />
+                    <Button Content="Sans intérêt"
+                            Style="{StaticResource ExcludeButtonStyle}"
+                            Margin="8,0,0,0"
+                            ToolTip="Sans intérêt pour le classement : écarté des duels et du classement, réintégrable depuis le classement"
+                            Command="{Binding Duel.ExcludeRightCommand}"
+                            CommandParameter="{x:Static movies:MovieExclusion.NotInterested}" />
+                </StackPanel>
 
                 <Button Grid.Column="0"
                         Style="{StaticResource MovieCardButtonStyle}"

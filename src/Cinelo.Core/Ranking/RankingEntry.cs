@@ -7,6 +7,8 @@ public sealed record RankingEntry(int? Rank, Movie Movie)
 {
     public bool IsRanked => Rank is not null;
 
+    public bool IsExcluded => Movie.IsExcluded;
+
     public int LossCount => Movie.DuelCount - Movie.WinCount;
 
     public double? WinRate => Movie.DuelCount == 0 ? null : (double)Movie.WinCount / Movie.DuelCount;

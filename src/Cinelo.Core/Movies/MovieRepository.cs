@@ -11,10 +11,32 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
         await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
 
         var movies = await connection.QueryAsync<Movie>(new CommandDefinition(
-            "SELECT * FROM movies ORDER BY id;",
+            $"""
+            SELECT *,
+                   CASE exclusion_reason
+                       WHEN '{MovieExclusionCodes.NotSeen}' THEN {(int)MovieExclusion.NotSeen}
+                       WHEN '{MovieExclusionCodes.NotInterested}' THEN {(int)MovieExclusion.NotInterested}
+                   END AS exclusion
+            FROM movies
+            ORDER BY id;
+            """,
             cancellationToken: cancellationToken));
 
         return [.. movies];
+    }
+
+    public async Task SetExclusionAsync(
+        long movieId,
+        MovieExclusion? exclusion,
+        DateTimeOffset timestamp,
+        CancellationToken cancellationToken = default)
+    {
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+
+        await connection.ExecuteAsync(new CommandDefinition(
+            "UPDATE movies SET exclusion_reason = @ExclusionReason, updated_at = @Timestamp WHERE id = @MovieId;",
+            new { MovieId = movieId, ExclusionReason = MovieExclusionCodes.ToCode(exclusion), Timestamp = timestamp },
+            cancellationToken: cancellationToken));
     }
 
     public async Task<int> CountPresentAsync(CancellationToken cancellationToken = default)

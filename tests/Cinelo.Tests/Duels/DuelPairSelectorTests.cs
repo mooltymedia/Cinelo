@@ -46,6 +46,35 @@ public sealed class DuelPairSelectorTests
     }
 
     [Fact]
+    public void SelectPair_NeverProposesExcludedMovies()
+    {
+        var selector = new DuelPairSelector(new Random(9));
+        var movies = CreateMovies(4);
+        movies.Add(new Movie { Id = 10, FileName = "10.mkv", Title = "Pas vu", Exclusion = MovieExclusion.NotSeen });
+        movies.Add(new Movie { Id = 11, FileName = "11.mkv", Title = "Sans intérêt", Exclusion = MovieExclusion.NotInterested });
+
+        for (var attempt = 0; attempt < 300; attempt++)
+        {
+            var (left, right) = selector.SelectPair(movies, [])!.Value;
+
+            Assert.True(left < 10 && right < 10);
+        }
+    }
+
+    [Fact]
+    public void SelectPair_WhenOnlyOneMovieIsNotExcluded_ReturnsNull()
+    {
+        var selector = new DuelPairSelector(new Random(10));
+        var movies = new List<Movie>
+        {
+            CreateMovie(1),
+            new() { Id = 2, FileName = "2.mkv", Title = "Écarté", Exclusion = MovieExclusion.NotSeen },
+        };
+
+        Assert.Null(selector.SelectPair(movies, []));
+    }
+
+    [Fact]
     public void SelectPair_WithTwoMovies_AlwaysPairsThemEvenRightAfterTheirDuel()
     {
         var selector = new DuelPairSelector(new Random(3));

@@ -27,8 +27,6 @@ public sealed class MovieCardViewModel(Movie movie, ImageSource? poster)
         ? null
         : string.Join(", ", Movie.Genres.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Take(MaximumGenreCount));
 
-    public string? Overview => Movie.Overview;
-
     internal static string? FormatRuntime(int? minutes) => minutes switch
     {
         null or <= 0 => null,

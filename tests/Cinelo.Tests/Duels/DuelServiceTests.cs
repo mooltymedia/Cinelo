@@ -132,6 +132,51 @@ public sealed class DuelServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task SetExclusionAsync_StoresTheReasonAndKeepsTheMovieOutOfDuels()
+    {
+        var pair = await AddMoviesAndGetPairAsync(3);
+
+        await _service.SetExclusionAsync(pair.Left.Id, MovieExclusion.NotSeen, CancellationToken);
+        await _service.SetExclusionAsync(pair.Right.Id, MovieExclusion.NotInterested, CancellationToken);
+
+        var movies = await GetMoviesAsync();
+        Assert.Equal(MovieExclusion.NotSeen, movies[pair.Left.Id].Exclusion);
+        Assert.Equal(MovieExclusion.NotInterested, movies[pair.Right.Id].Exclusion);
+        Assert.Equal(_timeProvider.GetUtcNow(), movies[pair.Left.Id].UpdatedAt);
+        Assert.Equal(
+            ["not_interested", "not_seen"],
+            (await _database.QueryStringsAsync("SELECT exclusion_reason FROM movies WHERE exclusion_reason IS NOT NULL ORDER BY 1;")));
+
+        Assert.Null(await _service.GetNextPairAsync(CancellationToken));
+    }
+
+    [Fact]
+    public async Task SetExclusionAsync_WithNull_RestoresTheMovie()
+    {
+        var pair = await AddMoviesAndGetPairAsync();
+        await _service.SetExclusionAsync(pair.Left.Id, MovieExclusion.NotSeen, CancellationToken);
+        Assert.Null(await _service.GetNextPairAsync(CancellationToken));
+
+        await _service.SetExclusionAsync(pair.Left.Id, null, CancellationToken);
+
+        Assert.Null((await GetMoviesAsync())[pair.Left.Id].Exclusion);
+        Assert.NotNull(await _service.GetNextPairAsync(CancellationToken));
+    }
+
+    [Fact]
+    public async Task RefreshPairAsync_ReturnsCurrentMovieData()
+    {
+        var pair = await AddMoviesAndGetPairAsync();
+        await _service.RecordAsync(pair, DuelOutcome.LeftWins, CancellationToken);
+
+        var refreshed = await _service.RefreshPairAsync(pair, CancellationToken);
+
+        Assert.NotNull(refreshed);
+        Assert.Equal(1520, refreshed.Left.EloRating, 10);
+        Assert.Equal(1, refreshed.Right.DuelCount);
+    }
+
+    [Fact]
     public async Task UndoLastAsync_WithoutDuels_ReturnsNull() =>
         Assert.Null(await _service.UndoLastAsync(CancellationToken));
 }

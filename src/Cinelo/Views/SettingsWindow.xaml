@@ -7,7 +7,7 @@
         xmlns:cinelo="clr-namespace:Cinelo"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=viewModels:SettingsViewModel}"
-        Title="Paramètres - Cinelo"
+        Title="Paramètres"
         Icon="/Assets/cinelo.ico"
         Width="640"
         SizeToContent="Height"
