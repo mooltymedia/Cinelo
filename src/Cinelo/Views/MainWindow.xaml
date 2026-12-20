@@ -66,7 +66,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <StackPanel x:Name="Root" Background="Transparent" Width="320">
+                        <Grid x:Name="Root" Background="Transparent" Width="320">
                             <Border x:Name="PosterFrame"
                                     Width="320"
                                     Height="480"
@@ -91,49 +91,7 @@
                                     </Border>
                                 </Grid>
                             </Border>
-
-                            <Border Style="{StaticResource PanelStyle}" Margin="0,14,0,0" Padding="16,12">
-                                <StackPanel>
-                                    <TextBlock Text="{Binding Title}"
-                                               Style="{StaticResource TitleTextStyle}"
-                                               FontSize="19"
-                                               TextAlignment="Center"
-                                               TextTrimming="CharacterEllipsis"
-                                               ToolTip="{Binding Title}" />
-                                    <TextBlock Text="{Binding Details}"
-                                               Style="{StaticResource SubtitleTextStyle}"
-                                               FontSize="13"
-                                               Margin="0,4,0,0"
-                                               TextAlignment="Center"
-                                               TextTrimming="CharacterEllipsis" />
-                                    <Border BorderBrush="{StaticResource SurfaceBorderBrush}"
-                                            BorderThickness="0,1,0,0"
-                                            Margin="0,12,0,0"
-                                            Padding="0,10,0,0"
-                                            Visibility="{Binding HasStats, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel Grid.Column="0">
-                                                <TextBlock Text="Rang" Style="{StaticResource StatLabelStyle}" />
-                                                <TextBlock Text="{Binding Stats.RankText}" Style="{StaticResource StatValueStyle}" />
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="1">
-                                                <TextBlock Text="Elo" Style="{StaticResource StatLabelStyle}" />
-                                                <TextBlock Text="{Binding Stats.EloText}" Style="{StaticResource StatValueStyle}" Foreground="{StaticResource AccentBrush}" />
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="2">
-                                                <TextBlock Text="Bilan" Style="{StaticResource StatLabelStyle}" />
-                                                <TextBlock Text="{Binding Stats.RecordText}" Style="{StaticResource StatValueStyle}" />
-                                            </StackPanel>
-                                        </Grid>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding Highlight}" Value="Selected">
                                 <Setter TargetName="PosterFrame" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
@@ -158,6 +116,55 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <DataTemplate x:Key="MovieInfoTemplate" DataType="{x:Type viewModels:MovieCardViewModel}">
+                <Border x:Name="Panel" Style="{StaticResource PanelStyle}" Width="320" Margin="0,14,0,0" Padding="16,12">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Title}"
+                                   Style="{StaticResource TitleTextStyle}"
+                                   FontSize="19"
+                                   TextAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTip="{Binding Title}" />
+                        <TextBlock Text="{Binding Details}"
+                                   Style="{StaticResource SubtitleTextStyle}"
+                                   FontSize="13"
+                                   Margin="0,4,0,0"
+                                   TextAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+                        <Border BorderBrush="{StaticResource SurfaceBorderBrush}"
+                                BorderThickness="0,1,0,0"
+                                Margin="0,12,0,0"
+                                Padding="0,10,0,0"
+                                Visibility="{Binding HasStats, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Rang" Style="{StaticResource StatLabelStyle}" />
+                                    <TextBlock Text="{Binding Stats.RankText}" Style="{StaticResource StatValueStyle}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="Elo" Style="{StaticResource StatLabelStyle}" />
+                                    <TextBlock Text="{Binding Stats.EloText}" Style="{StaticResource StatValueStyle}" Foreground="{StaticResource AccentBrush}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Bilan" Style="{StaticResource StatLabelStyle}" />
+                                    <TextBlock Text="{Binding Stats.RecordText}" Style="{StaticResource StatValueStyle}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Highlight}" Value="Dimmed">
+                    <Setter TargetName="Panel" Property="Opacity" Value="0.4" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
 
         <Style x:Key="ChipButtonStyle" TargetType="Button">
             <Setter Property="Focusable" Value="False" />
@@ -246,10 +253,28 @@
                 <TextBlock x:Name="RankMove"
                            Grid.Column="3"
                            Text="{Binding RankMoveText}"
-                           Margin="6,0,0,0"
+                           Margin="8,0,0,0"
                            FontSize="12"
                            Foreground="{StaticResource TextSecondaryBrush}"
                            VerticalAlignment="Center" />
+                <Border x:Name="NewChip"
+                        Grid.Column="3"
+                        Height="18"
+                        Margin="8,0,0,0"
+                        Padding="8,0"
+                        CornerRadius="9"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        Background="#2E6CCB8B"
+                        BorderBrush="{StaticResource GainBrush}"
+                        BorderThickness="1"
+                        Visibility="Collapsed">
+                    <TextBlock Text="✦ Nouveau"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource GainBrush}"
+                               VerticalAlignment="Center" />
+                </Border>
                 <TextBlock Grid.Column="4"
                            Text="{Binding EloText}"
                            Margin="18,0,0,0"
@@ -283,6 +308,9 @@
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsRankDown}" Value="True">
                     <Setter TargetName="RankMove" Property="Foreground" Value="{StaticResource LossBrush}" />
+                </DataTrigger>                <DataTrigger Binding="{Binding IsNewEntry}" Value="True">
+                    <Setter TargetName="RankMove" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="NewChip" Property="Visibility" Value="Visible" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsGain}" Value="False">
                     <Setter TargetName="Change" Property="Foreground" Value="{StaticResource LossBrush}" />
@@ -362,6 +390,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <Button Grid.Column="0"
@@ -394,7 +423,14 @@
                         AutomationProperties.Name="{Binding Title}"
                         Command="{Binding DataContext.Duel.ChooseRightCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
 
-                <Button Grid.Row="1" Grid.Column="0"
+                <ContentPresenter Grid.Row="1" Grid.Column="0"
+                                  Content="{Binding Duel.LeftMovie}"
+                                  ContentTemplate="{StaticResource MovieInfoTemplate}" />
+
+                <ContentPresenter Grid.Row="1" Grid.Column="2"
+                                  Content="{Binding Duel.RightMovie}"
+                                  ContentTemplate="{StaticResource MovieInfoTemplate}" />
+                <Button Grid.Row="2" Grid.Column="0"
                         Content="Écarter ce film"
                         Style="{StaticResource ChipButtonStyle}"
                         Margin="0,14,0,0"
@@ -402,7 +438,7 @@
                         ToolTip="Pas vu ou sans intérêt : écarte ce film des duels et du classement et lui trouve un remplaçant (réintégrable depuis le classement)"
                         Command="{Binding Duel.ExcludeLeftCommand}" />
 
-                <Button Grid.Row="1" Grid.Column="2"
+                <Button Grid.Row="2" Grid.Column="2"
                         Content="Écarter ce film"
                         Style="{StaticResource ChipButtonStyle}"
                         Margin="0,14,0,0"
@@ -412,11 +448,11 @@
             </Grid>
         </Viewbox>
 
-        <Grid Grid.Row="2" MinHeight="64" Margin="0,0,0,12">
+        <Grid Grid.Row="2" MinHeight="80" Margin="0,0,0,12">
             <Border BorderBrush="{StaticResource SurfaceBorderBrush}"
                     BorderThickness="1"
                     CornerRadius="10"
-                    Padding="16,6,8,6"
+                    Padding="16,8,10,8"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     Visibility="{Binding Duel.HasLastAction, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -432,6 +468,7 @@
                                 Visibility="{Binding Duel.HasLastDuel, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <ContentPresenter Content="{Binding Duel.LastDuel.Winner}"
                                           ContentTemplate="{StaticResource ResultSideTemplate}" />
+                        <Border Height="1" Margin="0,6" Background="{StaticResource SurfaceBorderBrush}" />
                         <ContentPresenter Content="{Binding Duel.LastDuel.Loser}"
                                           ContentTemplate="{StaticResource ResultSideTemplate}" />
                     </StackPanel>

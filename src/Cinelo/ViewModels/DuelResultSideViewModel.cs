@@ -22,13 +22,15 @@ public sealed class DuelResultSideViewModel(
 
     public int RankMove => rankBefore is { } before && rankAfter is { } after ? before - after : 0;
 
-    public bool IsRankUp => RankMove > 0 || (rankBefore is null && rankAfter is not null);
+    public bool IsNewEntry => rankBefore is null && rankAfter is not null;
+
+    public bool IsRankUp => RankMove > 0 || IsNewEntry;
 
     public bool IsRankDown => RankMove < 0;
 
     public string RankMoveText => (rankBefore, rankAfter) switch
     {
-        (null, not null) => "entre au classement",
+        (null, not null) => "Nouveau",
         _ when RankMove > 0 => $"▲ {FrenchFormat.Places(RankMove)}",
         _ when RankMove < 0 => $"▼ {FrenchFormat.Places(-RankMove)}",
         _ => "rang inchangé",
