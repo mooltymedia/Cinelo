@@ -1,12 +1,16 @@
 using System.Globalization;
 using System.Windows.Media;
 using Cinelo.Core.Movies;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Cinelo.ViewModels;
 
-public sealed class MovieCardViewModel(Movie movie, ImageSource? poster)
+public sealed partial class MovieCardViewModel(Movie movie, ImageSource? poster) : ObservableObject
 {
     private const int MaximumGenreCount = 2;
+
+    [ObservableProperty]
+    public partial CardHighlight Highlight { get; set; }
 
     public Movie Movie { get; } = movie;
 

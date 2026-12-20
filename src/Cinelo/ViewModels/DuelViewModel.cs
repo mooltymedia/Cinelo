@@ -14,16 +14,16 @@ public partial class DuelViewModel(IDuelService duelService, IPosterImageLoader 
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasDuel))]
-    [NotifyCanExecuteChangedFor(nameof(ChooseLeftCommand), nameof(ChooseRightCommand), nameof(SkipCommand), nameof(ExcludeLeftCommand), nameof(ExcludeRightCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ChooseLeftCommand), nameof(ChooseRightCommand), nameof(SkipCommand), nameof(ExcludeLeftCommand), nameof(ExcludeRightCommand), nameof(SelectLeftCommand), nameof(SelectRightCommand), nameof(ConfirmSelectionCommand))]
     public partial MovieCardViewModel? LeftMovie { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasDuel))]
-    [NotifyCanExecuteChangedFor(nameof(ChooseLeftCommand), nameof(ChooseRightCommand), nameof(SkipCommand), nameof(ExcludeLeftCommand), nameof(ExcludeRightCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ChooseLeftCommand), nameof(ChooseRightCommand), nameof(SkipCommand), nameof(ExcludeLeftCommand), nameof(ExcludeRightCommand), nameof(SelectLeftCommand), nameof(SelectRightCommand), nameof(ConfirmSelectionCommand))]
     public partial MovieCardViewModel? RightMovie { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ChooseLeftCommand), nameof(ChooseRightCommand), nameof(SkipCommand), nameof(ExcludeLeftCommand), nameof(ExcludeRightCommand), nameof(UndoCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ChooseLeftCommand), nameof(ChooseRightCommand), nameof(SkipCommand), nameof(ExcludeLeftCommand), nameof(ExcludeRightCommand), nameof(SelectLeftCommand), nameof(SelectRightCommand), nameof(ConfirmSelectionCommand), nameof(UndoCommand))]
     public partial bool IsWorking { get; set; }
 
     [ObservableProperty]
@@ -57,6 +57,46 @@ public partial class DuelViewModel(IDuelService duelService, IPosterImageLoader 
 
     [RelayCommand(CanExecute = nameof(CanChoose))]
     private Task SkipAsync(CancellationToken cancellationToken) => RecordAsync(DuelOutcome.Skipped, cancellationToken);
+
+    [RelayCommand(CanExecute = nameof(CanChoose))]
+    private void SelectLeft() => Select(LeftMovie, RightMovie);
+
+    [RelayCommand(CanExecute = nameof(CanChoose))]
+    private void SelectRight() => Select(RightMovie, LeftMovie);
+
+    [RelayCommand(CanExecute = nameof(CanChoose))]
+    private Task ConfirmSelectionAsync(CancellationToken cancellationToken)
+    {
+        if (LeftMovie?.Highlight == CardHighlight.Selected)
+        {
+            return RecordAsync(DuelOutcome.LeftWins, cancellationToken);
+        }
+
+        if (RightMovie?.Highlight == CardHighlight.Selected)
+        {
+            return RecordAsync(DuelOutcome.RightWins, cancellationToken);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    [RelayCommand]
+    private void ClearSelection()
+    {
+        LeftMovie?.Highlight = CardHighlight.None;
+        RightMovie?.Highlight = CardHighlight.None;
+    }
+
+    private static void Select(MovieCardViewModel? selected, MovieCardViewModel? other)
+    {
+        if (selected is null || other is null)
+        {
+            return;
+        }
+
+        selected.Highlight = CardHighlight.Selected;
+        other.Highlight = CardHighlight.Dimmed;
+    }
 
     private bool CanUndo() => CanUndoLastDuel && !IsWorking;
 

@@ -34,7 +34,7 @@ dotnet run --project src/Cinelo
 
 ## Duels
 
-Un clic sur une affiche (ou les flèches ← →) désigne le film préféré. "Je ne peux pas choisir" (flèche ↓) passe le duel sans toucher au classement, et "Annuler le dernier choix" (Ctrl+Z) défait le dernier duel puis le réaffiche.
+Un clic sur une affiche désigne le film préféré. Au clavier, les flèches ← → mettent un film en avant (l'autre s'estompe), Entrée valide ce choix et Échap l'annule. "Je ne peux pas choisir" (flèche ↓) passe le duel sans toucher au classement, et "Annuler le dernier choix" (Ctrl+Z) défait le dernier duel puis le réaffiche.
 
 Sous chaque affiche, "Pas vu" et "Sans intérêt" écartent le film : il ne sort plus en duel et quitte le classement, sans que ses duels passés soient effacés. "Annuler le dernier choix" défait aussi un écartement. Un film écarté se réintègre depuis le classement.
 
