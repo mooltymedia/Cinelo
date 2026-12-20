@@ -4,6 +4,11 @@ namespace Cinelo.Core.Data;
 
 public sealed class SqliteConnectionFactory(string databasePath) : ISqliteConnectionFactory
 {
+    static SqliteConnectionFactory()
+    {
+        DapperConfiguration.EnsureConfigured();
+    }
+
     private readonly string _connectionString = new SqliteConnectionStringBuilder
     {
         DataSource = databasePath,

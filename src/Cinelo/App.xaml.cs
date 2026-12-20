@@ -3,6 +3,8 @@ using System.Windows;
 using Cinelo.Core.Configuration;
 using Cinelo.Core.Data;
 using Cinelo.Core.Data.Migrations;
+using Cinelo.Core.Library;
+using Cinelo.Core.Movies;
 using Cinelo.ViewModels;
 using Cinelo.Views;
 using Microsoft.Extensions.Configuration;
@@ -26,11 +28,10 @@ public partial class App : Application
 
             var migrationResult = await _host.Services.GetRequiredService<IDatabaseMigrator>().MigrateAsync();
 
-            var viewModel = _host.Services.GetRequiredService<MainViewModel>();
-            viewModel.ShowDatabaseStatus(migrationResult);
-
             MainWindow = _host.Services.GetRequiredService<MainWindow>();
             MainWindow.Show();
+
+            await _host.Services.GetRequiredService<MainViewModel>().InitializeAsync(migrationResult);
         }
         catch (Exception exception)
         {
@@ -84,6 +85,9 @@ public partial class App : Application
             services.GetRequiredService<ISqliteConnectionFactory>(),
             paths.BackupsDirectory,
             services.GetRequiredService<TimeProvider>()));
+
+        builder.Services.AddSingleton<IMovieRepository, MovieRepository>();
+        builder.Services.AddSingleton<ILibrarySynchronizer, LibrarySynchronizer>();
 
         builder.Services.AddSingleton<MainViewModel>();
         builder.Services.AddSingleton<MainWindow>();
