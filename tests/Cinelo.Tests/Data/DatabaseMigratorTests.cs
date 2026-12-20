@@ -1,0 +1,132 @@
+using Cinelo.Core.Data.Migrations;
+using Microsoft.Data.Sqlite;
+
+namespace Cinelo.Tests.Data;
+
+public sealed class DatabaseMigratorTests : IDisposable
+{
+    private const string InsertTwoMoviesSql = """
+        INSERT INTO movies (id, tmdb_id, file_name, title, created_at, updated_at)
+        VALUES
+            (1, 329, 'Jurassic Park (1993) [tmdbid=329].mkv', 'Jurassic Park', '2026-12-20T10:00:00Z', '2026-12-20T10:00:00Z'),
+            (2, 22, 'Pirates des Caraïbes (2003) [tmdbid=22].mkv', 'Pirates des Caraïbes', '2026-12-20T10:00:00Z', '2026-12-20T10:00:00Z');
+        """;
+
+    private readonly TemporaryDatabase _database = new();
+
+    public void Dispose() => _database.Dispose();
+
+    [Fact]
+    public void LoadEmbedded_FindsInitialSchema()
+    {
+        var migrations = DatabaseMigration.LoadEmbedded();
+
+        var first = Assert.Single(migrations, migration => migration.Version == 1);
+        Assert.Equal("initial_schema", first.Name);
+    }
+
+    [Fact]
+    public async Task MigrateAsync_OnNewDatabase_CreatesSchemaWithoutBackup()
+    {
+        var migrator = CreateMigrator();
+
+        var result = await migrator.MigrateAsync(TestContext.Current.CancellationToken);
+
+        Assert.True(result.WasCreated);
+        Assert.Equal(0, result.PreviousVersion);
+        Assert.Equal(migrator.LatestVersion, result.CurrentVersion);
+        Assert.Null(result.BackupPath);
+        Assert.Equal(migrator.LatestVersion, await _database.ExecuteScalarAsync("PRAGMA user_version;"));
+        Assert.Equal(2, await _database.ExecuteScalarAsync(
+            "SELECT COUNT(*) FROM sqlite_schema WHERE type = 'table' AND name IN ('movies', 'duels');"));
+    }
+
+    [Fact]
+    public async Task MigrateAsync_EnablesWriteAheadLogging()
+    {
+        await CreateMigrator().MigrateAsync(TestContext.Current.CancellationToken);
+
+        await using var connection = await _database.ConnectionFactory.OpenConnectionAsync(TestContext.Current.CancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "PRAGMA journal_mode;";
+
+        Assert.Equal("wal", await command.ExecuteScalarAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task MigrateAsync_WhenAlreadyUpToDate_DoesNothing()
+    {
+        var migrator = CreateMigrator();
+        await migrator.MigrateAsync(TestContext.Current.CancellationToken);
+
+        var result = await migrator.MigrateAsync(TestContext.Current.CancellationToken);
+
+        Assert.False(result.WasCreated);
+        Assert.False(result.WasUpgraded);
+        Assert.Null(result.BackupPath);
+        Assert.False(Directory.Exists(_database.BackupsDirectory));
+    }
+
+    [Fact]
+    public async Task MigrateAsync_OnExistingDatabase_BacksUpBeforeUpgradingAndKeepsData()
+    {
+        var version1 = DatabaseMigration.LoadEmbedded().Where(migration => migration.Version == 1).ToList();
+        await CreateMigrator(version1).MigrateAsync(TestContext.Current.CancellationToken);
+        await _database.ExecuteAsync(InsertTwoMoviesSql);
+
+        var version2 = new DatabaseMigration(2, "add_test_column", "ALTER TABLE movies ADD COLUMN test_column TEXT;");
+        var timeProvider = new FixedTimeProvider(new DateTimeOffset(2026, 12, 20, 14, 30, 15, TimeSpan.Zero));
+        var migrator = CreateMigrator([.. version1, version2], timeProvider);
+
+        var result = await migrator.MigrateAsync(TestContext.Current.CancellationToken);
+
+        Assert.True(result.WasUpgraded);
+        Assert.Equal(1, result.PreviousVersion);
+        Assert.Equal(2, result.CurrentVersion);
+        Assert.Equal(Path.Combine(_database.BackupsDirectory, "cinelo-v1-2026-12-20-143015.db"), result.BackupPath);
+        Assert.True(File.Exists(result.BackupPath));
+        Assert.Equal(2, await _database.ExecuteScalarAsync("SELECT COUNT(*) FROM movies;"));
+        Assert.Equal(0, await _database.ExecuteScalarAsync("SELECT COUNT(test_column) FROM movies;"));
+    }
+
+    [Fact]
+    public async Task MigrateAsync_WhenDatabaseIsNewerThanApplication_Throws()
+    {
+        await _database.ExecuteAsync("PRAGMA user_version = 99;");
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => CreateMigrator().MigrateAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task MigrateAsync_WhenMigrationFails_RollsBackAndKeepsVersion()
+    {
+        var version1 = DatabaseMigration.LoadEmbedded().Where(migration => migration.Version == 1).ToList();
+        await CreateMigrator(version1).MigrateAsync(TestContext.Current.CancellationToken);
+
+        var broken = new DatabaseMigration(2, "broken", "CREATE TABLE half_done (id INTEGER PRIMARY KEY); SELECT * FROM missing_table;");
+
+        await Assert.ThrowsAsync<SqliteException>(
+            () => CreateMigrator([.. version1, broken]).MigrateAsync(TestContext.Current.CancellationToken));
+
+        Assert.Equal(1, await _database.ExecuteScalarAsync("PRAGMA user_version;"));
+        Assert.Equal(0, await _database.ExecuteScalarAsync(
+            "SELECT COUNT(*) FROM sqlite_schema WHERE name = 'half_done';"));
+    }
+
+    private DatabaseMigrator CreateMigrator(
+        IReadOnlyList<DatabaseMigration>? migrations = null,
+        TimeProvider? timeProvider = null) =>
+        new(
+            _database.ConnectionFactory,
+            _database.BackupsDirectory,
+            timeProvider ?? TimeProvider.System,
+            migrations ?? DatabaseMigration.LoadEmbedded());
+
+    private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+
+        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
+    }
+}

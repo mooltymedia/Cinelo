@@ -1,0 +1,14 @@
+namespace Cinelo.Core.Configuration;
+
+public sealed class CineloSettings
+{
+    public const string SectionName = "Cinelo";
+
+    public const string DefaultMoviesDirectory = @"\\NAS\Vidéos\Films";
+
+    public string MoviesDirectory { get; set; } = DefaultMoviesDirectory;
+
+    public string DataDirectory { get; set; } = string.Empty;
+
+    public string TmdbApiKey { get; set; } = string.Empty;
+}

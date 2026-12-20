@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Cinelo": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development",
+        "Cinelo__DataDirectory": "C:\\Cinelo\\data"
+      }
+    }
+  }
+}
