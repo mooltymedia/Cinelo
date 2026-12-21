@@ -86,7 +86,10 @@
                   Margin="0,0,0,10"
                   IsChecked="{Binding ShowDuelStats}" />
         <CheckBox Content="Choix rapide : les flèches ← → choisissent tout de suite, sans valider avec Entrée"
+                  Margin="0,0,0,10"
                   IsChecked="{Binding QuickKeyboardChoice}" />
+        <CheckBox Content="Animations : le gagnant s'illumine, le perdant s'efface, le duel suivant entre en scène"
+                  IsChecked="{Binding Animations}" />
         <TextBlock Style="{StaticResource HintTextStyle}">
             Les stats peuvent influencer ton choix : sans elles, tu votes à l'aveugle. Sans le choix rapide, les flèches mettent un film en avant, Entrée valide et Échap annule.
         </TextBlock>

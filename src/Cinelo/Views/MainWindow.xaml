@@ -431,7 +431,8 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <Button Grid.Column="0"
+                <Button x:Name="LeftCard"
+                        Grid.Column="0"
                         Style="{StaticResource MovieCardButtonStyle}"
                         DataContext="{Binding Duel.LeftMovie}"
                         MouseEnter="OnLeftCardMouseEnter"
@@ -440,7 +441,8 @@
                         Command="{Binding DataContext.Duel.ChooseLeftCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
 
                 <StackPanel Grid.Column="1" VerticalAlignment="Top" Margin="0,200,0,0">
-                    <TextBlock Text="VS"
+                    <TextBlock x:Name="VsText"
+                               Text="VS"
                                FontSize="40"
                                FontWeight="Black"
                                Foreground="{StaticResource AccentBrush}"
@@ -453,7 +455,8 @@
 
                 </StackPanel>
 
-                <Button Grid.Column="2"
+                <Button x:Name="RightCard"
+                        Grid.Column="2"
                         Style="{StaticResource MovieCardButtonStyle}"
                         DataContext="{Binding Duel.RightMovie}"
                         MouseEnter="OnRightCardMouseEnter"
@@ -461,14 +464,14 @@
                         AutomationProperties.Name="{Binding Title}"
                         Command="{Binding DataContext.Duel.ChooseRightCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
 
-                <ContentPresenter Grid.Row="1" Grid.Column="0"
+                <ContentPresenter x:Name="LeftInfo" Grid.Row="1" Grid.Column="0"
                                   Content="{Binding Duel.LeftMovie}"
                                   ContentTemplate="{StaticResource MovieInfoTemplate}" />
 
-                <ContentPresenter Grid.Row="1" Grid.Column="2"
+                <ContentPresenter x:Name="RightInfo" Grid.Row="1" Grid.Column="2"
                                   Content="{Binding Duel.RightMovie}"
                                   ContentTemplate="{StaticResource MovieInfoTemplate}" />
-                <Button Grid.Row="2" Grid.Column="0"
+                <Button x:Name="LeftExclude" Grid.Row="2" Grid.Column="0"
                         Content="Écarter ce film"
                         Style="{StaticResource ChipButtonStyle}"
                         Margin="0,14,0,0"
@@ -476,7 +479,7 @@
                         ToolTip="Pas vu ou sans intérêt"
                         Command="{Binding Duel.ExcludeLeftCommand}" />
 
-                <Button Grid.Row="2" Grid.Column="2"
+                <Button x:Name="RightExclude" Grid.Row="2" Grid.Column="2"
                         Content="Écarter ce film"
                         Style="{StaticResource ChipButtonStyle}"
                         Margin="0,14,0,0"
@@ -487,7 +490,8 @@
         </Viewbox>
 
         <Grid Grid.Row="2" MinHeight="80" Margin="0,0,0,12">
-            <Border BorderBrush="{StaticResource SurfaceBorderBrush}"
+            <Border x:Name="LastDuelStrip"
+                    BorderBrush="{StaticResource SurfaceBorderBrush}"
                     BorderThickness="1"
                     CornerRadius="10"
                     Padding="16,8,10,8"

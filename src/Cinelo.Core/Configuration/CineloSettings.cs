@@ -17,4 +17,6 @@ public sealed class CineloSettings
     public bool QuickKeyboardChoice { get; set; }
 
     public bool ShowDuelStats { get; set; }
+
+    public bool Animations { get; set; } = true;
 }

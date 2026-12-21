@@ -1,0 +1,10 @@
+namespace Cinelo.ViewModels;
+
+public interface IDuelAnimator
+{
+    Task PlayChoiceAsync(DuelSide winner);
+
+    Task PlaySkipAsync();
+
+    Task PlayExclusionAsync(DuelSide side);
+}

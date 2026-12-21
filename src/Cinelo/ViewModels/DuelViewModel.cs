@@ -82,6 +82,10 @@ public partial class DuelViewModel(
 
     public bool HasDuel => LeftMovie is not null && RightMovie is not null;
 
+    public IDuelAnimator? Animator { get; set; }
+
+    public bool AnimationsEnabled => settings.Animations;
+
     public string KeyboardHint => settings.QuickKeyboardChoice
         ? "Clic ou ← → pour choisir  ·  ↓ pour passer  ·  Ctrl+Z pour annuler  ·  Ctrl+L pour le classement  ·  F1 à propos"
         : "Clic pour choisir  ·  ← → puis Entrée  ·  Échap pour désélectionner  ·  ↓ pour passer  ·  Ctrl+Z pour annuler  ·  Ctrl+L pour le classement  ·  F1 à propos";
@@ -248,6 +252,13 @@ public partial class DuelViewModel(
 
         await RunAsync(async () =>
         {
+            await AnimateAsync(animator => outcome switch
+            {
+                DuelOutcome.LeftWins => animator.PlayChoiceAsync(DuelSide.Left),
+                DuelOutcome.RightWins => animator.PlayChoiceAsync(DuelSide.Right),
+                _ => animator.PlaySkipAsync(),
+            });
+
             var before = await duelService.GetRankingAsync(cancellationToken);
             var result = await duelService.RecordAsync(_pair, outcome, cancellationToken);
 
@@ -281,6 +292,7 @@ public partial class DuelViewModel(
 
         await RunAsync(async () =>
         {
+            await AnimateAsync(animator => animator.PlayExclusionAsync(movie.Id == pair.Left.Id ? DuelSide.Left : DuelSide.Right));
             await duelService.SetExclusionAsync(movie.Id, MovieExclusion.NotSeen, cancellationToken);
             _lastExclusion = (movie, pair);
             CanUndoLastDuel = true;
@@ -356,6 +368,9 @@ public partial class DuelViewModel(
             IsWorking = false;
         }
     }
+
+    private Task AnimateAsync(Func<IDuelAnimator, Task> play) =>
+        settings.Animations && Animator is { } animator ? play(animator) : Task.CompletedTask;
 
     private void ShowMessage(string message)
     {
