@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using System.Diagnostics;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -6,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 using Cinelo.ViewModels;
 
 namespace Cinelo.Views;
@@ -33,6 +36,8 @@ public partial class MainWindow : Window, IDuelAnimator
     private readonly TranslateTransform _stripTranslate = new();
     private readonly TranslateTransform _shake = new();
     private readonly Color _glowColor;
+    private readonly Color _gainColor;
+    private readonly Color _lossColor;
     private readonly Random _random = new();
     private long? _leftMovieId;
     private long? _rightMovieId;
@@ -49,6 +54,8 @@ public partial class MainWindow : Window, IDuelAnimator
         DataContext = viewModel;
 
         _glowColor = ((SolidColorBrush)FindResource("AccentBrush")).Color;
+        _gainColor = ((SolidColorBrush)FindResource("GainBrush")).Color;
+        _lossColor = ((SolidColorBrush)FindResource("LossBrush")).Color;
         _left = new CardVisual(LeftCard, LeftInfo, LeftExclude, -1);
         _right = new CardVisual(RightCard, RightInfo, RightExclude, 1);
 
@@ -75,7 +82,7 @@ public partial class MainWindow : Window, IDuelAnimator
 
         Pulse(winning.Scale, ScaleTransform.ScaleXProperty);
         Pulse(winning.Scale, ScaleTransform.ScaleYProperty);
-        Animate(winning.Translate, TranslateTransform.YProperty, -16, 420, Ease.Back, 90);
+        Animate(winning.Translate, TranslateTransform.YProperty, -6, 420, Ease.Back, 90);
         Animate(winning.HighlightScale, ScaleTransform.ScaleXProperty, 1, 200, Ease.Out);
         Animate(winning.HighlightScale, ScaleTransform.ScaleYProperty, 1, 200, Ease.Out);
         Animate(winning.HighlightTranslate, TranslateTransform.YProperty, 0, 200, Ease.Out);
@@ -95,8 +102,6 @@ public partial class MainWindow : Window, IDuelAnimator
             EffectsLayer);
         PlayShine(winning);
         PlayFlash(center);
-        PlayShockwave(center, 90);
-        PlayShockwave(center, 210);
         PlayBurst(center, 100);
         PlayShake(110);
 
@@ -166,6 +171,15 @@ public partial class MainWindow : Window, IDuelAnimator
                     Animate(_stripTranslate, TranslateTransform.YProperty, 0, 420, Ease.Back, 120, 18);
                 }
 
+                if (AnimationsEnabled && e.PropertyName == nameof(DuelViewModel.LastDuel))
+                {
+                    Dispatcher.BeginInvoke(() =>
+                    {
+                        AnimateResult(WinnerResult);
+                        AnimateResult(LoserResult);
+                    }, DispatcherPriority.Loaded);
+                }
+
                 break;
         }
     }
@@ -182,8 +196,8 @@ public partial class MainWindow : Window, IDuelAnimator
             case CardHighlight.Selected:
                 var glow = new DropShadowEffect { Color = _glowColor, ShadowDepth = 0, BlurRadius = 0, Opacity = 0.8 };
                 card.Card.Effect = glow;
-                Animate(glow, DropShadowEffect.BlurRadiusProperty, 26, 260, Ease.Out);
-                var breathing = new DoubleAnimation(26, 42, TimeSpan.FromMilliseconds(950))
+                Animate(glow, DropShadowEffect.BlurRadiusProperty, 20, 260, Ease.Out);
+                var breathing = new DoubleAnimation(20, 32, TimeSpan.FromMilliseconds(950))
                 {
                     BeginTime = TimeSpan.FromMilliseconds(260),
                     AutoReverse = true,
@@ -191,7 +205,7 @@ public partial class MainWindow : Window, IDuelAnimator
                     EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
                 };
                 glow.BeginAnimation(DropShadowEffect.BlurRadiusProperty, breathing, HandoffBehavior.Compose);
-                SetHighlight(card, 1.05, -8, 1);
+                SetHighlight(card, 1.03, 0, 1);
                 break;
             case CardHighlight.Dimmed:
                 card.Card.Effect = null;
@@ -324,36 +338,6 @@ public partial class MainWindow : Window, IDuelAnimator
         flash.BeginAnimation(OpacityProperty, animation);
     }
 
-    private void PlayShockwave(Point center, int delay)
-    {
-        const double size = 220;
-        var scale = new ScaleTransform(0.3, 0.3);
-        var ring = new Ellipse
-        {
-            Width = size,
-            Height = size,
-            Stroke = new SolidColorBrush(Color.FromRgb(0xFF, 0xD6, 0x70)),
-            StrokeThickness = 7,
-            Opacity = 0,
-            RenderTransformOrigin = new Point(0.5, 0.5),
-            RenderTransform = scale,
-            Effect = new BlurEffect { Radius = 3 },
-        };
-        Canvas.SetLeft(ring, center.X - size / 2);
-        Canvas.SetTop(ring, center.Y - size / 2);
-        EffectsLayer.Children.Add(ring);
-
-        Animate(scale, ScaleTransform.ScaleXProperty, 3.4, 760, Ease.Out, delay);
-        Animate(scale, ScaleTransform.ScaleYProperty, 3.4, 760, Ease.Out, delay);
-        Animate(ring, Shape.StrokeThicknessProperty, 1, 760, Ease.Out, delay);
-
-        var fade = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(delay) };
-        fade.KeyFrames.Add(new LinearDoubleKeyFrame(0.95, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(60))));
-        fade.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(760)), Ease.Out));
-        fade.Completed += (_, _) => EffectsLayer.Children.Remove(ring);
-        ring.BeginAnimation(OpacityProperty, fade);
-    }
-
     private void PlayBurst(Point center, int delay)
     {
         for (var i = 0; i < ParticleCount; i++)
@@ -419,6 +403,113 @@ public partial class MainWindow : Window, IDuelAnimator
         }
 
         _shake.BeginAnimation(TranslateTransform.XProperty, shake);
+    }
+
+    private void AnimateResult(ContentPresenter presenter)
+    {
+        if (presenter.Content is not DuelResultSideViewModel side || presenter.ContentTemplate is not { } template)
+        {
+            return;
+        }
+
+        presenter.ApplyTemplate();
+        T? Find<T>(string name) where T : class => template.FindName(name, presenter) as T;
+
+        const int start = 380;
+        const int count = 1100;
+
+        if (Find<TextBlock>("Rank") is { } rank && side.RankBefore is { } before && side.RankAfter is { } after && before != after)
+        {
+            CountUp(rank, before, after, count, start, value => FrenchFormat.Ordinal((int)Math.Round(value)));
+        }
+
+        if (Find<TextBlock>("Elo") is { } elo && Math.Round(side.EloBefore) != Math.Round(side.EloAfter))
+        {
+            CountUp(elo, side.EloBefore, side.EloAfter, count, start, value => value.ToString("0", CultureInfo.InvariantCulture));
+        }
+
+        var color = side.IsRankDown ? _lossColor : _gainColor;
+        if (side.IsNewEntry && Find<FrameworkElement>("NewChip") is { } chip)
+        {
+            var scale = new ScaleTransform(0, 0);
+            chip.RenderTransformOrigin = new Point(0.5, 0.5);
+            chip.RenderTransform = scale;
+            var spring = new ElasticEase { Oscillations = 2, Springiness = 4, EasingMode = EasingMode.EaseOut };
+            Animate(scale, ScaleTransform.ScaleXProperty, 1, 800, spring, start);
+            Animate(scale, ScaleTransform.ScaleYProperty, 1, 800, spring, start);
+            Glow(chip, color, start + 200);
+        }
+        else if (Find<FrameworkElement>("RankMove") is { } move)
+        {
+            var shift = new TranslateTransform();
+            var scale = new ScaleTransform();
+            move.RenderTransformOrigin = new Point(0, 0.5);
+            move.RenderTransform = new TransformGroup { Children = { scale, shift } };
+            Animate(move, OpacityProperty, 1, 300, Ease.Out, start, 0);
+            Animate(shift, TranslateTransform.YProperty, 0, 500, Ease.Back, start, side.IsRankDown ? -14 : 14);
+
+            if (side.RankMove != 0)
+            {
+                var pop = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(start + count - 80) };
+                pop.KeyFrames.Add(new EasingDoubleKeyFrame(1.25, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(120)), Ease.Out));
+                pop.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(420)), Ease.StrongBack));
+                scale.BeginAnimation(ScaleTransform.ScaleXProperty, pop);
+                scale.BeginAnimation(ScaleTransform.ScaleYProperty, pop);
+                Glow(move, color, start + count - 80);
+            }
+        }
+
+        if (Find<FrameworkElement>("Change") is { } change)
+        {
+            var shift = new TranslateTransform();
+            change.RenderTransform = shift;
+            Animate(change, OpacityProperty, 1, 300, Ease.Out, start + 150, 0);
+            Animate(shift, TranslateTransform.YProperty, 0, 450, Ease.Back, start + 150, side.IsGain ? 10 : -10);
+        }
+    }
+
+    private static void Glow(FrameworkElement element, Color color, int delay)
+    {
+        var glow = new DropShadowEffect { Color = color, ShadowDepth = 0, BlurRadius = 14, Opacity = 0 };
+        element.Effect = glow;
+        var flash = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(delay) };
+        flash.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(150)), Ease.Out));
+        flash.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(450))));
+        flash.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1300)), Ease.InOut));
+        flash.Completed += (_, _) =>
+        {
+            if (ReferenceEquals(element.Effect, glow))
+            {
+                element.Effect = null;
+            }
+        };
+        glow.BeginAnimation(DropShadowEffect.OpacityProperty, flash);
+    }
+
+    private static void CountUp(TextBlock text, double from, double to, int duration, int delay, Func<double, string> format)
+    {
+        var finalText = format(to);
+        var clock = Stopwatch.StartNew();
+        text.SetCurrentValue(TextBlock.TextProperty, format(from));
+
+        void OnRendering(object? sender, EventArgs e)
+        {
+            var elapsed = clock.ElapsedMilliseconds - delay;
+            if (elapsed < 0)
+            {
+                return;
+            }
+
+            var progress = Math.Min(1, elapsed / (double)duration);
+            var eased = 1 - Math.Pow(1 - progress, 3);
+            text.SetCurrentValue(TextBlock.TextProperty, progress >= 1 ? finalText : format(from + ((to - from) * eased)));
+            if (progress >= 1)
+            {
+                CompositionTarget.Rendering -= OnRendering;
+            }
+        }
+
+        CompositionTarget.Rendering += OnRendering;
     }
 
     private void HideVs(int duration)

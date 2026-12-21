@@ -345,7 +345,7 @@ public partial class DuelViewModel(
         RankedText = FrenchFormat.Count(RankedCount, "classé", "classés");
         StableText = FrenchFormat.Count(StableCount, "stable", "stables");
         ReliableText = FrenchFormat.Count(ReliableCount, "fiable", "fiables");
-        LibraryTotalText = $"sur {FrenchFormat.Count(playing.Count, "film", "films")} en jeu · {FrenchFormat.Count(excluded, "écarté", "écartés")}";
+        LibraryTotalText = $"sur {FrenchFormat.Count(playing.Count, "film", "films")} retenus · {FrenchFormat.Count(excluded, "écarté", "écartés")}";
         IsLibraryProgressReady = true;
     }
 

@@ -2,6 +2,13 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
+## 1.9.0 - 2026-12-21
+
+- Gains et pertes de places animés dans la bande "Dernier duel" : les rangs et l'Elo défilent jusqu'à leur nouvelle valeur, la flèche glisse vers le haut (vert) ou vers le bas (rouge) puis s'illumine, et l'étiquette "Nouveau" surgit avec un rebond.
+- L'explosion du gagnant n'a plus d'ondes circulaires : il reste le flash, les étincelles, le reflet et la secousse.
+- Le film mis en avant ne se soulève plus et grandit moins : il ne vient plus frôler les compteurs en haut à gauche.
+- En haut à gauche, "films en jeu" devient "films retenus".
+
 ## 1.8.0 - 2026-12-21
 
 - Le gagnant d'un duel explose en lumière : flash doré, double onde de choc, gerbe d'étincelles, reflet qui balaie l'affiche et petite secousse.

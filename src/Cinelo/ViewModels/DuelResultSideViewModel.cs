@@ -18,17 +18,25 @@ public sealed class DuelResultSideViewModel(
 
     public string RoleText => IsWinner ? "Gagnant" : "Perdant";
 
-    public string RankText => rankAfter is { } rank ? FrenchFormat.Ordinal(rank) : "–";
+    public int? RankBefore { get; } = rankBefore;
 
-    public int RankMove => rankBefore is { } before && rankAfter is { } after ? before - after : 0;
+    public int? RankAfter { get; } = rankAfter;
 
-    public bool IsNewEntry => rankBefore is null && rankAfter is not null;
+    public double EloBefore { get; } = eloAfter - eloChange;
+
+    public double EloAfter { get; } = eloAfter;
+
+    public string RankText => RankAfter is { } rank ? FrenchFormat.Ordinal(rank) : "–";
+
+    public int RankMove => RankBefore is { } before && RankAfter is { } after ? before - after : 0;
+
+    public bool IsNewEntry => RankBefore is null && RankAfter is not null;
 
     public bool IsRankUp => RankMove > 0 || IsNewEntry;
 
     public bool IsRankDown => RankMove < 0;
 
-    public string RankMoveText => (rankBefore, rankAfter) switch
+    public string RankMoveText => (RankBefore, RankAfter) switch
     {
         (null, not null) => "Nouveau",
         _ when RankMove > 0 => $"▲ {FrenchFormat.Places(RankMove)}",
@@ -36,7 +44,7 @@ public sealed class DuelResultSideViewModel(
         _ => "rang inchangé",
     };
 
-    public string EloText => eloAfter.ToString("0", CultureInfo.InvariantCulture);
+    public string EloText => EloAfter.ToString("0", CultureInfo.InvariantCulture);
 
     public bool IsGain => Math.Round(eloChange) >= 0;
 

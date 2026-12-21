@@ -256,7 +256,8 @@
                            TextTrimming="CharacterEllipsis"
                            ToolTip="{Binding Title}"
                            VerticalAlignment="Center" />
-                <TextBlock Grid.Column="2"
+                <TextBlock x:Name="Rank"
+                           Grid.Column="2"
                            Text="{Binding RankText}"
                            Margin="18,0,0,0"
                            FontSize="13"
@@ -289,7 +290,8 @@
                                Foreground="{StaticResource GainBrush}"
                                VerticalAlignment="Center" />
                 </Border>
-                <TextBlock Grid.Column="4"
+                <TextBlock x:Name="Elo"
+                           Grid.Column="4"
                            Text="{Binding EloText}"
                            Margin="18,0,0,0"
                            FontSize="13"
@@ -524,10 +526,12 @@
                     <StackPanel Grid.IsSharedSizeScope="True"
                                 VerticalAlignment="Center"
                                 Visibility="{Binding Duel.HasLastDuel, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <ContentPresenter Content="{Binding Duel.LastDuel.Winner}"
+                        <ContentPresenter x:Name="WinnerResult"
+                                          Content="{Binding Duel.LastDuel.Winner}"
                                           ContentTemplate="{StaticResource ResultSideTemplate}" />
                         <Border Height="1" Margin="0,6" Background="{StaticResource SurfaceBorderBrush}" />
-                        <ContentPresenter Content="{Binding Duel.LastDuel.Loser}"
+                        <ContentPresenter x:Name="LoserResult"
+                                          Content="{Binding Duel.LastDuel.Loser}"
                                           ContentTemplate="{StaticResource ResultSideTemplate}" />
                     </StackPanel>
                     <TextBlock Text="{Binding Duel.LastResultMessage}"
