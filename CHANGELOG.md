@@ -7,7 +7,7 @@ Les versions marquées "sans release" ont seulement été installées en local :
 - Animations des duels, actives par défaut : le gagnant s'illumine et grandit, le perdant bascule et s'efface, un film écarté s'envole, le duel suivant entre en scène et le "VS" rebondit.
 - Option "Animations" dans les Paramètres pour les couper et revenir à un changement de duel instantané.
 
-## 1.6.1 - 2026-12-21
+## 1.6.1 - 2026-12-21 (sans release)
 
 - La progression en haut à gauche n'apparaît qu'une fois calculée : plus de pastilles et de barre vides au démarrage.
 - Icône du bouton À propos centrée au pixel près.
