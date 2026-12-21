@@ -251,33 +251,50 @@ public partial class DuelViewModel(
             return;
         }
 
+        var pair = _pair;
+
         await RunAsync(async () =>
         {
-            await AnimateAsync(animator => outcome switch
+            var animation = AnimateAsync(animator => outcome switch
             {
                 DuelOutcome.LeftWins => animator.PlayChoiceAsync(DuelSide.Left),
                 DuelOutcome.RightWins => animator.PlayChoiceAsync(DuelSide.Right),
                 _ => animator.PlaySkipAsync(),
             });
 
-            var before = await duelService.GetRankingAsync(cancellationToken);
-            var result = await duelService.RecordAsync(_pair, outcome, cancellationToken);
+            var (duel, nextPair) = await Task.Run(
+                async () =>
+                {
+                    var before = await duelService.GetRankingAsync(cancellationToken);
+                    var result = await duelService.RecordAsync(pair, outcome, cancellationToken);
+                    var after = outcome == DuelOutcome.Skipped ? null : await duelService.GetRankingAsync(cancellationToken);
+                    var next = await duelService.GetNextPairAsync(cancellationToken);
+                    return (after is null ? null : CreateResult(result, before, after), next);
+                },
+                cancellationToken);
 
-            if (outcome == DuelOutcome.Skipped)
+            if (duel is not null)
+            {
+                _ = AnimateAsync(animator => animator.ShowOutcomeAsync(duel));
+            }
+
+            var next = await PreparePairAsync(nextPair, cancellationToken);
+            await animation;
+
+            if (duel is null)
             {
                 ShowMessage("Duel passé");
             }
             else
             {
-                var after = await duelService.GetRankingAsync(cancellationToken);
                 LastResultMessage = string.Empty;
-                LastDuel = CreateResult(result, before, after);
+                LastDuel = duel;
             }
 
             _lastExclusion = null;
             CanUndoLastDuel = true;
 
-            await ShowPairAsync(await duelService.GetNextPairAsync(cancellationToken), cancellationToken);
+            ApplyPair(nextPair, next);
             await UpdateDuelCountAsync(cancellationToken);
         });
     }
@@ -293,35 +310,55 @@ public partial class DuelViewModel(
 
         await RunAsync(async () =>
         {
-            await AnimateAsync(animator => animator.PlayExclusionAsync(movie.Id == pair.Left.Id ? DuelSide.Left : DuelSide.Right));
-            await duelService.SetExclusionAsync(movie.Id, MovieExclusion.NotSeen, cancellationToken);
+            var animation = AnimateAsync(animator => animator.PlayExclusionAsync(movie.Id == pair.Left.Id ? DuelSide.Left : DuelSide.Right));
+            var nextPair = await Task.Run(
+                async () =>
+                {
+                    await duelService.SetExclusionAsync(movie.Id, MovieExclusion.NotSeen, cancellationToken);
+                    return await duelService.ReplaceMovieAsync(pair, movie.Id, cancellationToken);
+                },
+                cancellationToken);
+            var next = await PreparePairAsync(nextPair, cancellationToken);
+            await animation;
+
             _lastExclusion = (movie, pair);
             CanUndoLastDuel = true;
             ShowMessage($"{movie.Title} écarté des duels et du classement");
 
-            await ShowPairAsync(await duelService.ReplaceMovieAsync(pair, movie.Id, cancellationToken), cancellationToken);
+            ApplyPair(nextPair, next);
             await UpdateDuelCountAsync(cancellationToken);
         });
     }
 
-    private async Task ShowPairAsync(DuelPair? pair, CancellationToken cancellationToken)
-    {
-        _pair = pair;
-        _selectedSide = null;
+    private async Task ShowPairAsync(DuelPair? pair, CancellationToken cancellationToken) =>
+        ApplyPair(pair, await PreparePairAsync(pair, cancellationToken));
 
+    private async Task<(MovieCardViewModel Left, MovieCardViewModel Right)?> PreparePairAsync(
+        DuelPair? pair,
+        CancellationToken cancellationToken)
+    {
         if (pair is null)
         {
-            LeftMovie = null;
-            RightMovie = null;
-            return;
+            return null;
         }
 
         var leftPoster = posterImageLoader.LoadAsync(pair.Left, cancellationToken);
         var rightPoster = posterImageLoader.LoadAsync(pair.Right, cancellationToken);
-        var ranking = settings.ShowDuelStats ? await duelService.GetRankingAsync(cancellationToken) : null;
+        var ranking = settings.ShowDuelStats
+            ? await Task.Run(() => duelService.GetRankingAsync(cancellationToken), cancellationToken)
+            : null;
 
-        LeftMovie = new MovieCardViewModel(pair.Left, await leftPoster, CreateStats(ranking, pair.Left.Id));
-        RightMovie = new MovieCardViewModel(pair.Right, await rightPoster, CreateStats(ranking, pair.Right.Id));
+        return (
+            new MovieCardViewModel(pair.Left, await leftPoster, CreateStats(ranking, pair.Left.Id)),
+            new MovieCardViewModel(pair.Right, await rightPoster, CreateStats(ranking, pair.Right.Id)));
+    }
+
+    private void ApplyPair(DuelPair? pair, (MovieCardViewModel Left, MovieCardViewModel Right)? cards)
+    {
+        _pair = pair;
+        _selectedSide = null;
+        LeftMovie = cards?.Left;
+        RightMovie = cards?.Right;
         UpdateHighlights();
     }
 

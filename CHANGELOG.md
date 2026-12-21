@@ -2,6 +2,12 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
+## 1.10.0 - 2026-12-21
+
+- Au moment du choix, un badge apparaît sur chaque affiche : points gagnés ou perdus (qui défilent), places gagnées ou perdues et nouveau rang. Il monte sur le gagnant et descend sur le perdant.
+- Passage au duel suivant plus fluide : l'enregistrement du duel et la préparation du suivant se font en arrière-plan pendant l'animation, au lieu de l'attendre puis de bloquer l'affichage.
+- Étincelles du gagnant plus légères à afficher.
+
 ## 1.9.0 - 2026-12-21
 
 - Gains et pertes de places animés dans la bande "Dernier duel" : les rangs et l'Elo défilent jusqu'à leur nouvelle valeur, la flèche glisse vers le haut (vert) ou vers le bas (rouge) puis s'illumine, et l'étiquette "Nouveau" surgit avec un rebond.

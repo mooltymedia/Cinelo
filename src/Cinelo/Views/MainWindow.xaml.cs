@@ -15,10 +15,10 @@ namespace Cinelo.Views;
 
 public partial class MainWindow : Window, IDuelAnimator
 {
-    private const int ChoiceDuration = 720;
+    private const int ChoiceDuration = 700;
     private const int SkipDuration = 280;
     private const int ExclusionDuration = 340;
-    private const int ParticleCount = 46;
+    private const int ParticleCount = 40;
 
     private static readonly Color[] ParticleColors =
     [
@@ -44,6 +44,8 @@ public partial class MainWindow : Window, IDuelAnimator
     private bool _vsHidden;
     private bool _vsShown;
     private bool _playing;
+    private Point _winnerCenter;
+    private Point _loserCenter;
 
     public MainWindow(MainViewModel viewModel)
     {
@@ -97,9 +99,9 @@ public partial class MainWindow : Window, IDuelAnimator
         losing.Card.Effect = null;
         FadeDetails(losing, 0, 200);
 
-        var center = winning.Card.TranslatePoint(
-            new Point(winning.Card.ActualWidth / 2, winning.Card.ActualHeight / 2),
-            EffectsLayer);
+        var center = CenterOf(winning.Card);
+        _winnerCenter = center;
+        _loserCenter = CenterOf(losing.Card);
         PlayShine(winning);
         PlayFlash(center);
         PlayBurst(center, 100);
@@ -357,11 +359,18 @@ public partial class MainWindow : Window, IDuelAnimator
                 }
                 : new Ellipse
                 {
-                    Width = 4 + _random.Next(6),
-                    Height = 4 + _random.Next(6),
-                    Fill = new SolidColorBrush(color),
+                    Width = 8 + _random.Next(10),
+                    Height = 8 + _random.Next(10),
+                    Fill = new RadialGradientBrush
+                    {
+                        GradientStops =
+                        {
+                            new GradientStop(Colors.White, 0),
+                            new GradientStop(color, 0.3),
+                            new GradientStop(Color.FromArgb(0, color.R, color.G, color.B), 1),
+                        },
+                    },
                 };
-            particle.Effect = new DropShadowEffect { Color = color, ShadowDepth = 0, BlurRadius = 10, Opacity = 0.9 };
             particle.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
 
             var move = new TranslateTransform();
@@ -391,6 +400,83 @@ public partial class MainWindow : Window, IDuelAnimator
             fade.Completed += (_, _) => EffectsLayer.Children.Remove(particle);
             particle.BeginAnimation(OpacityProperty, fade);
         }
+    }
+
+    public Task ShowOutcomeAsync(DuelResultViewModel duel)
+    {
+        ShowBadge(duel.Winner, _winnerCenter, -50);
+        ShowBadge(duel.Loser, _loserCenter, 30);
+        return Task.CompletedTask;
+    }
+
+    private Point CenterOf(FrameworkElement element) =>
+        element.TranslatePoint(new Point(element.ActualWidth / 2, element.ActualHeight / 2), EffectsLayer);
+
+    private void ShowBadge(DuelResultSideViewModel side, Point center, double drift)
+    {
+        var changeColor = side.IsGain ? _gainColor : _lossColor;
+        var rankColor = side.IsRankDown ? _lossColor : side.IsRankUp ? _gainColor : Color.FromRgb(0xB8, 0xB8, 0xB8);
+        var rankLine = side.IsNewEntry
+            ? $"✦ Nouveau · {side.RankText}"
+            : side.RankMove != 0 ? $"{side.RankMoveText} · {side.RankText}" : $"{side.RankText} · rang inchangé";
+
+        var change = new TextBlock
+        {
+            Text = FrenchFormat.Change(0),
+            FontSize = 34,
+            FontWeight = FontWeights.Black,
+            Foreground = new SolidColorBrush(changeColor),
+            HorizontalAlignment = HorizontalAlignment.Center,
+        };
+        var badge = new Border
+        {
+            CornerRadius = new CornerRadius(16),
+            Padding = new Thickness(20, 8, 20, 10),
+            Background = new SolidColorBrush(Color.FromArgb(0xE8, 0x12, 0x12, 0x14)),
+            BorderBrush = new SolidColorBrush(changeColor),
+            BorderThickness = new Thickness(1.5),
+            Effect = new DropShadowEffect { Color = changeColor, ShadowDepth = 0, BlurRadius = 26, Opacity = 0.7 },
+            Child = new StackPanel
+            {
+                Children =
+                {
+                    change,
+                    new TextBlock
+                    {
+                        Text = rankLine,
+                        FontSize = 15,
+                        FontWeight = FontWeights.SemiBold,
+                        Foreground = new SolidColorBrush(rankColor),
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                    },
+                },
+            },
+            Opacity = 0,
+            RenderTransformOrigin = new Point(0.5, 0.5),
+        };
+
+        change.Text = side.ChangeText;
+        badge.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        change.Text = FrenchFormat.Change(0);
+        Canvas.SetLeft(badge, center.X - (badge.DesiredSize.Width / 2));
+        Canvas.SetTop(badge, center.Y + 110 - (badge.DesiredSize.Height / 2));
+
+        var scale = new ScaleTransform(0.5, 0.5);
+        var move = new TranslateTransform();
+        badge.RenderTransform = new TransformGroup { Children = { scale, move } };
+        EffectsLayer.Children.Add(badge);
+
+        Animate(scale, ScaleTransform.ScaleXProperty, 1, 420, Ease.StrongBack);
+        Animate(scale, ScaleTransform.ScaleYProperty, 1, 420, Ease.StrongBack);
+        Animate(move, TranslateTransform.YProperty, drift, 900, Ease.Out);
+        CountUp(change, 0, side.EloChange, 380, 40, FrenchFormat.Change);
+
+        var fade = new DoubleAnimationUsingKeyFrames();
+        fade.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(160)), Ease.Out));
+        fade.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(520))));
+        fade.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(700)), Ease.In));
+        fade.Completed += (_, _) => EffectsLayer.Children.Remove(badge);
+        badge.BeginAnimation(OpacityProperty, fade);
     }
 
     private void PlayShake(int delay)

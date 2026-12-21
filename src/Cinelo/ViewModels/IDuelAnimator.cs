@@ -7,4 +7,6 @@ public interface IDuelAnimator
     Task PlaySkipAsync();
 
     Task PlayExclusionAsync(DuelSide side);
+
+    Task ShowOutcomeAsync(DuelResultViewModel duel);
 }

@@ -22,9 +22,11 @@ public sealed class DuelResultSideViewModel(
 
     public int? RankAfter { get; } = rankAfter;
 
-    public double EloBefore { get; } = eloAfter - eloChange;
+    public double EloBefore => EloAfter - EloChange;
 
     public double EloAfter { get; } = eloAfter;
+
+    public double EloChange { get; } = eloChange;
 
     public string RankText => RankAfter is { } rank ? FrenchFormat.Ordinal(rank) : "–";
 
@@ -46,9 +48,9 @@ public sealed class DuelResultSideViewModel(
 
     public string EloText => EloAfter.ToString("0", CultureInfo.InvariantCulture);
 
-    public bool IsGain => Math.Round(eloChange) >= 0;
+    public bool IsGain => Math.Round(EloChange) >= 0;
 
-    public string ChangeText => FrenchFormat.Change(eloChange);
+    public string ChangeText => FrenchFormat.Change(EloChange);
 
     public string RecordText => FrenchFormat.Record(winCount, lossCount);
 }
