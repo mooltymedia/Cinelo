@@ -154,9 +154,9 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0">
+                                <StackPanel Grid.Column="0" ToolTip="{Binding Stats.TierLabel}">
                                     <TextBlock Text="Rang" Style="{StaticResource StatLabelStyle}" />
-                                    <TextBlock Text="{Binding Stats.RankText}" Style="{StaticResource StatValueStyle}" />
+                                    <TextBlock x:Name="RankValue" Text="{Binding Stats.RankText}" Style="{StaticResource StatValueStyle}" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="1">
                                     <TextBlock Text="Elo" Style="{StaticResource StatLabelStyle}" />
@@ -168,6 +168,56 @@
                                 </StackPanel>
                             </Grid>
                         </Border>
+                        <WrapPanel HorizontalAlignment="Center"
+                                   Margin="0,10,0,0"
+                                   Visibility="{Binding HasStats, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Border x:Name="ChanceChip"
+                                    CornerRadius="11"
+                                    Padding="10,3"
+                                    Margin="3,0"
+                                    BorderThickness="1"
+                                    BorderBrush="{StaticResource SurfaceBorderBrush}"
+                                    ToolTip="Chances de gagner ce duel d'après l'Elo des deux films"
+                                    Visibility="{Binding Stats.HasChance, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="ChanceIcon"
+                                               Text="&#xE735;"
+                                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                               FontSize="11"
+                                               Margin="0,1,6,0"
+                                               VerticalAlignment="Center"
+                                               Foreground="{StaticResource GoldTextBrush}"
+                                               Visibility="Collapsed" />
+                                    <TextBlock x:Name="ChanceText"
+                                               Text="{Binding Stats.ChanceText}"
+                                               FontSize="12"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <Border CornerRadius="11"
+                                    Padding="10,3"
+                                    Margin="3,0"
+                                    BorderThickness="1"
+                                    BorderBrush="{StaticResource UndefeatedBrush}"
+                                    Background="#1F6CCB8B"
+                                    ToolTip="Ce film n'a encore perdu aucun duel"
+                                    Visibility="{Binding Stats.IsUndefeated, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE73E;"
+                                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                               FontSize="11"
+                                               Margin="0,1,6,0"
+                                               VerticalAlignment="Center"
+                                               Foreground="{StaticResource UndefeatedBrush}" />
+                                    <TextBlock Text="{Binding Stats.UndefeatedText}"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource UndefeatedBrush}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                        </WrapPanel>
                     </StackPanel>
                 </Border>
             <DataTemplate.Triggers>
@@ -178,6 +228,35 @@
                     </MultiDataTrigger.Conditions>
                     <Setter TargetName="Panel" Property="Opacity" Value="0.4" />
                 </MultiDataTrigger>
+                <DataTrigger Binding="{Binding Stats.IsFavorite}" Value="True">
+                    <Setter TargetName="Panel" Property="BorderBrush" Value="#8CFFC93C" />
+                    <Setter TargetName="ChanceChip" Property="BorderBrush" Value="{StaticResource GoldTextBrush}" />
+                    <Setter TargetName="ChanceChip" Property="Background" Value="#24FFC93C" />
+                    <Setter TargetName="ChanceIcon" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="ChanceText" Property="Foreground" Value="{StaticResource GoldTextBrush}" />
+                    <Setter TargetName="ChanceText" Property="FontWeight" Value="SemiBold" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Stats.IsBalanced}" Value="True">
+                    <Setter TargetName="ChanceText" Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Stats.Tier}" Value="Gold">
+                    <Setter TargetName="RankValue" Property="Foreground" Value="{StaticResource GoldTextBrush}" />
+                    <Setter TargetName="RankValue" Property="FontWeight" Value="Bold" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Stats.Tier}" Value="Silver">
+                    <Setter TargetName="RankValue" Property="Foreground" Value="{StaticResource SilverTextBrush}" />
+                    <Setter TargetName="RankValue" Property="FontWeight" Value="Bold" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Stats.Tier}" Value="Bronze">
+                    <Setter TargetName="RankValue" Property="Foreground" Value="{StaticResource BronzeTextBrush}" />
+                    <Setter TargetName="RankValue" Property="FontWeight" Value="Bold" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Stats.Tier}" Value="Top10">
+                    <Setter TargetName="RankValue" Property="Foreground" Value="{StaticResource AccentBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Stats.Tier}" Value="Top20">
+                    <Setter TargetName="RankValue" Property="Foreground" Value="{StaticResource Top20Brush}" />
+                </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
 
@@ -403,7 +482,7 @@
                         AutomationProperties.Name="Profil"
                         Click="OnProfileButtonClick">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE77B;"
+                        <TextBlock Text="{Binding CurrentProfileGlyph}"
                                    FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                                    FontSize="16"
                                    Margin="0,2,0,0"

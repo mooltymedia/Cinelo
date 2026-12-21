@@ -14,7 +14,9 @@ public sealed class RankingRowViewModel(RankingEntry entry, string? posterPath, 
 
     public string RankText => Entry.Rank?.ToString(CultureInfo.InvariantCulture) ?? "–";
 
-    public bool IsPodium => Entry.Rank is >= 1 and <= 3;
+    public RankTier Tier => RankTiers.From(Entry.Rank);
+
+    public string? TierLabel => RankTiers.Label(Tier);
 
     public string? PosterPath { get; } = posterPath;
 

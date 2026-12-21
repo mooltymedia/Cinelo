@@ -81,15 +81,35 @@ public partial class MainWindow : Window, IDuelAnimator
             Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
         };
 
+        var iconFont = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");
+        var accent = (Brush)FindResource("AccentBrush");
+
         foreach (var choice in _viewModel.Profiles)
         {
-            menu.Items.Add(new MenuItem
+            var item = new MenuItem
             {
                 Header = choice.Name,
-                IsChecked = choice.IsCurrent,
+                ToolTip = choice.Kind,
+                Icon = new TextBlock
+                {
+                    Text = choice.Glyph,
+                    FontFamily = iconFont,
+                    FontSize = 15,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Foreground = choice.IsCurrent ? accent : (Brush)FindResource("TextSecondaryBrush"),
+                },
                 Command = _viewModel.SwitchProfileCommand,
                 CommandParameter = choice,
-            });
+            };
+
+            if (choice.IsCurrent)
+            {
+                item.FontWeight = FontWeights.SemiBold;
+                item.Foreground = accent;
+            }
+
+            menu.Items.Add(item);
         }
 
         menu.Items.Add(new Separator());

@@ -357,9 +357,13 @@ public partial class DuelViewModel(
             ? await Task.Run(() => duelService.GetRankingAsync(cancellationToken), cancellationToken)
             : null;
 
+        double? leftChance = pair.Left.DuelCount > 0 || pair.Right.DuelCount > 0
+            ? EloCalculator.ExpectedScore(pair.Left.EloRating, pair.Right.EloRating)
+            : null;
+
         return (
-            new MovieCardViewModel(pair.Left, await leftPoster, CreateStats(ranking, pair.Left.Id)),
-            new MovieCardViewModel(pair.Right, await rightPoster, CreateStats(ranking, pair.Right.Id)));
+            new MovieCardViewModel(pair.Left, await leftPoster, CreateStats(ranking, pair.Left.Id, leftChance)),
+            new MovieCardViewModel(pair.Right, await rightPoster, CreateStats(ranking, pair.Right.Id, 1 - leftChance)));
     }
 
     private void ApplyPair(DuelPair? pair, (MovieCardViewModel Left, MovieCardViewModel Right)? cards)
@@ -460,6 +464,6 @@ public partial class DuelViewModel(
             lossCount);
     }
 
-    private static MovieStatsViewModel? CreateStats(IReadOnlyDictionary<long, RankingEntry>? ranking, long movieId) =>
-        ranking?.GetValueOrDefault(movieId) is { } entry ? new MovieStatsViewModel(entry) : null;
+    private static MovieStatsViewModel? CreateStats(IReadOnlyDictionary<long, RankingEntry>? ranking, long movieId, double? winChance) =>
+        ranking?.GetValueOrDefault(movieId) is { } entry ? new MovieStatsViewModel(entry, winChance) : null;
 }

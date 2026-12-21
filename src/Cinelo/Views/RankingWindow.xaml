@@ -229,14 +229,49 @@
                             <ColumnDefinition Width="44" />
                         </Grid.ColumnDefinitions>
 
-                        <TextBlock x:Name="Rank"
-                                   Grid.Column="0"
-                                   Text="{Binding RankText}"
-                                   FontSize="18"
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource TextSecondaryBrush}"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center" />
+                        <Border x:Name="TierRow"
+                                Grid.Column="0"
+                                Grid.ColumnSpan="7"
+                                Margin="0,-6"
+                                CornerRadius="8"
+                                Background="Transparent"
+                                IsHitTestVisible="False" />
+
+                        <Border x:Name="TierBar"
+                                Grid.Column="0"
+                                Width="3"
+                                Margin="0,4"
+                                CornerRadius="1.5"
+                                HorizontalAlignment="Left"
+                                Background="{StaticResource AccentBrush}"
+                                Visibility="Collapsed" />
+
+                        <Grid Grid.Column="0"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              ToolTip="{Binding TierLabel}">
+                            <Ellipse x:Name="Medal"
+                                     Width="36"
+                                     Height="36"
+                                     Visibility="Collapsed">
+                                <Ellipse.Effect>
+                                    <DropShadowEffect BlurRadius="14" ShadowDepth="0" Opacity="0.55" Color="#FFFFC93C" />
+                                </Ellipse.Effect>
+                            </Ellipse>
+                            <Ellipse x:Name="MedalRing"
+                                     Width="28"
+                                     Height="28"
+                                     Stroke="#59FFFFFF"
+                                     StrokeThickness="1"
+                                     Visibility="Collapsed" />
+                            <TextBlock x:Name="Rank"
+                                       Text="{Binding RankText}"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Grid>
 
                         <Border x:Name="Poster"
                                 Grid.Column="1"
@@ -310,8 +345,54 @@
                                 Click="OnRowMenuClick" />
                     </Grid>
                     <DataTemplate.Triggers>
-                        <DataTrigger Binding="{Binding IsPodium}" Value="True">
+                        <DataTrigger Binding="{Binding Tier}" Value="Gold">
+                            <Setter TargetName="Medal" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="MedalRing" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Medal" Property="Fill" Value="{StaticResource GoldMedalBrush}" />
+                            <Setter TargetName="Rank" Property="Foreground" Value="#FF3A2A00" />
+                            <Setter TargetName="Rank" Property="FontSize" Value="17" />
+                            <Setter TargetName="TierRow" Property="Background" Value="{StaticResource GoldRowBrush}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Tier}" Value="Silver">
+                            <Setter TargetName="Medal" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="MedalRing" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Medal" Property="Fill" Value="{StaticResource SilverMedalBrush}" />
+                            <Setter TargetName="Medal" Property="Effect">
+                                <Setter.Value>
+                                    <DropShadowEffect BlurRadius="14" ShadowDepth="0" Opacity="0.4" Color="#FFC9CFD8" />
+                                </Setter.Value>
+                            </Setter>
+                            <Setter TargetName="Rank" Property="Foreground" Value="#FF2B3038" />
+                            <Setter TargetName="Rank" Property="FontSize" Value="17" />
+                            <Setter TargetName="TierRow" Property="Background" Value="{StaticResource SilverRowBrush}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Tier}" Value="Bronze">
+                            <Setter TargetName="Medal" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="MedalRing" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Medal" Property="Fill" Value="{StaticResource BronzeMedalBrush}" />
+                            <Setter TargetName="Medal" Property="Effect">
+                                <Setter.Value>
+                                    <DropShadowEffect BlurRadius="14" ShadowDepth="0" Opacity="0.45" Color="#FFCD7F32" />
+                                </Setter.Value>
+                            </Setter>
+                            <Setter TargetName="Rank" Property="Foreground" Value="#FF3A1E08" />
+                            <Setter TargetName="Rank" Property="FontSize" Value="17" />
+                            <Setter TargetName="TierRow" Property="Background" Value="{StaticResource BronzeRowBrush}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Tier}" Value="Top10">
                             <Setter TargetName="Rank" Property="Foreground" Value="{StaticResource AccentBrush}" />
+                            <Setter TargetName="TierBar" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Tier}" Value="Top20">
+                            <Setter TargetName="Rank" Property="Foreground" Value="{StaticResource Top20Brush}" />
+                            <Setter TargetName="TierBar" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="TierBar" Property="Opacity" Value="0.5" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Tier}" Value="Top50">
+                            <Setter TargetName="Rank" Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                            <Setter TargetName="Rank" Property="FontWeight" Value="SemiBold" />
+                            <Setter TargetName="TierBar" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="TierBar" Property="Opacity" Value="0.2" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding IsExcluded}" Value="True">
                             <Setter TargetName="Poster" Property="Opacity" Value="0.45" />

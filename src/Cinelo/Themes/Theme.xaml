@@ -20,6 +20,41 @@
     <SolidColorBrush x:Key="StableLevelBrush" Color="#FFB07A10" />
     <SolidColorBrush x:Key="AccentPressedBrush" Color="#FFC88A08" />
 
+    <SolidColorBrush x:Key="GoldTextBrush" Color="#FFFFD24A" />
+    <SolidColorBrush x:Key="SilverTextBrush" Color="#FFD9DEE7" />
+    <SolidColorBrush x:Key="BronzeTextBrush" Color="#FFE0955A" />
+    <SolidColorBrush x:Key="Top20Brush" Color="#FFF2D597" />
+    <SolidColorBrush x:Key="UndefeatedBrush" Color="#FF6CCB8B" />
+
+    <LinearGradientBrush x:Key="GoldMedalBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFFFF1B0" Offset="0" />
+        <GradientStop Color="#FFFFC93C" Offset="0.45" />
+        <GradientStop Color="#FFB8860B" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SilverMedalBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFFFFFFF" Offset="0" />
+        <GradientStop Color="#FFC9CFD8" Offset="0.45" />
+        <GradientStop Color="#FF7D8794" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BronzeMedalBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFFFD2A8" Offset="0" />
+        <GradientStop Color="#FFCD7F32" Offset="0.45" />
+        <GradientStop Color="#FF7A4318" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="GoldRowBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#33FFC93C" Offset="0" />
+        <GradientStop Color="#00FFC93C" Offset="0.7" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SilverRowBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#29C9CFD8" Offset="0" />
+        <GradientStop Color="#00C9CFD8" Offset="0.7" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BronzeRowBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#29CD7F32" Offset="0" />
+        <GradientStop Color="#00CD7F32" Offset="0.7" />
+    </LinearGradientBrush>
+
     <Style x:Key="PrimaryButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="{StaticResource AccentBrush}" />
         <Setter Property="Foreground" Value="{StaticResource BackgroundBrush}" />

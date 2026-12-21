@@ -2,13 +2,19 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
-## 2.0.1 - 2026-12-21
+## 2.1.0 - 2026-12-21
+
+- Menu des profils : une icône remplace la mention "(enfant)", une silhouette pour un adulte et un visage souriant pour un enfant. Le profil en cours est en or, et le bouton du profil prend la même icône.
+- Avec l'option "Afficher le rang et les stats des films pendant les duels", chaque fiche donne les chances de gagner le duel d'après l'Elo. Le film qui a au moins 55 % de chances est marqué "Favori" en or, et sa fiche prend un liseré doré ; sinon le duel est "serré".
+- Avec cette même option, un film qui n'a encore perdu aucun duel porte une pastille verte "Invaincu" avec son nombre de victoires.
+- Classement : médailles d'or, d'argent et de bronze pour les trois premiers, sur une ligne teintée de leur couleur ; barre et rang en jaune pour le top 10, jaune pâle pour le top 20, blanc pour le top 50. Le rang affiché pendant les duels prend les mêmes couleurs.
+## 2.0.1 - 2026-12-21 (sans release)
 
 - Fenêtre Profils : chaque profil affiche son nombre de duels, pour voir lequel porte un classement.
 - Passer en Enfant un profil qui a déjà des duels demande une confirmation : son classement ne montrerait plus que les films pour enfants. Le texte de la fenêtre rappelle d'utiliser "Ajouter un profil" pour un enfant.
 - La confirmation de suppression d'un profil indique son nombre de duels.
 
-## 2.0.0 - 2026-12-21
+## 2.0.0 - 2026-12-21 (sans release)
 
 - Profils : chacun a ses propres duels, son classement, sa progression et ses films écartés. Le bouton du profil, en haut à droite à côté de "Classement", passe d'un profil à l'autre ; Cinelo rouvre le dernier utilisé.
 - "Gérer les profils..." (dans ce même menu) ajoute, renomme ou supprime un profil, et le marque "Enfant".
