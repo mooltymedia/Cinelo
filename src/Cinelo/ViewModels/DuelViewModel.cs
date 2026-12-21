@@ -77,6 +77,9 @@ public partial class DuelViewModel(
     [ObservableProperty]
     public partial string LibraryTotalText { get; set; } = string.Empty;
 
+    [ObservableProperty]
+    public partial bool IsLibraryProgressReady { get; set; }
+
     public bool HasDuel => LeftMovie is not null && RightMovie is not null;
 
     public string KeyboardHint => settings.QuickKeyboardChoice
@@ -330,6 +333,7 @@ public partial class DuelViewModel(
         StableText = FrenchFormat.Count(StableCount, "stable", "stables");
         ReliableText = FrenchFormat.Count(ReliableCount, "fiable", "fiables");
         LibraryTotalText = $"sur {FrenchFormat.Count(playing.Count, "film", "films")} en jeu · {FrenchFormat.Count(excluded, "écarté", "écartés")}";
+        IsLibraryProgressReady = true;
     }
 
     private async Task RunAsync(Func<Task> action)

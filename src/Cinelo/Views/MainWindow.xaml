@@ -336,6 +336,7 @@
             <StackPanel HorizontalAlignment="Left"
                         VerticalAlignment="Center"
                         Width="270"
+                        Visibility="{Binding Duel.IsLibraryProgressReady, Converter={StaticResource BooleanToVisibilityConverter}}"
                         ToolTip="Classé : au moins 1 duel · Stable : 10 duels · Fiable : 30 duels">
                 <TextBlock Text="{Binding Duel.DuelCountMessage}"
                            Foreground="{StaticResource TextPrimaryBrush}"
@@ -399,7 +400,7 @@
                         ToolTip="À propos (F1)"
                         AutomationProperties.Name="À propos"
                         Command="{Binding OpenAboutCommand}">
-                    <TextBlock Text="&#xE946;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" Margin="1,1,0,0" />
+                    <TextBlock Text="&#xE946;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="19" Margin="1,1,0,0" />
                 </Button>
                 <Button Width="40"
                         Height="40"

@@ -2,6 +2,11 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
+## 1.6.1 - 2026-12-21
+
+- La progression en haut à gauche n'apparaît qu'une fois calculée : plus de pastilles et de barre vides au démarrage.
+- Icône du bouton À propos centrée au pixel près.
+
 ## 1.6.0 - 2026-12-21
 
 - Priorité aux films sans duel : tant qu'il en reste, chaque duel en propose au moins un, ce qui fait entrer un nouveau film au classement à chaque choix. Une fois tous les films classés, le choix des paires reprend son fonctionnement habituel.
