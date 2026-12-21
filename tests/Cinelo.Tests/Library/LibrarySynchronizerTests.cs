@@ -1,6 +1,7 @@
 using Cinelo.Core.Data.Migrations;
 using Cinelo.Core.Library;
 using Cinelo.Core.Movies;
+using Cinelo.Core.Profiles;
 using Cinelo.Tests.Data;
 
 namespace Cinelo.Tests.Library;
@@ -86,7 +87,7 @@ public sealed class LibrarySynchronizerTests : IDisposable
         CreateFiles("Jurassic Park (1993) [DVDRip][tmdbid=329].avi");
         await _synchronizer.SynchronizeAsync(_moviesDirectory, CancellationToken);
         var original = Assert.Single(await _repository.GetAllAsync(CancellationToken));
-        await _database.ExecuteAsync($"UPDATE movies SET elo_rating = 1612, duel_count = 9 WHERE id = {original.Id};");
+        await _database.ExecuteAsync($"INSERT INTO profile_movies (profile_id, movie_id, elo_rating, duel_count, updated_at) VALUES (1, {original.Id}, 1612, 9, '2026-12-20T10:00:00Z');");
 
         File.Move(
             Path.Combine(_moviesDirectory, "Jurassic Park (1993) [DVDRip][tmdbid=329].avi"),
@@ -95,7 +96,7 @@ public sealed class LibrarySynchronizerTests : IDisposable
         var result = await _synchronizer.SynchronizeAsync(_moviesDirectory, CancellationToken);
 
         Assert.Equal((0, 1, 0), (result.AddedCount, result.UpdatedCount, result.MissingCount));
-        var renamed = Assert.Single(await _repository.GetAllAsync(CancellationToken));
+        var renamed = Assert.Single(await _repository.GetForProfileAsync(Profile.Default, CancellationToken));
         Assert.Equal(original.Id, renamed.Id);
         Assert.Equal("Jurassic Park (1993) [BDRip][tmdbid=329].mkv", renamed.FileName);
         Assert.Equal(1612, renamed.EloRating);
@@ -107,7 +108,7 @@ public sealed class LibrarySynchronizerTests : IDisposable
     {
         CreateFiles("Jurassic Park (1993) [tmdbid=329].mkv", "Homefront (2013) [tmdbid=204082].mkv");
         await _synchronizer.SynchronizeAsync(_moviesDirectory, CancellationToken);
-        await _database.ExecuteAsync("UPDATE movies SET elo_rating = 1450 WHERE tmdb_id = 204082;");
+        await _database.ExecuteAsync("INSERT INTO profile_movies (profile_id, movie_id, elo_rating, updated_at) SELECT 1, id, 1450, '2026-12-20T10:00:00Z' FROM movies WHERE tmdb_id = 204082;");
 
         File.Delete(Path.Combine(_moviesDirectory, "Homefront (2013) [tmdbid=204082].mkv"));
         var missingResult = await _synchronizer.SynchronizeAsync(_moviesDirectory, CancellationToken);
@@ -119,7 +120,7 @@ public sealed class LibrarySynchronizerTests : IDisposable
         var returnedResult = await _synchronizer.SynchronizeAsync(_moviesDirectory, CancellationToken);
 
         Assert.Equal((2, 0, 1), (returnedResult.PresentCount, returnedResult.AddedCount, returnedResult.ReturnedCount));
-        var homefront = Assert.Single(await _repository.GetAllAsync(CancellationToken), movie => movie.TmdbId == 204082);
+        var homefront = Assert.Single(await _repository.GetForProfileAsync(Profile.Default, CancellationToken), movie => movie.TmdbId == 204082);
         Assert.True(homefront.IsPresent);
         Assert.Equal(1450, homefront.EloRating);
     }

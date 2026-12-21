@@ -49,19 +49,28 @@ public sealed class DatabaseMigrator : IDatabaseMigrator
         var backupPath = previousVersion > 0 ? CreateBackup(connection, previousVersion) : null;
 
         await ExecuteNonQueryAsync(connection, "PRAGMA journal_mode = WAL;", null, cancellationToken);
+        await ExecuteNonQueryAsync(connection, "PRAGMA foreign_keys = OFF;", null, cancellationToken);
 
-        foreach (var migration in _migrations.Where(migration => migration.Version > previousVersion))
+        try
         {
-            await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+            foreach (var migration in _migrations.Where(migration => migration.Version > previousVersion))
+            {
+                await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
 
-            await ExecuteNonQueryAsync(connection, migration.Sql, transaction, cancellationToken);
-            await ExecuteNonQueryAsync(
-                connection,
-                string.Create(CultureInfo.InvariantCulture, $"PRAGMA user_version = {migration.Version};"),
-                transaction,
-                cancellationToken);
+                await ExecuteNonQueryAsync(connection, migration.Sql, transaction, cancellationToken);
+                await EnsureForeignKeysAreValidAsync(connection, transaction, migration, cancellationToken);
+                await ExecuteNonQueryAsync(
+                    connection,
+                    string.Create(CultureInfo.InvariantCulture, $"PRAGMA user_version = {migration.Version};"),
+                    transaction,
+                    cancellationToken);
 
-            await transaction.CommitAsync(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
+            }
+        }
+        finally
+        {
+            await ExecuteNonQueryAsync(connection, "PRAGMA foreign_keys = ON;", null, CancellationToken.None);
         }
 
         return new DatabaseMigrationResult(previousVersion, LatestVersion, backupPath);
@@ -88,6 +97,24 @@ public sealed class DatabaseMigrator : IDatabaseMigrator
         command.CommandText = "PRAGMA user_version;";
         var result = await command.ExecuteScalarAsync(cancellationToken);
         return Convert.ToInt32(result, CultureInfo.InvariantCulture);
+    }
+
+    private static async Task EnsureForeignKeysAreValidAsync(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        DatabaseMigration migration,
+        CancellationToken cancellationToken)
+    {
+        await using var command = connection.CreateCommand();
+        command.CommandText = "PRAGMA foreign_key_check;";
+        command.Transaction = transaction;
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+
+        if (await reader.ReadAsync(cancellationToken))
+        {
+            throw new InvalidOperationException(
+                $"Migration {migration.Version} ({migration.Name}) would leave invalid references in table '{reader.GetString(0)}'.");
+        }
     }
 
     private static async Task ExecuteNonQueryAsync(

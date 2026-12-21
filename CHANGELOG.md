@@ -2,6 +2,14 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
+## 2.0.0 - 2026-12-21
+
+- Profils : chacun a ses propres duels, son classement, sa progression et ses films écartés. Le bouton du profil, en haut à droite à côté de "Classement", passe d'un profil à l'autre ; Cinelo rouvre le dernier utilisé.
+- "Gérer les profils..." (dans ce même menu) ajoute, renomme ou supprime un profil, et le marque "Enfant".
+- Un profil enfant ne propose que les films d'animation ou familiaux (genres TMDb). Dans le classement d'un profil adulte, clic droit ou ⋯ sur un film : "Proposer aux profils enfants" ou "Ne pas proposer aux profils enfants" corrige le genre au cas par cas.
+- La fenêtre Classement affiche le nom du profil.
+- Base de données en version 4 : le classement, les duels et les films écartés existants passent au profil "Moi", à renommer à sa guise. La base est sauvegardée dans ackups\ avant la mise à jour.
+
 ## 1.11.1 - 2026-12-21
 
 - Flèches de gain et de perte de places plus lentes : elles jaillissent, flottent un instant avec le nombre de places, prennent leur élan puis s'envolent ou chutent. Le duel suivant attend la fin de leur envol.

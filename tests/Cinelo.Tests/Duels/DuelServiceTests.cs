@@ -2,6 +2,7 @@ using Cinelo.Core.Data.Migrations;
 using Cinelo.Core.Duels;
 using Cinelo.Core.Library;
 using Cinelo.Core.Movies;
+using Cinelo.Core.Profiles;
 using Cinelo.Tests.Data;
 
 namespace Cinelo.Tests.Duels;
@@ -12,6 +13,7 @@ public sealed class DuelServiceTests : IDisposable
     private readonly MutableTimeProvider _timeProvider = new(new DateTimeOffset(2026, 12, 20, 21, 0, 0, TimeSpan.Zero));
     private readonly MovieRepository _movieRepository;
     private readonly DuelRepository _duelRepository;
+    private readonly ProfileContext _profileContext = new();
     private readonly DuelService _service;
 
     public DuelServiceTests()
@@ -23,7 +25,7 @@ public sealed class DuelServiceTests : IDisposable
 
         _movieRepository = new MovieRepository(_database.ConnectionFactory);
         _duelRepository = new DuelRepository(_database.ConnectionFactory);
-        _service = new DuelService(_movieRepository, _duelRepository, new DuelPairSelector(new Random(1)), _timeProvider);
+        _service = new DuelService(_movieRepository, _duelRepository, new DuelPairSelector(new Random(1)), _profileContext, _timeProvider);
     }
 
     public void Dispose() => _database.Dispose();
@@ -45,7 +47,7 @@ public sealed class DuelServiceTests : IDisposable
     }
 
     private async Task<Dictionary<long, Movie>> GetMoviesAsync() =>
-        (await _movieRepository.GetAllAsync(CancellationToken)).ToDictionary(movie => movie.Id);
+        (await _movieRepository.GetForProfileAsync(_profileContext.Current, CancellationToken)).ToDictionary(movie => movie.Id);
 
     [Fact]
     public async Task GetNextPairAsync_WithoutMovies_ReturnsNull() =>
@@ -87,7 +89,7 @@ public sealed class DuelServiceTests : IDisposable
             Assert.Null(movie.LastDuelAt);
         });
 
-        var history = await _duelRepository.GetHistoryNewestFirstAsync(CancellationToken);
+        var history = await _duelRepository.GetHistoryNewestFirstAsync(_profileContext.Current.Id, CancellationToken);
         Assert.True(Assert.Single(history).IsSkipped);
         Assert.Equal(0, await _service.CountDecidedAsync(CancellationToken));
     }
@@ -108,7 +110,7 @@ public sealed class DuelServiceTests : IDisposable
             Assert.Equal((0, 0), (movie.DuelCount, movie.WinCount));
             Assert.Null(movie.LastDuelAt);
         });
-        Assert.Empty(await _duelRepository.GetHistoryNewestFirstAsync(CancellationToken));
+        Assert.Empty(await _duelRepository.GetHistoryNewestFirstAsync(_profileContext.Current.Id, CancellationToken));
     }
 
     [Fact]
@@ -142,10 +144,9 @@ public sealed class DuelServiceTests : IDisposable
         var movies = await GetMoviesAsync();
         Assert.Equal(MovieExclusion.NotSeen, movies[pair.Left.Id].Exclusion);
         Assert.Equal(MovieExclusion.NotInterested, movies[pair.Right.Id].Exclusion);
-        Assert.Equal(_timeProvider.GetUtcNow(), movies[pair.Left.Id].UpdatedAt);
         Assert.Equal(
             ["not_interested", "not_seen"],
-            (await _database.QueryStringsAsync("SELECT exclusion_reason FROM movies WHERE exclusion_reason IS NOT NULL ORDER BY 1;")));
+            (await _database.QueryStringsAsync("SELECT exclusion_reason FROM profile_movies WHERE exclusion_reason IS NOT NULL ORDER BY 1;")));
 
         Assert.Null(await _service.GetNextPairAsync(CancellationToken));
     }
@@ -211,6 +212,59 @@ public sealed class DuelServiceTests : IDisposable
         Assert.Equal(1, ranking[pair.Right.Id].Rank);
         Assert.Equal(2, ranking[pair.Left.Id].Rank);
         Assert.Single(ranking.Values, entry => entry.Rank is null);
+    }
+
+    [Fact]
+    public async Task Profiles_KeepTheirOwnDuelsRatingsAndExclusions()
+    {
+        var pair = await AddMoviesAndGetPairAsync(3);
+        await _service.RecordAsync(pair, DuelOutcome.LeftWins, CancellationToken);
+        await _service.SetExclusionAsync(pair.Right.Id, MovieExclusion.NotSeen, CancellationToken);
+
+        var profiles = new ProfileRepository(_database.ConnectionFactory);
+        _profileContext.Set(await profiles.AddAsync("Léa", isChild: false, _timeProvider.GetUtcNow(), CancellationToken));
+
+        var movies = await GetMoviesAsync();
+        Assert.All(movies.Values, movie =>
+        {
+            Assert.Equal(Movie.InitialEloRating, movie.EloRating);
+            Assert.Equal(0, movie.DuelCount);
+            Assert.Null(movie.Exclusion);
+        });
+        Assert.Equal(0, await _service.CountDecidedAsync(CancellationToken));
+        Assert.Null(await _service.UndoLastAsync(CancellationToken));
+
+        _profileContext.Set(Profile.Default);
+        movies = await GetMoviesAsync();
+        Assert.Equal(1520, movies[pair.Left.Id].EloRating, 10);
+        Assert.Equal(MovieExclusion.NotSeen, movies[pair.Right.Id].Exclusion);
+        Assert.Equal(1, await _service.CountDecidedAsync(CancellationToken));
+    }
+
+    [Fact]
+    public async Task ChildProfile_OnlyGetsChildrenMoviesAndHonoursTheOverride()
+    {
+        await AddMoviesAndGetPairAsync(4);
+        await _database.ExecuteAsync("UPDATE movies SET genres = 'Animation, Familial' WHERE id = 1;");
+        await _database.ExecuteAsync("UPDATE movies SET genres = 'Familial' WHERE id = 2;");
+        await _database.ExecuteAsync("UPDATE movies SET genres = 'Horreur' WHERE id = 3;");
+        await _database.ExecuteAsync("UPDATE movies SET genres = 'Comédie' WHERE id = 4;");
+
+        var profiles = new ProfileRepository(_database.ConnectionFactory);
+        var child = await profiles.AddAsync("Tom", isChild: true, _timeProvider.GetUtcNow(), CancellationToken);
+
+        Assert.Equal([1L, 2L], (await _movieRepository.GetForProfileAsync(child, CancellationToken)).Select(movie => movie.Id));
+
+        await _movieRepository.SetForChildrenAsync(2, false, _timeProvider.GetUtcNow(), CancellationToken);
+        await _movieRepository.SetForChildrenAsync(4, true, _timeProvider.GetUtcNow(), CancellationToken);
+
+        Assert.Equal([1L, 4L], (await _movieRepository.GetForProfileAsync(child, CancellationToken)).Select(movie => movie.Id));
+        Assert.Equal(4, (await _movieRepository.GetForProfileAsync(Profile.Default, CancellationToken)).Count);
+
+        _profileContext.Set(child);
+        var pair = await _service.GetNextPairAsync(CancellationToken);
+        Assert.NotNull(pair);
+        Assert.Equal([1L, 4L], new[] { pair.Left.Id, pair.Right.Id }.Order());
     }
 
     [Fact]

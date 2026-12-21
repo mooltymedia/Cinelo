@@ -1,4 +1,5 @@
 using Cinelo.Core.Data;
+using Cinelo.Core.Profiles;
 using Cinelo.Core.Tmdb;
 using Dapper;
 
@@ -11,21 +12,41 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
         await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
 
         var movies = await connection.QueryAsync<Movie>(new CommandDefinition(
-            $"""
-            SELECT *,
-                   CASE exclusion_reason
-                       WHEN '{MovieExclusionCodes.NotSeen}' THEN {(int)MovieExclusion.NotSeen}
-                       WHEN '{MovieExclusionCodes.NotInterested}' THEN {(int)MovieExclusion.NotInterested}
-                   END AS exclusion
-            FROM movies
-            ORDER BY id;
-            """,
+            "SELECT * FROM movies ORDER BY id;",
             cancellationToken: cancellationToken));
 
         return [.. movies];
     }
 
+    public async Task<IReadOnlyList<Movie>> GetForProfileAsync(Profile profile, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+
+        var movies = await connection.QueryAsync<Movie>(new CommandDefinition(
+            $"""
+            SELECT m.*,
+                   CAST(COALESCE(p.elo_rating, {Movie.InitialEloRating.ToString(System.Globalization.CultureInfo.InvariantCulture)}) AS REAL) AS elo_rating,
+                   COALESCE(p.duel_count, 0) AS duel_count,
+                   COALESCE(p.win_count, 0) AS win_count,
+                   p.last_duel_at AS last_duel_at,
+                   CASE p.exclusion_reason
+                       WHEN '{MovieExclusionCodes.NotSeen}' THEN {(int)MovieExclusion.NotSeen}
+                       WHEN '{MovieExclusionCodes.NotInterested}' THEN {(int)MovieExclusion.NotInterested}
+                   END AS exclusion
+            FROM movies m
+            LEFT JOIN profile_movies p ON p.movie_id = m.id AND p.profile_id = @ProfileId
+            ORDER BY m.id;
+            """,
+            new { ProfileId = profile.Id },
+            cancellationToken: cancellationToken));
+
+        return profile.IsChild ? [.. movies.Where(movie => movie.IsForChildren)] : [.. movies];
+    }
+
     public async Task SetExclusionAsync(
+        long profileId,
         long movieId,
         MovieExclusion? exclusion,
         DateTimeOffset timestamp,
@@ -34,8 +55,28 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
         await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
 
         await connection.ExecuteAsync(new CommandDefinition(
-            "UPDATE movies SET exclusion_reason = @ExclusionReason, updated_at = @Timestamp WHERE id = @MovieId;",
-            new { MovieId = movieId, ExclusionReason = MovieExclusionCodes.ToCode(exclusion), Timestamp = timestamp },
+            """
+            INSERT INTO profile_movies (profile_id, movie_id, exclusion_reason, updated_at)
+            VALUES (@ProfileId, @MovieId, @ExclusionReason, @Timestamp)
+            ON CONFLICT (profile_id, movie_id) DO UPDATE
+            SET exclusion_reason = excluded.exclusion_reason,
+                updated_at = excluded.updated_at;
+            """,
+            new { ProfileId = profileId, MovieId = movieId, ExclusionReason = MovieExclusionCodes.ToCode(exclusion), Timestamp = timestamp },
+            cancellationToken: cancellationToken));
+    }
+
+    public async Task SetForChildrenAsync(
+        long movieId,
+        bool? forChildren,
+        DateTimeOffset timestamp,
+        CancellationToken cancellationToken = default)
+    {
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+
+        await connection.ExecuteAsync(new CommandDefinition(
+            "UPDATE movies SET for_children = @ForChildren, updated_at = @Timestamp WHERE id = @MovieId;",
+            new { MovieId = movieId, ForChildren = forChildren, Timestamp = timestamp },
             cancellationToken: cancellationToken));
     }
 

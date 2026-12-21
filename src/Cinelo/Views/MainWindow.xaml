@@ -394,6 +394,28 @@
                            Margin="0,1,0,0" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button x:Name="ProfileButton"
+                        Height="40"
+                        Padding="14,0"
+                        Margin="0,0,8,0"
+                        Focusable="False"
+                        ToolTip="Changer de profil"
+                        AutomationProperties.Name="Profil"
+                        Click="OnProfileButtonClick">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE77B;"
+                                   FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                   FontSize="16"
+                                   Margin="0,2,0,0"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding CurrentProfileName}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock Text="&#xE70D;"
+                                   FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                   FontSize="10"
+                                   Margin="8,2,0,0"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
                 <Button Height="40"
                         Padding="14,0"
                         Margin="0,0,8,0"

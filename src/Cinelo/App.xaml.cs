@@ -7,6 +7,7 @@ using Cinelo.Core.Duels;
 using Cinelo.Core.Library;
 using Cinelo.Core.Metadata;
 using Cinelo.Core.Movies;
+using Cinelo.Core.Profiles;
 using Cinelo.Core.Tmdb;
 using Cinelo.Services;
 using Cinelo.ViewModels;
@@ -134,6 +135,8 @@ public partial class App : Application
             })
             .AddStandardResilienceHandler();
 
+        builder.Services.AddSingleton<ProfileContext>();
+        builder.Services.AddSingleton<IProfileRepository, ProfileRepository>();
         builder.Services.AddSingleton<IMovieRepository, MovieRepository>();
         builder.Services.AddSingleton<ILibrarySynchronizer, LibrarySynchronizer>();
         builder.Services.AddSingleton<ITmdbClient, TmdbClient>();
@@ -150,6 +153,7 @@ public partial class App : Application
         builder.Services.AddTransient<RankingViewModel>();
         builder.Services.AddTransient<SettingsViewModel>();
         builder.Services.AddTransient<AboutViewModel>();
+        builder.Services.AddTransient<ProfilesViewModel>();
         builder.Services.AddSingleton<MainViewModel>();
         builder.Services.AddSingleton<MainWindow>();
 

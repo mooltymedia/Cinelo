@@ -42,6 +42,12 @@ Après chaque choix, une bande discrète "Dernier duel" rappelle sous les affich
 
 Sous chaque fiche, "Écarter ce film" retire un film pas vu ou sans intérêt : il ne sort plus en duel et quitte le classement, sans que ses duels passés soient effacés. L'autre film reste à sa place et reçoit un nouvel adversaire, qu'on peut écarter à son tour. Le bouton "Annuler" de la bande du bas défait aussi un écartement. Un film écarté se réintègre depuis le classement.
 
+### Profils
+
+Chaque profil a ses propres duels, son classement Elo, sa barre de progression et ses films écartés : les films et leurs affiches sont communs, le reste ne se mélange pas. Le bouton du profil, en haut à droite à côté de "Classement", affiche le profil en cours et ouvre la liste des profils ; Cinelo rouvre le dernier utilisé. "Gérer les profils..." ajoute, renomme ou supprime un profil (la suppression efface ses duels, après confirmation) et le marque "Enfant".
+
+Un profil enfant ne propose, en duel comme dans son classement, que les films dont les genres TMDb contiennent "Animation" ou "Familial". Dans le classement d'un profil adulte, le menu d'un film (clic droit ou ⋯) propose "Proposer aux profils enfants" ou "Ne pas proposer aux profils enfants" pour corriger un genre trompeur ; le film affiche alors "pour les enfants" dans sa ligne. En base, movies.for_children vaut 1 ou 0 pour ces corrections et reste vide quand le genre décide.
+
 ### Classement Elo
 
 Chaque film part de 1500 points. Après un duel, chaque film gagne ou perd `K × (résultat − résultat attendu)`, où le résultat attendu vaut `1 / (1 + 10^((Elo adverse − Elo) / 400))`. Le facteur K dépend du nombre de duels déjà joués par le film :
@@ -65,7 +71,7 @@ Chaque film part de 1500 points. Après un duel, chaque film gagne ou perd `K ×
 
 Le bouton "Classement" (Ctrl+L) liste les films triés par Elo, avec leur nombre de duels et leur taux de victoire. Deux films à égalité d'Elo partagent le même rang. Trois onglets séparent les films classés, les films sans duel et les films écartés, chacun avec son nombre de films. En haut à gauche de l'écran du duel, une barre à trois niveaux de doré suit la progression des films retenus (non écartés), calée sur les paliers du facteur K : classés (au moins 1 duel), stables (10 duels) et fiables (30 duels). Le nombre de films écartés est rappelé en dessous. La recherche porte sur le titre, le titre original et le réalisateur.
 
-Un clic droit sur un film, ou le bouton ⋯ en bout de ligne, l'écarte ou le réintègre. Les films écartés n'ont pas de rang ; l'onglet "Écartés" les liste avec un bouton "Réintégrer". En base, `movies.exclusion_reason` vaut `not_seen` pour un film écarté (`not_interested` reste accepté pour ceux écartés en 1.1 et 1.2) et est vide sinon.
+Un clic droit sur un film, ou le bouton ⋯ en bout de ligne, l'écarte ou le réintègre. Les films écartés n'ont pas de rang ; l'onglet "Écartés" les liste avec un bouton "Réintégrer". En base, `profile_movies.exclusion_reason` vaut `not_seen` pour un film écarté (`not_interested` reste accepté pour ceux écartés en 1.1 et 1.2) et est vide sinon.
 
 ### À propos
 
@@ -101,7 +107,7 @@ Pour sortir une version :
 La base SQLite, les affiches et les journaux ne sont pas dans ce dépôt. L'application les crée elle-même dans son dossier de données :
 
 ```
-cinelo.db     Base SQLite (films, duels)
+cinelo.db     Base SQLite (films, profils, duels)
 backups\      Copie de la base avant chaque mise à jour de son schéma
 posters\      Cache des affiches
 logs\         Journaux

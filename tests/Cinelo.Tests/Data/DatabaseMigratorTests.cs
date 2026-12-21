@@ -90,6 +90,36 @@ public sealed class DatabaseMigratorTests : IDisposable
     }
 
     [Fact]
+    public async Task MigrateAsync_ToProfiles_MovesExistingRankingToTheFirstProfile()
+    {
+        var upToVersion3 = DatabaseMigration.LoadEmbedded().Where(migration => migration.Version <= 3).ToList();
+        await CreateMigrator(upToVersion3).MigrateAsync(TestContext.Current.CancellationToken);
+        await _database.ExecuteAsync(InsertTwoMoviesSql);
+        await _database.ExecuteAsync("""
+            INSERT INTO movies (id, file_name, title, created_at, updated_at)
+            VALUES (3, 'c.mkv', 'C', '2026-12-20T10:00:00Z', '2026-12-20T10:00:00Z');
+            UPDATE movies SET elo_rating = 1520, duel_count = 1, win_count = 1, last_duel_at = '2026-12-20T11:00:00Z' WHERE id = 1;
+            UPDATE movies SET elo_rating = 1480, duel_count = 1, win_count = 0, last_duel_at = '2026-12-20T11:00:00Z' WHERE id = 2;
+            UPDATE movies SET exclusion_reason = 'not_seen' WHERE id = 3;
+            INSERT INTO duels (left_movie_id, right_movie_id, winner_movie_id, left_elo_before, right_elo_before, left_elo_after, right_elo_after, created_at)
+            VALUES (1, 2, 1, 1500, 1500, 1520, 1480, '2026-12-20T11:00:00Z');
+            """);
+
+        var result = await CreateMigrator().MigrateAsync(TestContext.Current.CancellationToken);
+
+        Assert.True(result.WasUpgraded);
+        Assert.NotNull(result.BackupPath);
+        Assert.Equal(1, await _database.ExecuteScalarAsync("SELECT COUNT(*) FROM profiles;"));
+        Assert.Equal(3, await _database.ExecuteScalarAsync("SELECT COUNT(*) FROM movies;"));
+        Assert.Equal(3, await _database.ExecuteScalarAsync("SELECT COUNT(*) FROM profile_movies WHERE profile_id = 1;"));
+        Assert.Equal(1520, await _database.ExecuteScalarAsync("SELECT elo_rating FROM profile_movies WHERE movie_id = 1;"));
+        Assert.Equal(["not_seen"], await _database.QueryStringsAsync("SELECT exclusion_reason FROM profile_movies WHERE movie_id = 3;"));
+        Assert.Equal(1, await _database.ExecuteScalarAsync("SELECT COUNT(*) FROM duels WHERE profile_id = 1;"));
+        Assert.Equal(0, await _database.ExecuteScalarAsync("SELECT COUNT(*) FROM pragma_table_info('movies') WHERE name = 'elo_rating';"));
+        Assert.Equal(1, await _database.ExecuteScalarAsync("PRAGMA foreign_keys;"));
+    }
+
+    [Fact]
     public async Task MigrateAsync_WhenDatabaseIsNewerThanApplication_Throws()
     {
         await _database.ExecuteAsync("PRAGMA user_version = 99;");

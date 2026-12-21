@@ -88,6 +88,15 @@
                         <MenuItem Header="Réintégrer dans les duels"
                                   Command="{Binding RestoreCommand}"
                                   CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                        <Separator Visibility="{Binding ShowChildrenOptions, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                        <MenuItem Header="Proposer aux profils enfants"
+                                  Visibility="{Binding ShowChildrenOptions, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                  Command="{Binding MarkForChildrenCommand}"
+                                  CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                        <MenuItem Header="Ne pas proposer aux profils enfants"
+                                  Visibility="{Binding ShowChildrenOptions, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                  Command="{Binding MarkNotForChildrenCommand}"
+                                  CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
                     </ContextMenu>
                 </Setter.Value>
             </Setter>
@@ -117,7 +126,11 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Margin="0,0,8,0">
-            <TextBlock Text="Classement" FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
+                <Run Text="Classement" />
+                <Run Text="·" Foreground="{StaticResource TextSecondaryBrush}" />
+                <Run Text="{Binding ProfileName, Mode=OneWay}" Foreground="{StaticResource AccentBrush}" />
+            </TextBlock>
             <TextBlock Text="{Binding Summary}" Style="{StaticResource SubtitleTextStyle}" Margin="0,4,0,0" />
             <TextBlock Text="Clic droit ou ⋯ sur un film pour l'écarter (pas vu, sans intérêt) ou le réintégrer."
                        Style="{StaticResource SubtitleTextStyle}"
@@ -292,7 +305,7 @@
                                 Style="{StaticResource RowMenuButtonStyle}"
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Center"
-                                ToolTip="Écarter ou réintégrer"
+                                ToolTip="Actions sur ce film"
                                 AutomationProperties.Name="Actions"
                                 Click="OnRowMenuClick" />
                     </Grid>

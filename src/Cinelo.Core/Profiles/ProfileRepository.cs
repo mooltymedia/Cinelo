@@ -1,0 +1,68 @@
+using Cinelo.Core.Data;
+using Dapper;
+
+namespace Cinelo.Core.Profiles;
+
+public sealed class ProfileRepository(ISqliteConnectionFactory connectionFactory) : IProfileRepository
+{
+    public async Task<IReadOnlyList<Profile>> GetAllAsync(CancellationToken cancellationToken = default)
+    {
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+
+        var profiles = await connection.QueryAsync<Profile>(new CommandDefinition(
+            "SELECT id, name, is_child, last_used_at FROM profiles ORDER BY id;",
+            cancellationToken: cancellationToken));
+
+        return [.. profiles];
+    }
+
+    public async Task<Profile> AddAsync(string name, bool isChild, DateTimeOffset timestamp, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+
+        var id = await connection.ExecuteScalarAsync<long>(new CommandDefinition(
+            """
+            INSERT INTO profiles (name, is_child, created_at, updated_at)
+            VALUES (@Name, @IsChild, @Timestamp, @Timestamp)
+            RETURNING id;
+            """,
+            new { Name = name.Trim(), IsChild = isChild, Timestamp = timestamp },
+            cancellationToken: cancellationToken));
+
+        return new Profile { Id = id, Name = name.Trim(), IsChild = isChild };
+    }
+
+    public async Task UpdateAsync(long profileId, string name, bool isChild, DateTimeOffset timestamp, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+
+        await connection.ExecuteAsync(new CommandDefinition(
+            "UPDATE profiles SET name = @Name, is_child = @IsChild, updated_at = @Timestamp WHERE id = @ProfileId;",
+            new { ProfileId = profileId, Name = name.Trim(), IsChild = isChild, Timestamp = timestamp },
+            cancellationToken: cancellationToken));
+    }
+
+    public async Task DeleteAsync(long profileId, CancellationToken cancellationToken = default)
+    {
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+
+        await connection.ExecuteAsync(new CommandDefinition(
+            "DELETE FROM profiles WHERE id = @ProfileId;",
+            new { ProfileId = profileId },
+            cancellationToken: cancellationToken));
+    }
+
+    public async Task MarkUsedAsync(long profileId, DateTimeOffset timestamp, CancellationToken cancellationToken = default)
+    {
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+
+        await connection.ExecuteAsync(new CommandDefinition(
+            "UPDATE profiles SET last_used_at = @Timestamp WHERE id = @ProfileId;",
+            new { ProfileId = profileId, Timestamp = timestamp },
+            cancellationToken: cancellationToken));
+    }
+}

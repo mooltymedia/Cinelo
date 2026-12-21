@@ -101,6 +101,18 @@ public partial class DuelViewModel(
         });
     }
 
+    public Task StartOverAsync(CancellationToken cancellationToken = default)
+    {
+        _pair = null;
+        _lastExclusion = null;
+        CanUndoLastDuel = false;
+        LastDuel = null;
+        LastResultMessage = string.Empty;
+        IsLibraryProgressReady = false;
+        ApplyPair(null, null);
+        return LoadNextAsync(cancellationToken);
+    }
+
     public async Task ReloadAsync(CancellationToken cancellationToken = default)
     {
         OnPropertyChanged(nameof(AnimationsEnabled));

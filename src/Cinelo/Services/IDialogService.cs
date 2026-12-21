@@ -8,5 +8,9 @@ public interface IDialogService
 
     void ShowAbout();
 
+    bool ShowProfiles();
+
+    bool Confirm(string message);
+
     string? PickFolder(string title, string? initialDirectory);
 }

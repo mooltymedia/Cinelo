@@ -39,6 +39,25 @@ public sealed class DialogService(IServiceProvider services) : IDialogService
         window.ShowDialog();
     }
 
+    public bool ShowProfiles()
+    {
+        var window = new ProfilesWindow(services.GetRequiredService<ProfilesViewModel>())
+        {
+            Owner = Application.Current.MainWindow,
+        };
+
+        return window.ShowDialog() == true;
+    }
+
+    public bool Confirm(string message) =>
+        MessageBox.Show(
+            Application.Current.MainWindow,
+            message,
+            "Cinelo",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning,
+            MessageBoxResult.No) == MessageBoxResult.Yes;
+
     public string? PickFolder(string title, string? initialDirectory)
     {
         var dialog = new OpenFolderDialog

@@ -1,7 +1,9 @@
 using Cinelo.Core.Configuration;
 using Cinelo.Core.Data.Migrations;
 using Cinelo.Core.Library;
+using System.Collections.ObjectModel;
 using Cinelo.Core.Metadata;
+using Cinelo.Core.Profiles;
 using Cinelo.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -13,11 +15,22 @@ public partial class MainViewModel(
     ILibrarySynchronizer librarySynchronizer,
     IMetadataUpdater metadataUpdater,
     IDialogService dialogService,
+    IProfileRepository profileRepository,
+    ProfileContext profileContext,
+    TimeProvider timeProvider,
     DuelViewModel duel) : ObservableObject
 {
     private CancellationToken _lifetimeToken;
 
     public DuelViewModel Duel { get; } = duel;
+
+    public ObservableCollection<ProfileChoiceViewModel> Profiles { get; } = [];
+
+    [ObservableProperty]
+    public partial string CurrentProfileName { get; private set; } = Profile.Default.Name;
+
+    [ObservableProperty]
+    public partial bool IsChildProfile { get; private set; }
 
     [ObservableProperty]
     public partial string StatusMessage { get; set; } = string.Empty;
@@ -40,6 +53,7 @@ public partial class MainViewModel(
         ArgumentNullException.ThrowIfNull(migrationResult);
 
         _lifetimeToken = cancellationToken;
+        await LoadProfilesAsync(null, cancellationToken);
         var metadataResult = await RefreshLibraryAsync(migrationResult, cancellationToken);
 
         if (metadataResult is { IsTmdbConfigured: false } && !cancellationToken.IsCancellationRequested)
@@ -57,6 +71,57 @@ public partial class MainViewModel(
 
     [RelayCommand]
     private void OpenAbout() => dialogService.ShowAbout();
+
+    [RelayCommand]
+    private async Task SwitchProfileAsync(ProfileChoiceViewModel? choice)
+    {
+        if (choice is null || choice.Profile.Id == profileContext.Current.Id)
+        {
+            return;
+        }
+
+        await profileRepository.MarkUsedAsync(choice.Profile.Id, timeProvider.GetUtcNow(), _lifetimeToken);
+        await LoadProfilesAsync(choice.Profile.Id, _lifetimeToken);
+        await Duel.StartOverAsync(_lifetimeToken);
+    }
+
+    [RelayCommand]
+    private async Task ManageProfilesAsync()
+    {
+        if (!dialogService.ShowProfiles())
+        {
+            return;
+        }
+
+        var previous = profileContext.Current;
+        await LoadProfilesAsync(previous.Id, _lifetimeToken);
+        var current = profileContext.Current;
+
+        if (current.Id != previous.Id || current.IsChild != previous.IsChild)
+        {
+            await profileRepository.MarkUsedAsync(current.Id, timeProvider.GetUtcNow(), _lifetimeToken);
+            await Duel.StartOverAsync(_lifetimeToken);
+        }
+    }
+
+    private async Task LoadProfilesAsync(long? preferredProfileId, CancellationToken cancellationToken)
+    {
+        var profiles = await profileRepository.GetAllAsync(cancellationToken);
+        var current = profiles.FirstOrDefault(profile => profile.Id == preferredProfileId)
+            ?? profiles.OrderByDescending(profile => profile.LastUsedAt).ThenBy(profile => profile.Id).FirstOrDefault()
+            ?? Profile.Default;
+
+        profileContext.Set(current);
+
+        Profiles.Clear();
+        foreach (var profile in profiles)
+        {
+            Profiles.Add(new ProfileChoiceViewModel(profile, profile.Id == current.Id));
+        }
+
+        CurrentProfileName = current.Name;
+        IsChildProfile = current.IsChild;
+    }
 
     private bool CanOpenSettings() => !IsBusy;
 

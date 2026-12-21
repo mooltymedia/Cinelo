@@ -4,6 +4,8 @@ public sealed class DuelRecord
 {
     public long Id { get; init; }
 
+    public long ProfileId { get; init; }
+
     public long LeftMovieId { get; init; }
 
     public long RightMovieId { get; init; }

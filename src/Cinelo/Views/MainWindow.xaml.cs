@@ -73,6 +73,35 @@ public partial class MainWindow : Window, IDuelAnimator
 
     private bool AnimationsEnabled => _viewModel.Duel.AnimationsEnabled;
 
+    private void OnProfileButtonClick(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu
+        {
+            PlacementTarget = ProfileButton,
+            Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
+        };
+
+        foreach (var choice in _viewModel.Profiles)
+        {
+            menu.Items.Add(new MenuItem
+            {
+                Header = choice.Name,
+                IsChecked = choice.IsCurrent,
+                Command = _viewModel.SwitchProfileCommand,
+                CommandParameter = choice,
+            });
+        }
+
+        menu.Items.Add(new Separator());
+        menu.Items.Add(new MenuItem
+        {
+            Header = "Gérer les profils...",
+            Command = _viewModel.ManageProfilesCommand,
+        });
+
+        menu.IsOpen = true;
+    }
+
     public Task PlayChoiceAsync(DuelSide winner)
     {
         _playing = true;

@@ -3,13 +3,14 @@ using System.IO;
 using System.Runtime.InteropServices;
 using Cinelo.Core.Configuration;
 using Cinelo.Core.Movies;
+using Cinelo.Core.Profiles;
 using Cinelo.Core.Ranking;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace Cinelo.ViewModels;
 
-public partial class AboutViewModel(IMovieRepository movieRepository, CineloPaths paths) : ObservableObject
+public partial class AboutViewModel(IMovieRepository movieRepository, ProfileContext profileContext, CineloPaths paths) : ObservableObject
 {
     public string Version { get; } = AppInfo.Version;
 
@@ -33,7 +34,7 @@ public partial class AboutViewModel(IMovieRepository movieRepository, CineloPath
     {
         try
         {
-            var entries = RankingBuilder.Build(await movieRepository.GetAllAsync(cancellationToken));
+            var entries = RankingBuilder.Build(await movieRepository.GetForProfileAsync(profileContext.Current, cancellationToken));
             var ranked = entries.Count(entry => entry.IsRanked);
             var excluded = entries.Count(entry => entry.IsExcluded);
             LibrarySummary = $"{Pluralize(entries.Count, "film")} dans la bibliothèque · {Pluralize(ranked, "classé")} · {Pluralize(excluded, "écarté")}";

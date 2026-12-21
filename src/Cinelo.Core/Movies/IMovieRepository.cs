@@ -1,3 +1,4 @@
+using Cinelo.Core.Profiles;
 using Cinelo.Core.Tmdb;
 
 namespace Cinelo.Core.Movies;
@@ -6,7 +7,11 @@ public interface IMovieRepository
 {
     Task<IReadOnlyList<Movie>> GetAllAsync(CancellationToken cancellationToken = default);
 
-    Task SetExclusionAsync(long movieId, MovieExclusion? exclusion, DateTimeOffset timestamp, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Movie>> GetForProfileAsync(Profile profile, CancellationToken cancellationToken = default);
+
+    Task SetExclusionAsync(long profileId, long movieId, MovieExclusion? exclusion, DateTimeOffset timestamp, CancellationToken cancellationToken = default);
+
+    Task SetForChildrenAsync(long movieId, bool? forChildren, DateTimeOffset timestamp, CancellationToken cancellationToken = default);
 
     Task<int> CountPresentAsync(CancellationToken cancellationToken = default);
 

@@ -36,6 +36,10 @@ public sealed class Movie
 
     public int WinCount { get; init; }
 
+    public bool? ForChildren { get; init; }
+
+    public bool IsForChildren => ForChildren ?? ChildrenMovies.MatchesGenres(Genres);
+
     public bool IsPresent { get; init; } = true;
 
     public MovieExclusion? Exclusion { get; init; }

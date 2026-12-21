@@ -4,7 +4,7 @@ using Cinelo.Core.Ranking;
 
 namespace Cinelo.ViewModels;
 
-public sealed class RankingRowViewModel(RankingEntry entry, string? posterPath)
+public sealed class RankingRowViewModel(RankingEntry entry, string? posterPath, bool showChildrenTag = false)
 {
     private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
 
@@ -22,10 +22,12 @@ public sealed class RankingRowViewModel(RankingEntry entry, string? posterPath)
 
     public string Details => string.Join(
         " · ",
-        new[] { Entry.Movie.ReleaseYear?.ToString(CultureInfo.InvariantCulture), Entry.Movie.Director }
+        new[] { Entry.Movie.ReleaseYear?.ToString(CultureInfo.InvariantCulture), Entry.Movie.Director, showChildrenTag && IsForChildren ? "pour les enfants" : null }
             .Where(part => !string.IsNullOrEmpty(part)));
 
     public bool IsExcluded => Entry.IsExcluded;
+
+    public bool IsForChildren => Entry.Movie.IsForChildren;
 
     public MovieExclusion? Exclusion => Entry.Movie.Exclusion;
 
@@ -53,6 +55,7 @@ public sealed class RankingRowViewModel(RankingEntry entry, string? posterPath)
         && MovieId == other.MovieId
         && Entry.Rank == other.Entry.Rank
         && Exclusion == other.Exclusion
+        && IsForChildren == other.IsForChildren
         && Entry.Movie.EloRating == other.Entry.Movie.EloRating
         && Entry.Movie.DuelCount == other.Entry.Movie.DuelCount;
 }

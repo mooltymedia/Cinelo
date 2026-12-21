@@ -3,19 +3,28 @@ using System.Globalization;
 using System.IO;
 using Cinelo.Core.Configuration;
 using Cinelo.Core.Movies;
+using Cinelo.Core.Profiles;
 using Cinelo.Core.Ranking;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace Cinelo.ViewModels;
 
-public partial class RankingViewModel(IMovieRepository movieRepository, CineloPaths paths, TimeProvider timeProvider) : ObservableObject
+public partial class RankingViewModel(
+    IMovieRepository movieRepository,
+    ProfileContext profileContext,
+    CineloPaths paths,
+    TimeProvider timeProvider) : ObservableObject
 {
     private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
 
     private IReadOnlyList<RankingRowViewModel> _allRows = [];
 
     public ObservableCollection<RankingRowViewModel> Rows { get; } = [];
+
+    public string ProfileName => profileContext.Current.Name;
+
+    public bool ShowChildrenOptions => !profileContext.Current.IsChild;
 
     [ObservableProperty]
     public partial string SearchText { get; set; } = string.Empty;
@@ -72,10 +81,10 @@ public partial class RankingViewModel(IMovieRepository movieRepository, CineloPa
     [RelayCommand]
     private async Task LoadAsync(CancellationToken cancellationToken)
     {
-        var movies = await movieRepository.GetAllAsync(cancellationToken);
+        var movies = await movieRepository.GetForProfileAsync(profileContext.Current, cancellationToken);
         var entries = RankingBuilder.Build(movies);
 
-        _allRows = [.. entries.Select(entry => new RankingRowViewModel(entry, GetPosterPath(entry.Movie)))];
+        _allRows = [.. entries.Select(entry => new RankingRowViewModel(entry, GetPosterPath(entry.Movie), ShowChildrenOptions))];
 
         var rankedCount = entries.Count(entry => entry.IsRanked);
         var excludedCount = entries.Count(entry => entry.IsExcluded);
@@ -99,6 +108,38 @@ public partial class RankingViewModel(IMovieRepository movieRepository, CineloPa
     [RelayCommand(CanExecute = nameof(CanRestore))]
     private Task RestoreAsync(RankingRowViewModel? row, CancellationToken cancellationToken) =>
         SetExclusionAsync(row, null, cancellationToken);
+
+    private bool CanMarkForChildren(RankingRowViewModel? row) => ShowChildrenOptions && row is { IsForChildren: false };
+
+    [RelayCommand(CanExecute = nameof(CanMarkForChildren))]
+    private Task MarkForChildrenAsync(RankingRowViewModel? row, CancellationToken cancellationToken) =>
+        SetForChildrenAsync(row, true, cancellationToken);
+
+    private bool CanMarkNotForChildren(RankingRowViewModel? row) => ShowChildrenOptions && row is { IsForChildren: true };
+
+    [RelayCommand(CanExecute = nameof(CanMarkNotForChildren))]
+    private Task MarkNotForChildrenAsync(RankingRowViewModel? row, CancellationToken cancellationToken) =>
+        SetForChildrenAsync(row, false, cancellationToken);
+
+    private async Task SetForChildrenAsync(RankingRowViewModel? row, bool forChildren, CancellationToken cancellationToken)
+    {
+        if (row is null)
+        {
+            return;
+        }
+
+        try
+        {
+            ErrorMessage = string.Empty;
+            var value = forChildren == ChildrenMovies.MatchesGenres(row.Entry.Movie.Genres) ? (bool?)null : forChildren;
+            await movieRepository.SetForChildrenAsync(row.MovieId, value, timeProvider.GetUtcNow(), cancellationToken);
+            await LoadAsync(cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            ErrorMessage = $"Erreur : {exception.Message}";
+        }
+    }
 
     partial void OnSearchTextChanged(string value)
     {
@@ -126,7 +167,7 @@ public partial class RankingViewModel(IMovieRepository movieRepository, CineloPa
         try
         {
             ErrorMessage = string.Empty;
-            await movieRepository.SetExclusionAsync(row.MovieId, exclusion, timeProvider.GetUtcNow(), cancellationToken);
+            await movieRepository.SetExclusionAsync(profileContext.Current.Id, row.MovieId, exclusion, timeProvider.GetUtcNow(), cancellationToken);
             await LoadAsync(cancellationToken);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)

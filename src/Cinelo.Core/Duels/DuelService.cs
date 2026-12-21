@@ -1,4 +1,5 @@
 using Cinelo.Core.Movies;
+using Cinelo.Core.Profiles;
 using Cinelo.Core.Ranking;
 
 namespace Cinelo.Core.Duels;
@@ -7,12 +8,13 @@ public sealed class DuelService(
     IMovieRepository movieRepository,
     IDuelRepository duelRepository,
     DuelPairSelector pairSelector,
+    ProfileContext profileContext,
     TimeProvider timeProvider) : IDuelService
 {
     public async Task<DuelPair?> GetNextPairAsync(CancellationToken cancellationToken = default)
     {
-        var movies = await movieRepository.GetAllAsync(cancellationToken);
-        var history = await duelRepository.GetHistoryNewestFirstAsync(cancellationToken);
+        var movies = await movieRepository.GetForProfileAsync(profileContext.Current, cancellationToken);
+        var history = await duelRepository.GetHistoryNewestFirstAsync(profileContext.Current.Id, cancellationToken);
 
         var pair = pairSelector.SelectPair(movies, history);
         if (pair is not { } ids)
@@ -45,6 +47,7 @@ public sealed class DuelService(
         await duelRepository.SaveAsync(
             new DuelRecord
             {
+                ProfileId = profileContext.Current.Id,
                 LeftMovieId = pair.Left.Id,
                 RightMovieId = pair.Right.Id,
                 WinnerMovieId = winnerMovieId,
@@ -61,7 +64,7 @@ public sealed class DuelService(
 
     public async Task<DuelPair?> UndoLastAsync(CancellationToken cancellationToken = default)
     {
-        var undone = await duelRepository.UndoLastAsync(cancellationToken);
+        var undone = await duelRepository.UndoLastAsync(profileContext.Current.Id, cancellationToken);
         if (undone is null)
         {
             return null;
@@ -71,7 +74,7 @@ public sealed class DuelService(
     }
 
     public Task SetExclusionAsync(long movieId, MovieExclusion? exclusion, CancellationToken cancellationToken = default) =>
-        movieRepository.SetExclusionAsync(movieId, exclusion, timeProvider.GetUtcNow(), cancellationToken);
+        movieRepository.SetExclusionAsync(profileContext.Current.Id, movieId, exclusion, timeProvider.GetUtcNow(), cancellationToken);
 
     public async Task<DuelPair?> ReplaceMovieAsync(DuelPair pair, long replacedMovieId, CancellationToken cancellationToken = default)
     {
@@ -80,8 +83,8 @@ public sealed class DuelService(
         var keptOnLeft = pair.Right.Id == replacedMovieId;
         var keptMovieId = keptOnLeft ? pair.Left.Id : pair.Right.Id;
 
-        var movies = await movieRepository.GetAllAsync(cancellationToken);
-        var history = await duelRepository.GetHistoryNewestFirstAsync(cancellationToken);
+        var movies = await movieRepository.GetForProfileAsync(profileContext.Current, cancellationToken);
+        var history = await duelRepository.GetHistoryNewestFirstAsync(profileContext.Current.Id, cancellationToken);
         var opponentId = pairSelector.SelectOpponent(movies, history, keptMovieId);
         if (opponentId is not { } id)
         {
@@ -103,7 +106,7 @@ public sealed class DuelService(
 
     private async Task<DuelPair?> LoadPairAsync(long leftMovieId, long rightMovieId, CancellationToken cancellationToken)
     {
-        var movies = (await movieRepository.GetAllAsync(cancellationToken)).ToDictionary(movie => movie.Id);
+        var movies = (await movieRepository.GetForProfileAsync(profileContext.Current, cancellationToken)).ToDictionary(movie => movie.Id);
 
         return movies.TryGetValue(leftMovieId, out var left) && movies.TryGetValue(rightMovieId, out var right)
             ? new DuelPair(left, right)
@@ -111,8 +114,8 @@ public sealed class DuelService(
     }
 
     public async Task<IReadOnlyDictionary<long, RankingEntry>> GetRankingAsync(CancellationToken cancellationToken = default) =>
-        RankingBuilder.Build(await movieRepository.GetAllAsync(cancellationToken)).ToDictionary(entry => entry.Movie.Id);
+        RankingBuilder.Build(await movieRepository.GetForProfileAsync(profileContext.Current, cancellationToken)).ToDictionary(entry => entry.Movie.Id);
 
     public Task<int> CountDecidedAsync(CancellationToken cancellationToken = default) =>
-        duelRepository.CountDecidedAsync(cancellationToken);
+        duelRepository.CountDecidedAsync(profileContext.Current.Id, cancellationToken);
 }
