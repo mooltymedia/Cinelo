@@ -36,7 +36,7 @@ dotnet run --project src/Cinelo
 
 Un clic sur une affiche désigne le film préféré ; au survol, l'autre affiche s'estompe. Au clavier, les flèches ← → mettent un film en avant de la même façon, Entrée valide ce choix et Échap l'annule. Avec l'option "Choix rapide" des Paramètres, les flèches choisissent tout de suite, sans Entrée. Au centre, sous "VS", "Passer" (flèche ↓) passe le duel sans toucher au classement.
 
-Par défaut, chaque choix est animé : le gagnant s'illumine et grandit, le perdant bascule et s'efface, puis le duel suivant entre en scène et le "VS" rebondit. Pour revenir à un changement de duel instantané, décoche "Animations" dans les Paramètres.
+Par défaut, l'interface est animée. Le film mis en avant se soulève avec un halo doré qui respire, l'autre recule. Au choix, le gagnant explose en lumière (onde de choc, gerbe d'étincelles, reflet sur l'affiche), le perdant bascule et s'efface, puis le duel suivant entre en scène et le "VS" rebondit. Pour revenir à une interface sans animation, décoche "Animations" dans la section Affichage des Paramètres.
 
 Après chaque choix, une bande discrète "Dernier duel" rappelle sous les affiches le nouveau rang du gagnant et du perdant (combien de places ils ont gagnées ou perdues, ou une étiquette "Nouveau" pour un film qui entre au classement) leur Elo avec sa variation, et leur bilan de victoires et de défaites. Son bouton "Annuler" (Ctrl+Z) défait ce duel et le réaffiche. Pendant le duel, rien n'est affiché par défaut pour ne pas influencer le choix ; l'option "Afficher le rang et les stats des films pendant les duels" des Paramètres ajoute à la fiche de chaque film les mêmes tuiles Rang, Elo et Bilan, et s'applique dès l'enregistrement, au duel en cours.
 

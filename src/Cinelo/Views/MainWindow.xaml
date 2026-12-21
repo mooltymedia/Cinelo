@@ -89,21 +89,32 @@
                                             <ImageBrush ImageSource="{Binding Poster}" Stretch="UniformToFill" />
                                         </Border.Background>
                                     </Border>
+                                    <Rectangle x:Name="Shine" RadiusX="11" RadiusY="11" Opacity="0" IsHitTestVisible="False" />
                                 </Grid>
                             </Border>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding Highlight}" Value="Selected">
                                 <Setter TargetName="PosterFrame" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                            </DataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding Highlight}" Value="Selected" />
+                                    <Condition Binding="{Binding DataContext.Duel.AnimationsEnabled, RelativeSource={RelativeSource AncestorType=Window}}" Value="False" />
+                                </MultiDataTrigger.Conditions>
                                 <Setter TargetName="PosterFrame" Property="RenderTransform">
                                     <Setter.Value>
                                         <ScaleTransform ScaleX="1.03" ScaleY="1.03" />
                                     </Setter.Value>
                                 </Setter>
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding Highlight}" Value="Dimmed">
+                            </MultiDataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding Highlight}" Value="Dimmed" />
+                                    <Condition Binding="{Binding DataContext.Duel.AnimationsEnabled, RelativeSource={RelativeSource AncestorType=Window}}" Value="False" />
+                                </MultiDataTrigger.Conditions>
                                 <Setter TargetName="Root" Property="Opacity" Value="0.4" />
-                            </DataTrigger>
+                            </MultiDataTrigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="PosterFrame" Property="RenderTransform">
                                     <Setter.Value>
@@ -160,9 +171,13 @@
                     </StackPanel>
                 </Border>
             <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding Highlight}" Value="Dimmed">
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Highlight}" Value="Dimmed" />
+                        <Condition Binding="{Binding DataContext.Duel.AnimationsEnabled, RelativeSource={RelativeSource AncestorType=Window}}" Value="False" />
+                    </MultiDataTrigger.Conditions>
                     <Setter TargetName="Panel" Property="Opacity" Value="0.4" />
-                </DataTrigger>
+                </MultiDataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
 
@@ -318,7 +333,8 @@
         </DataTemplate>
     </Window.Resources>
 
-    <Grid Margin="32,20,32,16">
+    <Grid>
+    <Grid x:Name="ContentRoot" Margin="32,20,32,16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -551,5 +567,7 @@
                        TextAlignment="Center"
                        TextWrapping="Wrap" />
         </StackPanel>
+    </Grid>
+        <Canvas x:Name="EffectsLayer" IsHitTestVisible="False" ClipToBounds="True" />
     </Grid>
 </Window>

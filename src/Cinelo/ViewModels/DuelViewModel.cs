@@ -103,6 +103,7 @@ public partial class DuelViewModel(
 
     public async Task ReloadAsync(CancellationToken cancellationToken = default)
     {
+        OnPropertyChanged(nameof(AnimationsEnabled));
         if (_pair is null)
         {
             await LoadNextAsync(cancellationToken);

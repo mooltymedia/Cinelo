@@ -2,6 +2,12 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
+## 1.8.0 - 2026-12-21
+
+- Le gagnant d'un duel explose en lumière : flash doré, double onde de choc, gerbe d'étincelles, reflet qui balaie l'affiche et petite secousse.
+- Mettre un film en avant (survol ou flèches) est animé : il se soulève avec un halo doré qui respire, l'autre recule et s'estompe.
+- Paramètres : l'option "Animations" passe dans une section Affichage, et chaque option des duels a son explication juste en dessous.
+
 ## 1.7.0 - 2026-12-21
 
 - Animations des duels, actives par défaut : le gagnant s'illumine et grandit, le perdant bascule et s'efface, un film écarté s'envole, le duel suivant entre en scène et le "VS" rebondit.
