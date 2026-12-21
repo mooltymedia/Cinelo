@@ -2,6 +2,10 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
+## 1.11.0 - 2026-12-21
+
+- Les badges sur les affiches sont remplacés par une flèche lumineuse dans le coin haut droit de l'affiche : un triangle vert jaillit puis s'envole vers le haut avec une traînée quand le film gagne des places, un triangle rouge chute quand il en perd, avec le nombre de places à côté.
+
 ## 1.10.0 - 2026-12-21
 
 - Au moment du choix, un badge apparaît sur chaque affiche : points gagnés ou perdus (qui défilent), places gagnées ou perdues et nouveau rang. Il monte sur le gagnant et descend sur le perdant.

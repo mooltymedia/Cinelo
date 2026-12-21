@@ -404,81 +404,111 @@ public partial class MainWindow : Window, IDuelAnimator
 
     public Task ShowOutcomeAsync(DuelResultViewModel duel)
     {
-        ShowBadge(duel.Winner, _winnerCenter, -50);
-        ShowBadge(duel.Loser, _loserCenter, 30);
+        ShowRankMove(duel.Winner, new Point(_winnerCenter.X + 128, _winnerCenter.Y - 222));
+        ShowRankMove(duel.Loser, new Point(_loserCenter.X + 112, _loserCenter.Y - 150));
         return Task.CompletedTask;
     }
 
     private Point CenterOf(FrameworkElement element) =>
         element.TranslatePoint(new Point(element.ActualWidth / 2, element.ActualHeight / 2), EffectsLayer);
 
-    private void ShowBadge(DuelResultSideViewModel side, Point center, double drift)
+    private void ShowRankMove(DuelResultSideViewModel side, Point anchor)
     {
-        var changeColor = side.IsGain ? _gainColor : _lossColor;
-        var rankColor = side.IsRankDown ? _lossColor : side.IsRankUp ? _gainColor : Color.FromRgb(0xB8, 0xB8, 0xB8);
-        var rankLine = side.IsNewEntry
-            ? $"✦ Nouveau · {side.RankText}"
-            : side.RankMove != 0 ? $"{side.RankMoveText} · {side.RankText}" : $"{side.RankText} · rang inchangé";
+        var up = side.IsRankUp;
+        if (!up && !side.IsRankDown)
+        {
+            return;
+        }
 
-        var change = new TextBlock
+        var color = up ? _gainColor : _lossColor;
+        var label = side.IsNewEntry ? "Nouveau" : FrenchFormat.Places(Math.Abs(side.RankMove));
+        var direction = up ? -1 : 1;
+
+        for (var ghost = 6; ghost >= 1; ghost--)
         {
-            Text = FrenchFormat.Change(0),
-            FontSize = 34,
+            var trail = CreateArrow(color, up);
+            PlaceAt(trail, anchor);
+            LaunchArrow(trail, direction, ghost * 22, 0.55 - (ghost * 0.07));
+        }
+
+        var arrow = CreateArrow(color, up);
+        PlaceAt(arrow, anchor);
+        arrow.Effect = new DropShadowEffect { Color = color, ShadowDepth = 0, BlurRadius = 22, Opacity = 1 };
+        LaunchArrow(arrow, direction, 0, 1);
+
+        var text = new TextBlock
+        {
+            Text = label,
+            FontSize = 22,
             FontWeight = FontWeights.Black,
-            Foreground = new SolidColorBrush(changeColor),
-            HorizontalAlignment = HorizontalAlignment.Center,
+            Foreground = new SolidColorBrush(color),
+            Effect = new DropShadowEffect { Color = Colors.Black, ShadowDepth = 0, BlurRadius = 10, Opacity = 0.9 },
+            Opacity = 0,
         };
-        var badge = new Border
+        text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        Canvas.SetLeft(text, anchor.X - text.DesiredSize.Width - 30);
+        Canvas.SetTop(text, anchor.Y - (text.DesiredSize.Height / 2));
+        var textMove = new TranslateTransform(14, 0);
+        text.RenderTransform = textMove;
+        EffectsLayer.Children.Add(text);
+
+        Animate(textMove, TranslateTransform.XProperty, 0, 200, Ease.Out, 50);
+        Animate(textMove, TranslateTransform.YProperty, 40 * direction, 260, Ease.In, 260);
+        var fade = new DoubleAnimationUsingKeyFrames();
+        fade.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(50))));
+        fade.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(170)), Ease.Out));
+        fade.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(330))));
+        fade.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(520)), Ease.In));
+        fade.Completed += (_, _) => EffectsLayer.Children.Remove(text);
+        text.BeginAnimation(OpacityProperty, fade);
+    }
+    private static Polygon CreateArrow(Color color, bool up)
+    {
+        var light = Color.FromArgb(255, (byte)Math.Min(255, color.R + 120), (byte)Math.Min(255, color.G + 90), (byte)Math.Min(255, color.B + 120));
+        return new Polygon
         {
-            CornerRadius = new CornerRadius(16),
-            Padding = new Thickness(20, 8, 20, 10),
-            Background = new SolidColorBrush(Color.FromArgb(0xE8, 0x12, 0x12, 0x14)),
-            BorderBrush = new SolidColorBrush(changeColor),
-            BorderThickness = new Thickness(1.5),
-            Effect = new DropShadowEffect { Color = changeColor, ShadowDepth = 0, BlurRadius = 26, Opacity = 0.7 },
-            Child = new StackPanel
-            {
-                Children =
-                {
-                    change,
-                    new TextBlock
-                    {
-                        Text = rankLine,
-                        FontSize = 15,
-                        FontWeight = FontWeights.SemiBold,
-                        Foreground = new SolidColorBrush(rankColor),
-                        HorizontalAlignment = HorizontalAlignment.Center,
-                    },
-                },
-            },
+            Points = up
+                ? [new Point(0, 34), new Point(20, 0), new Point(40, 34)]
+                : [new Point(0, 0), new Point(40, 0), new Point(20, 34)],
+            Fill = new LinearGradientBrush(up ? light : color, up ? color : light, 90),
             Opacity = 0,
             RenderTransformOrigin = new Point(0.5, 0.5),
         };
-
-        change.Text = side.ChangeText;
-        badge.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        change.Text = FrenchFormat.Change(0);
-        Canvas.SetLeft(badge, center.X - (badge.DesiredSize.Width / 2));
-        Canvas.SetTop(badge, center.Y + 110 - (badge.DesiredSize.Height / 2));
-
-        var scale = new ScaleTransform(0.5, 0.5);
-        var move = new TranslateTransform();
-        badge.RenderTransform = new TransformGroup { Children = { scale, move } };
-        EffectsLayer.Children.Add(badge);
-
-        Animate(scale, ScaleTransform.ScaleXProperty, 1, 420, Ease.StrongBack);
-        Animate(scale, ScaleTransform.ScaleYProperty, 1, 420, Ease.StrongBack);
-        Animate(move, TranslateTransform.YProperty, drift, 900, Ease.Out);
-        CountUp(change, 0, side.EloChange, 380, 40, FrenchFormat.Change);
-
-        var fade = new DoubleAnimationUsingKeyFrames();
-        fade.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(160)), Ease.Out));
-        fade.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(520))));
-        fade.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(700)), Ease.In));
-        fade.Completed += (_, _) => EffectsLayer.Children.Remove(badge);
-        badge.BeginAnimation(OpacityProperty, fade);
     }
 
+    private void PlaceAt(FrameworkElement element, Point anchor)
+    {
+        Canvas.SetLeft(element, anchor.X - 20);
+        Canvas.SetTop(element, anchor.Y - 17);
+        EffectsLayer.Children.Add(element);
+    }
+
+    private void LaunchArrow(FrameworkElement arrow, int direction, int lag, double opacity)
+    {
+        var scale = new ScaleTransform(0, 0);
+        var move = new TranslateTransform();
+        arrow.RenderTransform = new TransformGroup { Children = { scale, move } };
+
+        var pop = new DoubleAnimationUsingKeyFrames();
+        pop.KeyFrames.Add(new EasingDoubleKeyFrame(1.4, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(110)), Ease.Out));
+        pop.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(220)), Ease.InOut));
+        pop.KeyFrames.Add(new EasingDoubleKeyFrame(direction < 0 ? 0.75 : 1.15, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(500)), Ease.In));
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, pop);
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, pop);
+
+        var travel = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(lag) };
+        travel.KeyFrames.Add(new EasingDoubleKeyFrame(10 * direction, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(200)), Ease.Out));
+        travel.KeyFrames.Add(new EasingDoubleKeyFrame(-8 * direction, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(250)), Ease.Out));
+        travel.KeyFrames.Add(new EasingDoubleKeyFrame(240 * direction, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(500)), Ease.In));
+        move.BeginAnimation(TranslateTransform.YProperty, travel);
+
+        var fade = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(lag) };
+        fade.KeyFrames.Add(new EasingDoubleKeyFrame(opacity, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(80)), Ease.Out));
+        fade.KeyFrames.Add(new LinearDoubleKeyFrame(opacity, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(360))));
+        fade.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(500)), Ease.In));
+        fade.Completed += (_, _) => EffectsLayer.Children.Remove(arrow);
+        arrow.BeginAnimation(OpacityProperty, fade);
+    }
     private void PlayShake(int delay)
     {
         var shake = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(delay) };
