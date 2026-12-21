@@ -7,17 +7,20 @@ Les versions marquées "sans release" ont seulement été installées en local :
 - Choc des tops : quand les deux films du duel sont dans le top 50, un bandeau "Choc du top 50" s'affiche au-dessus du "VS" et le "VS" s'embrase. Entre deux films du top 20, les affiches se percutent au centre avec flash, gerbe d'étincelles et secousse. Entre deux films du top 10, le "Choc des titans" redouble l'effet (double flash, double gerbe, reflet sur les affiches) sur un bandeau doré.
 - Badge "Favori" net (le halo ne floute plus le texte) et centré verticalement ; le pourcentage n'apparaît plus que sur ce badge, la tuile "Chances" de la fiche est retirée.
 - Invaincu : un bandeau vert en travers du coin bas gauche de l'affiche remplace le badge, qui cachait trop l'affiche. Dans la fiche, la tuile "Bilan" devient "Invaincu" en vert.
+
 ## 2.1.1 - 2026-12-21 (sans release)
 
 - Profils : chaque profil a un avatar rond avec son initiale, doré pour un adulte, turquoise et violet avec une petite étoile pour un enfant. Le menu aligne avatars, noms et coche du profil en cours ; "Gérer les profils..." a son icône.
 - Favori et invaincu bien plus visibles : un badge sur l'affiche ("Favori" doré avec un halo et le pourcentage, "Invaincu" vert avec le nombre de victoires). Les chances passent dans une quatrième tuile "Chances" de la fiche, en or pour le favori, dont la fiche prend un fond et un liseré dorés. Le bilan d'un invaincu passe en vert.
 - Classement : les traits verticaux et le jaune après le podium disparaissent. Des intertitres "Top 10", "Top 20", "Top 50" et "Au-delà du top 50" découpent la liste, les rangs 4 à 10 sont cerclés, et l'Elo est en blanc (aux couleurs de la médaille pour le podium).
+
 ## 2.1.0 - 2026-12-21 (sans release)
 
 - Menu des profils : une icône remplace la mention "(enfant)", une silhouette pour un adulte et un visage souriant pour un enfant. Le profil en cours est en or, et le bouton du profil prend la même icône.
 - Avec l'option "Afficher le rang et les stats des films pendant les duels", chaque fiche donne les chances de gagner le duel d'après l'Elo. Le film qui a au moins 55 % de chances est marqué "Favori" en or, et sa fiche prend un liseré doré ; sinon le duel est "serré".
 - Avec cette même option, un film qui n'a encore perdu aucun duel porte une pastille verte "Invaincu" avec son nombre de victoires.
 - Classement : médailles d'or, d'argent et de bronze pour les trois premiers, sur une ligne teintée de leur couleur ; barre et rang en jaune pour le top 10, jaune pâle pour le top 20, blanc pour le top 50. Le rang affiché pendant les duels prend les mêmes couleurs.
+
 ## 2.0.1 - 2026-12-21 (sans release)
 
 - Fenêtre Profils : chaque profil affiche son nombre de duels, pour voir lequel porte un classement.
@@ -30,7 +33,7 @@ Les versions marquées "sans release" ont seulement été installées en local :
 - "Gérer les profils..." (dans ce même menu) ajoute, renomme ou supprime un profil, et le marque "Enfant".
 - Un profil enfant ne propose que les films d'animation ou familiaux (genres TMDb). Dans le classement d'un profil adulte, clic droit ou ⋯ sur un film : "Proposer aux profils enfants" ou "Ne pas proposer aux profils enfants" corrige le genre au cas par cas.
 - La fenêtre Classement affiche le nom du profil.
-- Base de données en version 4 : le classement, les duels et les films écartés existants passent au profil "Moi", à renommer à sa guise. La base est sauvegardée dans ackups\ avant la mise à jour.
+- Base de données en version 4 : le classement, les duels et les films écartés existants passent au profil "Moi", à renommer à sa guise. La base est sauvegardée dans `backups\` avant la mise à jour.
 
 ## 1.11.1 - 2026-12-21
 
