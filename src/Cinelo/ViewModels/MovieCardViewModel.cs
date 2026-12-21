@@ -5,8 +5,10 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Cinelo.ViewModels;
 
-public sealed partial class MovieCardViewModel(Movie movie, ImageSource? poster, MovieStatsViewModel? stats = null) : ObservableObject
+public sealed partial class MovieCardViewModel(Movie movie, ImageSource? poster, MovieStatsViewModel? stats = null, int? rank = null) : ObservableObject
 {
+    public int? Rank { get; } = rank;
+
     [ObservableProperty]
     public partial CardHighlight Highlight { get; set; }
 

@@ -91,68 +91,56 @@
                                         </Border.Background>
                                     </Border>
                                     <Rectangle x:Name="Shine" RadiusX="11" RadiusY="11" Opacity="0" IsHitTestVisible="False" />
-                                    <StackPanel Margin="12"
-                                                HorizontalAlignment="Left"
-                                                VerticalAlignment="Top"
-                                                IsHitTestVisible="False">
-                                        <Border Style="{StaticResource PosterBadgeStyle}"
-                                                Background="{StaticResource GoldMedalBrush}"
-                                                Effect="{StaticResource FavoriteGlowEffect}"
-                                                Visibility="{Binding Stats.IsFavorite, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <Path Data="{StaticResource StarGeometry}"
-                                                      Fill="#FF3A2A00"
-                                                      Width="16"
-                                                      Height="16"
-                                                      Stretch="Uniform"
-                                                      VerticalAlignment="Center" />
-                                                <TextBlock Grid.Column="1"
-                                                           Text="FAVORI"
-                                                           Style="{StaticResource PosterBadgeTextStyle}"
-                                                           Foreground="#FF3A2A00" />
-                                                <TextBlock Grid.Column="2"
-                                                           Text="{Binding Stats.ChancePercentText}"
-                                                           Style="{StaticResource PosterBadgeTextStyle}"
-                                                           FontWeight="SemiBold"
-                                                           Foreground="#CC3A2A00" />
-                                            </Grid>
-                                        </Border>
-                                        <Border Style="{StaticResource PosterBadgeStyle}"
+                                    <ContentControl Style="{StaticResource FavoriteBadgeStyle}"
+                                                    Margin="12"
+                                                    VerticalAlignment="Top"
+                                                    IsHitTestVisible="False"
+                                                    Visibility="{Binding Stats.IsFavorite, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource StarGeometry}"
+                                                  Fill="#FF3A2A00"
+                                                  Width="15"
+                                                  Height="15"
+                                                  Stretch="Uniform"
+                                                  VerticalAlignment="Center" />
+                                            <TextBlock Margin="7,0,0,0"
+                                                       VerticalAlignment="Center"
+                                                       FontSize="13"
+                                                       Foreground="#FF3A2A00"
+                                                       TextOptions.TextFormattingMode="Display">
+                                                <Run Text="FAVORI" FontWeight="Black" />
+                                                <Run Text="{Binding Stats.ChancePercentText, Mode=OneWay}" FontWeight="SemiBold" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </ContentControl>
+                                    <Grid IsHitTestVisible="False"
+                                          ToolTip="{Binding Stats.WinsText}"
+                                          Visibility="{Binding Stats.IsUndefeated, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                                        <Grid.Clip>
+                                            <RectangleGeometry Rect="0,0,314,474" RadiusX="11" RadiusY="11" />
+                                        </Grid.Clip>
+                                        <Canvas>
+                                        <Border Width="200"
+                                                Height="26"
+                                                Canvas.Left="-56"
+                                                Canvas.Top="417"
+                                                RenderTransformOrigin="0.5,0.5"
                                                 Background="{StaticResource UndefeatedBadgeBrush}"
-                                                Visibility="{Binding Stats.IsUndefeated, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <Path Data="{StaticResource ShieldCheckGeometry}"
-                                                      Stroke="White"
-                                                      StrokeThickness="1.6"
-                                                      StrokeLineJoin="Round"
-                                                      StrokeStartLineCap="Round"
-                                                      StrokeEndLineCap="Round"
-                                                      Width="16"
-                                                      Height="16"
-                                                      Stretch="Uniform"
-                                                      VerticalAlignment="Center" />
-                                                <TextBlock Grid.Column="1"
-                                                           Text="INVAINCU"
-                                                           Style="{StaticResource PosterBadgeTextStyle}"
-                                                           Foreground="White" />
-                                                <TextBlock Grid.Column="2"
-                                                           Text="{Binding Stats.WinsText}"
-                                                           Style="{StaticResource PosterBadgeTextStyle}"
-                                                           FontWeight="SemiBold"
-                                                           Foreground="#D9FFFFFF" />
-                                            </Grid>
+                                                BorderBrush="#66FFFFFF"
+                                                BorderThickness="0,1">
+                                            <Border.RenderTransform>
+                                                <RotateTransform Angle="45" />
+                                            </Border.RenderTransform>
+                                            <TextBlock Text="INVAINCU"
+                                                       Margin="0,2,0,0"
+                                                       Foreground="White"
+                                                       FontSize="11"
+                                                       FontWeight="Black"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
                                         </Border>
-                                    </StackPanel>
+                                        </Canvas>
+                                    </Grid>
                                 </Grid>
                             </Border>
                         </Grid>
@@ -215,7 +203,6 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="1.4*" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" ToolTip="{Binding Stats.TierLabel}">
@@ -227,12 +214,8 @@
                                     <TextBlock Text="{Binding Stats.EloText}" Style="{StaticResource StatValueStyle}" Foreground="{StaticResource AccentBrush}" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="Bilan" Style="{StaticResource StatLabelStyle}" />
+                                    <TextBlock x:Name="RecordLabel" Text="Bilan" Style="{StaticResource StatLabelStyle}" />
                                     <TextBlock x:Name="RecordValue" Text="{Binding Stats.RecordText}" Style="{StaticResource StatValueStyle}" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="3" ToolTip="Chances de gagner ce duel d'après l'Elo des deux films">
-                                    <TextBlock Text="Chances" Style="{StaticResource StatLabelStyle}" />
-                                    <TextBlock x:Name="ChanceValue" Text="{Binding Stats.ChancePercentText}" Style="{StaticResource StatValueStyle}" />
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -249,11 +232,11 @@
                 <DataTrigger Binding="{Binding Stats.IsFavorite}" Value="True">
                     <Setter TargetName="Panel" Property="BorderBrush" Value="#B3FFC93C" />
                     <Setter TargetName="Panel" Property="Background" Value="#FF221D14" />
-                    <Setter TargetName="ChanceValue" Property="Foreground" Value="{StaticResource GoldTextBrush}" />
-                    <Setter TargetName="ChanceValue" Property="FontWeight" Value="Bold" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Stats.IsUndefeated}" Value="True">
                     <Setter TargetName="RecordValue" Property="Foreground" Value="{StaticResource UndefeatedBrush}" />
+                    <Setter TargetName="RecordLabel" Property="Text" Value="Invaincu" />
+                    <Setter TargetName="RecordLabel" Property="Foreground" Value="{StaticResource UndefeatedBrush}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Stats.Tier}" Value="Gold">
                     <Setter TargetName="RankValue" Property="Foreground" Value="{StaticResource GoldTextBrush}" />
@@ -569,6 +552,34 @@
                         MouseLeave="OnCardMouseLeave"
                         AutomationProperties.Name="{Binding Title}"
                         Command="{Binding DataContext.Duel.ChooseLeftCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+
+                <StackPanel x:Name="ShowdownBanner"
+                            Grid.Column="1"
+                            Margin="0,112,0,0"
+                            VerticalAlignment="Top"
+                            HorizontalAlignment="Center"
+                            IsHitTestVisible="False"
+                            Visibility="{Binding Duel.HasShowdown, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Border x:Name="ShowdownPill"
+                            CornerRadius="14"
+                            Padding="12,6"
+                            HorizontalAlignment="Center"
+                            BorderThickness="1"
+                            BorderBrush="#99FFC93C"
+                            Background="#26FFC93C">
+                        <TextBlock x:Name="ShowdownTitle"
+                                   Text="{Binding Duel.ShowdownTitle}"
+                                   FontSize="12"
+                                   FontWeight="Black"
+                                   Foreground="{StaticResource GoldTextBrush}"
+                                   TextAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="{Binding Duel.ShowdownSubtitle}"
+                               FontSize="11"
+                               Margin="0,6,0,0"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               HorizontalAlignment="Center" />
+                </StackPanel>
 
                 <StackPanel Grid.Column="1" VerticalAlignment="Top" Margin="0,200,0,0">
                     <TextBlock x:Name="VsText"

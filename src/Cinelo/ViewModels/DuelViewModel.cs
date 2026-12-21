@@ -80,6 +80,16 @@ public partial class DuelViewModel(
     [ObservableProperty]
     public partial bool IsLibraryProgressReady { get; set; }
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasShowdown), nameof(ShowdownTitle), nameof(ShowdownSubtitle))]
+    public partial DuelShowdown Showdown { get; private set; }
+
+    public bool HasShowdown => Showdown != DuelShowdown.None;
+
+    public string ShowdownTitle => DuelShowdowns.Title(Showdown);
+
+    public string ShowdownSubtitle => DuelShowdowns.Subtitle(Showdown);
+
     public bool HasDuel => LeftMovie is not null && RightMovie is not null;
 
     public IDuelAnimator? Animator { get; set; }
@@ -353,23 +363,23 @@ public partial class DuelViewModel(
 
         var leftPoster = posterImageLoader.LoadAsync(pair.Left, cancellationToken);
         var rightPoster = posterImageLoader.LoadAsync(pair.Right, cancellationToken);
-        var ranking = settings.ShowDuelStats
-            ? await Task.Run(() => duelService.GetRankingAsync(cancellationToken), cancellationToken)
-            : null;
+        var ranking = await Task.Run(() => duelService.GetRankingAsync(cancellationToken), cancellationToken);
+        var stats = settings.ShowDuelStats ? ranking : null;
 
         double? leftChance = pair.Left.DuelCount > 0 || pair.Right.DuelCount > 0
             ? EloCalculator.ExpectedScore(pair.Left.EloRating, pair.Right.EloRating)
             : null;
 
         return (
-            new MovieCardViewModel(pair.Left, await leftPoster, CreateStats(ranking, pair.Left.Id, leftChance)),
-            new MovieCardViewModel(pair.Right, await rightPoster, CreateStats(ranking, pair.Right.Id, 1 - leftChance)));
+            new MovieCardViewModel(pair.Left, await leftPoster, CreateStats(stats, pair.Left.Id, leftChance), ranking.GetValueOrDefault(pair.Left.Id)?.Rank),
+            new MovieCardViewModel(pair.Right, await rightPoster, CreateStats(stats, pair.Right.Id, 1 - leftChance), ranking.GetValueOrDefault(pair.Right.Id)?.Rank));
     }
 
     private void ApplyPair(DuelPair? pair, (MovieCardViewModel Left, MovieCardViewModel Right)? cards)
     {
         _pair = pair;
         _selectedSide = null;
+        Showdown = cards is { } pairCards ? DuelShowdowns.From(pairCards.Left.Rank, pairCards.Right.Rank) : DuelShowdown.None;
         LeftMovie = cards?.Left;
         RightMovie = cards?.Right;
         UpdateHighlights();

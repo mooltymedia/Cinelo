@@ -2,7 +2,12 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
-## 2.1.1 - 2026-12-21
+## 2.2.0 - 2026-12-21
+
+- Choc des tops : quand les deux films du duel sont dans le top 50, un bandeau "Choc du top 50" s'affiche au-dessus du "VS" et le "VS" s'embrase. Entre deux films du top 20, les affiches se percutent au centre avec flash, gerbe d'étincelles et secousse. Entre deux films du top 10, le "Choc des titans" redouble l'effet (double flash, double gerbe, reflet sur les affiches) sur un bandeau doré.
+- Badge "Favori" net (le halo ne floute plus le texte) et centré verticalement ; le pourcentage n'apparaît plus que sur ce badge, la tuile "Chances" de la fiche est retirée.
+- Invaincu : un bandeau vert en travers du coin bas gauche de l'affiche remplace le badge, qui cachait trop l'affiche. Dans la fiche, la tuile "Bilan" devient "Invaincu" en vert.
+## 2.1.1 - 2026-12-21 (sans release)
 
 - Profils : chaque profil a un avatar rond avec son initiale, doré pour un adulte, turquoise et violet avec une petite étoile pour un enfant. Le menu aligne avatars, noms et coche du profil en cours ; "Gérer les profils..." a son icône.
 - Favori et invaincu bien plus visibles : un badge sur l'affiche ("Favori" doré avec un halo et le pourcentage, "Invaincu" vert avec le nombre de victoires). Les chances passent dans une quatrième tuile "Chances" de la fiche, en or pour le favori, dont la fiche prend un fond et un liseré dorés. Le bilan d'un invaincu passe en vert.

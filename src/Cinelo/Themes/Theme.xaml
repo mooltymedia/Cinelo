@@ -36,30 +36,27 @@
     </LinearGradientBrush>
 
     <Geometry x:Key="StarGeometry">M 12,2 L 14.9,8.3 L 21.8,9 L 16.6,13.6 L 18.1,20.4 L 12,16.9 L 5.9,20.4 L 7.4,13.6 L 2.2,9 L 9.1,8.3 Z</Geometry>
-    <Geometry x:Key="ShieldCheckGeometry">M 12,2 L 20,5 L 20,11 C 20,16 16.5,19.5 12,21 C 7.5,19.5 4,16 4,11 L 4,5 Z M 8.5,11.5 L 11,14 L 15.5,9</Geometry>
 
-    <DropShadowEffect x:Key="FavoriteGlowEffect" BlurRadius="22" ShadowDepth="0" Opacity="0.9" Color="#FFFFC93C" />
-
-    <Style x:Key="PosterBadgeStyle" TargetType="Border">
-        <Setter Property="Height" Value="34" />
-        <Setter Property="CornerRadius" Value="17" />
-        <Setter Property="Padding" Value="12,0,15,0" />
-        <Setter Property="Margin" Value="0,0,0,8" />
+    <Style x:Key="FavoriteBadgeStyle" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
         <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="Effect">
+        <Setter Property="Template">
             <Setter.Value>
-                <DropShadowEffect BlurRadius="12" ShadowDepth="2" Direction="270" Opacity="0.55" Color="Black" />
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid Height="34">
+                        <Border CornerRadius="17" Background="{DynamicResource GoldMedalBrush}">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="22" ShadowDepth="0" Opacity="0.85" Color="#FFFFC93C" />
+                            </Border.Effect>
+                        </Border>
+                        <Border CornerRadius="17" BorderThickness="1" BorderBrush="#80FFFFFF" />
+                        <ContentPresenter Margin="12,0,15,0" VerticalAlignment="Center" />
+                    </Grid>
+                </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
-
-    <Style x:Key="PosterBadgeTextStyle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="Margin" Value="7,1,0,0" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-
     <SolidColorBrush x:Key="GoldTextBrush" Color="#FFFFD24A" />
     <SolidColorBrush x:Key="SilverTextBrush" Color="#FFD9DEE7" />
     <SolidColorBrush x:Key="BronzeTextBrush" Color="#FFE0955A" />
