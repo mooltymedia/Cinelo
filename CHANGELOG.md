@@ -2,7 +2,12 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
-## 2.1.0 - 2026-12-21
+## 2.1.1 - 2026-12-21
+
+- Profils : chaque profil a un avatar rond avec son initiale, doré pour un adulte, turquoise et violet avec une petite étoile pour un enfant. Le menu aligne avatars, noms et coche du profil en cours ; "Gérer les profils..." a son icône.
+- Favori et invaincu bien plus visibles : un badge sur l'affiche ("Favori" doré avec un halo et le pourcentage, "Invaincu" vert avec le nombre de victoires). Les chances passent dans une quatrième tuile "Chances" de la fiche, en or pour le favori, dont la fiche prend un fond et un liseré dorés. Le bilan d'un invaincu passe en vert.
+- Classement : les traits verticaux et le jaune après le podium disparaissent. Des intertitres "Top 10", "Top 20", "Top 50" et "Au-delà du top 50" découpent la liste, les rangs 4 à 10 sont cerclés, et l'Elo est en blanc (aux couleurs de la médaille pour le podium).
+## 2.1.0 - 2026-12-21 (sans release)
 
 - Menu des profils : une icône remplace la mention "(enfant)", une silhouette pour un adulte et un visage souriant pour un enfant. Le profil en cours est en or, et le bouton du profil prend la même icône.
 - Avec l'option "Afficher le rang et les stats des films pendant les duels", chaque fiche donne les chances de gagner le duel d'après l'Elo. Le film qui a au moins 55 % de chances est marqué "Favori" en or, et sa fiche prend un liseré doré ; sinon le duel est "serré".

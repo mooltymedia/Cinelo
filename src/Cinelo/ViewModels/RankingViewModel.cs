@@ -30,7 +30,7 @@ public partial class RankingViewModel(
     public partial string SearchText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRankedView), nameof(IsUnrankedView), nameof(IsExcludedView), nameof(EmptyMessage))]
+    [NotifyPropertyChangedFor(nameof(IsRankedView), nameof(IsUnrankedView), nameof(IsExcludedView), nameof(EmptyMessage), nameof(ShowSections))]
     public partial RankingView View { get; set; }
 
     [ObservableProperty]
@@ -84,7 +84,7 @@ public partial class RankingViewModel(
         var movies = await movieRepository.GetForProfileAsync(profileContext.Current, cancellationToken);
         var entries = RankingBuilder.Build(movies);
 
-        _allRows = [.. entries.Select(entry => new RankingRowViewModel(entry, GetPosterPath(entry.Movie), ShowChildrenOptions))];
+        _allRows = CreateRows(entries);
 
         var rankedCount = entries.Count(entry => entry.IsRanked);
         var excludedCount = entries.Count(entry => entry.IsExcluded);
@@ -95,6 +95,30 @@ public partial class RankingViewModel(
         ExcludedTabText = string.Create(French, $"Écartés ({excludedCount:N0})");
         Summary = FormatSummary(rankedCount, unrankedCount, excludedCount);
         ApplyFilter();
+    }
+
+    private List<RankingRowViewModel> CreateRows(IReadOnlyList<RankingEntry> entries)
+    {
+        var rows = new List<RankingRowViewModel>(entries.Count);
+        var previousTier = RankTier.None;
+
+        foreach (var entry in entries)
+        {
+            var tier = RankTiers.From(entry.Rank);
+            var startsSection = entry.IsRanked && tier != previousTier;
+
+            if (entry.IsRanked)
+            {
+                previousTier = tier;
+            }
+
+            rows.Add(new RankingRowViewModel(entry, GetPosterPath(entry.Movie), ShowChildrenOptions)
+            {
+                SectionTitle = startsSection ? RankTiers.SectionTitle(tier) : null,
+            });
+        }
+
+        return rows;
     }
 
     private static bool CanExclude(RankingRowViewModel? row) => row is { IsExcluded: false };
@@ -141,9 +165,12 @@ public partial class RankingViewModel(
         }
     }
 
+    public bool ShowSections => View == RankingView.Ranked && SearchText.Trim().Length == 0;
+
     partial void OnSearchTextChanged(string value)
     {
         OnPropertyChanged(nameof(EmptyMessage));
+        OnPropertyChanged(nameof(ShowSections));
         ApplyFilter();
     }
 

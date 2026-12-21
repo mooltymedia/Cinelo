@@ -103,14 +103,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Row" Background="Transparent" CornerRadius="8" Padding="0,6" Margin="0,0,0,2">
-                            <ContentPresenter />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Row" Property="Background" Value="{StaticResource SurfaceBrush}" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
+                        <ContentPresenter Margin="0,0,0,2" />
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -218,6 +211,24 @@
                  AutomationProperties.Name="Classement">
             <ListBox.ItemTemplate>
                 <DataTemplate DataType="{x:Type viewModels:RankingRowViewModel}">
+                    <StackPanel>
+                    <Grid x:Name="Section" Margin="10,16,28,8" Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding SectionTitle}"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   FontSize="12"
+                                   FontWeight="Bold"
+                                   VerticalAlignment="Center" />
+                        <Border Grid.Column="1"
+                                Height="1"
+                                Margin="12,1,0,0"
+                                VerticalAlignment="Center"
+                                Background="{StaticResource SurfaceBorderBrush}" />
+                    </Grid>
+                    <Border x:Name="RowBox" Background="Transparent" CornerRadius="8" Padding="0,6">
                     <Grid Margin="0,0,28,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="52" />
@@ -228,23 +239,6 @@
                             <ColumnDefinition Width="110" />
                             <ColumnDefinition Width="44" />
                         </Grid.ColumnDefinitions>
-
-                        <Border x:Name="TierRow"
-                                Grid.Column="0"
-                                Grid.ColumnSpan="7"
-                                Margin="0,-6"
-                                CornerRadius="8"
-                                Background="Transparent"
-                                IsHitTestVisible="False" />
-
-                        <Border x:Name="TierBar"
-                                Grid.Column="0"
-                                Width="3"
-                                Margin="0,4"
-                                CornerRadius="1.5"
-                                HorizontalAlignment="Left"
-                                Background="{StaticResource AccentBrush}"
-                                Visibility="Collapsed" />
 
                         <Grid Grid.Column="0"
                               HorizontalAlignment="Center"
@@ -263,6 +257,12 @@
                                      Height="28"
                                      Stroke="#59FFFFFF"
                                      StrokeThickness="1"
+                                     Visibility="Collapsed" />
+                            <Ellipse x:Name="TopRing"
+                                     Width="34"
+                                     Height="34"
+                                     Stroke="#66E5A00D"
+                                     StrokeThickness="1.5"
                                      Visibility="Collapsed" />
                             <TextBlock x:Name="Rank"
                                        Text="{Binding RankText}"
@@ -311,8 +311,9 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding EloText}"
-                                       Foreground="{StaticResource AccentBrush}"
+                            <TextBlock x:Name="Elo"
+                                       Text="{Binding EloText}"
+                                       Foreground="{StaticResource TextPrimaryBrush}"
                                        FontSize="17"
                                        FontWeight="Bold"
                                        HorizontalAlignment="Right" />
@@ -344,6 +345,8 @@
                                 AutomationProperties.Name="Actions"
                                 Click="OnRowMenuClick" />
                     </Grid>
+                    </Border>
+                    </StackPanel>
                     <DataTemplate.Triggers>
                         <DataTrigger Binding="{Binding Tier}" Value="Gold">
                             <Setter TargetName="Medal" Property="Visibility" Value="Visible" />
@@ -351,7 +354,8 @@
                             <Setter TargetName="Medal" Property="Fill" Value="{StaticResource GoldMedalBrush}" />
                             <Setter TargetName="Rank" Property="Foreground" Value="#FF3A2A00" />
                             <Setter TargetName="Rank" Property="FontSize" Value="17" />
-                            <Setter TargetName="TierRow" Property="Background" Value="{StaticResource GoldRowBrush}" />
+                            <Setter TargetName="RowBox" Property="Background" Value="{StaticResource GoldRowBrush}" />
+                            <Setter TargetName="Elo" Property="Foreground" Value="{StaticResource GoldTextBrush}" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding Tier}" Value="Silver">
                             <Setter TargetName="Medal" Property="Visibility" Value="Visible" />
@@ -364,7 +368,8 @@
                             </Setter>
                             <Setter TargetName="Rank" Property="Foreground" Value="#FF2B3038" />
                             <Setter TargetName="Rank" Property="FontSize" Value="17" />
-                            <Setter TargetName="TierRow" Property="Background" Value="{StaticResource SilverRowBrush}" />
+                            <Setter TargetName="RowBox" Property="Background" Value="{StaticResource SilverRowBrush}" />
+                            <Setter TargetName="Elo" Property="Foreground" Value="{StaticResource SilverTextBrush}" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding Tier}" Value="Bronze">
                             <Setter TargetName="Medal" Property="Visibility" Value="Visible" />
@@ -377,23 +382,31 @@
                             </Setter>
                             <Setter TargetName="Rank" Property="Foreground" Value="#FF3A1E08" />
                             <Setter TargetName="Rank" Property="FontSize" Value="17" />
-                            <Setter TargetName="TierRow" Property="Background" Value="{StaticResource BronzeRowBrush}" />
+                            <Setter TargetName="RowBox" Property="Background" Value="{StaticResource BronzeRowBrush}" />
+                            <Setter TargetName="Elo" Property="Foreground" Value="{StaticResource BronzeTextBrush}" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding Tier}" Value="Top10">
-                            <Setter TargetName="Rank" Property="Foreground" Value="{StaticResource AccentBrush}" />
-                            <Setter TargetName="TierBar" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="TopRing" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Rank" Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                            <Setter TargetName="Rank" Property="FontSize" Value="16" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding Tier}" Value="Top20">
-                            <Setter TargetName="Rank" Property="Foreground" Value="{StaticResource Top20Brush}" />
-                            <Setter TargetName="TierBar" Property="Visibility" Value="Visible" />
-                            <Setter TargetName="TierBar" Property="Opacity" Value="0.5" />
+                            <Setter TargetName="Rank" Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding Tier}" Value="Top50">
                             <Setter TargetName="Rank" Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
                             <Setter TargetName="Rank" Property="FontWeight" Value="SemiBold" />
-                            <Setter TargetName="TierBar" Property="Visibility" Value="Visible" />
-                            <Setter TargetName="TierBar" Property="Opacity" Value="0.2" />
                         </DataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding HasSection}" Value="True" />
+                                <Condition Binding="{Binding DataContext.ShowSections, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="Section" Property="Visibility" Value="Visible" />
+                        </MultiDataTrigger>
+                        <Trigger SourceName="RowBox" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="RowBox" Property="Background" Value="{StaticResource SurfaceBrush}" />
+                        </Trigger>
                         <DataTrigger Binding="{Binding IsExcluded}" Value="True">
                             <Setter TargetName="Poster" Property="Opacity" Value="0.45" />
                         </DataTrigger>

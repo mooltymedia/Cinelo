@@ -30,10 +30,7 @@ public partial class MainViewModel(
     public partial string CurrentProfileName { get; private set; } = Profile.Default.Name;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CurrentProfileGlyph))]
     public partial bool IsChildProfile { get; private set; }
-
-    public string CurrentProfileGlyph => IsChildProfile ? ProfileChoiceViewModel.ChildGlyph : ProfileChoiceViewModel.AdultGlyph;
 
     [ObservableProperty]
     public partial string StatusMessage { get; set; } = string.Empty;

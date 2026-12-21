@@ -86,36 +86,78 @@ public partial class MainWindow : Window, IDuelAnimator
 
         foreach (var choice in _viewModel.Profiles)
         {
-            var item = new MenuItem
+            var avatar = new ProfileAvatar
             {
-                Header = choice.Name,
-                ToolTip = choice.Kind,
-                Icon = new TextBlock
-                {
-                    Text = choice.Glyph,
-                    FontFamily = iconFont,
-                    FontSize = 15,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Center,
-                    Foreground = choice.IsCurrent ? accent : (Brush)FindResource("TextSecondaryBrush"),
-                },
-                Command = _viewModel.SwitchProfileCommand,
-                CommandParameter = choice,
+                ProfileName = choice.Name,
+                IsChild = choice.Profile.IsChild,
+                Width = 24,
+                Height = 24,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            var name = new TextBlock
+            {
+                Text = choice.Name,
+                Margin = new Thickness(10, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            var check = new TextBlock
+            {
+                Text = "\uE73E",
+                FontFamily = iconFont,
+                FontSize = 12,
+                Foreground = accent,
+                Margin = new Thickness(16, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+                Visibility = choice.IsCurrent ? Visibility.Visible : Visibility.Hidden,
             };
 
             if (choice.IsCurrent)
             {
-                item.FontWeight = FontWeights.SemiBold;
-                item.Foreground = accent;
+                name.FontWeight = FontWeights.SemiBold;
+                name.Foreground = accent;
             }
 
-            menu.Items.Add(item);
+            var header = new Grid { MinWidth = 150, Margin = new Thickness(0, 2, 0, 2) };
+            header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            Grid.SetColumn(name, 1);
+            Grid.SetColumn(check, 2);
+            header.Children.Add(avatar);
+            header.Children.Add(name);
+            header.Children.Add(check);
+
+            menu.Items.Add(new MenuItem
+            {
+                Header = header,
+                ToolTip = choice.Kind,
+                Command = _viewModel.SwitchProfileCommand,
+                CommandParameter = choice,
+            });
         }
+
+        var manage = new StackPanel { Orientation = Orientation.Horizontal };
+        manage.Children.Add(new TextBlock
+        {
+            Text = "\uE713",
+            FontFamily = iconFont,
+            FontSize = 15,
+            Width = 24,
+            TextAlignment = TextAlignment.Center,
+            Foreground = (Brush)FindResource("TextSecondaryBrush"),
+            VerticalAlignment = VerticalAlignment.Center,
+        });
+        manage.Children.Add(new TextBlock
+        {
+            Text = "Gérer les profils...",
+            Margin = new Thickness(10, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+        });
 
         menu.Items.Add(new Separator());
         menu.Items.Add(new MenuItem
         {
-            Header = "Gérer les profils...",
+            Header = manage,
             Command = _viewModel.ManageProfilesCommand,
         });
 

@@ -18,6 +18,10 @@ public sealed class RankingRowViewModel(RankingEntry entry, string? posterPath, 
 
     public string? TierLabel => RankTiers.Label(Tier);
 
+    public string? SectionTitle { get; init; }
+
+    public bool HasSection => SectionTitle is not null;
+
     public string? PosterPath { get; } = posterPath;
 
     public string Title => Entry.Movie.Title;
@@ -58,6 +62,7 @@ public sealed class RankingRowViewModel(RankingEntry entry, string? posterPath, 
         && Entry.Rank == other.Entry.Rank
         && Exclusion == other.Exclusion
         && IsForChildren == other.IsForChildren
+        && SectionTitle == other.SectionTitle
         && Entry.Movie.EloRating == other.Entry.Movie.EloRating
         && Entry.Movie.DuelCount == other.Entry.Movie.DuelCount;
 }

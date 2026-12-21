@@ -25,29 +25,11 @@ public sealed class MovieStatsViewModel(RankingEntry entry, double? winChance)
 
     public double? WinChance { get; } = winChance;
 
-    public bool HasChance => WinChance is not null;
-
     public bool IsFavorite => WinChance >= FavoriteThreshold;
 
-    public bool IsBalanced => WinChance > 1 - FavoriteThreshold && WinChance < FavoriteThreshold;
-
-    public string ChanceText
-    {
-        get
-        {
-            if (WinChance is not { } chance)
-            {
-                return string.Empty;
-            }
-
-            var percent = chance.ToString("0 %", French);
-            return IsFavorite ? $"Favori · {percent}"
-                : IsBalanced ? $"Duel serré · {percent}"
-                : $"{percent} de chances";
-        }
-    }
+    public string ChancePercentText => WinChance is { } chance ? chance.ToString("0 %", French) : "–";
 
     public bool IsUndefeated => entry.Movie.DuelCount > 0 && entry.LossCount == 0;
 
-    public string UndefeatedText => $"Invaincu · {FrenchFormat.Count(entry.Movie.WinCount, "victoire", "victoires")}";
+    public string WinsText => FrenchFormat.Count(entry.Movie.WinCount, "victoire", "victoires");
 }
