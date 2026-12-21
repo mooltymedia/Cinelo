@@ -30,10 +30,12 @@
         <GradientStop Color="#FF7C5CFF" Offset="1" />
     </LinearGradientBrush>
 
-    <LinearGradientBrush x:Key="UndefeatedBadgeBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FF43D98A" Offset="0" />
-        <GradientStop Color="#FF17904F" Offset="1" />
+    <LinearGradientBrush x:Key="IceBadgeBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFF2F9FF" Offset="0" />
+        <GradientStop Color="#FFA9D3FF" Offset="0.5" />
+        <GradientStop Color="#FF5E9BF7" Offset="1" />
     </LinearGradientBrush>
+    <Geometry x:Key="ShieldGeometry">M 12,2 L 20,5 L 20,11 C 20,16 16.5,19.5 12,21 C 7.5,19.5 4,16 4,11 L 4,5 Z</Geometry>
 
     <Geometry x:Key="StarGeometry">M 12,2 L 14.9,8.3 L 21.8,9 L 16.6,13.6 L 18.1,20.4 L 12,16.9 L 5.9,20.4 L 7.4,13.6 L 2.2,9 L 9.1,8.3 Z</Geometry>
 
@@ -60,7 +62,7 @@
     <SolidColorBrush x:Key="GoldTextBrush" Color="#FFFFD24A" />
     <SolidColorBrush x:Key="SilverTextBrush" Color="#FFD9DEE7" />
     <SolidColorBrush x:Key="BronzeTextBrush" Color="#FFE0955A" />
-    <SolidColorBrush x:Key="UndefeatedBrush" Color="#FF6CCB8B" />
+    <SolidColorBrush x:Key="UndefeatedBrush" Color="#FF8EC5FF" />
 
     <LinearGradientBrush x:Key="GoldMedalBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#FFFFF1B0" Offset="0" />

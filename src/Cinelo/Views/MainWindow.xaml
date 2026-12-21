@@ -92,7 +92,7 @@
                                     </Border>
                                     <Rectangle x:Name="Shine" RadiusX="11" RadiusY="11" Opacity="0" IsHitTestVisible="False" />
                                     <ContentControl Style="{StaticResource FavoriteBadgeStyle}"
-                                                    Margin="12"
+                                                    Margin="12,26,12,12"
                                                     VerticalAlignment="Top"
                                                     IsHitTestVisible="False"
                                                     Visibility="{Binding Stats.IsFavorite, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
@@ -109,37 +109,48 @@
                                                        Foreground="#FF3A2A00"
                                                        TextOptions.TextFormattingMode="Display">
                                                 <Run Text="FAVORI" FontWeight="Black" />
-                                                <Run Text="{Binding Stats.ChancePercentText, Mode=OneWay}" FontWeight="SemiBold" />
+                                                <Run Text="{Binding Stats.ChancePercentText, Mode=OneWay}" FontWeight="Black" />
                                             </TextBlock>
                                         </StackPanel>
                                     </ContentControl>
-                                    <Grid IsHitTestVisible="False"
-                                          ToolTip="{Binding Stats.WinsText}"
+                                    <Border CornerRadius="11"
+                                            BorderThickness="2"
+                                            BorderBrush="{StaticResource IceBadgeBrush}"
+                                            IsHitTestVisible="False"
+                                            Visibility="{Binding Stats.IsUndefeated, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                                        <Border.Effect>
+                                            <DropShadowEffect BlurRadius="18" ShadowDepth="0" Opacity="0.9" Color="#FF7FB8FF" />
+                                        </Border.Effect>
+                                    </Border>
+                                    <Grid Margin="0,-16,0,0"
+                                          Height="30"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Top"
+                                          IsHitTestVisible="False"
                                           Visibility="{Binding Stats.IsUndefeated, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
-                                        <Grid.Clip>
-                                            <RectangleGeometry Rect="0,0,314,474" RadiusX="11" RadiusY="11" />
-                                        </Grid.Clip>
-                                        <Canvas>
-                                        <Border Width="200"
-                                                Height="26"
-                                                Canvas.Left="-56"
-                                                Canvas.Top="417"
-                                                RenderTransformOrigin="0.5,0.5"
-                                                Background="{StaticResource UndefeatedBadgeBrush}"
-                                                BorderBrush="#66FFFFFF"
-                                                BorderThickness="0,1">
-                                            <Border.RenderTransform>
-                                                <RotateTransform Angle="45" />
-                                            </Border.RenderTransform>
-                                            <TextBlock Text="INVAINCU"
-                                                       Margin="0,2,0,0"
-                                                       Foreground="White"
-                                                       FontSize="11"
-                                                       FontWeight="Black"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center" />
+                                        <Border CornerRadius="15" Background="{StaticResource IceBadgeBrush}">
+                                            <Border.Effect>
+                                                <DropShadowEffect BlurRadius="16" ShadowDepth="0" Opacity="0.8" Color="#FF7FB8FF" />
+                                            </Border.Effect>
                                         </Border>
-                                        </Canvas>
+                                        <Border CornerRadius="15" BorderThickness="1" BorderBrush="#B3FFFFFF" />
+                                        <StackPanel Orientation="Horizontal" Margin="12,0,14,0" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource ShieldGeometry}"
+                                                  Fill="#FF0B2447"
+                                                  Width="14"
+                                                  Height="14"
+                                                  Stretch="Uniform"
+                                                  VerticalAlignment="Center" />
+                                            <TextBlock Margin="7,0,0,0"
+                                                       VerticalAlignment="Center"
+                                                       FontSize="13"
+                                                       FontWeight="Black"
+                                                       Foreground="#FF0B2447"
+                                                       TextOptions.TextFormattingMode="Display">
+                                                <Run Text="INVAINCU" />
+                                                <Run Text="{Binding Stats.WinsShortText, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
                                     </Grid>
                                 </Grid>
                             </Border>

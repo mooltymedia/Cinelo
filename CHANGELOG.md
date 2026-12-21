@@ -2,6 +2,13 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
+## 2.3.0 - 2026-12-21
+
+- Favori désigné à chaque duel : le film qui a le plus de chances porte le badge, même à 52 %. Il fallait auparavant au moins 55 %, d'où des duels sans favori.
+- Le pourcentage du badge Favori est aussi gros et aussi gras que le mot "FAVORI".
+- Invaincu : le bandeau vert en diagonale laisse place à un liseré bleu glacier lumineux autour de l'affiche et à un onglet "Invaincu" avec le nombre de victoires, posé au-dessus de l'affiche sans la cacher. La tuile "Bilan" de la fiche passe en bleu.
+- Choc du top 100 : nouveau niveau, le plus léger, quand les deux films sont dans le top 100 (bandeau, "VS" qui gonfle et quelques étincelles).
+
 ## 2.2.0 - 2026-12-21
 
 - Choc des tops : quand les deux films du duel sont dans le top 50, un bandeau "Choc du top 50" s'affiche au-dessus du "VS" et le "VS" s'embrase. Entre deux films du top 20, les affiches se percutent au centre avec flash, gerbe d'étincelles et secousse. Entre deux films du top 10, le "Choc des titans" redouble l'effet (double flash, double gerbe, reflet sur les affiches) sur un bandeau doré.

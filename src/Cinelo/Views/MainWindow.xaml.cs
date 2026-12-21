@@ -534,6 +534,11 @@ public partial class MainWindow : Window, IDuelAnimator
                 ShowdownPill.BorderBrush = gold;
                 ShowdownTitle.Foreground = gold;
                 break;
+            case DuelShowdown.Top100:
+                ShowdownPill.Background = Brushes.Transparent;
+                ShowdownPill.BorderBrush = new SolidColorBrush(Color.FromArgb(0x59, 0xFF, 0xC9, 0x3C));
+                ShowdownTitle.Foreground = gold;
+                break;
             default:
                 ShowdownPill.Background = new SolidColorBrush(Color.FromArgb(0x1F, 0xFF, 0xC9, 0x3C));
                 ShowdownPill.BorderBrush = new SolidColorBrush(Color.FromArgb(0x80, 0xFF, 0xC9, 0x3C));
@@ -550,7 +555,13 @@ public partial class MainWindow : Window, IDuelAnimator
             return;
         }
 
-        var power = (int)showdown;
+        var power = showdown switch
+        {
+            DuelShowdown.Top10 => 3,
+            DuelShowdown.Top20 => 2,
+            DuelShowdown.Top50 => 1,
+            _ => 0,
+        };
         const int bannerStart = 560;
         const int impact = 760;
 
@@ -560,7 +571,7 @@ public partial class MainWindow : Window, IDuelAnimator
         Animate(_bannerScale, ScaleTransform.ScaleYProperty, 1, 560, Ease.StrongBack, bannerStart, bannerFrom);
 
         var punch = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(impact) };
-        punch.KeyFrames.Add(new EasingDoubleKeyFrame(1.25 + (0.2 * power), KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(110)), Ease.Out));
+        punch.KeyFrames.Add(new EasingDoubleKeyFrame(power == 0 ? 1.15 : 1.25 + (0.2 * power), KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(110)), Ease.Out));
         punch.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(620)), new ElasticEase { Oscillations = 2, Springiness = 5, EasingMode = EasingMode.EaseOut }));
         _vsPunch.BeginAnimation(ScaleTransform.ScaleXProperty, punch);
         _vsPunch.BeginAnimation(ScaleTransform.ScaleYProperty, punch);
@@ -581,6 +592,12 @@ public partial class MainWindow : Window, IDuelAnimator
         }
 
         var center = CenterOf(VsText);
+        if (power == 0)
+        {
+            PlayBurst(center, impact, 8, 0.3);
+            return;
+        }
+
         if (power == 1)
         {
             PlayBurst(center, impact, 18, 0.45);
