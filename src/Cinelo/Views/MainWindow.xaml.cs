@@ -48,6 +48,7 @@ public partial class MainWindow : Window, IDuelAnimator
     private bool _vsShown;
     private bool _playing;
     private bool _showdownScheduled;
+    private readonly List<UIElement> _introElements = [];
     private Point _winnerCenter;
     private Point _loserCenter;
 
@@ -549,6 +550,7 @@ public partial class MainWindow : Window, IDuelAnimator
 
     private void PlayShowdown(DuelShowdown showdown)
     {
+        ClearShowdownIntro();
         StopVsAura();
         if (!AnimationsEnabled || showdown == DuelShowdown.None)
         {
@@ -562,30 +564,163 @@ public partial class MainWindow : Window, IDuelAnimator
             DuelShowdown.Top50 => 1,
             _ => 0,
         };
-        const int bannerStart = 560;
-        const int impact = 780;
 
-        Animate(ShowdownBanner, OpacityProperty, 1, 160, Ease.Out, bannerStart, 0);
-        var bannerFrom = 2 + (0.5 * power);
-        Animate(_bannerScale, ScaleTransform.ScaleXProperty, 1, 560, Ease.StrongBack, bannerStart, bannerFrom);
-        Animate(_bannerScale, ScaleTransform.ScaleYProperty, 1, 560, Ease.StrongBack, bannerStart, bannerFrom);
+        var width = Math.Max(1, EffectsLayer.ActualWidth);
+        var height = Math.Max(1, EffectsLayer.ActualHeight);
+        var screenCenter = new Point(width / 2, height * 0.42);
+        const int start = 60;
+        const int impact = start + 300;
+        var exit = impact + 650 + (200 * power);
+        var reveal = exit + 300;
 
-        var punch = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(impact) };
-        punch.KeyFrames.Add(new EasingDoubleKeyFrame(1.4 + (0.15 * power), KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(110)), Ease.Out));
+        var dim = new Rectangle
+        {
+            Width = width,
+            Height = height,
+            Opacity = 0,
+            Fill = new RadialGradientBrush
+            {
+                Center = new Point(0.5, 0.42),
+                GradientOrigin = new Point(0.5, 0.42),
+                RadiusX = 0.75,
+                RadiusY = 0.75,
+                GradientStops =
+                {
+                    new GradientStop(Color.FromArgb(0xB3, 0x0B, 0x08, 0x02), 0),
+                    new GradientStop(Color.FromArgb(0xFA, 0x00, 0x00, 0x00), 1),
+                },
+            },
+        };
+        AddIntro(dim, 0, 0);
+        dim.BeginAnimation(OpacityProperty, Hold(0, 0.7 + (0.08 * power), start, 160, exit, 380, Ease.Out));
+
+        if (power >= 1)
+        {
+            var barHeight = 40 + (16 * power);
+            foreach (var top in new[] { true, false })
+            {
+                var bar = new Rectangle { Width = width, Height = barHeight, Fill = Brushes.Black, RenderTransform = new TranslateTransform() };
+                AddIntro(bar, 0, top ? 0 : height - barHeight);
+                var from = top ? -barHeight : barHeight;
+                bar.RenderTransform.BeginAnimation(TranslateTransform.YProperty, Hold(from, 0, start, 260, exit, 360, Ease.Out));
+            }
+        }
+
+        if (power >= 2)
+        {
+            var radius = Math.Max(width, height) * 0.8;
+            var rays = new Path
+            {
+                Data = CreateRays(radius, power == 3 ? 24 : 16),
+                Opacity = 0,
+                Fill = new RadialGradientBrush
+                {
+                    GradientStops =
+                    {
+                        new GradientStop(Color.FromArgb(0x99, 0xFF, 0xD8, 0x6B), 0),
+                        new GradientStop(Color.FromArgb(0x00, 0xFF, 0xC9, 0x3C), 1),
+                    },
+                },
+                RenderTransform = new RotateTransform(0, radius, radius),
+            };
+            AddIntro(rays, screenCenter.X - radius, screenCenter.Y - radius);
+            rays.BeginAnimation(OpacityProperty, Hold(0, power == 3 ? 0.9 : 0.6, impact - 40, 300, exit, 360, Ease.Out));
+            rays.RenderTransform.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, power == 3 ? 50 : 30, TimeSpan.FromMilliseconds(exit + 400)));
+        }
+
+        var glow = new Ellipse
+        {
+            Width = 760,
+            Height = 300,
+            Opacity = 0,
+            Fill = new RadialGradientBrush
+            {
+                GradientStops =
+                {
+                    new GradientStop(Color.FromArgb(0x8C, 0xFF, 0xC9, 0x3C), 0),
+                    new GradientStop(Color.FromArgb(0x00, 0xE5, 0xA0, 0x0D), 1),
+                },
+            },
+        };
+        AddIntro(glow, screenCenter.X - 380, screenCenter.Y - 150);
+        glow.BeginAnimation(OpacityProperty, Hold(0, 0.55 + (0.15 * power), impact, 200, exit, 300, Ease.Out));
+
+        var title = new TextBlock
+        {
+            Text = DuelShowdowns.Title(showdown),
+            FontSize = 60 + (12 * power),
+            FontWeight = FontWeights.Black,
+            Foreground = power >= 2 ? (Brush)FindResource("GoldMedalBrush") : (Brush)FindResource("GoldTextBrush"),
+            Opacity = 0,
+        };
+        title.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        var titleSize = title.DesiredSize;
+        var titleScale = new ScaleTransform(1, 1, titleSize.Width / 2, titleSize.Height / 2);
+        var titleMove = new TranslateTransform();
+        title.RenderTransform = new TransformGroup { Children = { titleScale, titleMove } };
+        AddIntro(title, screenCenter.X - (titleSize.Width / 2), screenCenter.Y - (titleSize.Height / 2));
+
+        var slam = new DoubleAnimationUsingKeyFrames();
+        slam.KeyFrames.Add(new DiscreteDoubleKeyFrame(4, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+        slam.KeyFrames.Add(new DiscreteDoubleKeyFrame(4, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(start + 60))));
+        slam.KeyFrames.Add(new EasingDoubleKeyFrame(0.9, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(impact)), Ease.In));
+        slam.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(impact + 260)), new ElasticEase { Oscillations = 2, Springiness = 5, EasingMode = EasingMode.EaseOut }));
+        slam.KeyFrames.Add(new DiscreteDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(exit))));
+        slam.KeyFrames.Add(new EasingDoubleKeyFrame(0.2, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(exit + 380)), Ease.In));
+        titleScale.BeginAnimation(ScaleTransform.ScaleXProperty, slam);
+        titleScale.BeginAnimation(ScaleTransform.ScaleYProperty, slam);
+        title.BeginAnimation(OpacityProperty, Hold(0, 1, start + 60, 120, exit + 220, 160, Ease.Out));
+
+        var banner = CenterOf(ShowdownBanner);
+        titleMove.BeginAnimation(TranslateTransform.XProperty, Hold(0, banner.X - screenCenter.X, exit, 380, int.MaxValue, 0, Ease.In));
+        titleMove.BeginAnimation(TranslateTransform.YProperty, Hold(0, banner.Y - screenCenter.Y, exit, 380, int.MaxValue, 0, Ease.In));
+
+        var subtitle = new TextBlock
+        {
+            Text = ShowdownSubtitle(showdown),
+            FontSize = 18,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = new SolidColorBrush(Color.FromRgb(0xF2, 0xE6, 0xC8)),
+            Opacity = 0,
+            RenderTransform = new TranslateTransform(),
+        };
+        subtitle.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        AddIntro(subtitle, screenCenter.X - (subtitle.DesiredSize.Width / 2), screenCenter.Y + (titleSize.Height / 2) + 14);
+        subtitle.BeginAnimation(OpacityProperty, Hold(0, 1, impact + 120, 240, exit, 200, Ease.Out));
+        subtitle.RenderTransform.BeginAnimation(TranslateTransform.YProperty, Hold(16, 0, impact + 120, 320, int.MaxValue, 0, Ease.Out));
+
+        PlayFlash(screenCenter, impact - 80, 0.7 + (0.3 * power));
+        PlayRing(screenCenter, impact, 7 + (2 * power), 1, 4);
+        PlayRing(screenCenter, impact + 120, 5 + power, 0.7, 3);
+        PlayBurst(screenCenter, impact, 30 + (14 * power), 1.1 + (0.25 * power));
+        PlayShake(impact, 0.8 + (0.5 * power));
+        if (power == 3)
+        {
+            PlayRing(screenCenter, impact + 360, 11, 0.9, 4);
+            PlayBurst(screenCenter, impact + 360, 48, 1.5);
+            PlayFlash(screenCenter, impact + 300, 0.9);
+            PlayShake(impact + 380, 1.4);
+        }
+
+        ShowdownBanner.BeginAnimation(OpacityProperty, Hold(0, 1, reveal, 160, int.MaxValue, 0, Ease.Out));
+        _bannerScale.BeginAnimation(ScaleTransform.ScaleXProperty, Hold(1.5, 1, reveal, 420, int.MaxValue, 0, Ease.StrongBack));
+        _bannerScale.BeginAnimation(ScaleTransform.ScaleYProperty, Hold(1.5, 1, reveal, 420, int.MaxValue, 0, Ease.StrongBack));
+
+        var punch = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(reveal + 80) };
+        punch.KeyFrames.Add(new EasingDoubleKeyFrame(1.45 + (0.1 * power), KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(110)), Ease.Out));
         punch.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(700)), new ElasticEase { Oscillations = 3, Springiness = 4, EasingMode = EasingMode.EaseOut }));
         _vsPunch.BeginAnimation(ScaleTransform.ScaleXProperty, punch);
         _vsPunch.BeginAnimation(ScaleTransform.ScaleYProperty, punch);
 
-        Animate(VsAuraScale, ScaleTransform.ScaleXProperty, 1, 420, Ease.Back, impact, 0.3);
-        Animate(VsAuraScale, ScaleTransform.ScaleYProperty, 1, 420, Ease.Back, impact, 0.3);
-        var aura = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(impact) };
-        aura.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(120)), Ease.Out));
-        aura.KeyFrames.Add(new EasingDoubleKeyFrame(0.45 + (0.1 * power), KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(900)), Ease.InOut));
+        Animate(VsAuraScale, ScaleTransform.ScaleXProperty, 1, 420, Ease.Back, reveal + 80, 0.3);
+        Animate(VsAuraScale, ScaleTransform.ScaleYProperty, 1, 420, Ease.Back, reveal + 80, 0.3);
+        var auraLevel = 0.45 + (0.1 * power);
+        var aura = Hold(0, auraLevel, reveal + 80, 200, int.MaxValue, 0, Ease.Out);
         aura.Completed += (_, _) =>
         {
             if (VsAura.Opacity > 0)
             {
-                VsAura.BeginAnimation(OpacityProperty, new DoubleAnimation(0.45 + (0.1 * power), 0.2 + (0.1 * power), TimeSpan.FromMilliseconds(1100 - (150 * power)))
+                VsAura.BeginAnimation(OpacityProperty, new DoubleAnimation(auraLevel, auraLevel * 0.45, TimeSpan.FromMilliseconds(1100 - (150 * power)))
                 {
                     AutoReverse = true,
                     RepeatBehavior = RepeatBehavior.Forever,
@@ -595,42 +730,90 @@ public partial class MainWindow : Window, IDuelAnimator
         };
         VsAura.BeginAnimation(OpacityProperty, aura);
 
-        var center = CenterOf(VsText);
-        PlayRing(center, impact, 4 + power, 1);
-        PlayBurst(center, impact, power switch { 0 => 16, 1 => 28, 2 => 40, _ => 64 }, 0.55 + (0.18 * power));
-        if (power == 0)
-        {
-            return;
-        }
-
         foreach (var card in new[] { _left, _right })
         {
-            var clash = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(impact - 170) };
-            clash.KeyFrames.Add(new EasingDoubleKeyFrame(-card.Direction * (6 + (14 * power)), KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(170)), Ease.In));
+            var clash = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(reveal - 90) };
+            clash.KeyFrames.Add(new EasingDoubleKeyFrame(-card.Direction * (14 + (10 * power)), KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(170)), Ease.In));
             clash.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(820)), new ElasticEase { Oscillations = 2, Springiness = 6, EasingMode = EasingMode.EaseOut }));
             card.HighlightTranslate.BeginAnimation(TranslateTransform.XProperty, clash);
         }
 
-        PlayFlash(center, impact - 80, power switch { 1 => 0.55, 2 => 0.9, _ => 1.35 });
-        PlayRing(center, impact + 140, 3 + power, 0.6);
-        if (power == 1)
+        var vsCenter = CenterOf(VsText);
+        PlayRing(vsCenter, reveal + 80, 4 + power, 1, 3);
+        PlayBurst(vsCenter, reveal + 80, 18 + (8 * power), 0.6 + (0.15 * power));
+        if (power >= 2)
         {
-            return;
-        }
-
-        PlayShake(impact, power == 3 ? 1.8 : 1);
-        if (power == 3)
-        {
-            PlayRing(center, impact + 300, 8, 0.8);
-            PlayBurst(center, impact + 280, 36, 0.7);
-            PlayFlash(center, impact + 220, 0.7);
-            PlayShake(impact + 300, 1);
             PlayShine(_left);
             PlayShine(_right);
         }
     }
 
-    private void PlayRing(Point center, int delay, double reach, double strength)
+    private string ShowdownSubtitle(DuelShowdown showdown)
+    {
+        var left = _viewModel.Duel.LeftMovie?.Rank;
+        var right = _viewModel.Duel.RightMovie?.Rank;
+        if (left is not { } a || right is not { } b)
+        {
+            return DuelShowdowns.Subtitle(showdown);
+        }
+
+        return $"{DuelShowdowns.Subtitle(showdown)}  ·  {FrenchFormat.Ordinal(Math.Min(a, b))} contre {FrenchFormat.Ordinal(Math.Max(a, b))}";
+    }
+
+    private static DoubleAnimationUsingKeyFrames Hold(double from, double to, int delay, int duration, int exit, int exitDuration, IEasingFunction easing)
+    {
+        var animation = new DoubleAnimationUsingKeyFrames();
+        animation.KeyFrames.Add(new DiscreteDoubleKeyFrame(from, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+        animation.KeyFrames.Add(new DiscreteDoubleKeyFrame(from, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(delay))));
+        animation.KeyFrames.Add(new EasingDoubleKeyFrame(to, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(delay + duration)), easing));
+        if (exit != int.MaxValue)
+        {
+            animation.KeyFrames.Add(new DiscreteDoubleKeyFrame(to, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(exit))));
+            animation.KeyFrames.Add(new EasingDoubleKeyFrame(from, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(exit + exitDuration)), Ease.In));
+        }
+
+        return animation;
+    }
+
+    private static StreamGeometry CreateRays(double radius, int count)
+    {
+        var geometry = new StreamGeometry();
+        using (var context = geometry.Open())
+        {
+            var center = new Point(radius, radius);
+            var half = Math.PI / count / 2.2;
+            for (var i = 0; i < count; i++)
+            {
+                var angle = 2 * Math.PI * i / count;
+                context.BeginFigure(center, true, true);
+                context.LineTo(new Point(radius + (radius * Math.Cos(angle - half)), radius + (radius * Math.Sin(angle - half))), false, false);
+                context.LineTo(new Point(radius + (radius * Math.Cos(angle + half)), radius + (radius * Math.Sin(angle + half))), false, false);
+            }
+        }
+
+        geometry.Freeze();
+        return geometry;
+    }
+
+    private void AddIntro(UIElement element, double left, double top)
+    {
+        element.IsHitTestVisible = false;
+        Canvas.SetLeft(element, left);
+        Canvas.SetTop(element, top);
+        EffectsLayer.Children.Add(element);
+        _introElements.Add(element);
+    }
+
+    private void ClearShowdownIntro()
+    {
+        foreach (var element in _introElements)
+        {
+            EffectsLayer.Children.Remove(element);
+        }
+
+        _introElements.Clear();
+    }
+    private void PlayRing(Point center, int delay, double reach, double strength, double thickness = 3)
     {
         const double size = 70;
         var scale = new ScaleTransform(0.3, 0.3);
@@ -639,7 +822,7 @@ public partial class MainWindow : Window, IDuelAnimator
             Width = size,
             Height = size,
             Stroke = new SolidColorBrush(_glowColor),
-            StrokeThickness = 3,
+            StrokeThickness = thickness,
             Opacity = 0,
             IsHitTestVisible = false,
             RenderTransformOrigin = new Point(0.5, 0.5),
@@ -894,6 +1077,7 @@ public partial class MainWindow : Window, IDuelAnimator
     private void HideVs(int duration)
     {
         _vsHidden = true;
+        ClearShowdownIntro();
         Animate(VsAura, OpacityProperty, 0, duration, Ease.In);
         Animate(ShowdownBanner, OpacityProperty, 0, duration, Ease.In);
         Animate(VsText, OpacityProperty, 0, duration, Ease.In);
@@ -923,6 +1107,7 @@ public partial class MainWindow : Window, IDuelAnimator
         _bannerScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
         _stripTranslate.BeginAnimation(TranslateTransform.YProperty, null);
         StopVsAura();
+        ClearShowdownIntro();
     }
 
     private static void FadeDetails(CardVisual card, double opacity, int duration)

@@ -91,11 +91,19 @@
                                         </Border.Background>
                                     </Border>
                                     <Rectangle x:Name="Shine" RadiusX="11" RadiusY="11" Opacity="0" IsHitTestVisible="False" />
-                                    <ContentControl Style="{StaticResource FavoriteBadgeStyle}"
-                                                    Margin="12,26,12,12"
-                                                    VerticalAlignment="Top"
+                                    <ContentControl VerticalAlignment="Top"
                                                     IsHitTestVisible="False"
                                                     Visibility="{Binding Stats.IsFavorite, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                                        <ContentControl.Style>
+                                            <Style TargetType="ContentControl" BasedOn="{StaticResource FavoriteBadgeStyle}">
+                                                <Setter Property="Margin" Value="12" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Stats.IsUndefeated}" Value="True">
+                                                        <Setter Property="Margin" Value="12,26,12,12" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ContentControl.Style>
                                         <StackPanel Orientation="Horizontal">
                                             <Path Data="{StaticResource StarGeometry}"
                                                   Fill="#FF3A2A00"

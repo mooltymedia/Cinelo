@@ -2,12 +2,18 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
-## 2.3.1 - 2026-12-21
+## 2.4.0 - 2026-12-21
+
+- Choc des tops repensé en scène plein écran : l'écran s'assombrit, un grand titre doré s'écrase au centre dans un flash, avec ondes de choc, étincelles, secousse et le rang des deux films ("5e contre 88e"), puis file se ranger dans le bandeau pendant que les affiches se percutent. Bandes noires de cinéma à partir du top 50, rayons de lumière tournants à partir du top 20, double déflagration pour le "Choc des titans".
+- Classement : les films invaincus ont leur vignette cerclée de bleu glacier et un onglet "Invaincu" avec leur nombre de victoires à côté du titre.
+- Badge "Favori" calé dans le coin haut gauche de l'affiche ; il ne descend que pour laisser la place à l'onglet "Invaincu".
+
+## 2.3.1 - 2026-12-21 (sans release)
 
 - Choc des tops bien plus visible, surtout aux niveaux top 100 et top 50 qui passaient inaperçus après l'explosion du gagnant : bandeau qui claque plus fort, "VS" qui bondit, onde de choc dorée qui part du centre et gerbe d'étincelles plus fournie. Le top 50 ajoute un rapprochement des affiches, un flash et une seconde onde ; le top 10 en lance trois.
 - Le "VS" n'est plus flou : le halo flou qui l'entourait est remplacé par une aura dorée posée derrière lui, qui respire pendant tout le duel.
 
-## 2.3.0 - 2026-12-21
+## 2.3.0 - 2026-12-21 (sans release)
 
 - Favori désigné à chaque duel : le film qui a le plus de chances porte le badge, même à 52 %. Il fallait auparavant au moins 55 %, d'où des duels sans favori.
 - Le pourcentage du badge Favori est aussi gros et aussi gras que le mot "FAVORI".

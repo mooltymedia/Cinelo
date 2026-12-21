@@ -285,14 +285,58 @@
                             <Image Source="{Binding PosterPath, Converter={StaticResource PosterThumbnailConverter}, IsAsync=True}"
                                    Stretch="UniformToFill" />
                         </Border>
+                        <Border Grid.Column="1"
+                                Width="44"
+                                Height="66"
+                                CornerRadius="4"
+                                BorderThickness="2"
+                                BorderBrush="{StaticResource IceBadgeBrush}"
+                                IsHitTestVisible="False"
+                                Visibility="{Binding IsUndefeated, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="12" ShadowDepth="0" Opacity="0.9" Color="#FF7FB8FF" />
+                            </Border.Effect>
+                        </Border>
 
                         <StackPanel Grid.Column="2" Margin="12,0,12,0" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Title}"
-                                       Foreground="{StaticResource TextPrimaryBrush}"
-                                       FontSize="15"
-                                       FontWeight="SemiBold"
-                                       TextTrimming="CharacterEllipsis"
-                                       ToolTip="{Binding Title}" />
+                            <DockPanel HorizontalAlignment="Left">
+                                <Grid DockPanel.Dock="Right"
+                                      Height="20"
+                                      Margin="8,0,0,0"
+                                      VerticalAlignment="Center"
+                                      ToolTip="{Binding WinsText}"
+                                      Visibility="{Binding IsUndefeated, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <Border CornerRadius="10" Background="{StaticResource IceBadgeBrush}">
+                                        <Border.Effect>
+                                            <DropShadowEffect BlurRadius="10" ShadowDepth="0" Opacity="0.7" Color="#FF7FB8FF" />
+                                        </Border.Effect>
+                                    </Border>
+                                    <Border CornerRadius="10" BorderThickness="1" BorderBrush="#B3FFFFFF" />
+                                    <StackPanel Orientation="Horizontal" Margin="8,0,9,0" VerticalAlignment="Center">
+                                        <Path Data="{StaticResource ShieldGeometry}"
+                                              Fill="#FF0B2447"
+                                              Width="10"
+                                              Height="10"
+                                              Stretch="Uniform"
+                                              VerticalAlignment="Center" />
+                                        <TextBlock Margin="5,0,0,0"
+                                                   VerticalAlignment="Center"
+                                                   FontSize="10"
+                                                   FontWeight="Black"
+                                                   Foreground="#FF0B2447"
+                                                   TextOptions.TextFormattingMode="Display">
+                                            <Run Text="INVAINCU" />
+                                            <Run Text="{Binding WinsShortText, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="{Binding Title}"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           FontSize="15"
+                                           FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding Title}" />
+                            </DockPanel>
                             <TextBlock Text="{Binding Details}"
                                        Style="{StaticResource SubtitleTextStyle}"
                                        FontSize="12"

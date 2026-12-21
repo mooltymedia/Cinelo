@@ -41,6 +41,12 @@ public sealed class RankingRowViewModel(RankingEntry entry, string? posterPath, 
         ? Math.Round(Entry.Movie.EloRating).ToString("0", CultureInfo.InvariantCulture)
         : "–";
 
+    public bool IsUndefeated => Entry.Movie.DuelCount > 0 && Entry.LossCount == 0;
+
+    public string WinsShortText => string.Create(CultureInfo.InvariantCulture, $"{Entry.Movie.WinCount} V");
+
+    public string WinsText => FrenchFormat.Count(Entry.Movie.WinCount, "victoire", "victoires");
+
     public string DuelsText => Entry.Movie.DuelCount.ToString(CultureInfo.InvariantCulture);
 
     public string RecordText => Entry.Movie.DuelCount > 0
