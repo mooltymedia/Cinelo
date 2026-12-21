@@ -273,13 +273,10 @@ public partial class DuelViewModel(
                 },
                 cancellationToken);
 
-            if (duel is not null)
-            {
-                _ = AnimateAsync(animator => animator.ShowOutcomeAsync(duel));
-            }
+            var outcomeAnimation = duel is null ? Task.CompletedTask : AnimateAsync(animator => animator.ShowOutcomeAsync(duel));
 
             var next = await PreparePairAsync(nextPair, cancellationToken);
-            await animation;
+            await Task.WhenAll(animation, outcomeAnimation);
 
             if (duel is null)
             {

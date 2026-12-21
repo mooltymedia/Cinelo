@@ -19,6 +19,7 @@ public partial class MainWindow : Window, IDuelAnimator
     private const int SkipDuration = 280;
     private const int ExclusionDuration = 340;
     private const int ParticleCount = 40;
+    private const int RankMoveDuration = 1100;
 
     private static readonly Color[] ParticleColors =
     [
@@ -404,20 +405,20 @@ public partial class MainWindow : Window, IDuelAnimator
 
     public Task ShowOutcomeAsync(DuelResultViewModel duel)
     {
-        ShowRankMove(duel.Winner, new Point(_winnerCenter.X + 128, _winnerCenter.Y - 222));
-        ShowRankMove(duel.Loser, new Point(_loserCenter.X + 112, _loserCenter.Y - 150));
-        return Task.CompletedTask;
+        var shown = ShowRankMove(duel.Winner, new Point(_winnerCenter.X + 128, _winnerCenter.Y - 222));
+        shown |= ShowRankMove(duel.Loser, new Point(_loserCenter.X + 112, _loserCenter.Y - 150));
+        return shown ? Task.Delay(RankMoveDuration + 60) : Task.CompletedTask;
     }
 
     private Point CenterOf(FrameworkElement element) =>
         element.TranslatePoint(new Point(element.ActualWidth / 2, element.ActualHeight / 2), EffectsLayer);
 
-    private void ShowRankMove(DuelResultSideViewModel side, Point anchor)
+    private bool ShowRankMove(DuelResultSideViewModel side, Point anchor)
     {
         var up = side.IsRankUp;
         if (!up && !side.IsRankDown)
         {
-            return;
+            return false;
         }
 
         var color = up ? _gainColor : _lossColor;
@@ -428,7 +429,7 @@ public partial class MainWindow : Window, IDuelAnimator
         {
             var trail = CreateArrow(color, up);
             PlaceAt(trail, anchor);
-            LaunchArrow(trail, direction, ghost * 22, 0.55 - (ghost * 0.07));
+            LaunchArrow(trail, direction, ghost * 30, 0.55 - (ghost * 0.07));
         }
 
         var arrow = CreateArrow(color, up);
@@ -452,15 +453,16 @@ public partial class MainWindow : Window, IDuelAnimator
         text.RenderTransform = textMove;
         EffectsLayer.Children.Add(text);
 
-        Animate(textMove, TranslateTransform.XProperty, 0, 200, Ease.Out, 50);
-        Animate(textMove, TranslateTransform.YProperty, 40 * direction, 260, Ease.In, 260);
+        Animate(textMove, TranslateTransform.XProperty, 0, 320, Ease.Out, 80);
+        Animate(textMove, TranslateTransform.YProperty, 60 * direction, 380, Ease.In, 720);
         var fade = new DoubleAnimationUsingKeyFrames();
-        fade.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(50))));
-        fade.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(170)), Ease.Out));
-        fade.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(330))));
-        fade.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(520)), Ease.In));
+        fade.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(80))));
+        fade.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(280)), Ease.Out));
+        fade.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(780))));
+        fade.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1080)), Ease.In));
         fade.Completed += (_, _) => EffectsLayer.Children.Remove(text);
         text.BeginAnimation(OpacityProperty, fade);
+        return true;
     }
     private static Polygon CreateArrow(Color color, bool up)
     {
@@ -490,22 +492,22 @@ public partial class MainWindow : Window, IDuelAnimator
         arrow.RenderTransform = new TransformGroup { Children = { scale, move } };
 
         var pop = new DoubleAnimationUsingKeyFrames();
-        pop.KeyFrames.Add(new EasingDoubleKeyFrame(1.4, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(110)), Ease.Out));
-        pop.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(220)), Ease.InOut));
-        pop.KeyFrames.Add(new EasingDoubleKeyFrame(direction < 0 ? 0.75 : 1.15, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(500)), Ease.In));
+        pop.KeyFrames.Add(new EasingDoubleKeyFrame(1.4, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(180)), Ease.Out));
+        pop.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(360)), Ease.InOut));
+        pop.KeyFrames.Add(new EasingDoubleKeyFrame(direction < 0 ? 0.75 : 1.15, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(RankMoveDuration)), Ease.In));
         scale.BeginAnimation(ScaleTransform.ScaleXProperty, pop);
         scale.BeginAnimation(ScaleTransform.ScaleYProperty, pop);
 
         var travel = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(lag) };
-        travel.KeyFrames.Add(new EasingDoubleKeyFrame(10 * direction, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(200)), Ease.Out));
-        travel.KeyFrames.Add(new EasingDoubleKeyFrame(-8 * direction, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(250)), Ease.Out));
-        travel.KeyFrames.Add(new EasingDoubleKeyFrame(240 * direction, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(500)), Ease.In));
+        travel.KeyFrames.Add(new EasingDoubleKeyFrame(8 * direction, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(360)), Ease.InOut));
+        travel.KeyFrames.Add(new EasingDoubleKeyFrame(-16 * direction, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(720)), Ease.Out));
+        travel.KeyFrames.Add(new EasingDoubleKeyFrame(260 * direction, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(RankMoveDuration)), Ease.In));
         move.BeginAnimation(TranslateTransform.YProperty, travel);
 
         var fade = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(lag) };
-        fade.KeyFrames.Add(new EasingDoubleKeyFrame(opacity, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(80)), Ease.Out));
-        fade.KeyFrames.Add(new LinearDoubleKeyFrame(opacity, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(360))));
-        fade.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(500)), Ease.In));
+        fade.KeyFrames.Add(new EasingDoubleKeyFrame(opacity, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(120)), Ease.Out));
+        fade.KeyFrames.Add(new LinearDoubleKeyFrame(opacity, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(840))));
+        fade.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(RankMoveDuration)), Ease.In));
         fade.Completed += (_, _) => EffectsLayer.Children.Remove(arrow);
         arrow.BeginAnimation(OpacityProperty, fade);
     }

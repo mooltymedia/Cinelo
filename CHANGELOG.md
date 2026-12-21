@@ -2,6 +2,10 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
+## 1.11.1 - 2026-12-21
+
+- Flèches de gain et de perte de places plus lentes : elles jaillissent, flottent un instant avec le nombre de places, prennent leur élan puis s'envolent ou chutent. Le duel suivant attend la fin de leur envol.
+
 ## 1.11.0 - 2026-12-21
 
 - Les badges sur les affiches sont remplacés par une flèche lumineuse dans le coin haut droit de l'affiche : un triangle vert jaillit puis s'envole vers le haut avec une traînée quand le film gagne des places, un triangle rouge chute quand il en perd, avec le nombre de places à côté.
