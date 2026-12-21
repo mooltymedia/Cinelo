@@ -2,6 +2,12 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
+## 2.0.1 - 2026-12-21
+
+- Fenêtre Profils : chaque profil affiche son nombre de duels, pour voir lequel porte un classement.
+- Passer en Enfant un profil qui a déjà des duels demande une confirmation : son classement ne montrerait plus que les films pour enfants. Le texte de la fenêtre rappelle d'utiliser "Ajouter un profil" pour un enfant.
+- La confirmation de suppression d'un profil indique son nombre de duels.
+
 ## 2.0.0 - 2026-12-21
 
 - Profils : chacun a ses propres duels, son classement, sa progression et ses films écartés. Le bouton du profil, en haut à droite à côté de "Classement", passe d'un profil à l'autre ; Cinelo rouvre le dernier utilisé.

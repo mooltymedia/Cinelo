@@ -8,7 +8,7 @@
         d:DataContext="{d:DesignInstance Type=viewModels:ProfilesViewModel}"
         Title="Profils"
         Icon="/Assets/cinelo.ico"
-        Width="560"
+        Width="620"
         SizeToContent="Height"
         ResizeMode="NoResize"
         ShowInTaskbar="False"
@@ -22,7 +22,7 @@
                    FontSize="12"
                    TextWrapping="Wrap"
                    Margin="0,6,0,18"
-                   Text="Chaque profil a ses propres duels, son classement et ses films écartés. Un profil enfant ne propose que les films d'animation ou familiaux, ou ceux marqués pour les enfants dans le classement d'un profil adulte." />
+                   Text="Chaque profil a ses propres duels, son classement et ses films écartés. Renommer un profil garde son classement : pour un enfant, utilise &quot;Ajouter un profil&quot;. Un profil enfant ne propose que les films d'animation ou familiaux, ou ceux marqués pour les enfants dans le classement d'un profil adulte." />
 
         <ItemsControl ItemsSource="{Binding Profiles}" Focusable="False">
             <ItemsControl.ItemTemplate>
@@ -30,6 +30,7 @@
                     <Grid Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="110" />
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
@@ -37,12 +38,18 @@
                                  Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
                                  MaxLength="40"
                                  AutomationProperties.Name="Nom du profil" />
-                        <CheckBox Grid.Column="1"
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding DuelCountText}"
+                                   Style="{StaticResource SubtitleTextStyle}"
+                                   FontSize="12"
+                                   Margin="12,0,0,0"
+                                   VerticalAlignment="Center" />
+                        <CheckBox Grid.Column="2"
                                   Content="Enfant"
                                   Margin="16,0,0,0"
                                   VerticalAlignment="Center"
                                   IsChecked="{Binding IsChild}" />
-                        <Button Grid.Column="2"
+                        <Button Grid.Column="3"
                                 Width="36"
                                 Height="36"
                                 Padding="0"

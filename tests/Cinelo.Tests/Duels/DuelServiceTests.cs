@@ -239,6 +239,8 @@ public sealed class DuelServiceTests : IDisposable
         Assert.Equal(1520, movies[pair.Left.Id].EloRating, 10);
         Assert.Equal(MovieExclusion.NotSeen, movies[pair.Right.Id].Exclusion);
         Assert.Equal(1, await _service.CountDecidedAsync(CancellationToken));
+
+        Assert.Equal([1, 0], (await profiles.GetAllAsync(CancellationToken)).Select(profile => profile.DuelCount));
     }
 
     [Fact]

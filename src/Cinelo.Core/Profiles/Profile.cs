@@ -13,4 +13,6 @@ public sealed class Profile
     public bool IsChild { get; init; }
 
     public DateTimeOffset? LastUsedAt { get; init; }
+
+    public int DuelCount { get; init; }
 }

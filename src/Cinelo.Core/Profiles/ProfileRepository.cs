@@ -10,7 +10,12 @@ public sealed class ProfileRepository(ISqliteConnectionFactory connectionFactory
         await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
 
         var profiles = await connection.QueryAsync<Profile>(new CommandDefinition(
-            "SELECT id, name, is_child, last_used_at FROM profiles ORDER BY id;",
+            """
+            SELECT id, name, is_child, last_used_at,
+                   (SELECT COUNT(*) FROM duels d WHERE d.profile_id = profiles.id AND d.winner_movie_id IS NOT NULL) AS duel_count
+            FROM profiles
+            ORDER BY id;
+            """,
             cancellationToken: cancellationToken));
 
         return [.. profiles];

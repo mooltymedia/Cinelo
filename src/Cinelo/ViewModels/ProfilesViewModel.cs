@@ -28,7 +28,7 @@ public partial class ProfilesViewModel(
 
         foreach (var profile in await profileRepository.GetAllAsync(cancellationToken))
         {
-            Profiles.Add(new ProfileEditViewModel(profile.Id, profile.Name, profile.IsChild));
+            Profiles.Add(new ProfileEditViewModel(profile.Id, profile.Name, profile.IsChild, profile.DuelCount));
         }
 
         DeleteCommand.NotifyCanExecuteChanged();
@@ -90,9 +90,24 @@ public partial class ProfilesViewModel(
             return;
         }
 
+        foreach (var profile in Profiles.Where(profile => profile.BecomesChildWithRanking))
+        {
+            var message =
+                $"Le profil \"{profile.OriginalName}\" a déjà {FrenchFormat.Count(profile.DuelCount, "duel", "duels")}. "
+                + "En le passant en Enfant, son classement ne montrera plus que les films d'animation et familiaux, "
+                + "et les duels joués ensuite s'ajouteront à ce classement."
+                + Environment.NewLine + Environment.NewLine
+                + "Pour un enfant, utilise plutôt \"Ajouter un profil\". Passer quand même ce profil en Enfant ?";
+
+            if (!dialogService.Confirm(message))
+            {
+                return;
+            }
+        }
+
         if (_deleted.Count > 0)
         {
-            var names = string.Join(", ", _deleted.Select(profile => $"\"{profile.OriginalName}\""));
+            var names = string.Join(", ", _deleted.Select(profile => $"\"{profile.OriginalName}\" ({FrenchFormat.Count(profile.DuelCount, "duel", "duels")})"));
             var message = _deleted.Count == 1
                 ? $"Le profil {names} va être supprimé avec ses duels et son classement. Ce n'est pas réversible. Continuer ?"
                 : $"Les profils {names} vont être supprimés avec leurs duels et leurs classements. Ce n'est pas réversible. Continuer ?";

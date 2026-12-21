@@ -2,7 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Cinelo.ViewModels;
 
-public partial class ProfileEditViewModel(long id, string name, bool isChild) : ObservableObject
+public partial class ProfileEditViewModel(long id, string name, bool isChild, int duelCount = 0) : ObservableObject
 {
     public long Id { get; } = id;
 
@@ -12,6 +12,12 @@ public partial class ProfileEditViewModel(long id, string name, bool isChild) : 
 
     public bool OriginalIsChild { get; } = isChild;
 
+    public int DuelCount { get; } = duelCount;
+
+    public string DuelCountText => IsNew
+        ? "Nouveau profil"
+        : DuelCount == 0 ? "Aucun duel" : FrenchFormat.Count(DuelCount, "duel", "duels");
+
     [ObservableProperty]
     public partial string Name { get; set; } = name;
 
@@ -19,4 +25,6 @@ public partial class ProfileEditViewModel(long id, string name, bool isChild) : 
     public partial bool IsChild { get; set; } = isChild;
 
     public bool HasChanges => !string.Equals(Name.Trim(), OriginalName, StringComparison.Ordinal) || IsChild != OriginalIsChild;
+
+    public bool BecomesChildWithRanking => !IsNew && !OriginalIsChild && IsChild && DuelCount > 0;
 }

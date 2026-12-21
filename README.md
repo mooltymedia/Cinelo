@@ -44,7 +44,7 @@ Sous chaque fiche, "Écarter ce film" retire un film pas vu ou sans intérêt : 
 
 ### Profils
 
-Chaque profil a ses propres duels, son classement Elo, sa barre de progression et ses films écartés : les films et leurs affiches sont communs, le reste ne se mélange pas. Le bouton du profil, en haut à droite à côté de "Classement", affiche le profil en cours et ouvre la liste des profils ; Cinelo rouvre le dernier utilisé. "Gérer les profils..." ajoute, renomme ou supprime un profil (la suppression efface ses duels, après confirmation) et le marque "Enfant".
+Chaque profil a ses propres duels, son classement Elo, sa barre de progression et ses films écartés : les films et leurs affiches sont communs, le reste ne se mélange pas. Le bouton du profil, en haut à droite à côté de "Classement", affiche le profil en cours et ouvre la liste des profils ; Cinelo rouvre le dernier utilisé. "Gérer les profils..." ajoute, renomme ou supprime un profil (la suppression efface ses duels, après confirmation) et le marque "Enfant". Chaque ligne affiche le nombre de duels du profil. Renommer un profil garde son classement : pour un enfant, il faut "Ajouter un profil". Passer en "Enfant" un profil qui a déjà des duels demande une confirmation.
 
 Un profil enfant ne propose, en duel comme dans son classement, que les films dont les genres TMDb contiennent "Animation" ou "Familial". Dans le classement d'un profil adulte, le menu d'un film (clic droit ou ⋯) propose "Proposer aux profils enfants" ou "Ne pas proposer aux profils enfants" pour corriger un genre trompeur ; le film affiche alors "pour les enfants" dans sa ligne. En base, movies.for_children vaut 1 ou 0 pour ces corrections et reste vide quand le genre décide.
 
