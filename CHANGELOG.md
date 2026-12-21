@@ -6,24 +6,24 @@ Les versions marquées "sans release" ont seulement été installées en local :
 
 - Flèches de gain et de perte de places plus lentes : elles jaillissent, flottent un instant avec le nombre de places, prennent leur élan puis s'envolent ou chutent. Le duel suivant attend la fin de leur envol.
 
-## 1.11.0 - 2026-12-21
+## 1.11.0 - 2026-12-21 (sans release)
 
 - Les badges sur les affiches sont remplacés par une flèche lumineuse dans le coin haut droit de l'affiche : un triangle vert jaillit puis s'envole vers le haut avec une traînée quand le film gagne des places, un triangle rouge chute quand il en perd, avec le nombre de places à côté.
 
-## 1.10.0 - 2026-12-21
+## 1.10.0 - 2026-12-21 (sans release)
 
 - Au moment du choix, un badge apparaît sur chaque affiche : points gagnés ou perdus (qui défilent), places gagnées ou perdues et nouveau rang. Il monte sur le gagnant et descend sur le perdant.
 - Passage au duel suivant plus fluide : l'enregistrement du duel et la préparation du suivant se font en arrière-plan pendant l'animation, au lieu de l'attendre puis de bloquer l'affichage.
 - Étincelles du gagnant plus légères à afficher.
 
-## 1.9.0 - 2026-12-21
+## 1.9.0 - 2026-12-21 (sans release)
 
 - Gains et pertes de places animés dans la bande "Dernier duel" : les rangs et l'Elo défilent jusqu'à leur nouvelle valeur, la flèche glisse vers le haut (vert) ou vers le bas (rouge) puis s'illumine, et l'étiquette "Nouveau" surgit avec un rebond.
 - L'explosion du gagnant n'a plus d'ondes circulaires : il reste le flash, les étincelles, le reflet et la secousse.
 - Le film mis en avant ne se soulève plus et grandit moins : il ne vient plus frôler les compteurs en haut à gauche.
 - En haut à gauche, "films en jeu" devient "films retenus".
 
-## 1.8.0 - 2026-12-21
+## 1.8.0 - 2026-12-21 (sans release)
 
 - Le gagnant d'un duel explose en lumière : flash doré, double onde de choc, gerbe d'étincelles, reflet qui balaie l'affiche et petite secousse.
 - Mettre un film en avant (survol ou flèches) est animé : il se soulève avec un halo doré qui respire, l'autre recule et s'estompe.
