@@ -593,12 +593,32 @@
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" VerticalAlignment="Top" Margin="0,200,0,0">
-                    <TextBlock x:Name="VsText"
-                               Text="VS"
-                               FontSize="40"
-                               FontWeight="Black"
-                               Foreground="{StaticResource AccentBrush}"
-                               HorizontalAlignment="Center" />
+                    <Grid HorizontalAlignment="Center">
+                        <Ellipse x:Name="VsAura"
+                                 Width="150"
+                                 Height="150"
+                                 Margin="-60"
+                                 Opacity="0"
+                                 IsHitTestVisible="False"
+                                 RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.Fill>
+                                <RadialGradientBrush>
+                                    <GradientStop Color="#B3FFC93C" Offset="0" />
+                                    <GradientStop Color="#4DE5A00D" Offset="0.45" />
+                                    <GradientStop Color="#00E5A00D" Offset="1" />
+                                </RadialGradientBrush>
+                            </Ellipse.Fill>
+                            <Ellipse.RenderTransform>
+                                <ScaleTransform x:Name="VsAuraScale" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                        <TextBlock x:Name="VsText"
+                                   Text="VS"
+                                   FontSize="40"
+                                   FontWeight="Black"
+                                   Foreground="{StaticResource AccentBrush}"
+                                   HorizontalAlignment="Center" />
+                    </Grid>
                     <Button Content="Passer"
                             Style="{StaticResource CenterButtonStyle}"
                             Margin="0,28,0,0"
