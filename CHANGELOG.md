@@ -2,6 +2,10 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
+## 3.1.0 - 2026-12-22
+
+- 20 nouvelles affiches dessinées pour les films connus : Le Parrain, Le Roi lion, Avatar, Toy Story, Matrix, La Reine des neiges, Le Voyage de Chihiro, Gladiator, Retour vers le futur, Jurassic Park, Harry Potter à l'école des sorciers, La Guerre des étoiles, La Communauté de l'anneau, The Dark Knight, Pulp Fiction, Interstellar, Le Monde de Nemo, Le Fabuleux Destin d'Amélie Poulain, Intouchables et Mission Cléopâtre. Cinelo en compte maintenant 26.
+
 ## 3.0.0 - 2026-12-22
 
 - Cinelo marche dès le premier lancement, sans dossier, sans clé et sans internet : il propose 302 films connus, du monde entier et de France.

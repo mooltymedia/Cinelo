@@ -51,10 +51,17 @@ Médailles, Elo, victoires et défaites : ton classement se consulte à tout mom
 <img src="src/Cinelo/Assets/Posters/Q186341.jpg" width="130" alt="Affiche Cinelo de Shining">
 <img src="src/Cinelo/Assets/Posters/Q132689.jpg" width="130" alt="Affiche Cinelo de Casablanca">
 <img src="src/Cinelo/Assets/Posters/Q134773.jpg" width="130" alt="Affiche Cinelo de Forrest Gump">
+<br>
+<img src="src/Cinelo/Assets/Posters/Q17738.jpg" width="130" alt="Affiche Cinelo de La Guerre des étoiles">
+<img src="src/Cinelo/Assets/Posters/Q167726.jpg" width="130" alt="Affiche Cinelo de Jurassic Park">
+<img src="src/Cinelo/Assets/Posters/Q83495.jpg" width="130" alt="Affiche Cinelo de Matrix">
+<img src="src/Cinelo/Assets/Posters/Q36479.jpg" width="130" alt="Affiche Cinelo de Le Roi lion">
+<img src="src/Cinelo/Assets/Posters/Q484048.jpg" width="130" alt="Affiche Cinelo de Le Fabuleux Destin d'Amélie Poulain">
+<img src="src/Cinelo/Assets/Posters/Q13417189.jpg" width="130" alt="Affiche Cinelo de Interstellar">
 
 </div>
 
-Les premières sont là, les autres arrivent. En attendant, les autres films ont une affiche simple avec leur titre.
+Les 26 premières sont là, les autres arrivent. En attendant, les autres films ont une affiche simple avec leur titre.
 
 Tu préfères les affiches officielles ? Ajoute ta clé [TMDb](https://www.themoviedb.org/) gratuite dans les Paramètres et Cinelo les télécharge.
 
