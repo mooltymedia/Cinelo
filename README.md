@@ -6,13 +6,13 @@
 
 ### Deux films. Un seul choix. Ton vrai classement.
 
-Tu préfères Titanic ou Forrest Gump ? Réponds, recommence,<br>et Cinelo construit duel après duel le classement de tes films préférés.
+Tu préfères La Guerre des étoiles ou Jurassic Park ? Réponds, recommence,<br>et Cinelo construit duel après duel le classement de tes films préférés.
 
 **[Télécharger](https://github.com/mooltymedia/Cinelo/releases/latest)** · [Comment ça marche](docs/fonctionnement.md) · [Nouveautés](CHANGELOG.md)
 
 <br>
 
-<img src="docs/images/duel.png" width="860" alt="Un duel au sommet entre Titanic et Forrest Gump">
+<img src="docs/images/duel.png" width="860" alt="Un duel au sommet entre La Guerre des étoiles et Jurassic Park">
 
 </div>
 
@@ -38,7 +38,7 @@ Deux affiches, un clic, au suivant. Pas vu le film ? Écarte-le. Trop dur de cho
 Médailles, Elo, victoires et défaites : ton classement se consulte à tout moment, avec une recherche par titre ou réalisateur.
 
 <div align="center">
-<img src="docs/images/classement.png" width="640" alt="Le classement, avec Titanic en tête">
+<img src="docs/images/classement.png" width="640" alt="Le classement, avec La Guerre des étoiles en tête">
 </div>
 
 ## Des affiches dessinées pour Cinelo
