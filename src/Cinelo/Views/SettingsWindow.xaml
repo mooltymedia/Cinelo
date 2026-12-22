@@ -93,8 +93,9 @@
             Sans le choix rapide, les flèches mettent un film en avant, Entrée valide et Échap annule.
         </TextBlock>
 
-        <TextBlock Text="Affichage" Style="{StaticResource LabelTextStyle}" Margin="0,22,0,8" />
+        <TextBlock Text="Ambiance" Style="{StaticResource LabelTextStyle}" Margin="0,22,0,8" />
         <CheckBox Content="Animations" IsChecked="{Binding Animations}" />
+        <CheckBox Content="Sons" IsChecked="{Binding Sounds}" />
 
         <TextBlock Style="{StaticResource HintTextStyle}" Margin="0,22,0,0">
             <Run Text="Enregistré dans" />

@@ -19,4 +19,6 @@ public sealed class CineloSettings
     public bool ShowDuelStats { get; set; }
 
     public bool Animations { get; set; } = true;
+
+    public bool Sounds { get; set; } = true;
 }

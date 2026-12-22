@@ -3,6 +3,7 @@ using Cinelo.Core.Configuration;
 using Cinelo.Core.Duels;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Ranking;
+using Cinelo.Core.Sounds;
 using Cinelo.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -12,9 +13,11 @@ namespace Cinelo.ViewModels;
 public partial class DuelViewModel(
     IDuelService duelService,
     IPosterImageLoader posterImageLoader,
+    ISoundPlayer soundPlayer,
     CineloSettings settings) : ObservableObject
 {
     private DuelPair? _pair;
+    private (long Left, long Right)? _shownPair;
     private (Movie Movie, DuelPair Pair)? _lastExclusion;
     private DuelSide? _selectedSide;
     private DuelSide? _hoveredSide;
@@ -241,6 +244,8 @@ public partial class DuelViewModel(
         {
             await RunAsync(async () =>
             {
+                soundPlayer.StopShowdown();
+                soundPlayer.Play(SoundEffect.Undo);
                 await duelService.SetExclusionAsync(exclusion.Movie.Id, null, cancellationToken);
                 _lastExclusion = null;
                 CanUndoLastDuel = false;
@@ -253,6 +258,8 @@ public partial class DuelViewModel(
 
         await RunAsync(async () =>
         {
+            soundPlayer.StopShowdown();
+            soundPlayer.Play(SoundEffect.Undo);
             var pair = await duelService.UndoLastAsync(cancellationToken);
             CanUndoLastDuel = false;
             ShowMessage("Dernier choix annulé");
@@ -277,6 +284,8 @@ public partial class DuelViewModel(
 
         await RunAsync(async () =>
         {
+            soundPlayer.StopShowdown();
+            soundPlayer.Play(outcome == DuelOutcome.Skipped ? SoundEffect.Skip : SoundEffect.Choice);
             var animation = AnimateAsync(animator => outcome switch
             {
                 DuelOutcome.LeftWins => animator.PlayChoiceAsync(DuelSide.Left),
@@ -329,6 +338,8 @@ public partial class DuelViewModel(
 
         await RunAsync(async () =>
         {
+            soundPlayer.StopShowdown();
+            soundPlayer.Play(SoundEffect.Exclusion);
             var animation = AnimateAsync(animator => animator.PlayExclusionAsync(movie.Id == pair.Left.Id ? DuelSide.Left : DuelSide.Right));
             var nextPair = await Task.Run(
                 async () =>
@@ -377,12 +388,33 @@ public partial class DuelViewModel(
 
     private void ApplyPair(DuelPair? pair, (MovieCardViewModel Left, MovieCardViewModel Right)? cards)
     {
+        var isNewPair = pair is not null && (_shownPair != (pair.Left.Id, pair.Right.Id));
+        _shownPair = pair is null ? null : (pair.Left.Id, pair.Right.Id);
         _pair = pair;
         _selectedSide = null;
         Showdown = cards is { } pairCards ? DuelShowdowns.From(pairCards.Left.Rank, pairCards.Right.Rank) : DuelShowdown.None;
         LeftMovie = cards?.Left;
         RightMovie = cards?.Right;
         UpdateHighlights();
+        PlayShowdownSound(isNewPair);
+    }
+
+    private void PlayShowdownSound(bool isNewPair)
+    {
+        if (!HasShowdown)
+        {
+            soundPlayer.StopShowdown();
+        }
+        else if (isNewPair)
+        {
+            soundPlayer.Play(Showdown switch
+            {
+                DuelShowdown.Top10 => SoundEffect.ShowdownTop10,
+                DuelShowdown.Top20 => SoundEffect.ShowdownTop20,
+                DuelShowdown.Top50 => SoundEffect.ShowdownTop50,
+                _ => SoundEffect.ShowdownTop100,
+            });
+        }
     }
 
     private async Task UpdateDuelCountAsync(CancellationToken cancellationToken)

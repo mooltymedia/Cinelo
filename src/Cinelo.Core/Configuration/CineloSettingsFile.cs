@@ -45,6 +45,7 @@ public static class CineloSettingsFile
         section[nameof(CineloSettings.QuickKeyboardChoice)] = settings.QuickKeyboardChoice;
         section[nameof(CineloSettings.ShowDuelStats)] = settings.ShowDuelStats;
         section[nameof(CineloSettings.Animations)] = settings.Animations;
+        section[nameof(CineloSettings.Sounds)] = settings.Sounds;
 
         var temporaryPath = $"{filePath}.tmp";
         File.WriteAllText(temporaryPath, document.ToJsonString(SerializerOptions));

@@ -2,7 +2,13 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
-## 2.5.0 - 2026-12-22
+## 2.6.0 - 2026-12-22
+
+- Duels importants : la scène devient une avant-première de cinéma. Les éclairs, la secousse et la collision des affiches disparaissent ; des projecteurs balaient l'écran et se croisent sur le titre doré, qu'un reflet traverse. Le top 50 ajoute les bandes noires et les flashs des photographes, le top 20 un rideau rouge qui se ferme puis s'ouvre sur le duel, et le "Choc des titans" une pluie de confettis dorés.
+- Sons : carillon au choix d'un film, sons discrets pour passer, écarter et annuler, et une montée musicale calée sur la scène pour chaque niveau de duel important. Faire un choix pendant la musique l'estompe.
+- Paramètres : case "Sons" à côté de "Animations", dans la section "Ambiance". Les sons sont activés par défaut.
+
+## 2.5.0 - 2026-12-22 (sans release)
 
 - Choc des tops : les cercles qui se déployaient laissent place à des éclairs qui jaillissent du titre et du "VS", avec un trait de lumière horizontal à l'impact. Leur nombre et leur portée augmentent avec le niveau, et le "Choc des titans" en lance une deuxième salve.
 - Nouveau type de profil "Cinéma d'auteur" : films d'auteur, drames, films historiques et littéraires, documentaires, films anciens et quelques films cultes très connus, sans les films d'action, de science-fiction ou d'horreur grand public.
