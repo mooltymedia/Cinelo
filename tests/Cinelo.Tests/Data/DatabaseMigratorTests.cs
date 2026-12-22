@@ -129,6 +129,19 @@ public sealed class DatabaseMigratorTests : IDisposable
     }
 
     [Fact]
+    public async Task MigrateAsync_FromVersion4_KeepsChildProfiles()
+    {
+        var upToVersion4 = DatabaseMigration.LoadEmbedded().Where(migration => migration.Version <= 4).ToList();
+        await CreateMigrator(upToVersion4).MigrateAsync(TestContext.Current.CancellationToken);
+        await _database.ExecuteAsync("INSERT INTO profiles (name, is_child, created_at, updated_at) VALUES ('Tom', 1, '2026-12-22', '2026-12-22');");
+
+        await CreateMigrator(DatabaseMigration.LoadEmbedded()).MigrateAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, await _database.ExecuteScalarAsync("SELECT COUNT(*) FROM profiles WHERE name = 'Tom' AND kind = 'child';"));
+        Assert.Equal(1, await _database.ExecuteScalarAsync("SELECT COUNT(*) FROM profiles WHERE id = 1 AND kind = 'general';"));
+    }
+
+    [Fact]
     public async Task MigrateAsync_WhenMigrationFails_RollsBackAndKeepsVersion()
     {
         var version1 = DatabaseMigration.LoadEmbedded().Where(migration => migration.Version == 1).ToList();

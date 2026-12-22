@@ -7,23 +7,22 @@
              IsTabStop="False"
              Focusable="False">
     <Grid>
-        <Ellipse x:Name="Disc" Fill="{StaticResource AdultAvatarBrush}" />
+        <Viewbox>
+            <Canvas Width="24" Height="24">
+                <Canvas x:Name="Ears" Visibility="Collapsed">
+                    <Ellipse Canvas.Left="-1" Canvas.Top="-2" Width="10" Height="10" Fill="#FF4DD0E1" />
+                    <Ellipse Canvas.Left="1.5" Canvas.Top="0.5" Width="5" Height="5" Fill="#FFFFC2DD" />
+                    <Ellipse Canvas.Left="15" Canvas.Top="-2" Width="10" Height="10" Fill="#FF62A4F0" />
+                    <Ellipse Canvas.Left="17.5" Canvas.Top="0.5" Width="5" Height="5" Fill="#FFFFC2DD" />
+                </Canvas>
+                <Ellipse x:Name="Disc" Width="24" Height="24" Fill="{StaticResource AdultAvatarBrush}" />
+            </Canvas>
+        </Viewbox>
         <TextBlock x:Name="Initial"
                    FontWeight="Bold"
                    Foreground="#FF2A1E00"
                    HorizontalAlignment="Center"
                    VerticalAlignment="Center"
                    TextAlignment="Center" />
-        <Grid x:Name="Sticker"
-              Width="13"
-              Height="13"
-              Margin="0,0,-4,-3"
-              HorizontalAlignment="Right"
-              VerticalAlignment="Bottom"
-              Visibility="Collapsed">
-            <Ellipse Fill="{StaticResource SurfaceBrush}" />
-            <Path Data="M 6.5,1.6 L 7.9,4.6 L 11.1,4.9 L 8.7,7.1 L 9.4,10.3 L 6.5,8.6 L 3.6,10.3 L 4.3,7.1 L 1.9,4.9 L 5.1,4.6 Z"
-                  Fill="#FFFFD24A" />
-        </Grid>
     </Grid>
 </UserControl>

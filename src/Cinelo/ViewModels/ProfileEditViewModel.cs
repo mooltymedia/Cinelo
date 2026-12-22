@@ -1,8 +1,9 @@
+using Cinelo.Core.Profiles;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Cinelo.ViewModels;
 
-public partial class ProfileEditViewModel(long id, string name, bool isChild, int duelCount = 0) : ObservableObject
+public partial class ProfileEditViewModel(long id, string name, ProfileKind kind, int duelCount = 0) : ObservableObject
 {
     public long Id { get; } = id;
 
@@ -10,7 +11,7 @@ public partial class ProfileEditViewModel(long id, string name, bool isChild, in
 
     public string OriginalName { get; } = name;
 
-    public bool OriginalIsChild { get; } = isChild;
+    public ProfileKind OriginalKind { get; } = kind;
 
     public int DuelCount { get; } = duelCount;
 
@@ -22,9 +23,9 @@ public partial class ProfileEditViewModel(long id, string name, bool isChild, in
     public partial string Name { get; set; } = name;
 
     [ObservableProperty]
-    public partial bool IsChild { get; set; } = isChild;
+    public partial ProfileKind Kind { get; set; } = kind;
 
-    public bool HasChanges => !string.Equals(Name.Trim(), OriginalName, StringComparison.Ordinal) || IsChild != OriginalIsChild;
+    public bool HasChanges => !string.Equals(Name.Trim(), OriginalName, StringComparison.Ordinal) || Kind != OriginalKind;
 
-    public bool BecomesChildWithRanking => !IsNew && !OriginalIsChild && IsChild && DuelCount > 0;
+    public bool BecomesFilteredWithRanking => !IsNew && Kind != OriginalKind && Kind != ProfileKind.General && DuelCount > 0;
 }

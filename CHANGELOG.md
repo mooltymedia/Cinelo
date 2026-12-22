@@ -2,7 +2,16 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
-## 2.4.0 - 2026-12-21
+## 2.5.0 - 2026-12-22
+
+- Choc des tops : les cercles qui se déployaient laissent place à des éclairs qui jaillissent du titre et du "VS", avec un trait de lumière horizontal à l'impact. Leur nombre et leur portée augmentent avec le niveau, et le "Choc des titans" en lance une deuxième salve.
+- Nouveau type de profil "Cinéma d'auteur" : films d'auteur, drames, films historiques et littéraires, documentaires, films anciens et quelques films cultes très connus, sans les films d'action, de science-fiction ou d'horreur grand public.
+- Classement d'un profil "Tous les films" : le menu d'un film permet de le proposer ou non aux profils cinéma d'auteur, et la ligne indique "cinéma d'auteur".
+- Fenêtre des profils : le type se choisit dans une liste (Tous les films, Enfant, Cinéma d'auteur). Un profil ajouté démarre en "Tous les films".
+- Avatars : l'étoile des profils enfants est remplacée par des oreilles d'ourson ; les profils cinéma d'auteur ont un avatar bordeaux avec une initiale à l'ancienne.
+- Base de données en version 5 : profiles.kind remplace is_child, et movies.for_arthouse est ajouté. La sauvegarde automatique est faite avant.
+
+## 2.4.0 - 2026-12-21 (sans release)
 
 - Choc des tops repensé en scène plein écran : l'écran s'assombrit, un grand titre doré s'écrase au centre dans un flash, avec ondes de choc, étincelles, secousse et le rang des deux films ("5e contre 88e"), puis file se ranger dans le bandeau pendant que les affiches se percutent. Bandes noires de cinéma à partir du top 50, rayons de lumière tournants à partir du top 20, double déflagration pour le "Choc des titans".
 - Classement : les films invaincus ont leur vignette cerclée de bleu glacier et un onglet "Invaincu" avec leur nombre de victoires à côté du titre.

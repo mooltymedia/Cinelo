@@ -8,7 +8,7 @@
         d:DataContext="{d:DesignInstance Type=viewModels:ProfilesViewModel}"
         Title="Profils"
         Icon="/Assets/cinelo.ico"
-        Width="620"
+        Width="700"
         SizeToContent="Height"
         ResizeMode="NoResize"
         ShowInTaskbar="False"
@@ -22,7 +22,7 @@
                    FontSize="12"
                    TextWrapping="Wrap"
                    Margin="0,6,0,18"
-                   Text="Chaque profil a ses propres duels, son classement et ses films écartés. Renommer un profil garde son classement : pour un enfant, utilise &quot;Ajouter un profil&quot;. Un profil enfant ne propose que les films d'animation ou familiaux, ou ceux marqués pour les enfants dans le classement d'un profil adulte." />
+                   Text="Chaque profil a ses propres duels, son classement et ses films écartés. Renommer un profil garde son classement : pour une autre personne, utilise &quot;Ajouter un profil&quot;. Le type choisit les films proposés. Enfant : animation et films familiaux. Cinéma d'auteur : films d'auteur, drames, films historiques et littéraires, documentaires et grands classiques populaires. Le menu d'un film, dans le classement d'un profil &quot;Tous les films&quot;, corrige ces choix." />
 
         <ItemsControl ItemsSource="{Binding Profiles}" Focusable="False">
             <ItemsControl.ItemTemplate>
@@ -44,11 +44,15 @@
                                    FontSize="12"
                                    Margin="12,0,0,0"
                                    VerticalAlignment="Center" />
-                        <CheckBox Grid.Column="2"
-                                  Content="Enfant"
-                                  Margin="16,0,0,0"
+                        <ComboBox Grid.Column="2"
+                                  Width="170"
+                                  Margin="12,0,0,0"
                                   VerticalAlignment="Center"
-                                  IsChecked="{Binding IsChild}" />
+                                  AutomationProperties.Name="Type de profil"
+                                  ItemsSource="{x:Static viewModels:ProfileKindOptions.All}"
+                                  DisplayMemberPath="Label"
+                                  SelectedValuePath="Kind"
+                                  SelectedValue="{Binding Kind}" />
                         <Button Grid.Column="3"
                                 Width="36"
                                 Height="36"

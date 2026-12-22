@@ -10,7 +10,7 @@ public sealed class Profile
 
     public required string Name { get; init; }
 
-    public bool IsChild { get; init; }
+    public ProfileKind Kind { get; init; }
 
     public DateTimeOffset? LastUsedAt { get; init; }
 

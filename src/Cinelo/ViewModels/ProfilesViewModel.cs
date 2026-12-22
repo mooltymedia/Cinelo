@@ -28,7 +28,7 @@ public partial class ProfilesViewModel(
 
         foreach (var profile in await profileRepository.GetAllAsync(cancellationToken))
         {
-            Profiles.Add(new ProfileEditViewModel(profile.Id, profile.Name, profile.IsChild, profile.DuelCount));
+            Profiles.Add(new ProfileEditViewModel(profile.Id, profile.Name, profile.Kind, profile.DuelCount));
         }
 
         DeleteCommand.NotifyCanExecuteChanged();
@@ -38,13 +38,13 @@ public partial class ProfilesViewModel(
     private void Add()
     {
         var number = Profiles.Count + 1;
-        var name = $"Enfant {number}";
+        var name = $"Profil {number}";
         while (Profiles.Any(profile => string.Equals(profile.Name.Trim(), name, StringComparison.OrdinalIgnoreCase)))
         {
-            name = $"Enfant {++number}";
+            name = $"Profil {++number}";
         }
 
-        Profiles.Add(new ProfileEditViewModel(0, name, isChild: true));
+        Profiles.Add(new ProfileEditViewModel(0, name, ProfileKind.General));
         DeleteCommand.NotifyCanExecuteChanged();
     }
 
@@ -90,14 +90,17 @@ public partial class ProfilesViewModel(
             return;
         }
 
-        foreach (var profile in Profiles.Where(profile => profile.BecomesChildWithRanking))
+        foreach (var profile in Profiles.Where(profile => profile.BecomesFilteredWithRanking))
         {
+            var (label, movies) = profile.Kind == ProfileKind.Child
+                ? ("Enfant", "les films d'animation et familiaux")
+                : ("Cinéma d'auteur", "les films d'auteur, historiques, littéraires et les grands classiques");
             var message =
                 $"Le profil \"{profile.OriginalName}\" a déjà {FrenchFormat.Count(profile.DuelCount, "duel", "duels")}. "
-                + "En le passant en Enfant, son classement ne montrera plus que les films d'animation et familiaux, "
+                + $"En le passant en \"{label}\", son classement ne montrera plus que {movies}, "
                 + "et les duels joués ensuite s'ajouteront à ce classement."
                 + Environment.NewLine + Environment.NewLine
-                + "Pour un enfant, utilise plutôt \"Ajouter un profil\". Passer quand même ce profil en Enfant ?";
+                + $"Pour une autre personne, utilise plutôt \"Ajouter un profil\". Passer quand même ce profil en \"{label}\" ?";
 
             if (!dialogService.Confirm(message))
             {
@@ -129,12 +132,12 @@ public partial class ProfilesViewModel(
 
             foreach (var profile in Profiles.Where(profile => !profile.IsNew && profile.HasChanges))
             {
-                await profileRepository.UpdateAsync(profile.Id, profile.Name, profile.IsChild, now, cancellationToken);
+                await profileRepository.UpdateAsync(profile.Id, profile.Name, profile.Kind, now, cancellationToken);
             }
 
             foreach (var profile in Profiles.Where(profile => profile.IsNew))
             {
-                await profileRepository.AddAsync(profile.Name, profile.IsChild, now, cancellationToken);
+                await profileRepository.AddAsync(profile.Name, profile.Kind, now, cancellationToken);
             }
 
             CloseRequested?.Invoke(this, true);

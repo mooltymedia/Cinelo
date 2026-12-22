@@ -11,7 +11,7 @@ public sealed class ProfileRepository(ISqliteConnectionFactory connectionFactory
 
         var profiles = await connection.QueryAsync<Profile>(new CommandDefinition(
             """
-            SELECT id, name, is_child, last_used_at,
+            SELECT id, name, kind, last_used_at,
                    (SELECT COUNT(*) FROM duels d WHERE d.profile_id = profiles.id AND d.winner_movie_id IS NOT NULL) AS duel_count
             FROM profiles
             ORDER BY id;
@@ -21,7 +21,7 @@ public sealed class ProfileRepository(ISqliteConnectionFactory connectionFactory
         return [.. profiles];
     }
 
-    public async Task<Profile> AddAsync(string name, bool isChild, DateTimeOffset timestamp, CancellationToken cancellationToken = default)
+    public async Task<Profile> AddAsync(string name, ProfileKind kind, DateTimeOffset timestamp, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
@@ -29,25 +29,25 @@ public sealed class ProfileRepository(ISqliteConnectionFactory connectionFactory
 
         var id = await connection.ExecuteScalarAsync<long>(new CommandDefinition(
             """
-            INSERT INTO profiles (name, is_child, created_at, updated_at)
-            VALUES (@Name, @IsChild, @Timestamp, @Timestamp)
+            INSERT INTO profiles (name, kind, created_at, updated_at)
+            VALUES (@Name, @Kind, @Timestamp, @Timestamp)
             RETURNING id;
             """,
-            new { Name = name.Trim(), IsChild = isChild, Timestamp = timestamp },
+            new { Name = name.Trim(), Kind = ProfileKindCodes.ToCode(kind), Timestamp = timestamp },
             cancellationToken: cancellationToken));
 
-        return new Profile { Id = id, Name = name.Trim(), IsChild = isChild };
+        return new Profile { Id = id, Name = name.Trim(), Kind = kind };
     }
 
-    public async Task UpdateAsync(long profileId, string name, bool isChild, DateTimeOffset timestamp, CancellationToken cancellationToken = default)
+    public async Task UpdateAsync(long profileId, string name, ProfileKind kind, DateTimeOffset timestamp, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
         await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
 
         await connection.ExecuteAsync(new CommandDefinition(
-            "UPDATE profiles SET name = @Name, is_child = @IsChild, updated_at = @Timestamp WHERE id = @ProfileId;",
-            new { ProfileId = profileId, Name = name.Trim(), IsChild = isChild, Timestamp = timestamp },
+            "UPDATE profiles SET name = @Name, kind = @Kind, updated_at = @Timestamp WHERE id = @ProfileId;",
+            new { ProfileId = profileId, Name = name.Trim(), Kind = ProfileKindCodes.ToCode(kind), Timestamp = timestamp },
             cancellationToken: cancellationToken));
     }
 

@@ -24,7 +24,7 @@ public partial class RankingViewModel(
 
     public string ProfileName => profileContext.Current.Name;
 
-    public bool ShowChildrenOptions => !profileContext.Current.IsChild;
+    public bool ShowAudienceOptions => profileContext.Current.Kind == ProfileKind.General;
 
     [ObservableProperty]
     public partial string SearchText { get; set; } = string.Empty;
@@ -112,7 +112,7 @@ public partial class RankingViewModel(
                 previousTier = tier;
             }
 
-            rows.Add(new RankingRowViewModel(entry, GetPosterPath(entry.Movie), ShowChildrenOptions)
+            rows.Add(new RankingRowViewModel(entry, GetPosterPath(entry.Movie), ShowAudienceOptions)
             {
                 SectionTitle = startsSection ? RankTiers.SectionTitle(tier) : null,
             });
@@ -133,13 +133,13 @@ public partial class RankingViewModel(
     private Task RestoreAsync(RankingRowViewModel? row, CancellationToken cancellationToken) =>
         SetExclusionAsync(row, null, cancellationToken);
 
-    private bool CanMarkForChildren(RankingRowViewModel? row) => ShowChildrenOptions && row is { IsForChildren: false };
+    private bool CanMarkForChildren(RankingRowViewModel? row) => ShowAudienceOptions && row is { IsForChildren: false };
 
     [RelayCommand(CanExecute = nameof(CanMarkForChildren))]
     private Task MarkForChildrenAsync(RankingRowViewModel? row, CancellationToken cancellationToken) =>
         SetForChildrenAsync(row, true, cancellationToken);
 
-    private bool CanMarkNotForChildren(RankingRowViewModel? row) => ShowChildrenOptions && row is { IsForChildren: true };
+    private bool CanMarkNotForChildren(RankingRowViewModel? row) => ShowAudienceOptions && row is { IsForChildren: true };
 
     [RelayCommand(CanExecute = nameof(CanMarkNotForChildren))]
     private Task MarkNotForChildrenAsync(RankingRowViewModel? row, CancellationToken cancellationToken) =>
@@ -157,6 +157,38 @@ public partial class RankingViewModel(
             ErrorMessage = string.Empty;
             var value = forChildren == ChildrenMovies.MatchesGenres(row.Entry.Movie.Genres) ? (bool?)null : forChildren;
             await movieRepository.SetForChildrenAsync(row.MovieId, value, timeProvider.GetUtcNow(), cancellationToken);
+            await LoadAsync(cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            ErrorMessage = $"Erreur : {exception.Message}";
+        }
+    }
+
+    private bool CanMarkForArthouse(RankingRowViewModel? row) => ShowAudienceOptions && row is { IsForArthouse: false };
+
+    [RelayCommand(CanExecute = nameof(CanMarkForArthouse))]
+    private Task MarkForArthouseAsync(RankingRowViewModel? row, CancellationToken cancellationToken) =>
+        SetForArthouseAsync(row, true, cancellationToken);
+
+    private bool CanMarkNotForArthouse(RankingRowViewModel? row) => ShowAudienceOptions && row is { IsForArthouse: true };
+
+    [RelayCommand(CanExecute = nameof(CanMarkNotForArthouse))]
+    private Task MarkNotForArthouseAsync(RankingRowViewModel? row, CancellationToken cancellationToken) =>
+        SetForArthouseAsync(row, false, cancellationToken);
+
+    private async Task SetForArthouseAsync(RankingRowViewModel? row, bool forArthouse, CancellationToken cancellationToken)
+    {
+        if (row is null)
+        {
+            return;
+        }
+
+        try
+        {
+            ErrorMessage = string.Empty;
+            var value = forArthouse == ArthouseMovies.Matches(row.Entry.Movie) ? (bool?)null : forArthouse;
+            await movieRepository.SetForArthouseAsync(row.MovieId, value, timeProvider.GetUtcNow(), cancellationToken);
             await LoadAsync(cancellationToken);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)

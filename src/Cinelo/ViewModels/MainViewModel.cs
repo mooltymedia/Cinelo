@@ -30,7 +30,7 @@ public partial class MainViewModel(
     public partial string CurrentProfileName { get; private set; } = Profile.Default.Name;
 
     [ObservableProperty]
-    public partial bool IsChildProfile { get; private set; }
+    public partial ProfileKind CurrentProfileKind { get; private set; }
 
     [ObservableProperty]
     public partial string StatusMessage { get; set; } = string.Empty;
@@ -97,7 +97,7 @@ public partial class MainViewModel(
         await LoadProfilesAsync(previous.Id, _lifetimeToken);
         var current = profileContext.Current;
 
-        if (current.Id != previous.Id || current.IsChild != previous.IsChild)
+        if (current.Id != previous.Id || current.Kind != previous.Kind)
         {
             await profileRepository.MarkUsedAsync(current.Id, timeProvider.GetUtcNow(), _lifetimeToken);
             await Duel.StartOverAsync(_lifetimeToken);
@@ -120,7 +120,7 @@ public partial class MainViewModel(
         }
 
         CurrentProfileName = current.Name;
-        IsChildProfile = current.IsChild;
+        CurrentProfileKind = current.Kind;
     }
 
     private bool CanOpenSettings() => !IsBusy;

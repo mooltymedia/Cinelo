@@ -40,6 +40,10 @@ public sealed class Movie
 
     public bool IsForChildren => ForChildren ?? ChildrenMovies.MatchesGenres(Genres);
 
+    public bool? ForArthouse { get; init; }
+
+    public bool IsForArthouse => ForArthouse ?? ArthouseMovies.Matches(this);
+
     public bool IsPresent { get; init; } = true;
 
     public MovieExclusion? Exclusion { get; init; }

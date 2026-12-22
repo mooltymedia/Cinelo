@@ -222,7 +222,7 @@ public sealed class DuelServiceTests : IDisposable
         await _service.SetExclusionAsync(pair.Right.Id, MovieExclusion.NotSeen, CancellationToken);
 
         var profiles = new ProfileRepository(_database.ConnectionFactory);
-        _profileContext.Set(await profiles.AddAsync("Léa", isChild: false, _timeProvider.GetUtcNow(), CancellationToken));
+        _profileContext.Set(await profiles.AddAsync("Léa", ProfileKind.General, _timeProvider.GetUtcNow(), CancellationToken));
 
         var movies = await GetMoviesAsync();
         Assert.All(movies.Values, movie =>
@@ -253,7 +253,7 @@ public sealed class DuelServiceTests : IDisposable
         await _database.ExecuteAsync("UPDATE movies SET genres = 'Comédie' WHERE id = 4;");
 
         var profiles = new ProfileRepository(_database.ConnectionFactory);
-        var child = await profiles.AddAsync("Tom", isChild: true, _timeProvider.GetUtcNow(), CancellationToken);
+        var child = await profiles.AddAsync("Tom", ProfileKind.Child, _timeProvider.GetUtcNow(), CancellationToken);
 
         Assert.Equal([1L, 2L], (await _movieRepository.GetForProfileAsync(child, CancellationToken)).Select(movie => movie.Id));
 
@@ -267,6 +267,28 @@ public sealed class DuelServiceTests : IDisposable
         var pair = await _service.GetNextPairAsync(CancellationToken);
         Assert.NotNull(pair);
         Assert.Equal([1L, 4L], new[] { pair.Left.Id, pair.Right.Id }.Order());
+    }
+
+    [Fact]
+    public async Task ArthouseProfile_OnlyGetsArthouseMoviesAndHonoursTheOverride()
+    {
+        await AddMoviesAndGetPairAsync(4);
+        await _database.ExecuteAsync("UPDATE movies SET genres = 'Drame, Romance', release_year = 2016 WHERE id = 1;");
+        await _database.ExecuteAsync("UPDATE movies SET genres = 'Documentaire', release_year = 2016 WHERE id = 2;");
+        await _database.ExecuteAsync("UPDATE movies SET genres = 'Action', release_year = 2016 WHERE id = 3;");
+        await _database.ExecuteAsync("UPDATE movies SET genres = 'Comédie', release_year = 2016 WHERE id = 4;");
+
+        var profiles = new ProfileRepository(_database.ConnectionFactory);
+        await profiles.AddAsync("Emma", ProfileKind.Arthouse, _timeProvider.GetUtcNow(), CancellationToken);
+        var arthouse = (await profiles.GetAllAsync(CancellationToken)).Single(profile => profile.Name == "Emma");
+
+        Assert.Equal(ProfileKind.Arthouse, arthouse.Kind);
+        Assert.Equal([1L, 2L], (await _movieRepository.GetForProfileAsync(arthouse, CancellationToken)).Select(movie => movie.Id));
+
+        await _movieRepository.SetForArthouseAsync(2, false, _timeProvider.GetUtcNow(), CancellationToken);
+        await _movieRepository.SetForArthouseAsync(4, true, _timeProvider.GetUtcNow(), CancellationToken);
+
+        Assert.Equal([1L, 4L], (await _movieRepository.GetForProfileAsync(arthouse, CancellationToken)).Select(movie => movie.Id));
     }
 
     [Fact]

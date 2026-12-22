@@ -79,6 +79,8 @@ public sealed class SchemaConstraintTests : IDisposable
     [InlineData("UPDATE movies SET is_present = 2 WHERE id = 1;")]
     [InlineData("UPDATE movies SET release_year = 'mille neuf cent' WHERE id = 1;")]
     [InlineData("UPDATE movies SET for_children = 2 WHERE id = 1;")]
+    [InlineData("UPDATE movies SET for_arthouse = 2 WHERE id = 1;")]
+    [InlineData("UPDATE profiles SET kind = 'other' WHERE id = 1;")]
     [InlineData("INSERT INTO profile_movies (profile_id, movie_id, duel_count, win_count, updated_at) VALUES (1, 1, 1, 2, '2026-12-20T10:00:00Z');")]
     [InlineData("INSERT INTO profile_movies (profile_id, movie_id, updated_at) VALUES (42, 1, '2026-12-20T10:00:00Z');")]
     [InlineData("INSERT INTO profiles (name, created_at, updated_at) VALUES ('moi', '2026-12-20T10:00:00Z', '2026-12-20T10:00:00Z');")]

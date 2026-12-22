@@ -8,7 +8,12 @@ public sealed class ProfileChoiceViewModel(Profile profile, bool isCurrent)
 
     public string Name => Profile.Name;
 
-    public string Kind => Profile.IsChild ? "Profil enfant" : "Profil adulte";
+    public string KindText => Profile.Kind switch
+    {
+        ProfileKind.Child => "Profil enfant",
+        ProfileKind.Arthouse => "Profil cinéma d'auteur",
+        _ => "Profil avec tous les films",
+    };
 
     public bool IsCurrent { get; } = isCurrent;
 }

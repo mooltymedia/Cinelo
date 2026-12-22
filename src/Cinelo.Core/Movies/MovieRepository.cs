@@ -42,7 +42,12 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
             new { ProfileId = profile.Id },
             cancellationToken: cancellationToken));
 
-        return profile.IsChild ? [.. movies.Where(movie => movie.IsForChildren)] : [.. movies];
+        return profile.Kind switch
+        {
+            ProfileKind.Child => [.. movies.Where(movie => movie.IsForChildren)],
+            ProfileKind.Arthouse => [.. movies.Where(movie => movie.IsForArthouse)],
+            _ => [.. movies],
+        };
     }
 
     public async Task SetExclusionAsync(
@@ -77,6 +82,20 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
         await connection.ExecuteAsync(new CommandDefinition(
             "UPDATE movies SET for_children = @ForChildren, updated_at = @Timestamp WHERE id = @MovieId;",
             new { MovieId = movieId, ForChildren = forChildren, Timestamp = timestamp },
+            cancellationToken: cancellationToken));
+    }
+
+    public async Task SetForArthouseAsync(
+        long movieId,
+        bool? forArthouse,
+        DateTimeOffset timestamp,
+        CancellationToken cancellationToken = default)
+    {
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+
+        await connection.ExecuteAsync(new CommandDefinition(
+            "UPDATE movies SET for_arthouse = @ForArthouse, updated_at = @Timestamp WHERE id = @MovieId;",
+            new { MovieId = movieId, ForArthouse = forArthouse, Timestamp = timestamp },
             cancellationToken: cancellationToken));
     }
 
