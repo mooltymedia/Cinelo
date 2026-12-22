@@ -5,7 +5,7 @@ public static class SoundSynthesizer
     public const int SampleRate = 44100;
     public const int ChannelCount = 2;
 
-    private static readonly (int Low, int High)[] ChoiceNotes = [(74, 81), (76, 81), (78, 86), (81, 86)];
+    private static readonly (int Low, int High)[] ChoiceNotes = [(62, 69), (64, 69), (66, 74), (57, 66)];
     private static readonly (int Root, int[] Motif)[] Themes = [(38, [0, 7, 8, 7]), (36, [0, 3, 7, 5])];
 
     private static readonly (int[] Notes, int Melody) Home = ([0, 12, 19, 24, 27], 31);
@@ -46,36 +46,33 @@ public static class SoundSynthesizer
     {
         var (low, high) = ChoiceNotes[variant];
         var canvas = new SoundCanvas(1500);
-        canvas.Piano(Note(low - 12), 0, 0.35, 0.8);
-        canvas.Piano(Note(low), 0, 0.5, 0.7);
-        canvas.Piano(Note(high), 95, 0.6, 0.8);
-        canvas.Bell(Note(high + 12), 95, 0.12, 0.35, 0.2);
-        return canvas.Finish(0.32, 0.4);
+        canvas.Piano(Note(low - 12), 0, 0.3, 0.8);
+        canvas.Piano(Note(low), 0, 0.4, 0.7);
+        canvas.Piano(Note(high), 95, 0.4, 0.8);
+        return canvas.Finish(0.22, 0.35, 1400);
     }
 
     private static float[] CreateSkip()
     {
         var canvas = new SoundCanvas(480);
-        canvas.Whoosh(0, 320, 2600, 700, 0.6, -0.4, 0.4);
-        return canvas.Finish(0.14, 0.25);
+        canvas.Whoosh(0, 320, 900, 350, 0.6, -0.4, 0.4);
+        return canvas.Finish(0.11, 0.25, 1400);
     }
 
     private static float[] CreateExclusion()
     {
-        var canvas = new SoundCanvas(800);
-        canvas.Whoosh(0, 340, 1800, 350, 0.5);
-        canvas.Bell(440.00, 0, 0.5, 0.12);
-        canvas.Bell(293.66, 110, 0.6, 0.16);
-        return canvas.Finish(0.22, 0.3);
+        var canvas = new SoundCanvas(900);
+        canvas.Piano(Note(57), 0, 0.35, 0.4);
+        canvas.Piano(Note(50), 110, 0.4, 0.5);
+        return canvas.Finish(0.18, 0.3, 1400);
     }
 
     private static float[] CreateUndo()
     {
-        var canvas = new SoundCanvas(700);
-        canvas.Whoosh(0, 260, 600, 2200, 0.3, 0.4, -0.4);
-        canvas.Bell(880.00, 0, 0.5, 0.12);
-        canvas.Bell(587.33, 90, 0.5, 0.16);
-        return canvas.Finish(0.2, 0.3);
+        var canvas = new SoundCanvas(900);
+        canvas.Piano(Note(62), 0, 0.35, 0.4);
+        canvas.Piano(Note(57), 90, 0.35, 0.5);
+        return canvas.Finish(0.16, 0.3, 1400);
     }
 
     private static float[] CreateShowdownChoice(int variant)
@@ -91,11 +88,11 @@ public static class SoundSynthesizer
         const int arrival = 300;
         canvas.Piano(Note(root), arrival, 0.6, 1.8);
         canvas.Ensemble(Instrument.Brass, [Note(root + 12), Note(root + 19), Note(root + 24), Note(root + 28)], arrival, 1500, 0.34, 70, 1000);
-        canvas.Ensemble(Instrument.Strings, [Note(root + 12), Note(root + 24), Note(root + 31), Note(root + 40)], arrival, 1700, 0.42, 110, 1100);
+        canvas.Ensemble(Instrument.Strings, [Note(root + 12), Note(root + 24), Note(root + 31), Note(root + 28)], arrival, 1700, 0.42, 110, 1100);
         canvas.Ensemble(Instrument.Choir, [Note(root + 24), Note(root + 28), Note(root + 31)], arrival, 1700, 0.24, 140, 1100);
         canvas.Timpani(Note(root), arrival, 0.5);
-        canvas.Cymbal(arrival, 1800, 0.12, false);
-        return canvas.Finish(0.42, 0.45, true);
+        canvas.Cymbal(arrival, 1800, 0.06, false);
+        return canvas.Finish(0.36, 0.45, 2400, true);
     }
 
     private static float[] CreateShowdown(int level, int variant)
@@ -106,7 +103,7 @@ public static class SoundSynthesizer
         AddSuspense(canvas, timing, root, motif);
         AddImpact(canvas, timing, root);
         AddTension(canvas, timing, root, motif);
-        return canvas.Finish(0.38 + (0.05 * level), 0.45, true);
+        return canvas.Finish(0.34 + (0.04 * level), 0.45, 2400, true);
     }
 
     private static void AddSuspense(SoundCanvas canvas, ShowdownTiming timing, int root, int[] motif)
@@ -117,7 +114,7 @@ public static class SoundSynthesizer
         var duration = end - ShowdownTiming.Start;
 
         canvas.Ensemble(Instrument.Strings, [Note(root), Note(root + 7), Note(root + 12)], ShowdownTiming.Start, duration, 0.26, 200, 60, 0.6);
-        canvas.Ensemble(Instrument.Strings, [Note(root + 24), Note(root + 31), Note(root + 36)], ShowdownTiming.Start, duration, 0.2 + (0.03 * level), 200, 50, 1.7, 0.7, level >= 2 ? 1 : 0);
+        canvas.Ensemble(Instrument.Strings, [Note(root + 19), Note(root + 24), Note(root + 27)], ShowdownTiming.Start, duration, 0.16 + (0.02 * level), 200, 50, 1.7, 0.7, level >= 2 ? 1 : 0);
         if (level >= 2)
         {
             canvas.Ensemble(Instrument.Choir, [Note(root + 12), Note(root + 19)], ShowdownTiming.Start + (duration / 3), duration * 2 / 3, 0.2, 300, 60, 1.4);
@@ -133,16 +130,11 @@ public static class SoundSynthesizer
             {
                 canvas.Piano(Note(root), time, 0.25 + (0.3 * progress), 1.1);
             }
-
-            if (index % 2 == 0)
-            {
-                canvas.Tick(time, 0.05 + (0.05 * progress), index % 4 == 0 ? -0.4 : 0.4);
-            }
         }
 
         var roll = Math.Min(900, duration * 45 / 100);
         canvas.TimpaniRoll(Note(root), end - roll, roll, 0.22 + (0.03 * level));
-        canvas.Cymbal(end - roll, roll, 0.09 + (0.02 * level), true);
+        canvas.Cymbal(end - roll, roll, 0.05 + (0.01 * level), true);
     }
 
     private static void AddImpact(SoundCanvas canvas, ShowdownTiming timing, int root)
@@ -165,7 +157,7 @@ public static class SoundSynthesizer
         }
 
         canvas.Boom(timing.Impact, 0.35);
-        canvas.Cymbal(timing.Impact, 2200, 0.16 * power, false);
+        canvas.Cymbal(timing.Impact, 2200, 0.08 * power, false);
         if (level >= 1)
         {
             AddChord(canvas, root, Suspended, timing.Exit, 1700, power * 0.75, true);
@@ -180,7 +172,7 @@ public static class SoundSynthesizer
         canvas.Piano(notes[1], start, 0.6 * power, 1.8);
         canvas.Ensemble(Instrument.Brass, notes, start, duration, 0.42 * power, 60, release);
         canvas.Ensemble(Instrument.Strings, notes[1..], start, duration, 0.36 * power, 80, release);
-        canvas.Ensemble(Instrument.Strings, [Note(root + chord.Melody), Note(root + chord.Melody + 12)], start, duration, 0.34 * power, 70, release, players: 7);
+        canvas.Ensemble(Instrument.Strings, [Note(root + chord.Melody - 12), Note(root + chord.Melody)], start, duration, 0.34 * power, 70, release, players: 7);
         if (hasChoir)
         {
             canvas.Ensemble(Instrument.Choir, notes[2..], start, duration, 0.3 * power, 110, release);
@@ -195,11 +187,10 @@ public static class SoundSynthesizer
         var start = timing.Reveal + 700;
         var duration = timing.TensionDuration;
         canvas.Ensemble(Instrument.Strings, [Note(root + 12), Note(root + 19)], start, duration, 0.1, 1500, duration / 2, players: 4);
-        canvas.Ensemble(Instrument.Strings, [Note(root + 36)], start, duration, 0.035, 1800, duration / 2, tremolo: 0.6);
         for (var index = 0; index * step < duration - 500; index++)
         {
             var fading = 1 - (0.75 * index * step / duration);
-            canvas.Piano(Note(root + 36 + motif[index % motif.Length]), start + (index * step), 0.2 * fading, 1.4);
+            canvas.Piano(Note(root + 24 + motif[index % motif.Length]), start + (index * step), 0.16 * fading, 1.4);
             if (index % 2 == 0)
             {
                 canvas.Heartbeat(start + (index * step), 0.2 * fading);

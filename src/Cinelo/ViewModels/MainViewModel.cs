@@ -5,7 +5,6 @@ using System.Collections.ObjectModel;
 using System.IO;
 using Cinelo.Core.Metadata;
 using Cinelo.Core.Profiles;
-using Cinelo.Core.Sounds;
 using Cinelo.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -136,10 +135,6 @@ public partial class MainViewModel(
     {
         settings.Sounds = !settings.Sounds;
         NotifySoundsChanged();
-        if (settings.Sounds)
-        {
-            soundPlayer.Play(SoundEffect.Choice);
-        }
 
         try
         {

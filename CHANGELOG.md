@@ -2,7 +2,13 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
-## 2.8.0 - 2026-12-22
+## 2.8.1 - 2026-12-22
+
+- Sons adoucis : les notes descendent dans le grave et le médium, les tic-tac et les clochettes disparaissent, les cymbales s'effacent et tout est un peu moins fort. Le choix d'un film devient un piano feutré.
+- Couper ou remettre les sons avec le bouton ou la touche M ne fait plus aucun bruit.
+- Projecteurs plus larges et un peu plus lumineux, entre ceux de la 2.7.0 et de la 2.8.0.
+
+## 2.8.0 - 2026-12-22 (sans release)
 
 - Un bouton haut-parleur, à côté de "Classement", coupe ou remet les sons pendant les duels. La touche M fait la même chose. Le choix est enregistré.
 - Duels importants plus sobres : le rideau rouge et la pluie de confettis disparaissent, les projecteurs sont plus fins et moins lumineux, le titre et les bandes noires plus petits, les flashs plus rares. Les affiches restent visibles pendant toute la scène.

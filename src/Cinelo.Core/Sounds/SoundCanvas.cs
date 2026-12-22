@@ -8,18 +8,6 @@ internal sealed class SoundCanvas(int durationMilliseconds)
     private readonly float[] _left = new float[(int)((long)durationMilliseconds * Rate / 1000)];
     private readonly float[] _right = new float[(int)((long)durationMilliseconds * Rate / 1000)];
 
-    public void Bell(double frequency, int start, double gain, double decay = 0.5, double pan = 0)
-    {
-        var partials = new[] { (1.0, 1.0, 1.0), (2.0, 0.35, 0.6), (3.01, 0.16, 0.4), (4.2, 0.07, 0.25) };
-        foreach (var (ratio, level, fading) in partials)
-        {
-            var step = 2 * Math.PI * frequency * ratio / Rate;
-            var partialDecay = decay * fading;
-            Render(start, (int)(partialDecay * 6000), pan, (index, time) =>
-                Math.Sin(step * index) * Math.Min(1, time / 0.004) * Math.Exp(-time / partialDecay) * gain * level);
-        }
-    }
-
     public void Ensemble(
         Instrument instrument,
         double[] frequencies,
@@ -230,13 +218,10 @@ internal sealed class SoundCanvas(int durationMilliseconds)
             Math.Sin(2 * Math.PI * ((46 * time) + (1.1 * (1 - Math.Exp(-time * 18)))))
             * Math.Min(1, time / 0.004) * Math.Exp(-time / 0.32) * gain);
 
-    public void Tick(int start, double gain, double pan) =>
-        Render(start, 60, pan, (_, time) =>
-            (Math.Sin(2 * Math.PI * 2150 * time) + (0.6 * Math.Sin(2 * Math.PI * 3420 * time)))
-            * Math.Min(1, time / 0.0006) * Math.Exp(-time / 0.007) * gain);
-
-    public float[] Finish(double peak, double reverb, bool isHall = false)
+    public float[] Finish(double peak, double reverb, double brightness, bool isHall = false)
     {
+        Soften(_left, brightness);
+        Soften(_right, brightness);
         Reverb.Apply(_left, _right, reverb, isHall ? 2.6 : 1.1);
 
         var highest = 0.0;
@@ -257,6 +242,19 @@ internal sealed class SoundCanvas(int durationMilliseconds)
         }
 
         return samples;
+    }
+
+    private static void Soften(float[] channel, double brightness)
+    {
+        var smoothing = 1 - Math.Exp(-2 * Math.PI * brightness / Rate);
+        double first = 0;
+        double second = 0;
+        for (var index = 0; index < channel.Length; index++)
+        {
+            first += smoothing * (channel[index] - first);
+            second += smoothing * (first - second);
+            channel[index] = (float)second;
+        }
     }
 
     private static double Shape(double value, bool isSoft) => isSoft ? Math.Tanh(value) : value;

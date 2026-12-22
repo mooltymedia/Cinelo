@@ -792,14 +792,14 @@ public partial class MainWindow : Window, IDuelAnimator
         var length = Math.Max(width, height) * 1.05;
         var beams = new List<(LightBeam, DuelSide)>
         {
-            (new LightBeam(new Point(width * 0.05, -10), 125, length), DuelSide.Left),
-            (new LightBeam(new Point(width * 0.95, -10), 125, length), DuelSide.Right),
+            (new LightBeam(new Point(width * 0.05, -10), 175, length), DuelSide.Left),
+            (new LightBeam(new Point(width * 0.95, -10), 175, length), DuelSide.Right),
         };
 
         if (level >= 2)
         {
-            beams.Add((new LightBeam(new Point(width * 0.36, -10), 85, length), DuelSide.Left));
-            beams.Add((new LightBeam(new Point(width * 0.64, -10), 85, length), DuelSide.Right));
+            beams.Add((new LightBeam(new Point(width * 0.36, -10), 130, length), DuelSide.Left));
+            beams.Add((new LightBeam(new Point(width * 0.64, -10), 130, length), DuelSide.Right));
         }
 
         return beams;
@@ -810,7 +810,7 @@ public partial class MainWindow : Window, IDuelAnimator
 
     private void PlaySearchlights(Point target, ShowdownTiming timing, double width, double height)
     {
-        var strength = 0.55 - (0.04 * timing.Level);
+        var strength = 0.64 - (0.04 * timing.Level);
         foreach (var (beam, side) in CreateBeams(timing.Level, width, height))
         {
             var aim = beam.AngleTo(target);
@@ -896,7 +896,7 @@ public partial class MainWindow : Window, IDuelAnimator
                 RepeatBehavior = RepeatBehavior.Forever,
                 EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
             });
-            AddStage(beam.Element, side, 0.42, delay);
+            AddStage(beam.Element, side, 0.5, delay);
         }
     }
 
