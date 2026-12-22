@@ -11,6 +11,10 @@ public sealed partial class SoundPlayer : ISoundPlayer, IDisposable
 {
     private const int BufferMilliseconds = 40;
     private const int BufferCount = 3;
+    private const double QuietestChoice = 0.4;
+    private const double ChoiceFading = 0.9;
+
+    private static readonly TimeSpan ChoiceStreakPause = TimeSpan.FromSeconds(20);
 
     private readonly CineloSettings _settings;
     private readonly ILogger<SoundPlayer> _logger;
@@ -18,6 +22,9 @@ public sealed partial class SoundPlayer : ISoundPlayer, IDisposable
     private readonly ConcurrentDictionary<WaveOut, ClipSampleProvider> _playing = new();
     private int _showdownVersion;
     private int _showdownVariant;
+    private int _choiceCount;
+    private int _choiceStreak;
+    private long _lastChoiceAt;
     private bool _disposed;
 
     public SoundPlayer(CineloSettings settings, ILogger<SoundPlayer> logger)
@@ -59,11 +66,17 @@ public sealed partial class SoundPlayer : ISoundPlayer, IDisposable
             _showdownVariant = Random.Shared.Next(SoundSynthesizer.GetVariantCount(effect));
         }
 
-        var variant = effect >= SoundEffect.ShowdownChoice
-            ? _showdownVariant
-            : Random.Shared.Next(SoundSynthesizer.GetVariantCount(effect));
+        var variant = effect >= SoundEffect.ShowdownChoice ? _showdownVariant : 0;
+        var volume = 1.0;
+        if (effect == SoundEffect.Choice)
+        {
+            variant = _choiceCount++ % SoundSynthesizer.GetVariantCount(effect);
+            volume = GetChoiceVolume();
+            FadeOutChoices();
+        }
+
         var version = Volatile.Read(ref _showdownVersion);
-        _ = Task.Run(() => Start(effect, variant, isShowdown, version));
+        _ = Task.Run(() => Start(effect, variant, (float)volume, isShowdown, version));
     }
 
     public void StopShowdown()
@@ -96,10 +109,26 @@ public sealed partial class SoundPlayer : ISoundPlayer, IDisposable
         }
     }
 
+    private double GetChoiceVolume()
+    {
+        var isChained = _lastChoiceAt != 0 && Stopwatch.GetElapsedTime(_lastChoiceAt) < ChoiceStreakPause;
+        _choiceStreak = isChained ? _choiceStreak + 1 : 0;
+        _lastChoiceAt = Stopwatch.GetTimestamp();
+        return Math.Max(QuietestChoice, Math.Pow(ChoiceFading, _choiceStreak));
+    }
+
+    private void FadeOutChoices()
+    {
+        foreach (var clip in _playing.Values.Where(clip => clip.IsChoice))
+        {
+            clip.FadeOut();
+        }
+    }
+
     private float[] GetClip(SoundEffect effect, int variant) =>
         _clips.GetOrAdd((effect, variant), key => new Lazy<float[]>(() => SoundSynthesizer.Create(key.Effect, key.Variant))).Value;
 
-    private void Start(SoundEffect effect, int variant, bool isShowdown, int version)
+    private void Start(SoundEffect effect, int variant, float volume, bool isShowdown, int version)
     {
         WaveOut? output = null;
         try
@@ -107,7 +136,7 @@ public sealed partial class SoundPlayer : ISoundPlayer, IDisposable
             var requested = Stopwatch.GetTimestamp();
             var samples = GetClip(effect, variant);
             var lateness = isShowdown ? Stopwatch.GetElapsedTime(requested) : TimeSpan.Zero;
-            var clip = new ClipSampleProvider(samples, isShowdown, lateness);
+            var clip = new ClipSampleProvider(samples, effect, volume, lateness);
             output = new WaveOut { BufferMilliseconds = BufferMilliseconds, NumberOfBuffers = BufferCount };
             output.Init(clip);
             output.PlaybackStopped += (sender, args) =>
@@ -145,7 +174,7 @@ public sealed partial class SoundPlayer : ISoundPlayer, IDisposable
     [LoggerMessage(Level = LogLevel.Warning, Message = "Lecture du son {Effect} impossible.")]
     private partial void LogPlaybackFailed(Exception exception, SoundEffect effect);
 
-    private sealed class ClipSampleProvider(float[] samples, bool isShowdown, TimeSpan lateness) : ISampleProvider
+    private sealed class ClipSampleProvider(float[] samples, SoundEffect effect, float volume, TimeSpan lateness) : ISampleProvider
     {
         private const int FadeSampleCount = SoundSynthesizer.SampleRate * SoundSynthesizer.ChannelCount / 5;
 
@@ -153,7 +182,9 @@ public sealed partial class SoundPlayer : ISoundPlayer, IDisposable
         private int _fadeRemaining = FadeSampleCount;
         private volatile bool _isFading;
 
-        public bool IsShowdown { get; } = isShowdown;
+        public bool IsShowdown { get; } = effect >= SoundEffect.ShowdownTop100;
+
+        public bool IsChoice { get; } = effect == SoundEffect.Choice;
 
         public WaveFormat WaveFormat { get; } =
             WaveFormat.CreateIeeeFloatWaveFormat(SoundSynthesizer.SampleRate, SoundSynthesizer.ChannelCount);
@@ -171,7 +202,7 @@ public sealed partial class SoundPlayer : ISoundPlayer, IDisposable
                     return index;
                 }
 
-                buffer[index] = samples[_position++] * (_fadeRemaining / (float)FadeSampleCount);
+                buffer[index] = samples[_position++] * volume * (_fadeRemaining / (float)FadeSampleCount);
             }
 
             return count;

@@ -17,6 +17,7 @@ public partial class DuelViewModel(
     CineloSettings settings) : ObservableObject
 {
     private DuelPair? _pair;
+    private int _rankedMovieCount;
     private (long Left, long Right)? _shownPair;
     private (Movie Movie, DuelPair Pair)? _lastExclusion;
     private DuelSide? _selectedSide;
@@ -376,6 +377,7 @@ public partial class DuelViewModel(
         var rightPoster = posterImageLoader.LoadAsync(pair.Right, cancellationToken);
         var ranking = await Task.Run(() => duelService.GetRankingAsync(cancellationToken), cancellationToken);
         var stats = settings.ShowDuelStats ? ranking : null;
+        _rankedMovieCount = ranking.Values.Count(entry => entry.IsRanked);
 
         double? leftChance = pair.Left.DuelCount > 0 || pair.Right.DuelCount > 0
             ? EloCalculator.ExpectedScore(pair.Left.EloRating, pair.Right.EloRating)
@@ -392,7 +394,7 @@ public partial class DuelViewModel(
         _shownPair = pair is null ? null : (pair.Left.Id, pair.Right.Id);
         _pair = pair;
         _selectedSide = null;
-        Showdown = cards is { } pairCards ? DuelShowdowns.From(pairCards.Left.Rank, pairCards.Right.Rank) : DuelShowdown.None;
+        Showdown = cards is { } pairCards ? DuelShowdowns.From(pairCards.Left.Rank, pairCards.Right.Rank, _rankedMovieCount) : DuelShowdown.None;
         LeftMovie = cards?.Left;
         RightMovie = cards?.Right;
         UpdateHighlights();

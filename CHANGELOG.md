@@ -2,7 +2,12 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
-## 2.8.1 - 2026-12-22
+## 2.9.0 - 2026-12-22
+
+- Duels importants bien plus rares : un palier (top 100, 50, 20 ou 10) ne compte que s'il représente au plus un quart des films classés du profil. Le top 10 commence à 40 films classés, le top 20 à 80, le top 50 à 200 et le top 100 à 400.
+- Le son du gagnant est nettement plus doux et plus court. Ses notes changent à chaque duel et forment une petite mélodie de 16 pas. Quand les duels s'enchaînent, il baisse peu à peu, puis retrouve son niveau après une pause de 20 secondes.
+
+## 2.8.1 - 2026-12-22 (sans release)
 
 - Sons adoucis : les notes descendent dans le grave et le médium, les tic-tac et les clochettes disparaissent, les cymbales s'effacent et tout est un peu moins fort. Le choix d'un film devient un piano feutré.
 - Couper ou remettre les sons avec le bouton ou la touche M ne fait plus aucun bruit.

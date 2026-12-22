@@ -5,7 +5,13 @@ public static class SoundSynthesizer
     public const int SampleRate = 44100;
     public const int ChannelCount = 2;
 
-    private static readonly (int Low, int High)[] ChoiceNotes = [(62, 69), (64, 69), (66, 74), (57, 66)];
+    private static readonly (int Low, int High)[] ChoiceNotes = 
+    [
+        (50, 66), (57, 69), (54, 62), (57, 66),
+        (47, 66), (54, 62), (50, 59), (54, 66),
+        (55, 67), (50, 62), (47, 59), (55, 62),
+        (52, 64), (57, 61), (52, 69), (57, 64),
+    ];
     private static readonly (int Root, int[] Motif)[] Themes = [(38, [0, 7, 8, 7]), (36, [0, 3, 7, 5])];
 
     private static readonly (int[] Notes, int Melody) Home = ([0, 12, 19, 24, 27], 31);
@@ -45,11 +51,10 @@ public static class SoundSynthesizer
     private static float[] CreateChoice(int variant)
     {
         var (low, high) = ChoiceNotes[variant];
-        var canvas = new SoundCanvas(1500);
-        canvas.Piano(Note(low - 12), 0, 0.3, 0.8);
-        canvas.Piano(Note(low), 0, 0.4, 0.7);
-        canvas.Piano(Note(high), 95, 0.4, 0.8);
-        return canvas.Finish(0.22, 0.35, 1400);
+        var canvas = new SoundCanvas(1100);
+        canvas.Piano(Note(low), 0, 0.22, 0.5);
+        canvas.Piano(Note(high), 60, 0.26, 0.45);
+        return canvas.Finish(0.13, 0.3, 850);
     }
 
     private static float[] CreateSkip()

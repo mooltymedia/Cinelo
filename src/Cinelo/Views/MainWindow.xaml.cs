@@ -9,6 +9,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using Cinelo.Core.Duels;
 using Cinelo.Core.Sounds;
 using Cinelo.ViewModels;
 

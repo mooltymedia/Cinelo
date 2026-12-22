@@ -1,4 +1,4 @@
-namespace Cinelo.ViewModels;
+namespace Cinelo.Core.Duels;
 
 public enum DuelShowdown
 {
@@ -11,21 +11,25 @@ public enum DuelShowdown
 
 public static class DuelShowdowns
 {
-    public static DuelShowdown From(int? leftRank, int? rightRank)
+    public const int RankedMoviesPerPlace = 4;
+
+    public static DuelShowdown From(int? leftRank, int? rightRank, int rankedCount)
     {
         if (leftRank is not { } left || rightRank is not { } right)
         {
             return DuelShowdown.None;
         }
 
-        return Math.Max(left, right) switch
+        var (showdown, size) = Math.Max(left, right) switch
         {
-            <= 10 => DuelShowdown.Top10,
-            <= 20 => DuelShowdown.Top20,
-            <= 50 => DuelShowdown.Top50,
-            <= 100 => DuelShowdown.Top100,
-            _ => DuelShowdown.None,
+            <= 10 => (DuelShowdown.Top10, 10),
+            <= 20 => (DuelShowdown.Top20, 20),
+            <= 50 => (DuelShowdown.Top50, 50),
+            <= 100 => (DuelShowdown.Top100, 100),
+            _ => (DuelShowdown.None, 0),
         };
+
+        return size * RankedMoviesPerPlace <= rankedCount ? showdown : DuelShowdown.None;
     }
 
     public static string Title(DuelShowdown showdown) => showdown switch
