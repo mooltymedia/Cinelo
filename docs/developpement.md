@@ -1,0 +1,100 @@
+# Développer Cinelo
+
+[Retour à la présentation](../README.md)
+
+## Technologies
+
+- .NET 11, WPF, C#
+- MVVM avec [CommunityToolkit.Mvvm](https://learn.microsoft.com/dotnet/communitytoolkit/mvvm/)
+- Injection de dépendances avec `Microsoft.Extensions.Hosting`
+- SQLite pour la base locale
+- [Wikidata](https://www.wikidata.org/) (CC0) pour la liste des films connus
+- [TMDb](https://www.themoviedb.org/), facultatif, pour les affiches officielles et les informations des films du dossier
+- xUnit v3 pour les tests
+
+## Structure
+
+```
+Cinelo.slnx
+src/Cinelo/            Application WPF (vues, view models)
+src/Cinelo.Core/       Logique métier (Elo, choix des duels, données)
+tests/Cinelo.Tests/    Tests unitaires de Cinelo.Core
+```
+
+## Compiler et lancer
+
+Ouvrir `Cinelo.slnx` dans Visual Studio, puis lancer le projet `Cinelo`.
+
+En ligne de commande :
+
+```powershell
+dotnet build Cinelo.slnx
+dotnet test Cinelo.slnx
+dotnet run --project src/Cinelo
+```
+
+## Version portable
+
+Le profil `src/Cinelo/Properties/PublishProfiles/Portable.pubxml` publie `Cinelo.exe` et `e_sqlite3.dll` (le moteur SQLite) dans `C:\Cinelo\app`, pour Windows x64.
+
+.NET n'est pas embarqué : le PC doit avoir le runtime ".NET 11 Desktop Runtime" (installé avec le SDK ou Visual Studio, sinon sur https://dotnet.microsoft.com/download/dotnet/11.0). Sans lui, Windows propose de le télécharger au lancement. Ses mises à jour de sécurité passent par Windows Update.
+
+- Visual Studio : clic droit sur le projet `Cinelo` > Publier > profil `Portable` > Publier.
+- Ligne de commande :
+
+```powershell
+dotnet publish src/Cinelo -p:PublishProfile=Portable
+```
+
+La publication ne remplace que `Cinelo.exe` et `e_sqlite3.dll` (`DeleteExistingFiles` à `false`) : `config.json`, la base, les affiches, les sauvegardes et les journaux, tous à côté de l'exe, sont conservés. Pour changer de PC, il suffit de copier le dossier, si le runtime y est installé.
+
+### Versions
+
+Le numéro de version est défini à un seul endroit, `<Version>` dans `Directory.Build.props`, au format `majeur.mineur.correctif` (semver). Il apparaît dans le titre de la fenêtre, dans la fenêtre À propos et dans les propriétés de l'exe. Les nouveautés de chaque version sont listées dans [CHANGELOG.md](../CHANGELOG.md).
+
+Pour sortir une version :
+
+1. Monter `<Version>` dans `Directory.Build.props`, ajouter la version en tête de `CHANGELOG.md`, puis commiter et pousser.
+2. Poser le tag `vX.Y.Z` sur ce commit et le pousser.
+3. Publier avec le profil `Portable` dans un dossier vide, puis zipper `Cinelo.exe` et `e_sqlite3.dll` en `Cinelo-X.Y.Z-win-x64.zip`, rangé dans `C:\Cinelo\releases`, hors du dépôt. Le zip ne contient ni `config.json` ni la base : la clé TMDb n'y est jamais.
+
+## Données
+
+La base SQLite, les affiches et les journaux ne sont pas dans ce dépôt. L'application les crée elle-même dans son dossier de données :
+
+```
+cinelo.db     Base SQLite (films, profils, duels)
+backups\      Copie de la base avant chaque mise à jour de son schéma
+posters\      Cache des affiches
+logs\         Journaux
+```
+
+Au premier lancement, l'application crée un `config.json` à côté de l'exe :
+
+```json
+{
+  "Cinelo": {
+    "MoviesDirectory": "",
+    "DataDirectory": "",
+    "TmdbApiKey": "",
+    "OfficialPosters": true
+  }
+}
+```
+
+`MoviesDirectory` vide signifie qu'aucun dossier n'est lu. `DataDirectory` vide signifie le dossier de l'exe : l'application publiée est donc portable. En développement, le profil de lancement (`src/Cinelo/Properties/launchSettings.json`) le remplace par `C:\Cinelo\data` avec la variable d'environnement `Cinelo__DataDirectory`.
+
+### TMDb
+
+La clé est facultative. Avec un dossier, Cinelo récupère sur TMDb, en français, le titre, l'année, la durée, les genres, le réalisateur, le résumé et l'affiche de chaque film qui a un `tmdbid` dans son nom de fichier. Les infos sont lues une seule fois ; une affiche est téléchargée de nouveau seulement si son fichier manque dans `posters\`. Un film sans `tmdbid` prend l'affiche locale `<nom du fichier>-poster.jpg` posée à côté de lui par Emby.
+
+La clé se crée dans le compte themoviedb.org, rubrique Paramètres > API. Le jeton d'accès en lecture ("API Read Access Token") est recommandé ; l'ancienne clé d'API marche aussi. Elle se renseigne dans la fenêtre Paramètres (roue dentée en haut à droite, ouverte d'office quand un dossier est indiqué sans clé), qui l'enregistre dans `TmdbApiKey` du `config.json` du dossier de données :
+
+- Application publiée : le `config.json` à côté de l'exe.
+- Développement : `C:\Cinelo\data\config.json`, hors du dépôt. L'application le crée au premier lancement ; ses valeurs remplacent celles du `config.json` de `bin`.
+
+Cinelo utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.
+
+### Schéma
+
+Le schéma est versionné avec `PRAGMA user_version`. Chaque évolution est un script `src/Cinelo.Core/Data/Migrations/NNNN_name.sql`, appliqué au démarrage dans une transaction, après une copie de la base dans `backups\`.
