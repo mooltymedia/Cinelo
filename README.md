@@ -25,12 +25,12 @@ Tu préfères Titanic ou Forrest Gump ? Réponds, recommence,<br>et Cinelo const
 - 🎵 **Une ambiance de cinéma** : projecteurs, étincelles et musique. Tout se coupe si tu préfères le calme.
 - 💾 **Portable** : un dossier, pas d'installation. Tes données restent chez toi.
 
-## Quand deux géants s'affrontent
+## Simple, duel après duel
 
-Deux films du top 10 face à face ? La salle s'assombrit, les projecteurs s'allument : c'est un "Duel au sommet".
+Deux affiches, un clic, au suivant. Pas vu le film ? Écarte-le. Trop dur de choisir ? Passe. Les projecteurs, eux, ne s'allument que pour les grandes affiches, comme le "Duel au sommet" entre deux films du top 10.
 
 <div align="center">
-<img src="docs/images/duel-au-sommet.png" width="720" alt="L'ouverture d'un duel au sommet, projecteurs allumés">
+<img src="docs/images/duel-simple.png" width="720" alt="Le même duel, sans animation">
 </div>
 
 ## Ton palmarès, en or, argent et bronze
