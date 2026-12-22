@@ -12,7 +12,7 @@ Les versions marquées "sans release" ont seulement été installées en local :
 - Le dossier et la clé TMDb sont maintenant facultatifs dans les Paramètres.
 - Un message s'affiche quand un profil n'a aucun duel à proposer.
 
-## 2.9.0 - 2026-12-22
+## 2.9.0 - 2026-12-22 (sans release)
 
 - Duels importants bien plus rares : un palier (top 100, 50, 20 ou 10) ne compte que s'il représente au plus un quart des films classés du profil. Le top 10 commence à 40 films classés, le top 20 à 80, le top 50 à 200 et le top 100 à 400.
 - Le son du gagnant est nettement plus doux et plus court. Ses notes changent à chaque duel et forment une petite mélodie de 16 pas. Quand les duels s'enchaînent, il baisse peu à peu, puis retrouve son niveau après une pause de 20 secondes.
