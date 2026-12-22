@@ -178,25 +178,66 @@ internal sealed class SoundCanvas(int durationMilliseconds)
         }
     }
 
-    public void Shutter(int start, double gain, double pan)
+    public void Piano(double frequency, int start, double gain, double decay = 1.6)
     {
-        foreach (var offset in new[] { 0, 55 })
+        const double stiffness = 0.0004;
+        var first = ToSample(start);
+        var available = _left.Length - first;
+        var pan = Math.Clamp(Math.Log2(frequency / 262) * 0.22, -0.5, 0.5);
+        var leftLevel = Math.Sqrt((1 - pan) / 2);
+        var rightLevel = Math.Sqrt((1 + pan) / 2);
+        var brightness = 1.7 - Math.Min(0.7, gain);
+        foreach (var detune in new[] { 0.99965, 1.00035 })
         {
-            double previous = 0;
-            Render(start + offset, 40, pan, (_, time) =>
+            for (var partial = 1; partial <= 24; partial++)
             {
-                var noise = (_random.NextDouble() * 2) - 1;
-                var sharp = noise - previous;
-                previous = noise;
-                return sharp * Math.Exp(-time / 0.007) * gain;
-            });
+                var pitch = frequency * detune * partial * Math.Sqrt(1 + (stiffness * partial * partial));
+                if (pitch > 11000)
+                {
+                    break;
+                }
+
+                var level = gain * 0.5 * Math.Pow(partial, -brightness) * (0.15 + Math.Abs(Math.Sin(Math.PI * partial / 7.5)));
+                var fading = decay / (1 + (0.22 * partial));
+                var count = Math.Min((int)(fading * 5 * Rate), available);
+                var damping = Math.Exp(-1 / (fading * Rate));
+                var (turnSine, turnCosine) = Math.SinCos(2 * Math.PI * pitch / Rate);
+                turnSine *= damping;
+                turnCosine *= damping;
+                var (sine, cosine) = Math.SinCos(_random.NextDouble() * 0.6);
+                for (var index = 0; index < count; index++)
+                {
+                    var value = index < 90 ? sine * level * index / 90 : sine * level;
+                    _left[first + index] += (float)(value * leftLevel);
+                    _right[first + index] += (float)(value * rightLevel);
+                    var turned = (sine * turnCosine) + (cosine * turnSine);
+                    cosine = (cosine * turnCosine) - (sine * turnSine);
+                    sine = turned;
+                }
+            }
         }
+
+        double hammer = 0;
+        Render(start, 40, pan, (_, time) =>
+        {
+            hammer += 0.2 * ((_random.NextDouble() * 2) - 1 - hammer);
+            return hammer * Math.Exp(-time / 0.007) * gain * 0.35;
+        });
     }
+
+    public void Boom(int start, double gain) =>
+        Render(start, 1500, 0, (_, time) =>
+            Math.Sin(2 * Math.PI * ((46 * time) + (1.1 * (1 - Math.Exp(-time * 18)))))
+            * Math.Min(1, time / 0.004) * Math.Exp(-time / 0.32) * gain);
+
+    public void Tick(int start, double gain, double pan) =>
+        Render(start, 60, pan, (_, time) =>
+            (Math.Sin(2 * Math.PI * 2150 * time) + (0.6 * Math.Sin(2 * Math.PI * 3420 * time)))
+            * Math.Min(1, time / 0.0006) * Math.Exp(-time / 0.007) * gain);
 
     public float[] Finish(double peak, double reverb, bool isHall = false)
     {
-        AddReverb(_left, reverb, 0, isHall);
-        AddReverb(_right, reverb, 23, isHall);
+        Reverb.Apply(_left, _right, reverb, isHall ? 2.6 : 1.1);
 
         var highest = 0.0;
         for (var index = 0; index < _left.Length; index++)
@@ -220,51 +261,6 @@ internal sealed class SoundCanvas(int durationMilliseconds)
 
     private static double Shape(double value, bool isSoft) => isSoft ? Math.Tanh(value) : value;
 
-    private static void AddReverb(float[] channel, double amount, int spread, bool isHall)
-    {
-        if (amount <= 0)
-        {
-            return;
-        }
-
-        var feedback = isHall ? 0.89 : 0.83;
-        var predelay = isHall ? Rate / 45 : 0;
-        var wet = new double[channel.Length];
-        foreach (var delay in new[] { 1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617 })
-        {
-            var buffer = new double[delay + spread];
-            var position = 0;
-            double filtered = 0;
-            for (var index = 0; index < channel.Length; index++)
-            {
-                var output = buffer[position];
-                filtered = (output * 0.68) + (filtered * 0.32);
-                buffer[position] = (index >= predelay ? channel[index - predelay] : 0) + (filtered * feedback);
-                position = position + 1 == buffer.Length ? 0 : position + 1;
-                wet[index] += output / 8;
-            }
-        }
-
-        foreach (var delay in new[] { 556, 441, 341, 225 })
-        {
-            var buffer = new double[delay + spread];
-            var position = 0;
-            for (var index = 0; index < channel.Length; index++)
-            {
-                var delayed = buffer[position];
-                var input = wet[index];
-                buffer[position] = input + (delayed * 0.5);
-                wet[index] = delayed - (input * 0.5);
-                position = position + 1 == buffer.Length ? 0 : position + 1;
-            }
-        }
-
-        for (var index = 0; index < channel.Length; index++)
-        {
-            channel[index] += (float)(wet[index] * amount);
-        }
-    }
-
     private static double Smooth(double value)
     {
         var limited = Math.Clamp(value, 0, 1);
@@ -277,9 +273,13 @@ internal sealed class SoundCanvas(int durationMilliseconds)
     {
         var first = ToSample(start);
         var count = Math.Min(ToSample(duration), _left.Length - first);
+        var leftLevel = Math.Sqrt((1 - pan) / 2);
+        var rightLevel = Math.Sqrt((1 + pan) / 2);
         for (var index = 0; index < count; index++)
         {
-            Mix(first + index, wave(index, (double)index / Rate), pan);
+            var value = wave(index, (double)index / Rate);
+            _left[first + index] += (float)(value * leftLevel);
+            _right[first + index] += (float)(value * rightLevel);
         }
     }
 

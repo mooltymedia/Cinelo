@@ -2,8 +2,10 @@ using Cinelo.Core.Configuration;
 using Cinelo.Core.Data.Migrations;
 using Cinelo.Core.Library;
 using System.Collections.ObjectModel;
+using System.IO;
 using Cinelo.Core.Metadata;
 using Cinelo.Core.Profiles;
+using Cinelo.Core.Sounds;
 using Cinelo.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -12,6 +14,8 @@ namespace Cinelo.ViewModels;
 
 public partial class MainViewModel(
     CineloSettings settings,
+    CineloSettingsLocation settingsLocation,
+    ISoundPlayer soundPlayer,
     ILibrarySynchronizer librarySynchronizer,
     IMetadataUpdater metadataUpdater,
     IDialogService dialogService,
@@ -23,6 +27,10 @@ public partial class MainViewModel(
     private CancellationToken _lifetimeToken;
 
     public DuelViewModel Duel { get; } = duel;
+
+    public bool SoundsEnabled => settings.Sounds;
+
+    public string SoundsToolTip => settings.Sounds ? "Couper les sons (M)" : "Remettre les sons (M)";
 
     public ObservableCollection<ProfileChoiceViewModel> Profiles { get; } = [];
 
@@ -123,6 +131,40 @@ public partial class MainViewModel(
         CurrentProfileKind = current.Kind;
     }
 
+    [RelayCommand]
+    private void ToggleSounds()
+    {
+        settings.Sounds = !settings.Sounds;
+        NotifySoundsChanged();
+        if (settings.Sounds)
+        {
+            soundPlayer.Play(SoundEffect.Choice);
+        }
+
+        try
+        {
+            CineloSettingsFile.SaveUserSettings(settingsLocation.FilePath, settings);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            StatusMessage = $"Réglage du son non enregistré : {exception.Message}";
+        }
+    }
+
+    private void NotifySoundsChanged()
+    {
+        OnPropertyChanged(nameof(SoundsEnabled));
+        OnPropertyChanged(nameof(SoundsToolTip));
+        if (settings.Sounds)
+        {
+            soundPlayer.Prepare();
+        }
+        else
+        {
+            soundPlayer.StopAll();
+        }
+    }
+
     private bool CanOpenSettings() => !IsBusy;
 
     [RelayCommand(CanExecute = nameof(CanOpenSettings))]
@@ -130,6 +172,7 @@ public partial class MainViewModel(
     {
         if (dialogService.ShowSettings())
         {
+            NotifySoundsChanged();
             await Duel.ReloadAsync(_lifetimeToken);
             await RefreshLibraryAsync(null, _lifetimeToken);
         }

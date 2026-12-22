@@ -2,6 +2,15 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
+## 2.8.0 - 2026-12-22
+
+- Un bouton haut-parleur, à côté de "Classement", coupe ou remet les sons pendant les duels. La touche M fait la même chose. Le choix est enregistré.
+- Duels importants plus sobres : le rideau rouge et la pluie de confettis disparaissent, les projecteurs sont plus fins et moins lumineux, le titre et les bandes noires plus petits, les flashs plus rares. Les affiches restent visibles pendant toute la scène.
+- Le "Choc des titans" du top 10 devient le "Duel au sommet".
+- Musique des duels importants réécrite autour d'un motif de piano, avec cordes, cuivres et choeur dans une réverbération de salle de concert. Deux thèmes alternent au hasard, et le choix du gagnant résout le thème entendu.
+- Le son du choix d'un film passe au piano, avec quatre variantes pour ne pas lasser.
+- Paramètres : les cases "Animations" et "Sons" sont espacées et expliquées.
+
 ## 2.7.0 - 2026-12-22
 
 - Projecteurs refaits : de vrais faisceaux doux et chauds, avec des poussières dans la lumière. Ils fouillent la salle dans le noir, se rejoignent sur le titre, puis viennent éclairer les deux affiches et y restent jusqu'au vote. Au choix, la lumière du perdant s'éteint et celle du gagnant s'intensifie.

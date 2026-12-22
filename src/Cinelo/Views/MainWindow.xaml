@@ -25,6 +25,7 @@
         <KeyBinding Key="Down" Command="{Binding Duel.SkipCommand}" />
         <KeyBinding Key="Z" Modifiers="Control" Command="{Binding Duel.UndoCommand}" />
         <KeyBinding Key="L" Modifiers="Control" Command="{Binding OpenRankingCommand}" />
+        <KeyBinding Key="M" Command="{Binding ToggleSoundsCommand}" />
         <KeyBinding Key="F1" Command="{Binding OpenAboutCommand}" />
     </Window.InputBindings>
 
@@ -524,6 +525,28 @@
                                    VerticalAlignment="Center" />
                         <TextBlock Text="Classement" Margin="8,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
+                </Button>
+                <Button Width="40"
+                        Height="40"
+                        Padding="0"
+                        Margin="0,0,8,0"
+                        Focusable="False"
+                        ToolTip="{Binding SoundsToolTip}"
+                        AutomationProperties.Name="{Binding SoundsToolTip}"
+                        Command="{Binding ToggleSoundsCommand}">
+                    <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="&#xE767;" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SoundsEnabled}" Value="False">
+                                        <Setter Property="Text" Value="&#xE74F;" />
+                                        <Setter Property="Opacity" Value="0.55" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                 </Button>
                 <Button Width="40"
                         Height="40"

@@ -95,7 +95,13 @@
 
         <TextBlock Text="Ambiance" Style="{StaticResource LabelTextStyle}" Margin="0,22,0,8" />
         <CheckBox Content="Animations" IsChecked="{Binding Animations}" />
+        <TextBlock Style="{StaticResource HintTextStyle}" Margin="28,2,0,12">
+            Les effets au choix d'un film et la mise en scène des duels importants.
+        </TextBlock>
         <CheckBox Content="Sons" IsChecked="{Binding Sounds}" />
+        <TextBlock Style="{StaticResource HintTextStyle}" Margin="28,2,0,0">
+            Pendant les duels, le bouton haut-parleur ou la touche M les coupe et les remet.
+        </TextBlock>
 
         <TextBlock Style="{StaticResource HintTextStyle}" Margin="0,22,0,0">
             <Run Text="Enregistré dans" />

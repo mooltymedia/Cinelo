@@ -30,7 +30,7 @@ public static class DuelShowdowns
 
     public static string Title(DuelShowdown showdown) => showdown switch
     {
-        DuelShowdown.Top10 => "CHOC DES TITANS",
+        DuelShowdown.Top10 => "DUEL AU SOMMET",
         DuelShowdown.Top20 => "CHOC DU TOP 20",
         DuelShowdown.Top50 => "CHOC DU TOP 50",
         DuelShowdown.Top100 => "CHOC DU TOP 100",
