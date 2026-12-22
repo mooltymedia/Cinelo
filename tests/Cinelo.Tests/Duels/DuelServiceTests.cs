@@ -222,7 +222,7 @@ public sealed class DuelServiceTests : IDisposable
         await _service.SetExclusionAsync(pair.Right.Id, MovieExclusion.NotSeen, CancellationToken);
 
         var profiles = new ProfileRepository(_database.ConnectionFactory);
-        _profileContext.Set(await profiles.AddAsync("Léa", ProfileKind.General, _timeProvider.GetUtcNow(), CancellationToken));
+        _profileContext.Set(await profiles.AddAsync("Léa", ProfileKind.General, ProfileSource.Library, _timeProvider.GetUtcNow(), CancellationToken));
 
         var movies = await GetMoviesAsync();
         Assert.All(movies.Values, movie =>
@@ -253,7 +253,7 @@ public sealed class DuelServiceTests : IDisposable
         await _database.ExecuteAsync("UPDATE movies SET genres = 'Comédie' WHERE id = 4;");
 
         var profiles = new ProfileRepository(_database.ConnectionFactory);
-        var child = await profiles.AddAsync("Tom", ProfileKind.Child, _timeProvider.GetUtcNow(), CancellationToken);
+        var child = await profiles.AddAsync("Tom", ProfileKind.Child, ProfileSource.Library, _timeProvider.GetUtcNow(), CancellationToken);
 
         Assert.Equal([1L, 2L], (await _movieRepository.GetForProfileAsync(child, CancellationToken)).Select(movie => movie.Id));
 
@@ -279,7 +279,7 @@ public sealed class DuelServiceTests : IDisposable
         await _database.ExecuteAsync("UPDATE movies SET genres = 'Comédie', release_year = 2016 WHERE id = 4;");
 
         var profiles = new ProfileRepository(_database.ConnectionFactory);
-        await profiles.AddAsync("Emma", ProfileKind.Arthouse, _timeProvider.GetUtcNow(), CancellationToken);
+        await profiles.AddAsync("Emma", ProfileKind.Arthouse, ProfileSource.Library, _timeProvider.GetUtcNow(), CancellationToken);
         var arthouse = (await profiles.GetAllAsync(CancellationToken)).Single(profile => profile.Name == "Emma");
 
         Assert.Equal(ProfileKind.Arthouse, arthouse.Kind);

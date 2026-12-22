@@ -50,7 +50,7 @@
         <TextBlock Text="Paramètres" FontSize="24" FontWeight="Bold"
                    Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,20" />
 
-        <TextBlock Text="Dossier des films" Style="{StaticResource LabelTextStyle}" />
+        <TextBlock Text="Mon dossier de films (facultatif)" Style="{StaticResource LabelTextStyle}" />
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -63,7 +63,7 @@
         <TextBlock Text="{Binding MoviesDirectoryStatus}" Tag="{Binding IsMoviesDirectoryValid}"
                    Style="{StaticResource StatusTextStyle}" />
 
-        <TextBlock Text="Clé TMDb" Style="{StaticResource LabelTextStyle}" Margin="0,22,0,6" />
+        <TextBlock Text="Clé TMDb (facultative)" Style="{StaticResource LabelTextStyle}" Margin="0,22,0,6" />
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -77,8 +77,12 @@
         <TextBlock Text="{Binding ApiKeyStatus}" Tag="{Binding IsApiKeyValid}"
                    Style="{StaticResource StatusTextStyle}" />
         <TextBlock Style="{StaticResource HintTextStyle}">
-            Colle le jeton d'accès en lecture (API Read Access Token) de ton compte themoviedb.org,
+            Elle sert à télécharger les affiches officielles. Colle le jeton d'accès en lecture (API Read Access Token) de ton compte themoviedb.org,
             rubrique Paramètres &gt; API. L'ancienne clé d'API marche aussi.
+        </TextBlock>
+        <CheckBox Content="Affiches officielles pour les films connus" IsChecked="{Binding OfficialPosters}" Margin="0,10,0,0" />
+        <TextBlock Style="{StaticResource HintTextStyle}" Margin="28,2,0,0">
+            Avec une clé TMDb. Décoche pour voir les affiches dessinées pour Cinelo.
         </TextBlock>
 
         <TextBlock Text="Duels" Style="{StaticResource LabelTextStyle}" Margin="0,22,0,8" />

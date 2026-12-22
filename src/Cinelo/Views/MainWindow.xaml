@@ -570,6 +570,15 @@
             </StackPanel>
         </Grid>
 
+        <TextBlock Grid.Row="1"
+                   MaxWidth="520"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Style="{StaticResource SubtitleTextStyle}"
+                   TextAlignment="Center"
+                   TextWrapping="Wrap"
+                   Text="Aucun duel à proposer. Indique ton dossier de films dans les Paramètres, ou choisis &quot;Films connus&quot; dans &quot;Gérer les profils...&quot;."
+                   Visibility="{Binding Duel.HasNoMovies, Converter={StaticResource BooleanToVisibilityConverter}}" />
         <Viewbox Grid.Row="1"
                  Margin="0,16,0,12"
                  Stretch="Uniform"

@@ -1,10 +1,11 @@
 using System.Globalization;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Ranking;
+using Cinelo.Services;
 
 namespace Cinelo.ViewModels;
 
-public sealed class RankingRowViewModel(RankingEntry entry, string? posterPath, bool showAudienceTags = false)
+public sealed class RankingRowViewModel(RankingEntry entry, MoviePoster poster, bool showAudienceTags = false)
 {
     private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
 
@@ -22,7 +23,7 @@ public sealed class RankingRowViewModel(RankingEntry entry, string? posterPath, 
 
     public bool HasSection => SectionTitle is not null;
 
-    public string? PosterPath { get; } = posterPath;
+    public MoviePoster Poster { get; } = poster;
 
     public string Title => Entry.Movie.Title;
 

@@ -1,3 +1,4 @@
+using Cinelo.Core.Catalog;
 using Cinelo.Core.Profiles;
 using Cinelo.Core.Tmdb;
 
@@ -18,6 +19,8 @@ public interface IMovieRepository
     Task<int> CountPresentAsync(CancellationToken cancellationToken = default);
 
     Task SaveLibraryChangesAsync(MovieLibraryChanges changes, CancellationToken cancellationToken = default);
+
+    Task SaveCatalogChangesAsync(CatalogChanges changes, CancellationToken cancellationToken = default);
 
     Task SaveMetadataAsync(long movieId, TmdbMovieDetails details, DateTimeOffset timestamp, CancellationToken cancellationToken = default);
 

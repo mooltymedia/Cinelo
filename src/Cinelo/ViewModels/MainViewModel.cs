@@ -1,3 +1,4 @@
+using Cinelo.Core.Catalog;
 using Cinelo.Core.Configuration;
 using Cinelo.Core.Data.Migrations;
 using Cinelo.Core.Library;
@@ -16,6 +17,7 @@ public partial class MainViewModel(
     CineloSettingsLocation settingsLocation,
     ISoundPlayer soundPlayer,
     ILibrarySynchronizer librarySynchronizer,
+    ICatalogSynchronizer catalogSynchronizer,
     IMetadataUpdater metadataUpdater,
     IDialogService dialogService,
     IProfileRepository profileRepository,
@@ -24,6 +26,8 @@ public partial class MainViewModel(
     DuelViewModel duel) : ObservableObject
 {
     private CancellationToken _lifetimeToken;
+
+    private bool HasMoviesDirectory => !string.IsNullOrWhiteSpace(settings.MoviesDirectory);
 
     public DuelViewModel Duel { get; } = duel;
 
@@ -63,7 +67,7 @@ public partial class MainViewModel(
         await LoadProfilesAsync(null, cancellationToken);
         var metadataResult = await RefreshLibraryAsync(migrationResult, cancellationToken);
 
-        if (metadataResult is { IsTmdbConfigured: false } && !cancellationToken.IsCancellationRequested)
+        if (HasMoviesDirectory && metadataResult is { IsTmdbConfigured: false } && !cancellationToken.IsCancellationRequested)
         {
             await OpenSettingsAsync();
         }
@@ -100,14 +104,22 @@ public partial class MainViewModel(
             return;
         }
 
+        var previousSources = Profiles.Select(choice => (choice.Profile.Id, choice.Profile.Source)).ToHashSet();
         var previous = profileContext.Current;
         await LoadProfilesAsync(previous.Id, _lifetimeToken);
         var current = profileContext.Current;
 
-        if (current.Id != previous.Id || current.Kind != previous.Kind)
+        var usesCatalog = await catalogSynchronizer.SynchronizeAsync(_lifetimeToken);
+
+        if (current.Id != previous.Id || current.Kind != previous.Kind || current.Source != previous.Source)
         {
             await profileRepository.MarkUsedAsync(current.Id, timeProvider.GetUtcNow(), _lifetimeToken);
             await Duel.StartOverAsync(_lifetimeToken);
+        }
+
+        if (usesCatalog && !IsBusy && Profiles.Any(choice => !previousSources.Contains((choice.Profile.Id, choice.Profile.Source))))
+        {
+            await RefreshLibraryAsync(null, _lifetimeToken);
         }
     }
 
@@ -165,12 +177,33 @@ public partial class MainViewModel(
     [RelayCommand(CanExecute = nameof(CanOpenSettings))]
     private async Task OpenSettingsAsync()
     {
+        var hadMoviesDirectory = HasMoviesDirectory;
+
         if (dialogService.ShowSettings())
         {
             NotifySoundsChanged();
+
+            if (!hadMoviesDirectory && HasMoviesDirectory)
+            {
+                await OfferLibraryAsync(_lifetimeToken);
+            }
+
             await Duel.ReloadAsync(_lifetimeToken);
             await RefreshLibraryAsync(null, _lifetimeToken);
         }
+    }
+
+    private async Task OfferLibraryAsync(CancellationToken cancellationToken)
+    {
+        var profile = profileContext.Current;
+        if (profile.Source != ProfileSource.Catalog
+            || !dialogService.Confirm($"Ajouter les films de ce dossier au profil \"{profile.Name}\", en plus des films connus ?"))
+        {
+            return;
+        }
+
+        await profileRepository.UpdateAsync(profile.Id, profile.Name, profile.Kind, ProfileSource.Both, timeProvider.GetUtcNow(), cancellationToken);
+        await LoadProfilesAsync(profile.Id, cancellationToken);
     }
 
     private async Task<MetadataUpdateResult?> RefreshLibraryAsync(
@@ -179,13 +212,21 @@ public partial class MainViewModel(
     {
         IsBusy = true;
         IsProgressIndeterminate = true;
-        StatusMessage = "Lecture du dossier des films...";
+        StatusMessage = HasMoviesDirectory ? "Lecture du dossier des films..." : "Préparation des films...";
 
         try
         {
-            var libraryResult = await librarySynchronizer.SynchronizeAsync(settings.MoviesDirectory, cancellationToken);
+            var libraryResult = HasMoviesDirectory
+                ? await librarySynchronizer.SynchronizeAsync(settings.MoviesDirectory, cancellationToken)
+                : null;
+            var usesCatalog = await catalogSynchronizer.SynchronizeAsync(cancellationToken);
             var libraryStatus = FormatStatus(migrationResult, libraryResult);
             StatusMessage = libraryStatus;
+
+            if (usesCatalog && !Duel.HasDuel)
+            {
+                await Duel.ReloadAsync(cancellationToken);
+            }
 
             var progress = new Progress<MetadataProgress>(value =>
             {
@@ -198,7 +239,11 @@ public partial class MainViewModel(
             var metadataResult = await metadataUpdater.UpdateAsync(progress, cancellationToken);
             StatusMessage = AppendMetadataStatus(libraryStatus, metadataResult);
 
-            await Duel.ReloadAsync(cancellationToken);
+            if (!usesCatalog || !Duel.IsWorking)
+            {
+                await Duel.ReloadAsync(cancellationToken);
+            }
+
             return metadataResult;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -216,11 +261,11 @@ public partial class MainViewModel(
         }
     }
 
-    private static string AppendMetadataStatus(string libraryStatus, MetadataUpdateResult result)
+    private string AppendMetadataStatus(string libraryStatus, MetadataUpdateResult result)
     {
         var parts = new List<string>();
 
-        if (!result.IsTmdbConfigured)
+        if (!result.IsTmdbConfigured && HasMoviesDirectory)
         {
             parts.Add("clé TMDb manquante");
         }
@@ -253,13 +298,18 @@ public partial class MainViewModel(
         return Capitalize(string.Join(" · ", parts));
     }
 
-    private string FormatStatus(DatabaseMigrationResult? migrationResult, LibrarySynchronizationResult result)
+    private string FormatStatus(DatabaseMigrationResult? migrationResult, LibrarySynchronizationResult? result)
     {
         var parts = new List<string>();
 
         if (migrationResult is { WasUpgraded: true })
         {
             parts.Add($"base mise à jour en version {migrationResult.CurrentVersion}");
+        }
+
+        if (result is null)
+        {
+            return Capitalize(string.Join(" · ", parts));
         }
 
         if (!result.IsDirectoryAvailable)

@@ -1,4 +1,5 @@
 using System.Net;
+using Cinelo.Core.Catalog;
 using Cinelo.Core.Configuration;
 using Cinelo.Core.Data.Migrations;
 using Cinelo.Core.Library;
@@ -141,6 +142,25 @@ public sealed class MetadataUpdaterTests : IDisposable
         Assert.Equal(0, result.MetadataUpdatedCount);
     }
 
+    [Theory]
+    [InlineData(true, true, 1)]
+    [InlineData(true, false, 0)]
+    [InlineData(false, true, 0)]
+    public async Task UpdateAsync_ForCatalogMovies_DownloadsOnlyWantedOfficialPosters(bool isConfigured, bool officialPosters, int expectedPosters)
+    {
+        var entry = new CatalogMovie("Q167726", 329, "Mon titre", null, 1993, 127, "Steven Spielberg", ["US"], "WORLD", ["action"]);
+        await _repository.SaveCatalogChangesAsync(new CatalogChanges([entry], [], [], DateTimeOffset.UnixEpoch), CancellationToken);
+        _tmdbClient.IsConfigured = isConfigured;
+
+        var result = await CreateUpdater(officialPosters).UpdateAsync(cancellationToken: CancellationToken);
+
+        Assert.Equal((expectedPosters, 0), (result.PostersSavedCount, result.WithoutPosterCount));
+        var movie = Assert.Single(await _repository.GetAllAsync(CancellationToken));
+        Assert.Equal("Mon titre", movie.Title);
+        Assert.Null(movie.MetadataUpdatedAt);
+        Assert.Equal(expectedPosters == 1 ? "329.jpg" : null, movie.PosterFileName);
+    }
+
     private async Task AddMoviesAsync(params string[] fileNames)
     {
         foreach (var fileName in fileNames)
@@ -151,10 +171,10 @@ public sealed class MetadataUpdaterTests : IDisposable
         await new LibrarySynchronizer(_repository, TimeProvider.System).SynchronizeAsync(_moviesDirectory, CancellationToken);
     }
 
-    private MetadataUpdater CreateUpdater() => new(
+    private MetadataUpdater CreateUpdater(bool officialPosters = true) => new(
         _repository,
         _tmdbClient,
-        new CineloSettings { MoviesDirectory = _moviesDirectory },
+        new CineloSettings { MoviesDirectory = _moviesDirectory, OfficialPosters = officialPosters },
         _paths,
         TimeProvider.System,
         NullLogger<MetadataUpdater>.Instance);

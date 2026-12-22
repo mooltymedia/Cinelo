@@ -22,16 +22,21 @@ public sealed class LibrarySynchronizer(IMovieRepository movieRepository, TimePr
             .Where(movie => movie.TmdbId is not null)
             .ToDictionary(movie => movie.TmdbId!.Value);
         var moviesByFileName = existingMovies
-            .ToDictionary(movie => movie.FileName, StringComparer.OrdinalIgnoreCase);
+            .Where(movie => movie.FileName is not null)
+            .ToDictionary(movie => movie.FileName!, StringComparer.OrdinalIgnoreCase);
+        var catalogMovies = existingMovies
+            .Where(movie => movie.FileName is null)
+            .ToLookup(movie => MovieTitleKey.Create(movie.Title, movie.ReleaseYear));
 
         var addedFiles = new List<MovieFile>();
         var updatedFiles = new List<MovieFileUpdate>();
         var matchedMovieIds = new HashSet<long>();
         var returnedCount = 0;
+        var linkedCount = 0;
 
         foreach (var file in scan.Files)
         {
-            var movie = FindMovie(file, moviesByTmdbId, moviesByFileName);
+            var movie = FindMovie(file, moviesByTmdbId, moviesByFileName, catalogMovies);
 
             if (movie is null || !matchedMovieIds.Add(movie.Id))
             {
@@ -50,7 +55,11 @@ public sealed class LibrarySynchronizer(IMovieRepository movieRepository, TimePr
                 continue;
             }
 
-            if (!movie.IsPresent)
+            if (movie.FileName is null)
+            {
+                linkedCount++;
+            }
+            else if (!movie.IsPresent)
             {
                 returnedCount++;
             }
@@ -69,8 +78,8 @@ public sealed class LibrarySynchronizer(IMovieRepository movieRepository, TimePr
         return new LibrarySynchronizationResult(
             IsDirectoryAvailable: true,
             PresentCount: scan.Files.Count,
-            AddedCount: addedFiles.Count,
-            UpdatedCount: updatedFiles.Count - returnedCount,
+            AddedCount: addedFiles.Count + linkedCount,
+            UpdatedCount: updatedFiles.Count - returnedCount - linkedCount,
             ReturnedCount: returnedCount,
             MissingCount: missingMovieIds.Count,
             IgnoredDuplicateFiles: scan.IgnoredDuplicateFiles);
@@ -79,7 +88,8 @@ public sealed class LibrarySynchronizer(IMovieRepository movieRepository, TimePr
     private static Movie? FindMovie(
         MovieFile file,
         Dictionary<int, Movie> moviesByTmdbId,
-        Dictionary<string, Movie> moviesByFileName)
+        Dictionary<string, Movie> moviesByFileName,
+        ILookup<MovieTitleKey, Movie> catalogMovies)
     {
         if (file.TmdbId is { } tmdbId)
         {
@@ -89,7 +99,12 @@ public sealed class LibrarySynchronizer(IMovieRepository movieRepository, TimePr
                     : null);
         }
 
-        return moviesByFileName.GetValueOrDefault(file.FileName) is { TmdbId: null } movie ? movie : null;
+        if (moviesByFileName.GetValueOrDefault(file.FileName) is { } movie)
+        {
+            return movie.TmdbId is null || movie.CatalogId is not null ? movie : null;
+        }
+
+        return catalogMovies[MovieTitleKey.Create(file.Title, file.ReleaseYear)].FirstOrDefault();
     }
 
     private static DirectoryScan? ScanDirectory(string moviesDirectory)

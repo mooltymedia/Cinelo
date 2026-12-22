@@ -4,15 +4,15 @@ public sealed class CineloSettings
 {
     public const string SectionName = "Cinelo";
 
-    public const string DefaultMoviesDirectory = @"\\NAS\Vidéos\Films";
-
-    public string MoviesDirectory { get; set; } = DefaultMoviesDirectory;
+    public string MoviesDirectory { get; set; } = string.Empty;
 
     public string DataDirectory { get; set; } = string.Empty;
 
     public string TmdbApiKey { get; set; } = string.Empty;
 
     public string TmdbLanguage { get; set; } = "fr-FR";
+
+    public bool OfficialPosters { get; set; } = true;
 
     public bool QuickKeyboardChoice { get; set; }
 

@@ -29,6 +29,7 @@ public partial class SettingsViewModel : ObservableObject
 
         MoviesDirectory = settings.MoviesDirectory;
         TmdbApiKey = settings.TmdbApiKey;
+        OfficialPosters = settings.OfficialPosters;
         QuickKeyboardChoice = settings.QuickKeyboardChoice;
         ShowDuelStats = settings.ShowDuelStats;
         Animations = settings.Animations;
@@ -41,12 +42,14 @@ public partial class SettingsViewModel : ObservableObject
     public string SettingsFilePath => _location.FilePath;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     public partial string MoviesDirectory { get; set; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(TestApiKeyCommand))]
     public partial string TmdbApiKey { get; set; }
+
+    [ObservableProperty]
+    public partial bool OfficialPosters { get; set; }
 
     [ObservableProperty]
     public partial bool QuickKeyboardChoice { get; set; }
@@ -113,13 +116,12 @@ public partial class SettingsViewModel : ObservableObject
         }
     }
 
-    private bool CanSave() => !string.IsNullOrWhiteSpace(MoviesDirectory);
-
-    [RelayCommand(CanExecute = nameof(CanSave))]
+    [RelayCommand]
     private void Save()
     {
         var previousMoviesDirectory = _settings.MoviesDirectory;
         var previousApiKey = _settings.TmdbApiKey;
+        var previousOfficialPosters = _settings.OfficialPosters;
         var previousQuickKeyboardChoice = _settings.QuickKeyboardChoice;
         var previousShowDuelStats = _settings.ShowDuelStats;
         var previousAnimations = _settings.Animations;
@@ -127,6 +129,7 @@ public partial class SettingsViewModel : ObservableObject
 
         _settings.MoviesDirectory = MoviesDirectory.Trim();
         _settings.TmdbApiKey = TmdbApiKey.Trim();
+        _settings.OfficialPosters = OfficialPosters;
         _settings.QuickKeyboardChoice = QuickKeyboardChoice;
         _settings.ShowDuelStats = ShowDuelStats;
         _settings.Animations = Animations;
@@ -140,6 +143,7 @@ public partial class SettingsViewModel : ObservableObject
         {
             _settings.MoviesDirectory = previousMoviesDirectory;
             _settings.TmdbApiKey = previousApiKey;
+            _settings.OfficialPosters = previousOfficialPosters;
             _settings.QuickKeyboardChoice = previousQuickKeyboardChoice;
             _settings.ShowDuelStats = previousShowDuelStats;
             _settings.Animations = previousAnimations;
@@ -161,8 +165,8 @@ public partial class SettingsViewModel : ObservableObject
         var check = ++_directoryCheck;
         if (string.IsNullOrWhiteSpace(directory))
         {
-            IsMoviesDirectoryValid = false;
-            MoviesDirectoryStatus = "Dossier introuvable";
+            IsMoviesDirectoryValid = null;
+            MoviesDirectoryStatus = "Sans dossier, Cinelo propose sa liste de films connus.";
             return;
         }
 

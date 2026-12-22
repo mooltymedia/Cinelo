@@ -290,7 +290,7 @@
                             <Border.Clip>
                                 <RectangleGeometry Rect="0,0,44,66" RadiusX="4" RadiusY="4" />
                             </Border.Clip>
-                            <Image Source="{Binding PosterPath, Converter={StaticResource PosterThumbnailConverter}, IsAsync=True}"
+                            <Image Source="{Binding Poster, Converter={StaticResource PosterThumbnailConverter}, IsAsync=True}"
                                    Stretch="UniformToFill" />
                         </Border>
                         <Border Grid.Column="1"

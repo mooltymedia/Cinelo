@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Cinelo.ViewModels;
 
-public partial class ProfileEditViewModel(long id, string name, ProfileKind kind, int duelCount = 0) : ObservableObject
+public partial class ProfileEditViewModel(long id, string name, ProfileKind kind, ProfileSource source, int duelCount = 0) : ObservableObject
 {
     public long Id { get; } = id;
 
@@ -12,6 +12,8 @@ public partial class ProfileEditViewModel(long id, string name, ProfileKind kind
     public string OriginalName { get; } = name;
 
     public ProfileKind OriginalKind { get; } = kind;
+
+    public ProfileSource OriginalSource { get; } = source;
 
     public int DuelCount { get; } = duelCount;
 
@@ -25,7 +27,12 @@ public partial class ProfileEditViewModel(long id, string name, ProfileKind kind
     [ObservableProperty]
     public partial ProfileKind Kind { get; set; } = kind;
 
-    public bool HasChanges => !string.Equals(Name.Trim(), OriginalName, StringComparison.Ordinal) || Kind != OriginalKind;
+    [ObservableProperty]
+    public partial ProfileSource Source { get; set; } = source;
+
+    public bool HasChanges => !string.Equals(Name.Trim(), OriginalName, StringComparison.Ordinal) || Kind != OriginalKind || Source != OriginalSource;
+
+    public bool HidesRankedMovies => !IsNew && Source != OriginalSource && Source != ProfileSource.Both && DuelCount > 0;
 
     public bool BecomesFilteredWithRanking => !IsNew && Kind != OriginalKind && Kind != ProfileKind.General && DuelCount > 0;
 }

@@ -37,7 +37,7 @@ public partial class AboutViewModel(IMovieRepository movieRepository, ProfileCon
             var entries = RankingBuilder.Build(await movieRepository.GetForProfileAsync(profileContext.Current, cancellationToken));
             var ranked = entries.Count(entry => entry.IsRanked);
             var excluded = entries.Count(entry => entry.IsExcluded);
-            LibrarySummary = $"{Pluralize(entries.Count, "film")} dans la bibliothèque · {Pluralize(ranked, "classé")} · {Pluralize(excluded, "écarté")}";
+            LibrarySummary = $"{Pluralize(entries.Count, "film")} dans ce profil · {Pluralize(ranked, "classé")} · {Pluralize(excluded, "écarté")}";
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {

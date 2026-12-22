@@ -8,7 +8,7 @@
         d:DataContext="{d:DesignInstance Type=viewModels:ProfilesViewModel}"
         Title="Profils"
         Icon="/Assets/cinelo.ico"
-        Width="700"
+        Width="850"
         SizeToContent="Height"
         ResizeMode="NoResize"
         ShowInTaskbar="False"
@@ -22,7 +22,7 @@
                    FontSize="12"
                    TextWrapping="Wrap"
                    Margin="0,6,0,18"
-                   Text="Chaque profil a ses propres duels, son classement et ses films écartés. Renommer un profil garde son classement : pour une autre personne, utilise &quot;Ajouter un profil&quot;. Le type choisit les films proposés. Enfant : animation et films familiaux. Cinéma d'auteur : films d'auteur, drames, films historiques et littéraires, documentaires et grands classiques populaires. Le menu d'un film, dans le classement d'un profil &quot;Tous les films&quot;, corrige ces choix." />
+                   Text="Chaque profil a ses propres duels, son classement et ses films écartés. Renommer un profil garde son classement : pour une autre personne, utilise &quot;Ajouter un profil&quot;. Le type choisit les films proposés. Enfant : animation et films familiaux. Cinéma d'auteur : films d'auteur, drames, films historiques et littéraires, documentaires et grands classiques populaires. Le menu d'un film, dans le classement d'un profil &quot;Tous les films&quot;, corrige ces choix. &quot;Mon dossier&quot; propose tes propres films, &quot;Films connus&quot; la liste fournie avec Cinelo." />
 
         <ItemsControl ItemsSource="{Binding Profiles}" Focusable="False">
             <ItemsControl.ItemTemplate>
@@ -31,6 +31,7 @@
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
@@ -53,7 +54,16 @@
                                   DisplayMemberPath="Label"
                                   SelectedValuePath="Kind"
                                   SelectedValue="{Binding Kind}" />
-                        <Button Grid.Column="3"
+                        <ComboBox Grid.Column="3"
+                                  Width="140"
+                                  Margin="12,0,0,0"
+                                  VerticalAlignment="Center"
+                                  AutomationProperties.Name="Films proposés"
+                                  ItemsSource="{x:Static viewModels:ProfileSourceOptions.All}"
+                                  DisplayMemberPath="Label"
+                                  SelectedValuePath="Source"
+                                  SelectedValue="{Binding Source}" />
+                        <Button Grid.Column="4"
                                 Width="36"
                                 Height="36"
                                 Padding="0"

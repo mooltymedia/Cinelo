@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using Cinelo.Core.Catalog;
 using Cinelo.Core.Configuration;
 using Cinelo.Core.Data;
 using Cinelo.Core.Data.Migrations;
@@ -139,6 +140,7 @@ public partial class App : Application
         builder.Services.AddSingleton<IProfileRepository, ProfileRepository>();
         builder.Services.AddSingleton<IMovieRepository, MovieRepository>();
         builder.Services.AddSingleton<ILibrarySynchronizer, LibrarySynchronizer>();
+        builder.Services.AddSingleton<ICatalogSynchronizer, CatalogSynchronizer>();
         builder.Services.AddSingleton<ITmdbClient, TmdbClient>();
         builder.Services.AddSingleton<IMetadataUpdater, MetadataUpdater>();
 
@@ -148,6 +150,7 @@ public partial class App : Application
         builder.Services.AddSingleton<IDuelService, DuelService>();
 
         builder.Services.AddSingleton<IDialogService, DialogService>();
+        builder.Services.AddSingleton<MoviePosterResolver>();
         builder.Services.AddSingleton<IPosterImageLoader, PosterImageLoader>();
         builder.Services.AddSingleton<ISoundPlayer, SoundPlayer>();
         builder.Services.AddSingleton<DuelViewModel>();

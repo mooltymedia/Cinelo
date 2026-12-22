@@ -1,10 +1,9 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.IO;
-using Cinelo.Core.Configuration;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Profiles;
 using Cinelo.Core.Ranking;
+using Cinelo.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -13,7 +12,7 @@ namespace Cinelo.ViewModels;
 public partial class RankingViewModel(
     IMovieRepository movieRepository,
     ProfileContext profileContext,
-    CineloPaths paths,
+    MoviePosterResolver posterResolver,
     TimeProvider timeProvider) : ObservableObject
 {
     private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
@@ -112,7 +111,7 @@ public partial class RankingViewModel(
                 previousTier = tier;
             }
 
-            rows.Add(new RankingRowViewModel(entry, GetPosterPath(entry.Movie), ShowAudienceOptions)
+            rows.Add(new RankingRowViewModel(entry, posterResolver.Resolve(entry.Movie), ShowAudienceOptions)
             {
                 SectionTitle = startsSection ? RankTiers.SectionTitle(tier) : null,
             });
@@ -155,7 +154,7 @@ public partial class RankingViewModel(
         try
         {
             ErrorMessage = string.Empty;
-            var value = forChildren == ChildrenMovies.MatchesGenres(row.Entry.Movie.Genres) ? (bool?)null : forChildren;
+            var value = forChildren == row.Entry.Movie.IsForChildrenByDefault ? (bool?)null : forChildren;
             await movieRepository.SetForChildrenAsync(row.MovieId, value, timeProvider.GetUtcNow(), cancellationToken);
             await LoadAsync(cancellationToken);
         }
@@ -187,7 +186,7 @@ public partial class RankingViewModel(
         try
         {
             ErrorMessage = string.Empty;
-            var value = forArthouse == ArthouseMovies.Matches(row.Entry.Movie) ? (bool?)null : forArthouse;
+            var value = forArthouse == row.Entry.Movie.IsForArthouseByDefault ? (bool?)null : forArthouse;
             await movieRepository.SetForArthouseAsync(row.MovieId, value, timeProvider.GetUtcNow(), cancellationToken);
             await LoadAsync(cancellationToken);
         }
@@ -287,7 +286,4 @@ public partial class RankingViewModel(
             _ => string.Create(French, $"{summary} · {excludedCount:N0} écartés"),
         };
     }
-
-    private string? GetPosterPath(Movie movie) =>
-        movie.PosterFileName is null ? null : Path.Combine(paths.PostersDirectory, movie.PosterFileName);
 }

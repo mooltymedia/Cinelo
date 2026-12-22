@@ -1,3 +1,5 @@
+using Cinelo.Core.Catalog;
+
 namespace Cinelo.Core.Movies;
 
 public sealed class Movie
@@ -8,7 +10,13 @@ public sealed class Movie
 
     public int? TmdbId { get; init; }
 
-    public required string FileName { get; init; }
+    public string? FileName { get; init; }
+
+    public string? CatalogId { get; init; }
+
+    public string? CatalogThemes { get; init; }
+
+    public bool IsInCatalog { get; init; }
 
     public required string Title { get; init; }
 
@@ -38,11 +46,19 @@ public sealed class Movie
 
     public bool? ForChildren { get; init; }
 
-    public bool IsForChildren => ForChildren ?? ChildrenMovies.MatchesGenres(Genres);
+    public bool IsForChildren => ForChildren ?? IsForChildrenByDefault;
+
+    public bool IsForChildrenByDefault => FileName is null && CatalogThemes is not null
+        ? Catalog.CatalogThemes.Contains(CatalogThemes, Catalog.CatalogThemes.Child)
+        : ChildrenMovies.MatchesGenres(Genres);
 
     public bool? ForArthouse { get; init; }
 
-    public bool IsForArthouse => ForArthouse ?? ArthouseMovies.Matches(this);
+    public bool IsForArthouse => ForArthouse ?? IsForArthouseByDefault;
+
+    public bool IsForArthouseByDefault => FileName is null && CatalogThemes is not null
+        ? Catalog.CatalogThemes.Contains(CatalogThemes, Catalog.CatalogThemes.Arthouse)
+        : ArthouseMovies.Matches(this);
 
     public bool IsPresent { get; init; } = true;
 

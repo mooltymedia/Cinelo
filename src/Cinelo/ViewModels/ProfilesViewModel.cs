@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Cinelo.Core.Configuration;
 using Cinelo.Core.Profiles;
 using Cinelo.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -9,6 +10,7 @@ namespace Cinelo.ViewModels;
 public partial class ProfilesViewModel(
     IProfileRepository profileRepository,
     IDialogService dialogService,
+    CineloSettings settings,
     TimeProvider timeProvider) : ObservableObject
 {
     private readonly List<ProfileEditViewModel> _deleted = [];
@@ -28,7 +30,7 @@ public partial class ProfilesViewModel(
 
         foreach (var profile in await profileRepository.GetAllAsync(cancellationToken))
         {
-            Profiles.Add(new ProfileEditViewModel(profile.Id, profile.Name, profile.Kind, profile.DuelCount));
+            Profiles.Add(new ProfileEditViewModel(profile.Id, profile.Name, profile.Kind, profile.Source, profile.DuelCount));
         }
 
         DeleteCommand.NotifyCanExecuteChanged();
@@ -44,7 +46,8 @@ public partial class ProfilesViewModel(
             name = $"Profil {++number}";
         }
 
-        Profiles.Add(new ProfileEditViewModel(0, name, ProfileKind.General));
+        var source = string.IsNullOrWhiteSpace(settings.MoviesDirectory) ? ProfileSource.Catalog : ProfileSource.Library;
+        Profiles.Add(new ProfileEditViewModel(0, name, ProfileKind.General, source));
         DeleteCommand.NotifyCanExecuteChanged();
     }
 
@@ -108,6 +111,22 @@ public partial class ProfilesViewModel(
             }
         }
 
+        foreach (var profile in Profiles.Where(profile => profile.HidesRankedMovies))
+        {
+            var label = profile.Source == ProfileSource.Library ? "Mon dossier" : "Films connus";
+            var message =
+                $"Le profil \"{profile.OriginalName}\" a déjà {FrenchFormat.Count(profile.DuelCount, "duel", "duels")}. "
+                + $"Avec \"{label}\", les autres films sortent de ses duels et de son classement. "
+                + "Rien n'est effacé : ils reviennent si tu remets le choix d'avant."
+                + Environment.NewLine + Environment.NewLine
+                + "Pour garder tous les films, choisis plutôt \"Les deux\". Continuer ?";
+
+            if (!dialogService.Confirm(message))
+            {
+                return;
+            }
+        }
+
         if (_deleted.Count > 0)
         {
             var names = string.Join(", ", _deleted.Select(profile => $"\"{profile.OriginalName}\" ({FrenchFormat.Count(profile.DuelCount, "duel", "duels")})"));
@@ -132,12 +151,12 @@ public partial class ProfilesViewModel(
 
             foreach (var profile in Profiles.Where(profile => !profile.IsNew && profile.HasChanges))
             {
-                await profileRepository.UpdateAsync(profile.Id, profile.Name, profile.Kind, now, cancellationToken);
+                await profileRepository.UpdateAsync(profile.Id, profile.Name, profile.Kind, profile.Source, now, cancellationToken);
             }
 
             foreach (var profile in Profiles.Where(profile => profile.IsNew))
             {
-                await profileRepository.AddAsync(profile.Name, profile.Kind, now, cancellationToken);
+                await profileRepository.AddAsync(profile.Name, profile.Kind, profile.Source, now, cancellationToken);
             }
 
             CloseRequested?.Invoke(this, true);

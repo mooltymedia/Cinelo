@@ -1,3 +1,4 @@
+using Cinelo.Core.Catalog;
 using Cinelo.Core.Data;
 using Cinelo.Core.Profiles;
 using Cinelo.Core.Tmdb;
@@ -22,11 +23,21 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
     {
         ArgumentNullException.ThrowIfNull(profile);
 
+        var (availability, filter) = profile.Source switch
+        {
+            ProfileSource.Catalog => ("m.is_in_catalog", "m.catalog_id IS NOT NULL"),
+            ProfileSource.Both => ("MAX(m.is_present, m.is_in_catalog)", "1 = 1"),
+            _ => ("m.is_present", "m.file_name IS NOT NULL"),
+        };
+
         await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
 
         var movies = await connection.QueryAsync<Movie>(new CommandDefinition(
             $"""
-            SELECT m.*,
+            SELECT m.id, m.tmdb_id, m.file_name, m.catalog_id, m.catalog_themes, m.is_in_catalog, m.title, m.original_title,
+                   m.release_year, m.runtime_minutes, m.genres, m.director, m.overview, m.tmdb_poster_path, m.poster_file_name,
+                   m.metadata_updated_at, m.for_children, m.for_arthouse, m.created_at, m.updated_at,
+                   {availability} AS is_present,
                    CAST(COALESCE(p.elo_rating, {Movie.InitialEloRating.ToString(System.Globalization.CultureInfo.InvariantCulture)}) AS REAL) AS elo_rating,
                    COALESCE(p.duel_count, 0) AS duel_count,
                    COALESCE(p.win_count, 0) AS win_count,
@@ -37,6 +48,7 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
                    END AS exclusion
             FROM movies m
             LEFT JOIN profile_movies p ON p.movie_id = m.id AND p.profile_id = @ProfileId
+            WHERE {filter}
             ORDER BY m.id;
             """,
             new { ProfileId = profile.Id },
@@ -166,6 +178,73 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
 
         await transaction.CommitAsync(cancellationToken);
     }
+
+    public async Task SaveCatalogChangesAsync(CatalogChanges changes, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(changes);
+
+        if (!changes.HasChanges)
+        {
+            return;
+        }
+
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+
+        await connection.ExecuteAsync(new CommandDefinition(
+            """
+            INSERT INTO movies (
+                tmdb_id, catalog_id, catalog_themes, title, original_title, release_year, runtime_minutes, director,
+                is_present, is_in_catalog, created_at, updated_at)
+            VALUES (
+                @TmdbId, @Id, @ThemesText, @Title, @OriginalTitle, @ReleaseYear, @RuntimeMinutes, @Director,
+                0, 1, @Timestamp, @Timestamp);
+            """,
+            changes.Added.Select(movie => ToParameters(null, movie, changes.Timestamp)),
+            transaction,
+            cancellationToken: cancellationToken));
+
+        await connection.ExecuteAsync(new CommandDefinition(
+            """
+            UPDATE movies
+            SET catalog_id = @Id,
+                catalog_themes = @ThemesText,
+                is_in_catalog = 1,
+                tmdb_id = CASE WHEN file_name IS NULL THEN @TmdbId ELSE tmdb_id END,
+                title = CASE WHEN file_name IS NULL THEN @Title ELSE title END,
+                original_title = CASE WHEN file_name IS NULL THEN @OriginalTitle ELSE original_title END,
+                release_year = CASE WHEN file_name IS NULL THEN @ReleaseYear ELSE release_year END,
+                runtime_minutes = CASE WHEN file_name IS NULL THEN @RuntimeMinutes ELSE runtime_minutes END,
+                director = CASE WHEN file_name IS NULL THEN @Director ELSE director END,
+                updated_at = @Timestamp
+            WHERE id = @MovieId;
+            """,
+            changes.Linked.Select(link => ToParameters(link.MovieId, link.Movie, changes.Timestamp)),
+            transaction,
+            cancellationToken: cancellationToken));
+
+        await connection.ExecuteAsync(new CommandDefinition(
+            "UPDATE movies SET is_in_catalog = 0, updated_at = @Timestamp WHERE id = @MovieId;",
+            changes.RemovedMovieIds.Select(movieId => new { MovieId = movieId, changes.Timestamp }),
+            transaction,
+            cancellationToken: cancellationToken));
+
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    private static object ToParameters(long? movieId, CatalogMovie movie, DateTimeOffset timestamp) => new
+    {
+        MovieId = movieId,
+        movie.Id,
+        movie.TmdbId,
+        movie.ThemesText,
+        movie.Title,
+        movie.OriginalTitle,
+        movie.ReleaseYear,
+        movie.RuntimeMinutes,
+        movie.Director,
+        Timestamp = timestamp,
+    };
 
     public async Task SaveMetadataAsync(
         long movieId,

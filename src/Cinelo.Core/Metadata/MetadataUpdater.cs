@@ -22,7 +22,9 @@ public sealed partial class MetadataUpdater(
         CancellationToken cancellationToken = default)
     {
         var movies = (await movieRepository.GetAllAsync(cancellationToken))
-            .Where(movie => movie.IsPresent && (NeedsMetadata(movie) || !PosterExists(movie)))
+            .Where(movie => movie.IsPresent
+                ? NeedsMetadata(movie) || !PosterExists(movie)
+                : NeedsOfficialPoster(movie))
             .ToList();
 
         var counters = new Counters();
@@ -52,6 +54,9 @@ public sealed partial class MetadataUpdater(
     private bool NeedsMetadata(Movie movie) =>
         tmdbClient.IsConfigured && movie.TmdbId is not null && movie.MetadataUpdatedAt is null;
 
+    private bool NeedsOfficialPoster(Movie movie) =>
+        settings.OfficialPosters && tmdbClient.IsConfigured && movie is { IsInCatalog: true, TmdbId: not null } && !PosterExists(movie);
+
     private bool PosterExists(Movie movie) =>
         movie.PosterFileName is not null && File.Exists(Path.Combine(paths.PostersDirectory, movie.PosterFileName));
 
@@ -61,14 +66,26 @@ public sealed partial class MetadataUpdater(
 
         try
         {
-            if (NeedsMetadata(movie))
+            if (!movie.IsPresent)
+            {
+                var details = await tmdbClient.GetMovieAsync(movie.TmdbId!.Value, cancellationToken);
+                if (details is null)
+                {
+                    Interlocked.Increment(ref counters.NotFound);
+                    LogMovieNotFound(movie.TmdbId.Value, movie.Title);
+                    return;
+                }
+
+                tmdbPosterPath = details.PosterPath;
+            }
+            else if (NeedsMetadata(movie))
             {
                 var details = await tmdbClient.GetMovieAsync(movie.TmdbId!.Value, cancellationToken);
 
                 if (details is null)
                 {
                     Interlocked.Increment(ref counters.NotFound);
-                    LogMovieNotFound(movie.TmdbId.Value, movie.FileName);
+                    LogMovieNotFound(movie.TmdbId.Value, movie.Title);
                 }
                 else
                 {
@@ -98,7 +115,7 @@ public sealed partial class MetadataUpdater(
             && !cancellationToken.IsCancellationRequested)
         {
             Interlocked.Increment(ref counters.Failed);
-            LogMovieFailed(exception, movie.FileName);
+            LogMovieFailed(exception, movie.Title);
         }
     }
 
@@ -125,8 +142,13 @@ public sealed partial class MetadataUpdater(
         return localFileName;
     }
 
-    private string? FindLocalPoster(string movieFileName)
+    private string? FindLocalPoster(string? movieFileName)
     {
+        if (movieFileName is null || string.IsNullOrWhiteSpace(settings.MoviesDirectory))
+        {
+            return null;
+        }
+
         var baseName = Path.GetFileNameWithoutExtension(movieFileName);
 
         return LocalPosterExtensions
@@ -149,11 +171,11 @@ public sealed partial class MetadataUpdater(
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "TMDb movie {TmdbId} was not found ({FileName}).")]
-    private partial void LogMovieNotFound(int tmdbId, string fileName);
+    [LoggerMessage(Level = LogLevel.Warning, Message = "TMDb movie {TmdbId} was not found ({Title}).")]
+    private partial void LogMovieNotFound(int tmdbId, string title);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Metadata update failed for {FileName}.")]
-    private partial void LogMovieFailed(Exception exception, string fileName);
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Metadata update failed for {Title}.")]
+    private partial void LogMovieFailed(Exception exception, string title);
 
     private sealed class Counters
     {

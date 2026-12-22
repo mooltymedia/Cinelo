@@ -1,6 +1,6 @@
 # Cinelo
 
-Cinelo classe les films d'une bibliothèque Emby par duels : deux affiches s'affichent, on choisit son film préféré, et un classement Elo se construit au fil des choix.
+Cinelo classe des films par duels : deux affiches s'affichent, on choisit son film préféré, et un classement Elo se construit au fil des choix. Il propose une liste de 302 films connus, sans réglage ni internet, et peut aussi classer les films d'un dossier (bibliothèque Emby).
 
 ## Technologies
 
@@ -8,7 +8,8 @@ Cinelo classe les films d'une bibliothèque Emby par duels : deux affiches s'aff
 - MVVM avec [CommunityToolkit.Mvvm](https://learn.microsoft.com/dotnet/communitytoolkit/mvvm/)
 - Injection de dépendances avec `Microsoft.Extensions.Hosting`
 - SQLite pour la base locale
-- [TMDb](https://www.themoviedb.org/) pour les affiches et les informations des films
+- [Wikidata](https://www.wikidata.org/) (CC0) pour la liste des films connus
+- [TMDb](https://www.themoviedb.org/), facultatif, pour les affiches officielles et les informations des films du dossier
 - xUnit v3 pour les tests
 
 ## Structure
@@ -52,6 +53,16 @@ Un profil enfant ne propose, en duel comme dans son classement, que les films do
 
 Un profil cinéma d'auteur garde les films "Histoire" et "Documentaire", les drames sans action, science-fiction, horreur, fantastique ni animation, les films d'avant 1970 (sauf dessins animés et films familiaux), ainsi que des listes de réalisateurs, d'œuvres littéraires et de films cultes très connus (Titanic, Avatar, Gladiator...). Quelques drames grand public, comme les suites de Rocky, sont retirés. La règle et ses listes sont dans `src/Cinelo.Core/Movies/ArthouseMovies.cs`. Le même menu du classement corrige un film au cas par cas ; movies.for_arthouse suit le même principe que for_children.
 
+### Films proposés
+
+Chaque profil choisit d'où viennent ses films : "Mon dossier", "Films connus" ou "Les deux" (`profiles.source` : `library`, `catalog` ou `both`). Une nouvelle installation démarre sur "Films connus" ; un profil créé avant la 3.0.0 reste sur "Mon dossier". Changer ce choix n'efface aucun duel : les films masqués reviennent avec leur classement si on le remet.
+
+La liste des films connus est embarquée : `src/Cinelo.Core/Catalog/catalog.json`, 302 films dont 101 pour la France, chacun avec son identifiant Wikidata et son numéro TMDb. Elle n'entre dans la base que si au moins un profil l'utilise. Un film du dossier est reconnu par son numéro TMDb, sinon par son titre et son année : il garde alors sa fiche, son affiche et ses duels. Pour les films sans fichier, les profils "Enfant" et "Cinéma d'auteur" suivent les thèmes de la liste ; le menu du classement permet toujours de corriger au cas par cas.
+
+### Affiches
+
+Les affiches officielles ne peuvent pas être distribuées avec l'application. Les films connus ont donc une affiche propre à Cinelo : une image `src/Cinelo/Assets/Posters/<identifiant Wikidata>.jpg` (600 x 900) si elle existe, sinon une affiche provisoire tracée par `CatalogArtworkRenderer`. Avec une clé TMDb et l'option "Affiches officielles pour les films connus", l'affiche officielle est téléchargée et prend sa place ; celle de Cinelo revient si elle manque ou si l'option est décochée. Un film du dossier qui n'est pas dans la liste garde toujours son affiche officielle ou locale.
+
 ### Classement Elo
 
 Chaque film part de 1500 points. Après un duel, chaque film gagne ou perd `K × (résultat − résultat attendu)`, où le résultat attendu vaut `1 / (1 + 10^((Elo adverse − Elo) / 400))`. Le facteur K dépend du nombre de duels déjà joués par le film :
@@ -64,7 +75,7 @@ Chaque film part de 1500 points. Après un duel, chaque film gagne ou perd `K ×
 
 ### Choix des paires
 
-- Un film n'affronte jamais lui-même, et seuls les films présents dans le dossier et non écartés sont proposés.
+- Un film n'affronte jamais lui-même, et seuls les films disponibles pour le profil (fichier présent dans le dossier, ou film de la liste) et non écartés sont proposés.
 - Les films vus dans les derniers duels (jusqu'à 10) sont mis de côté.
 - Tant qu'il reste des films sans aucun duel, le premier film est tiré parmi eux : chaque duel fait entrer au moins un nouveau film au classement. Son adversaire, lui, peut être déjà classé.
 - Parmi les films possibles, le premier est tiré au hasard, avec plus de chances pour ceux qui ont eu peu de duels, trois fois plus pour ceux qui en ont moins de 10, et moins de chances pour ceux souvent passés.
@@ -122,20 +133,21 @@ Au premier lancement, l'application crée un `config.json` à côté de l'exe :
 ```json
 {
   "Cinelo": {
-    "MoviesDirectory": "\\\\NAS\\Vidéos\\Films",
+    "MoviesDirectory": "",
     "DataDirectory": "",
-    "TmdbApiKey": ""
+    "TmdbApiKey": "",
+    "OfficialPosters": true
   }
 }
 ```
 
-`DataDirectory` vide signifie le dossier de l'exe : l'application publiée est donc portable. En développement, le profil de lancement (`src/Cinelo/Properties/launchSettings.json`) le remplace par `C:\Cinelo\data` avec la variable d'environnement `Cinelo__DataDirectory`.
+`MoviesDirectory` vide signifie qu'aucun dossier n'est lu. `DataDirectory` vide signifie le dossier de l'exe : l'application publiée est donc portable. En développement, le profil de lancement (`src/Cinelo/Properties/launchSettings.json`) le remplace par `C:\Cinelo\data` avec la variable d'environnement `Cinelo__DataDirectory`.
 
 ### TMDb
 
-Cinelo récupère sur TMDb, en français, le titre, l'année, la durée, les genres, le réalisateur, le résumé et l'affiche de chaque film qui a un `tmdbid` dans son nom de fichier. Les infos sont lues une seule fois ; une affiche est téléchargée de nouveau seulement si son fichier manque dans `posters\`. Un film sans `tmdbid` prend l'affiche locale `<nom du fichier>-poster.jpg` posée à côté de lui par Emby.
+La clé est facultative. Avec un dossier, Cinelo récupère sur TMDb, en français, le titre, l'année, la durée, les genres, le réalisateur, le résumé et l'affiche de chaque film qui a un `tmdbid` dans son nom de fichier. Les infos sont lues une seule fois ; une affiche est téléchargée de nouveau seulement si son fichier manque dans `posters\`. Un film sans `tmdbid` prend l'affiche locale `<nom du fichier>-poster.jpg` posée à côté de lui par Emby.
 
-La clé se crée dans le compte themoviedb.org, rubrique Paramètres > API. Le jeton d'accès en lecture ("API Read Access Token") est recommandé ; l'ancienne clé d'API marche aussi. Elle se renseigne dans la fenêtre Paramètres (roue dentée en haut à droite, ouverte d'office tant que la clé manque), qui l'enregistre dans `TmdbApiKey` du `config.json` du dossier de données :
+La clé se crée dans le compte themoviedb.org, rubrique Paramètres > API. Le jeton d'accès en lecture ("API Read Access Token") est recommandé ; l'ancienne clé d'API marche aussi. Elle se renseigne dans la fenêtre Paramètres (roue dentée en haut à droite, ouverte d'office quand un dossier est indiqué sans clé), qui l'enregistre dans `TmdbApiKey` du `config.json` du dossier de données :
 
 - Application publiée : le `config.json` à côté de l'exe.
 - Développement : `C:\Cinelo\data\config.json`, hors du dépôt. L'application le crée au premier lancement ; ses valeurs remplacent celles du `config.json` de `bin`.

@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Data\Migrations\*.sql" />
+    <EmbeddedResource Include="Catalog\catalog.json" />
   </ItemGroup>
 
 </Project>

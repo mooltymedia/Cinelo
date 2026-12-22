@@ -2,6 +2,16 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
+## 3.0.0 - 2026-12-22
+
+- Cinelo marche dès le premier lancement, sans dossier, sans clé et sans internet : il propose 302 films connus, du monde entier et de France.
+- Chaque profil choisit ses films dans "Gérer les profils..." : "Mon dossier", "Films connus" ou "Les deux". Un film présent des deux côtés n'apparaît qu'une fois.
+- Les profils existants restent sur "Mon dossier" : mêmes films, mêmes affiches, mêmes duels et même classement qu'avant. La base est copiée dans `backups\` avant sa mise à jour.
+- Les films connus ont une affiche propre à Cinelo : six sont dessinées, les autres ont une affiche provisoire avec leur titre.
+- Avec une clé TMDb, les affiches officielles des films connus sont téléchargées. L'option "Affiches officielles pour les films connus" des Paramètres revient à celles de Cinelo sans toucher aux duels ni au classement.
+- Le dossier et la clé TMDb sont maintenant facultatifs dans les Paramètres.
+- Un message s'affiche quand un profil n'a aucun duel à proposer.
+
 ## 2.9.0 - 2026-12-22
 
 - Duels importants bien plus rares : un palier (top 100, 50, 20 ou 10) ne compte que s'il représente au plus un quart des films classés du profil. Le top 10 commence à 40 films classés, le top 20 à 80, le top 50 à 200 et le top 100 à 400.

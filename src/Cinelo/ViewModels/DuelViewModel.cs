@@ -94,6 +94,9 @@ public partial class DuelViewModel(
 
     public string ShowdownSubtitle => DuelShowdowns.Subtitle(Showdown);
 
+    [ObservableProperty]
+    public partial bool HasNoMovies { get; private set; }
+
     public bool HasDuel => LeftMovie is not null && RightMovie is not null;
 
     public IDuelAnimator? Animator { get; set; }
@@ -110,7 +113,9 @@ public partial class DuelViewModel(
 
         await RunAsync(async () =>
         {
-            await ShowPairAsync(await duelService.GetNextPairAsync(cancellationToken), cancellationToken);
+            var pair = await duelService.GetNextPairAsync(cancellationToken);
+            HasNoMovies = pair is null;
+            await ShowPairAsync(pair, cancellationToken);
             await UpdateDuelCountAsync(cancellationToken);
         });
     }
@@ -147,6 +152,7 @@ public partial class DuelViewModel(
                 pair = await duelService.GetNextPairAsync(cancellationToken);
             }
 
+            HasNoMovies = pair is null;
             var selectedSide = _selectedSide;
             await ShowPairAsync(pair, cancellationToken);
             if (pair is not null && pair.Left.Id == current.Left.Id && pair.Right.Id == current.Right.Id)

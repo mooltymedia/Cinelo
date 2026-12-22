@@ -30,7 +30,7 @@ public sealed class CineloSettingsFileTests : IDisposable
 
         var section = ReadSection();
         Assert.False(section.ContainsKey(nameof(CineloSettings.DataDirectory)));
-        Assert.Equal(@"\\NAS\Vidéos\Films", section[nameof(CineloSettings.MoviesDirectory)]?.GetValue<string>());
+        Assert.Equal(string.Empty, section[nameof(CineloSettings.MoviesDirectory)]?.GetValue<string>());
     }
 
     [Fact]

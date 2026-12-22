@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <Resource Include="Assets\cinelo.ico" />
+    <EmbeddedResource Include="Assets\Posters\*.jpg" LogicalName="posters/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

@@ -12,6 +12,8 @@ public sealed class Profile
 
     public ProfileKind Kind { get; init; }
 
+    public ProfileSource Source { get; init; }
+
     public DateTimeOffset? LastUsedAt { get; init; }
 
     public int DuelCount { get; init; }
