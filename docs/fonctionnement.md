@@ -59,4 +59,4 @@ Un clic droit sur un film, ou le bouton ⋯ en bout de ligne, l'écarte ou le r�
 
 ## À propos
 
-Le bouton ⓘ (ou F1) ouvre la fenêtre À propos : version, auteur, résumé de la bibliothèque, dossier des données, lien vers le dépôt GitHub et mention de TMDb.
+Le bouton ⓘ (ou F1) ouvre la fenêtre À propos : version, logo MooltyMedia, auteur, résumé de la bibliothèque, dossier des données, lien vers le dépôt GitHub et mention de TMDb.
