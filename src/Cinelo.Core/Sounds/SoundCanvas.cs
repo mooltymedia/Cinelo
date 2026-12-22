@@ -20,37 +20,143 @@ internal sealed class SoundCanvas(int durationMilliseconds)
         }
     }
 
-    public void Chord(double[] frequencies, int start, int duration, double gain, double brightness, int attack = 70)
+    public void Ensemble(
+        Instrument instrument,
+        double[] frequencies,
+        int start,
+        int duration,
+        double gain,
+        int attack = 60,
+        int release = 400,
+        double crescendo = 0,
+        double tremolo = 0,
+        double glide = 0,
+        int players = 5)
     {
-        const int harmonics = 8;
-        var release = duration * 0.45 / 1000;
+        var first = ToSample(start);
         var length = duration / 1000.0;
-        for (var note = 0; note < frequencies.Length; note++)
+        var total = Math.Min(ToSample(duration), _left.Length - first);
+        foreach (var frequency in frequencies)
         {
-            foreach (var (detune, pan) in new[] { (0.9975, -0.55), (1.0, 0.0), (1.0025, 0.55) })
+            var dark = Orchestra.GetTable(instrument, frequency, false);
+            var bright = Orchestra.GetTable(instrument, frequency, true);
+            for (var player = 0; player < players; player++)
             {
-                var frequency = frequencies[note] * detune;
-                var phase = _random.NextDouble() * Math.PI * 2;
-                for (var harmonic = 1; harmonic <= harmonics && frequency * harmonic < 9000; harmonic++)
+                var spread = players == 1 ? 0 : (2.0 * player / (players - 1)) - 1;
+                var tuning = Math.Pow(2, ((spread * 9) + ((_random.NextDouble() - 0.5) * 5)) / 1200);
+                var phase = _random.NextDouble() * Orchestra.TableSize;
+                var vibratoRate = 4.6 + (_random.NextDouble() * 1.2);
+                var vibratoOffset = _random.NextDouble() * 6;
+                var tremoloRate = 11.5 + (_random.NextDouble() * 3.5);
+                var tremoloOffset = _random.NextDouble() * 6;
+                var late = _random.NextDouble() * 0.018;
+                var leftLevel = (float)Math.Sqrt((1 - (spread * 0.8)) / 2);
+                var rightLevel = (float)Math.Sqrt((1 + (spread * 0.8)) / 2);
+                double step = 0;
+                double level = 0;
+                double target = 0;
+                double color = 0;
+
+                for (var index = 0; index < total; index++)
                 {
-                    var step = 2 * Math.PI * frequency * harmonic / Rate;
-                    var level = gain / Math.Pow(harmonic, 2.1 - brightness);
-                    var opening = 0.05 * harmonic;
-                    var offset = phase * harmonic;
-                    Render(start, duration, pan, (index, time) =>
-                        Math.Sin((step * index) + offset + (0.02 * harmonic * Math.Sin(2 * Math.PI * 5 * time)))
-                        * level
-                        * Smooth(time / ((attack / 1000.0) + opening))
-                        * Smooth((length - time) / release));
+                    if (index % 64 == 0)
+                    {
+                        var time = (double)index / Rate;
+                        var progress = time / length;
+                        var vibrato = 0.0035 * Smooth(time / 0.5) * Math.Sin((2 * Math.PI * vibratoRate * time) + vibratoOffset);
+                        step = frequency * tuning * Math.Pow(2, glide * progress * progress / 12) * (1 + vibrato) * Orchestra.TableSize / Rate;
+                        var envelope = Smooth((time - late) / (attack / 1000.0)) * Smooth((length - time) / (release / 1000.0));
+                        if (crescendo > 0)
+                        {
+                            envelope *= Math.Pow(progress, crescendo);
+                        }
+
+                        color = crescendo > 0
+                            ? progress
+                            : Smooth(time / (attack / 700.0)) * (0.4 + (0.6 * Math.Exp(-time / 0.7)));
+                        var shaking = 1 - (tremolo * (0.5 + (0.5 * Math.Sin((2 * Math.PI * tremoloRate * time) + tremoloOffset))));
+                        target = envelope * shaking * gain / players;
+                    }
+
+                    level += (target - level) * 0.01;
+                    var position = (int)phase;
+                    var part = (float)(phase - position);
+                    var next = (position + 1) & (Orchestra.TableSize - 1);
+                    var low = dark[position] + ((dark[next] - dark[position]) * part);
+                    var high = bright[position] + ((bright[next] - bright[position]) * part);
+                    var value = (float)((low + ((high - low) * color)) * level);
+                    _left[first + index] += value * leftLevel;
+                    _right[first + index] += value * rightLevel;
+                    phase += step;
+                    if (phase >= Orchestra.TableSize)
+                    {
+                        phase -= Orchestra.TableSize;
+                    }
                 }
             }
         }
     }
 
-    public void Drum(int start, double gain)
+    public void Timpani(double frequency, int start, double gain, double decay = 0.75)
     {
-        Render(start, 900, 0, (_, time) =>
-            Math.Sin(2 * Math.PI * ((98 * time) + (1.1 * (1 - Math.Exp(-time * 28))))) * Math.Min(1, time / 0.006) * Math.Exp(-time / 0.2) * gain);
+        foreach (var (ratio, level, fading) in new[] { (1.0, 1.0, 1.0), (1.5, 0.55, 0.7), (1.99, 0.4, 0.5), (2.44, 0.22, 0.35), (2.9, 0.14, 0.25) })
+        {
+            var modeDecay = decay * fading;
+            Render(start, (int)(modeDecay * 5500), 0, (_, time) =>
+                Math.Sin(2 * Math.PI * frequency * ratio * (time + (0.0022 * (1 - Math.Exp(-time * 40)))))
+                * Math.Min(1, time / 0.003) * Math.Exp(-time / modeDecay) * gain * level);
+        }
+
+        double filtered = 0;
+        Render(start, 90, 0, (_, time) =>
+        {
+            filtered += 0.12 * ((_random.NextDouble() * 2) - 1 - filtered);
+            return filtered * Math.Exp(-time / 0.018) * gain * 1.6;
+        });
+    }
+
+    public void TimpaniRoll(double frequency, int start, int duration, double gain)
+    {
+        const int gap = 66;
+        for (var offset = 0; offset < duration; offset += gap)
+        {
+            var progress = (double)offset / duration;
+            Timpani(frequency, start + offset + _random.Next(10), gain * (0.12 + (0.88 * progress * progress)) * (0.85 + (_random.NextDouble() * 0.3)), 0.28);
+        }
+    }
+
+    public void Heartbeat(int start, double gain)
+    {
+        foreach (var (offset, level) in new[] { (0, 1.0), (190, 0.65) })
+        {
+            Render(start + offset, 420, 0, (_, time) =>
+            {
+                var turn = 2 * Math.PI * ((56 * time) + (0.9 * (1 - Math.Exp(-time * 30))));
+                return (Math.Sin(turn) + (0.45 * Math.Sin(turn * 2)) + (0.18 * Math.Sin(turn * 3)))
+                    * Math.Min(1, time / 0.008) * Math.Exp(-time / 0.085) * gain * level;
+            });
+        }
+    }
+
+    public void Cymbal(int start, int duration, double gain, bool isSwell)
+    {
+        foreach (var pan in new[] { -0.7, 0.7 })
+        {
+            double previous = 0;
+            double smoothed = 0;
+            Render(start, duration, pan, (_, time) =>
+            {
+                var noise = (_random.NextDouble() * 2) - 1;
+                var sharp = noise - previous;
+                previous = noise;
+                smoothed += 0.55 * (sharp - smoothed);
+                var progress = time * 1000 / duration;
+                var envelope = isSwell
+                    ? Math.Pow(progress, 3.2) * Smooth((1 - progress) / 0.04)
+                    : Math.Min(1, time / 0.002) * ((0.6 * Math.Exp(-time / 0.12)) + (0.4 * Math.Exp(-time / (duration / 4500.0)))) * Smooth((1 - progress) / 0.3);
+                return smoothed * envelope * gain;
+            });
+        }
     }
 
     public void Whoosh(int start, int duration, double fromFrequency, double toFrequency, double gain, double fromPan = 0, double toPan = 0)
@@ -87,10 +193,10 @@ internal sealed class SoundCanvas(int durationMilliseconds)
         }
     }
 
-    public float[] Finish(double peak, double reverb)
+    public float[] Finish(double peak, double reverb, bool isHall = false)
     {
-        AddReverb(_left, reverb, 0);
-        AddReverb(_right, reverb, 23);
+        AddReverb(_left, reverb, 0, isHall);
+        AddReverb(_right, reverb, 23, isHall);
 
         var highest = 0.0;
         for (var index = 0; index < _left.Length; index++)
@@ -98,28 +204,33 @@ internal sealed class SoundCanvas(int durationMilliseconds)
             highest = Math.Max(highest, Math.Max(Math.Abs(_left[index]), Math.Abs(_right[index])));
         }
 
-        var scale = highest > 0 ? peak / highest : 0;
+        var drive = highest > 0 ? (isHall ? 1.7 : 1) / highest : 0;
+        var scale = isHall ? peak / Math.Tanh(1.7) : peak;
         var fade = Math.Min(_left.Length, Rate / 5);
         var samples = new float[_left.Length * 2];
         for (var index = 0; index < _left.Length; index++)
         {
-            var level = (float)(scale * Math.Min(1, (double)(_left.Length - 1 - index) / fade));
-            samples[index * 2] = _left[index] * level;
-            samples[(index * 2) + 1] = _right[index] * level;
+            var level = scale * Math.Min(1, (double)(_left.Length - 1 - index) / fade);
+            samples[index * 2] = (float)(Shape(_left[index] * drive, isHall) * level);
+            samples[(index * 2) + 1] = (float)(Shape(_right[index] * drive, isHall) * level);
         }
 
         return samples;
     }
 
-    private static void AddReverb(float[] channel, double amount, int spread)
+    private static double Shape(double value, bool isSoft) => isSoft ? Math.Tanh(value) : value;
+
+    private static void AddReverb(float[] channel, double amount, int spread, bool isHall)
     {
         if (amount <= 0)
         {
             return;
         }
 
+        var feedback = isHall ? 0.89 : 0.83;
+        var predelay = isHall ? Rate / 45 : 0;
         var wet = new double[channel.Length];
-        foreach (var delay in new[] { 1557, 1617, 1491, 1422, 1277, 1356 })
+        foreach (var delay in new[] { 1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617 })
         {
             var buffer = new double[delay + spread];
             var position = 0;
@@ -127,14 +238,14 @@ internal sealed class SoundCanvas(int durationMilliseconds)
             for (var index = 0; index < channel.Length; index++)
             {
                 var output = buffer[position];
-                filtered = (output * 0.65) + (filtered * 0.35);
-                buffer[position] = channel[index] + (filtered * 0.83);
-                position = (position + 1) % buffer.Length;
-                wet[index] += output / 6;
+                filtered = (output * 0.68) + (filtered * 0.32);
+                buffer[position] = (index >= predelay ? channel[index - predelay] : 0) + (filtered * feedback);
+                position = position + 1 == buffer.Length ? 0 : position + 1;
+                wet[index] += output / 8;
             }
         }
 
-        foreach (var delay in new[] { 556, 225 })
+        foreach (var delay in new[] { 556, 441, 341, 225 })
         {
             var buffer = new double[delay + spread];
             var position = 0;
@@ -144,7 +255,7 @@ internal sealed class SoundCanvas(int durationMilliseconds)
                 var input = wet[index];
                 buffer[position] = input + (delayed * 0.5);
                 wet[index] = delayed - (input * 0.5);
-                position = (position + 1) % buffer.Length;
+                position = position + 1 == buffer.Length ? 0 : position + 1;
             }
         }
 

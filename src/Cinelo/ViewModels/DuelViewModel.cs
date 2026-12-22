@@ -285,7 +285,7 @@ public partial class DuelViewModel(
         await RunAsync(async () =>
         {
             soundPlayer.StopShowdown();
-            soundPlayer.Play(outcome == DuelOutcome.Skipped ? SoundEffect.Skip : SoundEffect.Choice);
+            soundPlayer.Play(outcome == DuelOutcome.Skipped ? SoundEffect.Skip : HasShowdown ? SoundEffect.ShowdownChoice : SoundEffect.Choice);
             var animation = AnimateAsync(animator => outcome switch
             {
                 DuelOutcome.LeftWins => animator.PlayChoiceAsync(DuelSide.Left),

@@ -6,9 +6,17 @@ public sealed record ShowdownTiming(int Level)
 
     public bool HasCurtain => Level >= 2;
 
-    public int Impact => HasCurtain ? 580 : 420;
+    public int Impact => Start + Level switch
+    {
+        0 => 800,
+        1 => 1300,
+        2 => 1900,
+        _ => 2700,
+    };
 
-    public int Exit => Impact + 800 + (200 * Level);
+    public int Exit => Impact + 900 + (250 * Level);
 
     public int Reveal => Exit + (HasCurtain ? 420 : 300);
+
+    public int TensionDuration => 4000 + (4000 * Level);
 }

@@ -50,6 +50,8 @@ public partial class MainWindow : Window, IDuelAnimator
     private bool _playing;
     private bool _showdownScheduled;
     private readonly List<UIElement> _introElements = [];
+    private readonly List<(UIElement Element, DuelSide? Side)> _stageElements = [];
+    private int? _stageLevel;
     private Point _winnerCenter;
     private Point _loserCenter;
 
@@ -75,6 +77,7 @@ public partial class MainWindow : Window, IDuelAnimator
         LastDuelStrip.RenderTransform = _stripTranslate;
         ContentRoot.RenderTransform = _shake;
 
+        StageLayer.SizeChanged += OnStageSizeChanged;
         viewModel.Duel.Animator = this;
         viewModel.Duel.PropertyChanged += OnDuelPropertyChanged;
     }
@@ -207,6 +210,7 @@ public partial class MainWindow : Window, IDuelAnimator
         PlayBurst(center, 100);
         PlayShake(110);
 
+        FadeStage(winner);
         HideVs(260);
         winning.NeedsEntrance = true;
         losing.NeedsEntrance = true;
@@ -228,6 +232,7 @@ public partial class MainWindow : Window, IDuelAnimator
             side.NeedsEntrance = true;
         }
 
+        FadeStage(null);
         HideVs(200);
         return Task.Delay(SkipDuration);
     }
@@ -237,6 +242,7 @@ public partial class MainWindow : Window, IDuelAnimator
         _playing = true;
         var card = side == DuelSide.Left ? _left : _right;
         var other = side == DuelSide.Left ? _right : _left;
+        FadeStage(null);
         card.ClearHighlight();
         other.ClearHighlight();
         Animate(other.Card, OpacityProperty, 1, 200, Ease.Out);
@@ -552,6 +558,7 @@ public partial class MainWindow : Window, IDuelAnimator
     private void PlayShowdown(DuelShowdown showdown)
     {
         ClearShowdownIntro();
+        ClearStage();
         StopVsAura();
         if (!AnimationsEnabled || showdown == DuelShowdown.None)
         {
@@ -598,7 +605,7 @@ public partial class MainWindow : Window, IDuelAnimator
 
         if (timing.HasCurtain)
         {
-            PlayCurtain(width, height, start, impact - start - 60, exit);
+            PlayCurtain(width, height, start, 760, exit);
         }
 
         if (power >= 1)
@@ -613,19 +620,9 @@ public partial class MainWindow : Window, IDuelAnimator
             }
         }
 
-        PlaySpotlight(new Point(width * 0.04, height + 30), screenCenter, -34, timing, 120);
-        PlaySpotlight(new Point(width * 0.96, height + 30), screenCenter, 34, timing, 120);
-        if (power >= 1)
-        {
-            PlaySpotlight(new Point(width * 0.12, -30), screenCenter, 40, timing, 90);
-            PlaySpotlight(new Point(width * 0.88, -30), screenCenter, -40, timing, 90);
-        }
-
-        if (power == 3)
-        {
-            PlaySpotlight(new Point(width * 0.34, height + 30), screenCenter, -48, timing, 80);
-            PlaySpotlight(new Point(width * 0.66, height + 30), screenCenter, 48, timing, 80);
-        }
+        PlaySearchlights(screenCenter, timing, width, height);
+        LightStage(power, exit + 350);
+        PlayDust(26 + (10 * power), exit, width, height);
 
         var glow = new Ellipse
         {
@@ -829,42 +826,202 @@ public partial class MainWindow : Window, IDuelAnimator
         }
     }
 
-    private void PlaySpotlight(Point origin, Point target, double swing, ShowdownTiming timing, double halfWidth)
+    private static List<(LightBeam Beam, DuelSide? Side)> CreateBeams(int level, double width, double height)
     {
-        var direction = target - origin;
-        var length = direction.Length * 1.7;
-        var aim = Math.Atan2(direction.X, -direction.Y) * 180 / Math.PI;
-        var rotation = new RotateTransform(aim);
-        var sweep = new DoubleAnimationUsingKeyFrames();
-        sweep.KeyFrames.Add(new DiscreteDoubleKeyFrame(aim + swing, KeyTime.FromTimeSpan(TimeSpan.Zero)));
-        sweep.KeyFrames.Add(new DiscreteDoubleKeyFrame(aim + swing, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(ShowdownTiming.Start))));
-        sweep.KeyFrames.Add(new EasingDoubleKeyFrame(aim, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(timing.Impact + 60)), Ease.InOut));
-        sweep.KeyFrames.Add(new EasingDoubleKeyFrame(aim - (swing * 0.3), KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(timing.Exit)), Ease.InOut));
-        sweep.KeyFrames.Add(new EasingDoubleKeyFrame(aim + swing, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(timing.Exit + 560)), Ease.InOut));
-        rotation.BeginAnimation(RotateTransform.AngleProperty, sweep);
-
-        foreach (var (share, strength) in new[] { (1.0, 0.34), (0.72, 0.34), (0.42, 0.4) })
+        var length = Math.Max(width, height) * 1.05;
+        var beams = new List<(LightBeam, DuelSide?)>
         {
-            var beam = new Polygon
+            (new LightBeam(new Point(width * 0.05, -10), 190, length), DuelSide.Left),
+            (new LightBeam(new Point(width * 0.95, -10), 190, length), DuelSide.Right),
+        };
+
+        if (level >= 1)
+        {
+            beams.Add((new LightBeam(new Point(width * 0.02, height + 10), 130, length), null));
+            beams.Add((new LightBeam(new Point(width * 0.98, height + 10), 130, length), null));
+        }
+
+        if (level >= 2)
+        {
+            beams.Add((new LightBeam(new Point(width * 0.42, -10), 150, length), DuelSide.Left));
+            beams.Add((new LightBeam(new Point(width * 0.58, -10), 150, length), DuelSide.Right));
+        }
+
+        return beams;
+    }
+
+    private double StageAngle(LightBeam beam, DuelSide? side, double width, double height) => side switch
+    {
+        DuelSide.Left => beam.AngleTo(CenterOf(LeftCard)),
+        DuelSide.Right => beam.AngleTo(CenterOf(RightCard)),
+        _ => beam.AngleTo(new Point(beam.Origin.X < width / 2 ? width * 0.2 : width * 0.8, height * 0.1)),
+    };
+
+    private void PlaySearchlights(Point target, ShowdownTiming timing, double width, double height)
+    {
+        var strength = 0.95 - (0.1 * timing.Level);
+        foreach (var (beam, side) in CreateBeams(timing.Level, width, height))
+        {
+            var aim = beam.AngleTo(target);
+            var isFromFloor = beam.Origin.Y > height / 2;
+            var landing = StageAngle(beam, side, width, height);
+            if (isFromFloor && Math.Abs(landing - aim) > 180)
             {
-                Points = [new Point(-5, 0), new Point(5, 0), new Point(halfWidth * share, -length), new Point(-halfWidth * share, -length)],
-                Fill = new LinearGradientBrush
+                landing += landing < aim ? 360 : -360;
+            }
+
+            var locked = timing.Impact - 60;
+            var search = new DoubleAnimationUsingKeyFrames();
+            var steps = timing.HasCurtain ? 3 : 2;
+            var direction = beam.Origin.X < width / 2 ? 1 : -1;
+            for (var step = 0; step < steps; step++)
+            {
+                var time = ShowdownTiming.Start + ((locked - 420 - ShowdownTiming.Start) * step / Math.Max(1, steps - 1));
+                var angle = aim + (direction * (12 + (_random.NextDouble() * 22)));
+                direction = -direction;
+                search.KeyFrames.Add(new EasingDoubleKeyFrame(angle, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(step == 0 ? 0 : time)), new SineEase { EasingMode = EasingMode.EaseInOut }));
+            }
+
+            search.KeyFrames.Add(new EasingDoubleKeyFrame(aim, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(locked)), Ease.InOut));
+            search.KeyFrames.Add(new EasingDoubleKeyFrame(aim + (direction * 1.5), KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(timing.Exit)), Ease.InOut));
+            search.KeyFrames.Add(new EasingDoubleKeyFrame(landing, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(timing.Exit + 700)), Ease.InOut));
+            beam.Rotation.BeginAnimation(RotateTransform.AngleProperty, search);
+
+            EffectsLayer.Children.Add(beam.Element);
+            _introElements.Add(beam.Element);
+            var glow = new DoubleAnimationUsingKeyFrames();
+            foreach (var (time, level) in new[]
+            {
+                (0, 0.0),
+                (ShowdownTiming.Start, 0.0),
+                (ShowdownTiming.Start + 260, strength * 0.7),
+                (locked, strength * 0.8),
+                (timing.Impact + 80, Math.Min(1, strength * 1.2)),
+                (timing.Impact + 500, strength),
+                (timing.Exit + 450, strength * 0.7),
+                (timing.Exit + 1050, 0.0),
+            })
+            {
+                glow.KeyFrames.Add(new LinearDoubleKeyFrame(level, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(time))));
+            }
+
+            beam.Element.BeginAnimation(OpacityProperty, glow);
+        }
+    }
+
+    private void LightStage(int level, int delay)
+    {
+        ClearStage();
+        _stageLevel = level;
+        var width = Math.Max(1, StageLayer.ActualWidth);
+        var height = Math.Max(1, StageLayer.ActualHeight);
+
+        foreach (var (card, side) in new[] { (LeftCard, DuelSide.Left), (RightCard, DuelSide.Right) })
+        {
+            var center = CenterOf(card);
+            var halo = new Ellipse
+            {
+                Width = card.ActualWidth * 2.1,
+                Height = card.ActualHeight * 1.55,
+                Opacity = 0,
+                Fill = new RadialGradientBrush
                 {
-                    MappingMode = BrushMappingMode.Absolute,
-                    StartPoint = new Point(0, 0),
-                    EndPoint = new Point(0, -length),
                     GradientStops =
                     {
-                        new GradientStop(Color.FromArgb(0xB3, 0xFF, 0xF4, 0xD6), 0),
-                        new GradientStop(Color.FromArgb(0x66, 0xFF, 0xE9, 0xB0), 0.5),
-                        new GradientStop(Color.FromArgb(0x00, 0xFF, 0xE0, 0x90), 1),
+                        new GradientStop(Color.FromArgb(0x8C, 0xFF, 0xEC, 0xC2), 0.35),
+                        new GradientStop(Color.FromArgb(0x33, 0xFF, 0xD9, 0x8A), 0.68),
+                        new GradientStop(Color.FromArgb(0x00, 0xFF, 0xD0, 0x70), 1),
                     },
                 },
-                Opacity = 0,
-                RenderTransform = rotation,
             };
-            AddIntro(beam, origin.X, origin.Y);
-            beam.BeginAnimation(OpacityProperty, Hold(0, strength * (timing.Level == 3 ? 0.62 : 0.85), ShowdownTiming.Start + 80, 260, timing.Exit + 120, 420, Ease.Out));
+            Canvas.SetLeft(halo, center.X - (halo.Width / 2));
+            Canvas.SetTop(halo, center.Y - (halo.Height / 2));
+            AddStage(halo, side, 0.5 + (0.08 * level), delay);
+        }
+
+        foreach (var (beam, side) in CreateBeams(level, width, height))
+        {
+            var aim = StageAngle(beam, side, width, height);
+            var swing = side is null ? 11 : 1.4;
+            var direction = beam.Origin.X < width / 2 ? 1 : -1;
+            beam.Rotation.Angle = aim;
+            beam.Rotation.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(aim, aim + (direction * swing), TimeSpan.FromMilliseconds(side is null ? 4200 : 3400))
+            {
+                BeginTime = TimeSpan.FromMilliseconds(delay + 700),
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever,
+                EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+            });
+            AddStage(beam.Element, side, side is null ? 0.5 : 0.8, delay);
+        }
+    }
+
+    private void AddStage(UIElement element, DuelSide? side, double opacity, int delay)
+    {
+        StageLayer.Children.Add(element);
+        _stageElements.Add((element, side));
+        element.BeginAnimation(OpacityProperty, Hold(0, opacity, delay, 600, int.MaxValue, 0, Ease.InOut));
+    }
+
+    private void FadeStage(DuelSide? winner)
+    {
+        _stageLevel = null;
+        foreach (var (element, side) in _stageElements)
+        {
+            if (winner is not null && side == winner)
+            {
+                var salute = new DoubleAnimationUsingKeyFrames();
+                salute.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(220)), Ease.Out));
+                salute.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(900))));
+                salute.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1500)), Ease.In));
+                element.BeginAnimation(OpacityProperty, salute);
+            }
+            else
+            {
+                Animate(element, OpacityProperty, 0, 260, Ease.Out);
+            }
+        }
+    }
+
+    private void ClearStage()
+    {
+        _stageLevel = null;
+        _stageElements.Clear();
+        StageLayer.Children.Clear();
+    }
+
+    private void OnStageSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (_stageLevel is { } level)
+        {
+            Dispatcher.BeginInvoke(() =>
+            {
+                if (_stageLevel == level)
+                {
+                    LightStage(level, 0);
+                }
+            }, DispatcherPriority.Loaded);
+        }
+    }
+
+    private void PlayDust(int count, int exit, double width, double height)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            var size = 1.5 + (_random.NextDouble() * 2.5);
+            var drift = new TranslateTransform();
+            var mote = new Ellipse
+            {
+                Width = size,
+                Height = size,
+                Fill = new SolidColorBrush(Color.FromRgb(0xFF, 0xF2, 0xD2)),
+                Opacity = 0,
+                RenderTransform = drift,
+            };
+            AddIntro(mote, width * (0.1 + (0.8 * _random.NextDouble())), height * (0.1 + (0.75 * _random.NextDouble())));
+            Animate(drift, TranslateTransform.XProperty, _random.Next(-60, 60), exit + 600, Ease.InOut);
+            Animate(drift, TranslateTransform.YProperty, _random.Next(-70, 30), exit + 600, Ease.InOut);
+            mote.BeginAnimation(OpacityProperty, Hold(0, 0.25 + (_random.NextDouble() * 0.5), 200 + _random.Next(600), 500, exit, 400, Ease.Out));
         }
     }
 
@@ -1227,6 +1384,7 @@ public partial class MainWindow : Window, IDuelAnimator
         _bannerScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
         _stripTranslate.BeginAnimation(TranslateTransform.YProperty, null);
         StopVsAura();
+        ClearStage();
         ClearShowdownIntro();
     }
 

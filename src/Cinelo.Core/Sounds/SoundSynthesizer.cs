@@ -5,10 +5,10 @@ public static class SoundSynthesizer
     public const int SampleRate = 44100;
     public const int ChannelCount = 2;
 
-    private static readonly double[] BFlatMajor = [116.54, 233.08, 293.66, 349.23, 466.16];
-    private static readonly double[] CMajor = [130.81, 261.63, 329.63, 392.00, 523.25];
-    private static readonly double[] DMajor = [146.83, 293.66, 369.99, 440.00, 587.33];
-    private static readonly double[] Sparkles = [1174.66, 1479.98, 1760.00, 2349.32, 2959.96];
+    private static readonly double[] DMinor = [73.42, 146.83, 220.00, 293.66, 349.23];
+    private static readonly double[] BFlatMajor = [58.27, 116.54, 233.08, 293.66, 349.23];
+    private static readonly double[] ASuspended = [55.00, 110.00, 220.00, 293.66, 329.63];
+    private static readonly double[] DMajor = [73.42, 146.83, 220.00, 293.66, 369.99, 440.00];
 
     public static float[] Create(SoundEffect effect) => effect switch
     {
@@ -16,6 +16,7 @@ public static class SoundSynthesizer
         SoundEffect.Skip => CreateSkip(),
         SoundEffect.Exclusion => CreateExclusion(),
         SoundEffect.Undo => CreateUndo(),
+        SoundEffect.ShowdownChoice => CreateShowdownChoice(),
         SoundEffect.ShowdownTop100 => CreateShowdown(0),
         SoundEffect.ShowdownTop50 => CreateShowdown(1),
         SoundEffect.ShowdownTop20 => CreateShowdown(2),
@@ -58,56 +59,100 @@ public static class SoundSynthesizer
         return canvas.Finish(0.2, 0.3);
     }
 
+    private static float[] CreateShowdownChoice()
+    {
+        var canvas = new SoundCanvas(2900);
+        canvas.Ensemble(Instrument.Brass, [220.00, 293.66], 0, 130, 0.5, 20, 60);
+        canvas.Ensemble(Instrument.Brass, [220.00, 293.66], 140, 130, 0.6, 20, 60);
+        canvas.Ensemble(Instrument.Brass, DMajor, 290, 1500, 0.55, 35, 900);
+        canvas.Ensemble(Instrument.Strings, [146.83, 293.66, 440.00, 587.33], 290, 1700, 0.4, 60, 1000);
+        canvas.Ensemble(Instrument.Choir, [293.66, 369.99, 440.00], 290, 1700, 0.35, 90, 1000);
+        canvas.Timpani(73.42, 0, 0.35, 0.3);
+        canvas.Timpani(73.42, 140, 0.4, 0.3);
+        canvas.Timpani(73.42, 290, 1.1);
+        canvas.Cymbal(290, 1900, 0.3, false);
+        return canvas.Finish(0.46, 0.8, true);
+    }
+
     private static float[] CreateShowdown(int level)
     {
         var timing = new ShowdownTiming(level);
-        var canvas = new SoundCanvas(timing.Reveal + 1700 + (300 * level));
-        var gain = 0.1 + (0.02 * level);
-        var brightness = 0.35 + (0.12 * level);
-        var hold = timing.Exit - timing.Impact;
+        var canvas = new SoundCanvas(timing.Reveal + timing.TensionDuration + 900);
+        AddSuspense(canvas, timing);
+        AddImpact(canvas, timing);
+        AddTension(canvas, timing);
+        return canvas.Finish(0.4 + (0.06 * level), 0.75, true);
+    }
 
-        canvas.Whoosh(ShowdownTiming.Start, timing.Impact - ShowdownTiming.Start + 80, 350, timing.HasCurtain ? 1600 : 2600, 0.35);
+    private static void AddSuspense(SoundCanvas canvas, ShowdownTiming timing)
+    {
+        var level = timing.Level;
+        var end = timing.Impact - (level >= 2 ? 110 : 40);
+        var duration = end - ShowdownTiming.Start;
+        var gain = 0.34 + (0.05 * level);
 
-        switch (level)
+        canvas.Ensemble(Instrument.Strings, [73.42, 110.00], ShowdownTiming.Start, duration, gain * 0.9, 250, 60, 0.7);
+        canvas.Ensemble(Instrument.Strings, [293.66, 311.13, 440.00], ShowdownTiming.Start, duration, gain, 200, 50, 1.5, 0.75, level switch { 3 => 12, 2 => 7, _ => 3 });
+        if (level >= 2)
         {
-            case 0:
-                canvas.Chord(DMajor, timing.Impact - 40, hold + 1300, gain, brightness, 120);
-                break;
-            case 1:
-                canvas.Chord(CMajor, timing.Impact - 40, hold + 250, gain, brightness, 90);
-                break;
-            case 2:
-                canvas.Chord(CMajor, timing.Impact - 40, hold + 250, gain, brightness);
-                canvas.Drum(timing.Impact, 0.35);
-                break;
-            default:
-                canvas.Chord(BFlatMajor, timing.Impact - 40, (hold / 2) + 200, gain, brightness);
-                canvas.Chord(CMajor, timing.Impact + (hold / 2) - 40, (hold / 2) + 250, gain * 1.1, brightness);
-                canvas.Drum(timing.Impact, 0.4);
-                canvas.Drum(timing.Impact + (hold / 2), 0.4);
-                break;
+            canvas.Ensemble(Instrument.Choir, [146.83, 220.00, 233.08], ShowdownTiming.Start + (duration / 3), duration * 2 / 3, gain * 0.6, 300, 50, 1.6);
+        }
+
+        double beat = ShowdownTiming.Start + 40;
+        var gap = level == 0 ? 520.0 : 760.0;
+        while (beat < end - 260)
+        {
+            canvas.Heartbeat((int)beat, 0.75);
+            beat += gap;
+            gap = Math.Max(400, gap * 0.86);
+        }
+
+        var roll = Math.Min(1300, duration * 6 / 10);
+        canvas.TimpaniRoll(73.42, end - roll, roll, 0.36 + (0.05 * level));
+        canvas.Cymbal(end - roll, roll, 0.2 + (0.04 * level), true);
+    }
+
+    private static void AddImpact(SoundCanvas canvas, ShowdownTiming timing)
+    {
+        var level = timing.Level;
+        var hold = timing.Exit - timing.Impact;
+        var power = 0.75 + (0.13 * level);
+        var hits = level switch
+        {
+            0 => [(timing.Impact, hold + 700, DMinor)],
+            3 => [(timing.Impact, (hold / 2) + 150, DMinor), (timing.Impact + (hold / 2), (hold / 2) + 150, BFlatMajor), (timing.Exit, 2000, ASuspended)],
+            _ => new[] { (timing.Impact, hold + 150, DMinor), (timing.Exit, 1700, ASuspended) },
+        };
+
+        foreach (var (start, duration, notes) in hits)
+        {
+            canvas.Ensemble(Instrument.Brass, notes, start, duration, 0.6 * power, 45, duration * 55 / 100);
+            canvas.Ensemble(Instrument.Strings, [.. notes.Skip(1).Select(note => note * 2)], start, duration, 0.4 * power, 70, duration * 55 / 100);
+            if (level >= 1)
+            {
+                canvas.Ensemble(Instrument.Choir, [.. notes.Skip(2)], start, duration, 0.45 * power, 90, duration * 55 / 100);
+            }
+
+            canvas.Timpani(notes[0] < 60 ? notes[0] * 2 : notes[0], start, 1.2 * power);
+            canvas.Cymbal(start, 2200, 0.32 * power, false);
         }
 
         if (level >= 1)
         {
-            canvas.Chord(DMajor, timing.Exit - 20, 1500 + (300 * level), gain * 1.25, brightness, 60);
-            canvas.Whoosh(timing.Exit, 620, 1500, 500, timing.HasCurtain ? 0.4 : 0.2);
-            for (var index = 0; index < 2 + (2 * level); index++)
-            {
-                canvas.Shutter(timing.Impact + 160 + (index * (hold - 260) / (2 + (2 * level))), 0.05, index % 2 == 0 ? -0.6 : 0.6);
-            }
+            canvas.Whoosh(timing.Exit, 700, 1500, 450, timing.HasCurtain ? 0.3 : 0.12);
         }
+    }
 
-        if (level >= 2)
+    private static void AddTension(SoundCanvas canvas, ShowdownTiming timing)
+    {
+        var start = timing.Reveal + 300;
+        var duration = timing.TensionDuration;
+        var gain = 0.13 + (0.015 * timing.Level);
+        canvas.Ensemble(Instrument.Strings, [73.42, 146.83], start, duration, gain, 1200, duration / 2, players: 3);
+        canvas.Ensemble(Instrument.Strings, [440.00, 466.16], start, duration, gain * 0.55, 1500, duration / 2, tremolo: 0.8, players: 4);
+        for (var beat = 700; beat < duration - 600; beat += 1050)
         {
-            canvas.Drum(timing.Exit, 0.45);
+            canvas.Heartbeat(start + beat, 0.42 * Math.Min(1, 2.0 * (duration - beat) / duration));
         }
-
-        for (var index = 0; index < 2 + level; index++)
-        {
-            canvas.Bell(Sparkles[index], timing.Reveal + (index * 80), 0.16, 0.45, -0.5 + (index * 0.25));
-        }
-
-        return canvas.Finish(0.34 + (0.07 * level), 0.7);
     }
 }

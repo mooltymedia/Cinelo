@@ -6,6 +6,7 @@ public enum SoundEffect
     Skip,
     Exclusion,
     Undo,
+    ShowdownChoice,
     ShowdownTop100,
     ShowdownTop50,
     ShowdownTop20,

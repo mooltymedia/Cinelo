@@ -428,6 +428,7 @@
     </Window.Resources>
 
     <Grid>
+    <Canvas x:Name="StageLayer" IsHitTestVisible="False" ClipToBounds="True" />
     <Grid x:Name="ContentRoot" Margin="32,20,32,16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
