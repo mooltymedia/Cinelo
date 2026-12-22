@@ -35,7 +35,15 @@ dotnet run --project src/Cinelo
 
 ## Version portable
 
-Le profil `src/Cinelo/Properties/PublishProfiles/Portable.pubxml` publie `Cinelo.exe` et `e_sqlite3.dll` (le moteur SQLite) dans `C:\Cinelo\app`, pour Windows x64.
+Le profil `src/Cinelo/Properties/PublishProfiles/Portable.pubxml` publie `Cinelo.exe` et `e_sqlite3.dll` (le moteur SQLite) dans `src\Cinelo\bin\publish`, pour Windows x64. Pour publier ailleurs, créer à la racine du dépôt un fichier `Local.props`, ignoré par git :
+
+```xml
+<Project>
+  <PropertyGroup>
+    <CineloPublishDir>D:\Applications\Cinelo\</CineloPublishDir>
+  </PropertyGroup>
+</Project>
+```
 
 .NET n'est pas embarqué : le PC doit avoir le runtime ".NET 11 Desktop Runtime" (installé avec le SDK ou Visual Studio, sinon sur https://dotnet.microsoft.com/download/dotnet/11.0). Sans lui, Windows propose de le télécharger au lancement. Ses mises à jour de sécurité passent par Windows Update.
 
@@ -56,7 +64,7 @@ Pour sortir une version :
 
 1. Monter `<Version>` dans `Directory.Build.props`, ajouter la version en tête de `CHANGELOG.md`, puis commiter et pousser.
 2. Poser le tag `vX.Y.Z` sur ce commit et le pousser.
-3. Publier avec le profil `Portable` dans un dossier vide, puis zipper `Cinelo.exe` et `e_sqlite3.dll` en `Cinelo-X.Y.Z-win-x64.zip`, rangé dans `C:\Cinelo\releases`, hors du dépôt. Le zip ne contient ni `config.json` ni la base : la clé TMDb n'y est jamais.
+3. Publier avec le profil `Portable` dans un dossier vide, puis zipper `Cinelo.exe` et `e_sqlite3.dll` en `Cinelo-X.Y.Z-win-x64.zip`. Le zip ne contient ni `config.json` ni la base : la clé TMDb n'y est jamais.
 
 ## Données
 
@@ -82,7 +90,7 @@ Au premier lancement, l'application crée un `config.json` à côté de l'exe :
 }
 ```
 
-`MoviesDirectory` vide signifie qu'aucun dossier n'est lu. `DataDirectory` vide signifie le dossier de l'exe : l'application publiée est donc portable. En développement, le profil de lancement (`src/Cinelo/Properties/launchSettings.json`) le remplace par `C:\Cinelo\data` avec la variable d'environnement `Cinelo__DataDirectory`.
+`MoviesDirectory` vide signifie qu'aucun dossier n'est lu. `DataDirectory` vide signifie le dossier de l'exe : l'application publiée est donc portable. En développement, le profil de lancement (`src/Cinelo/Properties/launchSettings.json`) le remplace par un dossier `data` placé deux niveaux au-dessus du dépôt, avec la variable d'environnement `Cinelo__DataDirectory`.
 
 ### TMDb
 
@@ -91,7 +99,7 @@ La clé est facultative. Avec un dossier, Cinelo récupère sur TMDb, en frança
 La clé se crée dans le compte themoviedb.org, rubrique Paramètres > API. Le jeton d'accès en lecture ("API Read Access Token") est recommandé ; l'ancienne clé d'API marche aussi. Elle se renseigne dans la fenêtre Paramètres (roue dentée en haut à droite, ouverte d'office quand un dossier est indiqué sans clé), qui l'enregistre dans `TmdbApiKey` du `config.json` du dossier de données :
 
 - Application publiée : le `config.json` à côté de l'exe.
-- Développement : `C:\Cinelo\data\config.json`, hors du dépôt. L'application le crée au premier lancement ; ses valeurs remplacent celles du `config.json` de `bin`.
+- Développement : le `config.json` de ce dossier `data`, hors du dépôt. L'application le crée au premier lancement ; ses valeurs remplacent celles du `config.json` de `bin`.
 
 Cinelo utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.
 

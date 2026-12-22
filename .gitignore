@@ -3,6 +3,9 @@
 ##
 ## Get latest from `dotnet new gitignore`
 
+# Local settings
+Local.props
+
 # dotenv files
 .env
 
