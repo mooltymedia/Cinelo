@@ -2,7 +2,11 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante. Seule la dernière release reste téléchargeable sur GitHub, les précédentes sont supprimées.
 
-## 3.5.0 - 2026-12-23
+## 3.6.0 - 2026-12-23
+
+- Avec une clé TMDb, Cinelo met à jour les infos et les affiches officielles vieilles de plus de 5 mois, comme TMDb le demande (6 mois au maximum). Cela se fait au lancement, une fois le duel affiché, sans toucher aux duels ni aux classements.
+
+## 3.5.0 - 2026-12-23 (sans release)
 
 - Les profils sont plus simples : une case "Enfant" remplace la liste des types.
 - Le type "Cinéma d'auteur" est retiré. Un profil qui l'utilisait propose maintenant tous les films et garde ses duels et son classement.

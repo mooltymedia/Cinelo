@@ -13,7 +13,11 @@ public sealed partial class MetadataUpdater(
     TimeProvider timeProvider,
     ILogger<MetadataUpdater> logger) : IMetadataUpdater
 {
+    public static readonly TimeSpan RefreshAge = TimeSpan.FromDays(150);
+
     private const int MaxDegreeOfParallelism = 4;
+    private const int MaxRefreshFailures = 5;
+    private const string LocalPosterPrefix = "local-";
 
     private static readonly string[] LocalPosterExtensions = [".jpg", ".jpeg", ".png", ".webp"];
 
@@ -51,6 +55,105 @@ public sealed partial class MetadataUpdater(
             counters.WithoutPoster);
     }
 
+    public async Task<int> RefreshExpiredAsync(
+        IProgress<MetadataProgress>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (!tmdbClient.IsConfigured)
+        {
+            return 0;
+        }
+
+        var limit = timeProvider.GetUtcNow() - RefreshAge;
+        var movies = (await movieRepository.GetAllAsync(cancellationToken))
+            .Where(movie => IsExpired(movie, limit))
+            .ToList();
+
+        if (movies.Count == 0)
+        {
+            return 0;
+        }
+
+        var processed = 0;
+        var refreshed = 0;
+        var failed = 0;
+        progress?.Report(new MetadataProgress(0, movies.Count));
+
+        await Parallel.ForEachAsync(
+            movies,
+            new ParallelOptions { MaxDegreeOfParallelism = MaxDegreeOfParallelism, CancellationToken = cancellationToken },
+            async (movie, token) =>
+            {
+                if (Volatile.Read(ref failed) >= MaxRefreshFailures)
+                {
+                    return;
+                }
+
+                try
+                {
+                    if (await RefreshMovieAsync(movie, token))
+                    {
+                        Interlocked.Increment(ref refreshed);
+                    }
+                }
+                catch (Exception exception) when (IsRecoverable(exception, token))
+                {
+                    Interlocked.Increment(ref failed);
+                    LogMovieFailed(exception, movie.Title);
+                }
+
+                progress?.Report(new MetadataProgress(Interlocked.Increment(ref processed), movies.Count));
+            });
+
+        return refreshed;
+    }
+
+    private bool IsExpired(Movie movie, DateTimeOffset limit) =>
+        movie.TmdbId is not null
+        && (movie.MetadataUpdatedAt < limit
+            || (UsesOfficialPoster(movie) && PosterExists(movie) && File.GetLastWriteTimeUtc(GetPosterPath(movie)) < limit.UtcDateTime));
+
+    private bool UsesOfficialPoster(Movie movie) =>
+        movie.PosterFileName?.StartsWith(LocalPosterPrefix, StringComparison.Ordinal) != true
+        && (movie.MetadataUpdatedAt is not null || (settings.OfficialPosters && movie.IsInCatalog));
+
+    private async Task<bool> RefreshMovieAsync(Movie movie, CancellationToken cancellationToken)
+    {
+        var details = await tmdbClient.GetMovieAsync(movie.TmdbId!.Value, cancellationToken);
+        if (details is null)
+        {
+            LogMovieNotFound(movie.TmdbId.Value, movie.Title);
+            return false;
+        }
+
+        if (UsesOfficialPoster(movie))
+        {
+            if (details.PosterPath is not null)
+            {
+                var posterFileName = await SavePosterAsync(movie, details.PosterPath, cancellationToken);
+                if (posterFileName is not null && posterFileName != movie.PosterFileName)
+                {
+                    await movieRepository.SavePosterFileNameAsync(movie.Id, posterFileName, timeProvider.GetUtcNow(), cancellationToken);
+                }
+            }
+            else if (PosterExists(movie))
+            {
+                File.SetLastWriteTimeUtc(GetPosterPath(movie), timeProvider.GetUtcNow().UtcDateTime);
+            }
+        }
+
+        if (movie.MetadataUpdatedAt is not null)
+        {
+            await movieRepository.SaveMetadataAsync(movie.Id, details, timeProvider.GetUtcNow(), cancellationToken);
+        }
+
+        return true;
+    }
+
+    private static bool IsRecoverable(Exception exception, CancellationToken cancellationToken) =>
+        exception is HttpRequestException or IOException or UnauthorizedAccessException or InvalidDataException or TaskCanceledException
+        && !cancellationToken.IsCancellationRequested;
+
     private bool NeedsMetadata(Movie movie) =>
         tmdbClient.IsConfigured && movie.TmdbId is not null && movie.MetadataUpdatedAt is null;
 
@@ -58,7 +161,9 @@ public sealed partial class MetadataUpdater(
         settings.OfficialPosters && tmdbClient.IsConfigured && movie is { IsInCatalog: true, TmdbId: not null } && !PosterExists(movie);
 
     private bool PosterExists(Movie movie) =>
-        movie.PosterFileName is not null && File.Exists(Path.Combine(paths.PostersDirectory, movie.PosterFileName));
+        movie.PosterFileName is not null && File.Exists(GetPosterPath(movie));
+
+    private string GetPosterPath(Movie movie) => Path.Combine(paths.PostersDirectory, movie.PosterFileName!);
 
     private async Task ProcessMovieAsync(Movie movie, Counters counters, CancellationToken cancellationToken)
     {
@@ -111,8 +216,7 @@ public sealed partial class MetadataUpdater(
             await movieRepository.SavePosterFileNameAsync(movie.Id, posterFileName, timeProvider.GetUtcNow(), cancellationToken);
             Interlocked.Increment(ref counters.PostersSaved);
         }
-        catch (Exception exception) when (exception is HttpRequestException or IOException or InvalidDataException or TaskCanceledException
-            && !cancellationToken.IsCancellationRequested)
+        catch (Exception exception) when (IsRecoverable(exception, cancellationToken))
         {
             Interlocked.Increment(ref counters.Failed);
             LogMovieFailed(exception, movie.Title);
@@ -136,7 +240,7 @@ public sealed partial class MetadataUpdater(
             return null;
         }
 
-        var localFileName = $"local-{movie.Id}{Path.GetExtension(localPosterPath).ToLowerInvariant()}";
+        var localFileName = $"{LocalPosterPrefix}{movie.Id}{Path.GetExtension(localPosterPath).ToLowerInvariant()}";
         var localBytes = await File.ReadAllBytesAsync(localPosterPath, cancellationToken);
         await WriteAtomicallyAsync(Path.Combine(paths.PostersDirectory, localFileName), localBytes, cancellationToken);
         return localFileName;
@@ -156,13 +260,14 @@ public sealed partial class MetadataUpdater(
             .FirstOrDefault(File.Exists);
     }
 
-    private static async Task WriteAtomicallyAsync(string path, byte[] bytes, CancellationToken cancellationToken)
+    private async Task WriteAtomicallyAsync(string path, byte[] bytes, CancellationToken cancellationToken)
     {
         var temporaryPath = $"{path}.{Guid.NewGuid():N}.tmp";
 
         try
         {
             await File.WriteAllBytesAsync(temporaryPath, bytes, cancellationToken);
+            File.SetLastWriteTimeUtc(temporaryPath, timeProvider.GetUtcNow().UtcDateTime);
             File.Move(temporaryPath, path, overwrite: true);
         }
         finally

@@ -18,6 +18,7 @@ public sealed class MetadataUpdaterTests : IDisposable
     private readonly CineloPaths _paths;
     private readonly MovieRepository _repository;
     private readonly FakeTmdbClient _tmdbClient = new();
+    private readonly AdjustableTimeProvider _timeProvider = new();
 
     public MetadataUpdaterTests()
     {
@@ -161,6 +162,123 @@ public sealed class MetadataUpdaterTests : IDisposable
         Assert.Equal(expectedPosters == 1 ? "329.jpg" : null, movie.PosterFileName);
     }
 
+    [Fact]
+    public async Task RefreshExpiredAsync_BeforeTheLimit_DoesNothing()
+    {
+        await AddMoviesAsync("Jurassic Park (1993) [tmdbid=329].mkv");
+        await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken);
+        _tmdbClient.Calls.Clear();
+        _timeProvider.Now += MetadataUpdater.RefreshAge - TimeSpan.FromDays(1);
+
+        Assert.Equal(0, await CreateUpdater().RefreshExpiredAsync(cancellationToken: CancellationToken));
+        Assert.Empty(_tmdbClient.Calls);
+    }
+
+    [Fact]
+    public async Task RefreshExpiredAsync_RenewsMetadataAndPosterOnceAndKeepsTheRankingAndCorrections()
+    {
+        await AddMoviesAsync("Jurassic Park (1993) [tmdbid=329].mkv");
+        await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken);
+        await _database.ExecuteAsync("""
+            UPDATE movies SET for_children = 1;
+            INSERT INTO profile_movies (profile_id, movie_id, elo_rating, duel_count, win_count, updated_at) SELECT 1, id, 1520, 1, 1, '2026-01-10' FROM movies;
+            """);
+        _tmdbClient.Movies[329] = _tmdbClient.Movies[329] with { Overview = "Nouveau résumé", PosterPath = "/nouvelle.jpg" };
+        _tmdbClient.CurrentPosterBytes = [1, 2, 3];
+        _timeProvider.Now += MetadataUpdater.RefreshAge + TimeSpan.FromDays(1);
+        var reports = new List<MetadataProgress>();
+
+        Assert.Equal(1, await CreateUpdater().RefreshExpiredAsync(new SynchronousProgress(reports.Add), CancellationToken));
+
+        var movie = Assert.Single(await _repository.GetAllAsync(CancellationToken));
+        Assert.Equal(("Nouveau résumé", "/nouvelle.jpg", "329.jpg", true), (movie.Overview, movie.TmdbPosterPath, movie.PosterFileName, movie.ForChildren));
+        Assert.Equal(_timeProvider.Now, movie.MetadataUpdatedAt);
+        Assert.Equal([1, 2, 3], await File.ReadAllBytesAsync(Path.Combine(_paths.PostersDirectory, "329.jpg"), CancellationToken));
+        Assert.Equal(1520, await _database.ExecuteScalarAsync("SELECT elo_rating FROM profile_movies;"));
+        Assert.Equal(new MetadataProgress(1, 1), reports[^1]);
+
+        _tmdbClient.Calls.Clear();
+        Assert.Equal(0, await CreateUpdater().RefreshExpiredAsync(cancellationToken: CancellationToken));
+        Assert.Empty(_tmdbClient.Calls);
+    }
+
+    [Fact]
+    public async Task RefreshExpiredAsync_WhenTmdbIsDown_KeepsEverythingAndStopsEarly()
+    {
+        var ids = Enumerable.Range(1000, 40).ToList();
+        foreach (var id in ids)
+        {
+            _tmdbClient.Movies[id] = _tmdbClient.Movies[329] with { TmdbId = id, Title = $"Film {id}" };
+        }
+
+        await AddMoviesAsync([.. ids.Select(id => $"Film {id} (1993) [tmdbid={id}].mkv")]);
+        await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken);
+        var before = (await _repository.GetAllAsync(CancellationToken)).Select(movie => (movie.Title, movie.PosterFileName, movie.MetadataUpdatedAt)).ToList();
+        _tmdbClient.FailingIds.UnionWith(ids);
+        _tmdbClient.Calls.Clear();
+        _timeProvider.Now += TimeSpan.FromDays(200);
+
+        Assert.Equal(0, await CreateUpdater().RefreshExpiredAsync(cancellationToken: CancellationToken));
+
+        Assert.InRange(_tmdbClient.Calls.Count, 5, 8);
+        Assert.Equal(before, (await _repository.GetAllAsync(CancellationToken)).Select(movie => (movie.Title, movie.PosterFileName, movie.MetadataUpdatedAt)));
+        Assert.Equal(40, Directory.GetFiles(_paths.PostersDirectory).Length);
+    }
+
+    [Fact]
+    public async Task RefreshExpiredAsync_WhenTmdbHasNoPosterAnymore_KeepsTheCurrentOne()
+    {
+        await AddMoviesAsync("Jurassic Park (1993) [tmdbid=329].mkv");
+        await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken);
+        _tmdbClient.Movies[329] = _tmdbClient.Movies[329] with { PosterPath = null };
+        _timeProvider.Now += TimeSpan.FromDays(200);
+
+        Assert.Equal(1, await CreateUpdater().RefreshExpiredAsync(cancellationToken: CancellationToken));
+
+        Assert.Equal("329.jpg", Assert.Single(await _repository.GetAllAsync(CancellationToken)).PosterFileName);
+        Assert.True(File.Exists(Path.Combine(_paths.PostersDirectory, "329.jpg")));
+        Assert.Equal(0, await CreateUpdater().RefreshExpiredAsync(cancellationToken: CancellationToken));
+    }
+
+    [Fact]
+    public async Task RefreshExpiredAsync_KeepsLocalPosters()
+    {
+        _tmdbClient.Movies[329] = _tmdbClient.Movies[329] with { PosterPath = null };
+        await AddMoviesAsync("Jurassic Park (1993) [tmdbid=329].mkv");
+        await File.WriteAllBytesAsync(Path.Combine(_moviesDirectory, "Jurassic Park (1993) [tmdbid=329]-poster.jpg"), [9, 8, 7], CancellationToken);
+        await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken);
+        _tmdbClient.Movies[329] = _tmdbClient.Movies[329] with { PosterPath = "/nouvelle.jpg" };
+        _tmdbClient.Calls.Clear();
+        _timeProvider.Now += TimeSpan.FromDays(200);
+
+        Assert.Equal(1, await CreateUpdater().RefreshExpiredAsync(cancellationToken: CancellationToken));
+
+        Assert.Equal(["movie:329"], _tmdbClient.Calls);
+        Assert.StartsWith("local-", Assert.Single(await _repository.GetAllAsync(CancellationToken)).PosterFileName, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(true, true, 1)]
+    [InlineData(true, false, 0)]
+    [InlineData(false, true, 0)]
+    public async Task RefreshExpiredAsync_ForCatalogMovies_RenewsOnlyWantedPosters(bool isConfigured, bool officialPosters, int expected)
+    {
+        var entry = new CatalogMovie("Q167726", 329, "Mon titre", null, 1993, 127, "Steven Spielberg", ["US"], "WORLD", ["action"]);
+        await _repository.SaveCatalogChangesAsync(new CatalogChanges([entry], [], [], DateTimeOffset.UnixEpoch), CancellationToken);
+        await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken);
+        _tmdbClient.Calls.Clear();
+        _tmdbClient.IsConfigured = isConfigured;
+        _timeProvider.Now += TimeSpan.FromDays(200);
+
+        Assert.Equal(expected, await CreateUpdater(officialPosters).RefreshExpiredAsync(cancellationToken: CancellationToken));
+
+        Assert.Equal(expected * 2, _tmdbClient.Calls.Count);
+        var movie = Assert.Single(await _repository.GetAllAsync(CancellationToken));
+        Assert.Equal("Mon titre", movie.Title);
+        Assert.Null(movie.MetadataUpdatedAt);
+        Assert.Equal(0, await CreateUpdater(officialPosters).RefreshExpiredAsync(cancellationToken: CancellationToken));
+    }
+
     private async Task AddMoviesAsync(params string[] fileNames)
     {
         foreach (var fileName in fileNames)
@@ -176,8 +294,15 @@ public sealed class MetadataUpdaterTests : IDisposable
         _tmdbClient,
         new CineloSettings { MoviesDirectory = _moviesDirectory, OfficialPosters = officialPosters },
         _paths,
-        TimeProvider.System,
+        _timeProvider,
         NullLogger<MetadataUpdater>.Instance);
+
+    private sealed class AdjustableTimeProvider : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = new(2026, 1, 10, 12, 0, 0, TimeSpan.Zero);
+
+        public override DateTimeOffset GetUtcNow() => Now;
+    }
 
     private sealed class SynchronousProgress(Action<MetadataProgress> report) : IProgress<MetadataProgress>
     {
@@ -195,6 +320,8 @@ public sealed class MetadataUpdaterTests : IDisposable
     private sealed class FakeTmdbClient : ITmdbClient
     {
         public static readonly byte[] PosterBytes = [0xFF, 0xD8, 0xFF];
+
+        public byte[] CurrentPosterBytes { get; set; } = PosterBytes;
 
         public Dictionary<int, TmdbMovieDetails> Movies { get; } = [];
 
@@ -229,7 +356,7 @@ public sealed class MetadataUpdaterTests : IDisposable
                 Calls.Add($"poster:{posterPath}");
             }
 
-            return Task.FromResult(PosterBytes);
+            return Task.FromResult(CurrentPosterBytes);
         }
     }
 }

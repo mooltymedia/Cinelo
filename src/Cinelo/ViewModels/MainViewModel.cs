@@ -244,6 +244,8 @@ public partial class MainViewModel(
                 await Duel.ReloadAsync(cancellationToken);
             }
 
+            await RefreshExpiredMetadataAsync(cancellationToken);
+
             return metadataResult;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -258,6 +260,37 @@ public partial class MainViewModel(
         finally
         {
             IsBusy = false;
+        }
+    }
+
+    private async Task RefreshExpiredMetadataAsync(CancellationToken cancellationToken)
+    {
+        var status = StatusMessage;
+        var isRunning = true;
+        var progress = new Progress<MetadataProgress>(value =>
+        {
+            if (!isRunning)
+            {
+                return;
+            }
+
+            IsProgressIndeterminate = false;
+            ProgressMaximum = Math.Max(1, value.Total);
+            ProgressValue = value.Processed;
+            StatusMessage = $"Mise à jour des infos TMDb : {value.Processed} / {value.Total}";
+        });
+
+        try
+        {
+            var refreshedCount = await metadataUpdater.RefreshExpiredAsync(progress, cancellationToken);
+            isRunning = false;
+            StatusMessage = refreshedCount == 0
+                ? status
+                : Capitalize(string.Join(" · ", new[] { status, Pluralize(refreshedCount, "fiche TMDb mise à jour", "fiches TMDb mises à jour") }.Where(part => part.Length > 0)));
+        }
+        finally
+        {
+            isRunning = false;
         }
     }
 

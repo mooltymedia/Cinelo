@@ -94,7 +94,7 @@ Au premier lancement, l'application crée un `config.json` à côté de l'exe :
 
 ### TMDb
 
-La clé est facultative. Avec un dossier, Cinelo récupère sur TMDb, en français, le titre, l'année, la durée, les genres, le réalisateur, le résumé et l'affiche de chaque film qui a un `tmdbid` dans son nom de fichier. Les infos sont lues une seule fois ; une affiche est téléchargée de nouveau seulement si son fichier manque dans `posters\`. Un film sans `tmdbid` prend l'affiche locale `<nom du fichier>-poster.jpg` posée à côté de lui par Emby.
+La clé est facultative. Avec un dossier, Cinelo récupère sur TMDb, en français, le titre, l'année, la durée, les genres, le réalisateur, le résumé et l'affiche de chaque film qui a un `tmdbid` dans son nom de fichier. Une affiche est téléchargée de nouveau si son fichier manque dans `posters\`. Les conditions de TMDb limitent la conservation des données à 6 mois : au lancement, après l'affichage du duel, `MetadataUpdater.RefreshExpiredAsync` relit les infos (`movies.metadata_updated_at`) et les affiches officielles (date du fichier) de plus de 150 jours. L'ancienne version reste en place tant que la nouvelle n'est pas téléchargée, et la mise à jour s'arrête après 5 échecs pour reprendre au lancement suivant. Un film sans `tmdbid` prend l'affiche locale `<nom du fichier>-poster.jpg` posée à côté de lui par Emby.
 
 La clé se crée dans le compte themoviedb.org, rubrique Paramètres > API. Le jeton d'accès en lecture ("API Read Access Token") est recommandé ; l'ancienne clé d'API marche aussi. Elle se renseigne dans la fenêtre Paramètres (roue dentée en haut à droite, ouverte d'office quand un dossier est indiqué sans clé), qui l'enregistre dans `TmdbApiKey` du `config.json` du dossier de données :
 
