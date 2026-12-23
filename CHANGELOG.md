@@ -2,7 +2,12 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
 
-## 3.1.0 - 2026-12-22
+## 3.2.0 - 2026-12-23
+
+- 80 nouvelles affiches dessinées pour les films connus : Blanche-Neige et les Sept Nains, La Petite Sirène, Bambi, Shrek, Aladdin, La Belle et la Bête, Les Évadés, Le Silence des agneaux, Fight Club, La Liste de Schindler, Inception, WALL-E, Le Bon, la Brute et le Truand, Pirates des Caraïbes, 2001, l'Odyssée de l'espace, Là-haut, Alien, Léon, Le Cinquième Élément, The Artist, Terminator, Autant en emporte le vent, Avengers, Le Livre de la jungle, Les 101 Dalmatiens, Vaiana, Monstres et Cie, Il faut sauver le soldat Ryan, Kung Fu Panda, Le Cercle des poètes disparus, E.T., Les Dents de la mer, Mon voisin Totoro, Maman, j'ai raté l'avion !, SOS Fantômes, Les Visiteurs, Le Dîner de cons, Les Choristes, Le Grand Bleu, Bienvenue chez les Ch'tis, Psychose, Les Aventuriers de l'arche perdue, Spider-Man, Coco, Mary Poppins, Le Magicien d'Oz, Les Temps modernes, Peter Pan, Top Gun, La La Land, Dune, Dragons, L'Âge de glace, Les Aventures de Rabbi Jacob, Les Bronzés font du ski, Kirikou et la Sorcière, La Haine, Les Tontons flingueurs, Cyrano de Bergerac, Les Parapluies de Cherbourg, Vice-versa, Les Indestructibles, Robin des Bois, Moi, moche et méchant, Men in Black, Blade Runner, Rocky, Seul au monde, The Truman Show, Parasite, Piège de cristal, Les Oiseaux, Chantons sous la pluie, Les Trois Frères, OSS 117 : Le Caire, nid d'espions, La Boum, Le Gendarme de Saint-Tropez, Le Père Noël est une ordure, Le Petit Nicolas et La Marche de l'empereur. Cinelo en compte maintenant 106.
+- 22 affiches déjà présentes sont redessinées avec des idées plus originales, dont Le Parrain, La Guerre des étoiles, Jurassic Park et La Grande Vadrouille.
+
+## 3.1.0 - 2026-12-22 (sans release)
 
 - 20 nouvelles affiches dessinées pour les films connus : Le Parrain, Le Roi lion, Avatar, Toy Story, Matrix, La Reine des neiges, Le Voyage de Chihiro, Gladiator, Retour vers le futur, Jurassic Park, Harry Potter à l'école des sorciers, La Guerre des étoiles, La Communauté de l'anneau, The Dark Knight, Pulp Fiction, Interstellar, Le Monde de Nemo, Le Fabuleux Destin d'Amélie Poulain, Intouchables et Mission Cléopâtre. Cinelo en compte maintenant 26.
 - "À propos" présente MooltyMedia, avec son logo.
