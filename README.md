@@ -61,7 +61,7 @@ Médailles, Elo, victoires et défaites : ton classement se consulte à tout mom
 
 </div>
 
-Les 106 premières sont là, les autres arrivent. En attendant, les autres films ont une affiche simple avec leur titre.
+Les 302 films de la liste ont tous la leur.
 
 Tu préfères les affiches officielles ? Ajoute ta clé [TMDb](https://www.themoviedb.org/) gratuite dans les Paramètres et Cinelo les télécharge.
 
