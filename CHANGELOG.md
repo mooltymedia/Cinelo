@@ -2,6 +2,11 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante. Seule la dernière release reste téléchargeable sur GitHub, les précédentes sont supprimées.
 
+## 3.5.0 - 2026-12-23
+
+- Les profils sont plus simples : une case "Enfant" remplace la liste des types.
+- Le type "Cinéma d'auteur" est retiré. Un profil qui l'utilisait propose maintenant tous les films et garde ses duels et son classement.
+
 ## 3.4.1 - 2026-12-23
 
 - Premier lancement : la question "Lequel préfères-tu ?" et un mode d'emploi d'une ligne s'affichent sous les affiches jusqu'au premier choix.

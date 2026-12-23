@@ -14,8 +14,6 @@ public interface IMovieRepository
 
     Task SetForChildrenAsync(long movieId, bool? forChildren, DateTimeOffset timestamp, CancellationToken cancellationToken = default);
 
-    Task SetForArthouseAsync(long movieId, bool? forArthouse, DateTimeOffset timestamp, CancellationToken cancellationToken = default);
-
     Task<int> CountPresentAsync(CancellationToken cancellationToken = default);
 
     Task SaveLibraryChangesAsync(MovieLibraryChanges changes, CancellationToken cancellationToken = default);

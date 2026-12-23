@@ -25,7 +25,14 @@ public partial class ProfileEditViewModel(long id, string name, ProfileKind kind
     public partial string Name { get; set; } = name;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsChild))]
     public partial ProfileKind Kind { get; set; } = kind;
+
+    public bool IsChild
+    {
+        get => Kind == ProfileKind.Child;
+        set => Kind = value ? ProfileKind.Child : ProfileKind.General;
+    }
 
     [ObservableProperty]
     public partial ProfileSource Source { get; set; } = source;
@@ -34,5 +41,5 @@ public partial class ProfileEditViewModel(long id, string name, ProfileKind kind
 
     public bool HidesRankedMovies => !IsNew && Source != OriginalSource && Source != ProfileSource.Both && DuelCount > 0;
 
-    public bool BecomesFilteredWithRanking => !IsNew && Kind != OriginalKind && Kind != ProfileKind.General && DuelCount > 0;
+    public bool BecomesChildWithRanking => !IsNew && IsChild && OriginalKind != ProfileKind.Child && DuelCount > 0;
 }

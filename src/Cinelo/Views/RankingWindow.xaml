@@ -97,14 +97,6 @@
                                   Visibility="{Binding ShowAudienceOptions, Converter={StaticResource BooleanToVisibilityConverter}}"
                                   Command="{Binding MarkNotForChildrenCommand}"
                                   CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
-                        <MenuItem Header="Proposer aux profils cinéma d'auteur"
-                                  Visibility="{Binding ShowAudienceOptions, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                  Command="{Binding MarkForArthouseCommand}"
-                                  CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
-                        <MenuItem Header="Ne pas proposer aux profils cinéma d'auteur"
-                                  Visibility="{Binding ShowAudienceOptions, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                  Command="{Binding MarkNotForArthouseCommand}"
-                                  CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
                     </ContextMenu>
                 </Setter.Value>
             </Setter>

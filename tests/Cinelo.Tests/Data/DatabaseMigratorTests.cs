@@ -148,12 +148,12 @@ public sealed class DatabaseMigratorTests : IDisposable
         await CreateMigrator(upToVersion5).MigrateAsync(TestContext.Current.CancellationToken);
         await _database.ExecuteAsync(InsertTwoMoviesSql);
         await _database.ExecuteAsync("""
-            UPDATE movies SET poster_file_name = '329.jpg', for_children = 1, for_arthouse = 0, is_present = 0 WHERE id = 1;
+            UPDATE movies SET poster_file_name = '329.jpg', for_children = 1, is_present = 0 WHERE id = 1;
             INSERT INTO profile_movies (profile_id, movie_id, elo_rating, duel_count, win_count, updated_at) VALUES (1, 1, 1520, 1, 1, '2026-12-22'), (1, 2, 1480, 1, 0, '2026-12-22');
             INSERT INTO duels (profile_id, left_movie_id, right_movie_id, winner_movie_id, left_elo_before, right_elo_before, left_elo_after, right_elo_after, created_at)
             VALUES (1, 1, 2, 1, 1500, 1500, 1520, 1480, '2026-12-22');
             """);
-        const string moviesSql = "SELECT id || '|' || tmdb_id || '|' || file_name || '|' || title || '|' || COALESCE(poster_file_name, '') || '|' || COALESCE(for_children, '') || '|' || COALESCE(for_arthouse, '') || '|' || is_present || '|' || created_at || '|' || updated_at FROM movies ORDER BY id;";
+        const string moviesSql = "SELECT id || '|' || tmdb_id || '|' || file_name || '|' || title || '|' || COALESCE(poster_file_name, '') || '|' || COALESCE(for_children, '') || '|' || is_present || '|' || created_at || '|' || updated_at FROM movies ORDER BY id;";
         var before = await _database.QueryStringsAsync(moviesSql);
 
         var result = await CreateMigrator().MigrateAsync(TestContext.Current.CancellationToken);
@@ -164,6 +164,32 @@ public sealed class DatabaseMigratorTests : IDisposable
         Assert.Equal(2, await _database.ExecuteScalarAsync("SELECT COUNT(*) FROM profile_movies;"));
         Assert.Equal(1, await _database.ExecuteScalarAsync("SELECT COUNT(*) FROM duels;"));
         Assert.Equal(0, await _database.ExecuteScalarAsync("SELECT COUNT(*) FROM movies WHERE is_in_catalog = 1 OR catalog_id IS NOT NULL;"));
+    }
+
+    [Fact]
+    public async Task MigrateAsync_FromVersion6_TurnsArthouseProfilesIntoGeneralOnesAndKeepsTheirRankings()
+    {
+        var upToVersion6 = DatabaseMigration.LoadEmbedded().Where(migration => migration.Version <= 6).ToList();
+        await CreateMigrator(upToVersion6).MigrateAsync(TestContext.Current.CancellationToken);
+        await _database.ExecuteAsync(InsertTwoMoviesSql);
+        await _database.ExecuteAsync("""
+            INSERT INTO profiles (id, name, kind, source, created_at, updated_at)
+            VALUES (2, 'Emma', 'arthouse', 'library', '2026-12-22', '2026-12-22'), (3, 'Tom', 'child', 'both', '2026-12-22', '2026-12-22');
+            INSERT INTO profile_movies (profile_id, movie_id, elo_rating, duel_count, win_count, updated_at) VALUES (2, 1, 1520, 1, 1, '2026-12-22'), (2, 2, 1480, 1, 0, '2026-12-22');
+            INSERT INTO duels (profile_id, left_movie_id, right_movie_id, winner_movie_id, left_elo_before, right_elo_before, left_elo_after, right_elo_after, created_at)
+            VALUES (2, 1, 2, 1, 1500, 1500, 1520, 1480, '2026-12-22');
+            """);
+
+        var result = await CreateMigrator().MigrateAsync(TestContext.Current.CancellationToken);
+
+        Assert.NotNull(result.BackupPath);
+        Assert.Equal(
+            ["general|catalog", "general|library", "child|both"],
+            await _database.QueryStringsAsync("SELECT kind || '|' || source FROM profiles ORDER BY id;"));
+        Assert.Equal(2, await _database.ExecuteScalarAsync("SELECT COUNT(*) FROM profile_movies WHERE profile_id = 2;"));
+        Assert.Equal(1520, await _database.ExecuteScalarAsync("SELECT elo_rating FROM profile_movies WHERE profile_id = 2 AND movie_id = 1;"));
+        Assert.Equal(1, await _database.ExecuteScalarAsync("SELECT COUNT(*) FROM duels WHERE profile_id = 2;"));
+        Assert.Equal(0, await _database.ExecuteScalarAsync("SELECT COUNT(*) FROM pragma_table_info('movies') WHERE name = 'for_arthouse';"));
     }
 
     [Fact]

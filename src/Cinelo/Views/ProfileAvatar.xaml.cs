@@ -41,20 +41,9 @@ public partial class ProfileAvatar : UserControl
         var name = ProfileName?.Trim() ?? string.Empty;
         Initial.Text = name.Length == 0 ? "?" : char.ToUpper(name[0], CultureInfo.CurrentCulture).ToString();
         Initial.FontSize = Math.Max(9, Height * 0.5);
-        Disc.Fill = (Brush)FindResource(Kind switch
-        {
-            ProfileKind.Child => "ChildAvatarBrush",
-            ProfileKind.Arthouse => "ArthouseAvatarBrush",
-            _ => "AdultAvatarBrush",
-        });
-        Initial.Foreground = Kind switch
-        {
-            ProfileKind.Child => Brushes.White,
-            ProfileKind.Arthouse => (Brush)FindResource("ArthouseAvatarTextBrush"),
-            _ => (Brush)FindResource("AdultAvatarTextBrush"),
-        };
-        Initial.FontFamily = Kind == ProfileKind.Arthouse ? new FontFamily("Georgia") : FontFamily;
-        Initial.FontStyle = Kind == ProfileKind.Arthouse ? FontStyles.Italic : FontStyles.Normal;
-        Ears.Visibility = Kind == ProfileKind.Child ? Visibility.Visible : Visibility.Collapsed;
+        var isChild = Kind == ProfileKind.Child;
+        Disc.Fill = (Brush)FindResource(isChild ? "ChildAvatarBrush" : "AdultAvatarBrush");
+        Initial.Foreground = isChild ? Brushes.White : (Brush)FindResource("AdultAvatarTextBrush");
+        Ears.Visibility = isChild ? Visibility.Visible : Visibility.Collapsed;
     }
 }

@@ -270,28 +270,6 @@ public sealed class DuelServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task ArthouseProfile_OnlyGetsArthouseMoviesAndHonoursTheOverride()
-    {
-        await AddMoviesAndGetPairAsync(4);
-        await _database.ExecuteAsync("UPDATE movies SET genres = 'Drame, Romance', release_year = 2016 WHERE id = 1;");
-        await _database.ExecuteAsync("UPDATE movies SET genres = 'Documentaire', release_year = 2016 WHERE id = 2;");
-        await _database.ExecuteAsync("UPDATE movies SET genres = 'Action', release_year = 2016 WHERE id = 3;");
-        await _database.ExecuteAsync("UPDATE movies SET genres = 'Comédie', release_year = 2016 WHERE id = 4;");
-
-        var profiles = new ProfileRepository(_database.ConnectionFactory);
-        await profiles.AddAsync("Emma", ProfileKind.Arthouse, ProfileSource.Library, _timeProvider.GetUtcNow(), CancellationToken);
-        var arthouse = (await profiles.GetAllAsync(CancellationToken)).Single(profile => profile.Name == "Emma");
-
-        Assert.Equal(ProfileKind.Arthouse, arthouse.Kind);
-        Assert.Equal([1L, 2L], (await _movieRepository.GetForProfileAsync(arthouse, CancellationToken)).Select(movie => movie.Id));
-
-        await _movieRepository.SetForArthouseAsync(2, false, _timeProvider.GetUtcNow(), CancellationToken);
-        await _movieRepository.SetForArthouseAsync(4, true, _timeProvider.GetUtcNow(), CancellationToken);
-
-        Assert.Equal([1L, 4L], (await _movieRepository.GetForProfileAsync(arthouse, CancellationToken)).Select(movie => movie.Id));
-    }
-
-    [Fact]
     public async Task UndoLastAsync_WithoutDuels_ReturnsNull() =>
         Assert.Null(await _service.UndoLastAsync(CancellationToken));
 }

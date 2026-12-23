@@ -164,38 +164,6 @@ public partial class RankingViewModel(
         }
     }
 
-    private bool CanMarkForArthouse(RankingRowViewModel? row) => ShowAudienceOptions && row is { IsForArthouse: false };
-
-    [RelayCommand(CanExecute = nameof(CanMarkForArthouse))]
-    private Task MarkForArthouseAsync(RankingRowViewModel? row, CancellationToken cancellationToken) =>
-        SetForArthouseAsync(row, true, cancellationToken);
-
-    private bool CanMarkNotForArthouse(RankingRowViewModel? row) => ShowAudienceOptions && row is { IsForArthouse: true };
-
-    [RelayCommand(CanExecute = nameof(CanMarkNotForArthouse))]
-    private Task MarkNotForArthouseAsync(RankingRowViewModel? row, CancellationToken cancellationToken) =>
-        SetForArthouseAsync(row, false, cancellationToken);
-
-    private async Task SetForArthouseAsync(RankingRowViewModel? row, bool forArthouse, CancellationToken cancellationToken)
-    {
-        if (row is null)
-        {
-            return;
-        }
-
-        try
-        {
-            ErrorMessage = string.Empty;
-            var value = forArthouse == row.Entry.Movie.IsForArthouseByDefault ? (bool?)null : forArthouse;
-            await movieRepository.SetForArthouseAsync(row.MovieId, value, timeProvider.GetUtcNow(), cancellationToken);
-            await LoadAsync(cancellationToken);
-        }
-        catch (Exception exception) when (exception is not OperationCanceledException)
-        {
-            ErrorMessage = $"Erreur : {exception.Message}";
-        }
-    }
-
     public bool ShowSections => View == RankingView.Ranked && SearchText.Trim().Length == 0;
 
     partial void OnSearchTextChanged(string value)

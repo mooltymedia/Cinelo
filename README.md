@@ -21,7 +21,7 @@ Tu préfères La Guerre des étoiles ou Jurassic Park ? Réponds, recommence,<br
 - 🎬 **Prêt tout de suite** : 302 films connus, du monde entier et de France. Rien à régler, pas de compte, pas besoin d'internet.
 - ⚔️ **Un clic suffit** : noter un film sur 10 est difficile, choisir entre deux est un jeu.
 - 🏆 **Un classement qui te ressemble** : chaque duel fait monter ou descendre les films, avec le même calcul Elo qu'aux échecs.
-- 👨‍👩‍👧 **Un profil par personne** : chacun ses duels et son classement. Les profils "Enfant" et "Cinéma d'auteur" ne proposent que les films qui leur vont.
+- 👨‍👩‍👧 **Un profil par personne** : chacun ses duels et son classement. Un profil enfant ne propose que les films d'animation et familiaux.
 - 🎵 **Une ambiance de cinéma** : projecteurs, étincelles et musique. Tout se coupe si tu préfères le calme.
 - 💾 **Portable** : un dossier, pas d'installation. Tes données restent chez toi.
 

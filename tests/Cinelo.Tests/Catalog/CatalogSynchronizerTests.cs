@@ -86,8 +86,8 @@ public sealed class CatalogSynchronizerTests : IDisposable
         var profiles = await _profiles.GetAllAsync(CancellationToken);
         var library = await _movies.GetForProfileAsync(profiles[0], CancellationToken);
         Assert.Equal(
-            before.Select(movie => (movie.Id, movie.Title, movie.TmdbId, movie.FileName, movie.Director, movie.IsForChildren, movie.IsForArthouse, movie.IsPresent)),
-            library.Select(movie => (movie.Id, movie.Title, movie.TmdbId, movie.FileName, movie.Director, movie.IsForChildren, movie.IsForArthouse, movie.IsPresent)));
+            before.Select(movie => (movie.Id, movie.Title, movie.TmdbId, movie.FileName, movie.Director, movie.IsForChildren, movie.IsPresent)),
+            library.Select(movie => (movie.Id, movie.Title, movie.TmdbId, movie.FileName, movie.Director, movie.IsForChildren, movie.IsPresent)));
         Assert.Equal(303, (await _movies.GetForProfileAsync(profiles[1], CancellationToken)).Count);
         Assert.Single(await _movies.GetAllAsync(CancellationToken), movie => movie.Title == "Casablanca");
     }
@@ -141,17 +141,14 @@ public sealed class CatalogSynchronizerTests : IDisposable
     }
 
     [Fact]
-    public async Task GetForProfileAsync_UsesCatalogThemesForChildAndArthouseProfiles()
+    public async Task GetForProfileAsync_UsesCatalogThemesForChildProfiles()
     {
         await _catalog.SynchronizeAsync(CancellationToken);
 
         var child = await _movies.GetForProfileAsync(CreateProfile(ProfileKind.Child), CancellationToken);
-        var arthouse = await _movies.GetForProfileAsync(CreateProfile(ProfileKind.Arthouse), CancellationToken);
 
         Assert.Contains(child, movie => movie.Title == "Ratatouille");
         Assert.DoesNotContain(child, movie => movie.Title == "Shining");
-        Assert.Contains(arthouse, movie => movie.Title == "Casablanca");
-        Assert.DoesNotContain(arthouse, movie => movie.Title == "Ratatouille");
     }
 
     private async Task<bool> CanDuelAsync(ProfileSource source) =>

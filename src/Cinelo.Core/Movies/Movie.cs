@@ -52,14 +52,6 @@ public sealed class Movie
         ? Catalog.CatalogThemes.Contains(CatalogThemes, Catalog.CatalogThemes.Child)
         : ChildrenMovies.MatchesGenres(Genres);
 
-    public bool? ForArthouse { get; init; }
-
-    public bool IsForArthouse => ForArthouse ?? IsForArthouseByDefault;
-
-    public bool IsForArthouseByDefault => FileName is null && CatalogThemes is not null
-        ? Catalog.CatalogThemes.Contains(CatalogThemes, Catalog.CatalogThemes.Arthouse)
-        : ArthouseMovies.Matches(this);
-
     public bool IsPresent { get; init; } = true;
 
     public MovieExclusion? Exclusion { get; init; }

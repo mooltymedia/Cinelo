@@ -8,18 +8,13 @@ public sealed class ProfileChoiceViewModel(Profile profile, bool isCurrent)
 
     public string Name => Profile.Name;
 
-    public string KindText => Profile.Source switch
-    {
-        ProfileSource.Catalog => $"{KindLabel} · films connus",
-        ProfileSource.Both => $"{KindLabel} · dossier et films connus",
-        _ => KindLabel,
-    };
+    public string KindText => Profile.Kind == ProfileKind.Child ? $"Profil enfant · {SourceLabel}" : SourceLabel;
 
-    private string KindLabel => Profile.Kind switch
+    private string SourceLabel => Profile.Source switch
     {
-        ProfileKind.Child => "Profil enfant",
-        ProfileKind.Arthouse => "Profil cinéma d'auteur",
-        _ => "Profil avec tous les films",
+        ProfileSource.Catalog => "Films connus",
+        ProfileSource.Both => "Mon dossier et films connus",
+        _ => "Mon dossier",
     };
 
     public bool IsCurrent { get; } = isCurrent;

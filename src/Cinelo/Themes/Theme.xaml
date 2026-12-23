@@ -25,11 +25,6 @@
         <GradientStop Color="#FFE5A00D" Offset="1" />
     </LinearGradientBrush>
     <SolidColorBrush x:Key="AdultAvatarTextBrush" Color="#FF2A1E00" />
-    <LinearGradientBrush x:Key="ArthouseAvatarBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FFC2415C" Offset="0" />
-        <GradientStop Color="#FF6B1430" Offset="1" />
-    </LinearGradientBrush>
-    <SolidColorBrush x:Key="ArthouseAvatarTextBrush" Color="#FFFFF1D6" />
     <LinearGradientBrush x:Key="ChildAvatarBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#FF4DD0E1" Offset="0" />
         <GradientStop Color="#FF7C5CFF" Offset="1" />

@@ -93,17 +93,14 @@ public partial class ProfilesViewModel(
             return;
         }
 
-        foreach (var profile in Profiles.Where(profile => profile.BecomesFilteredWithRanking))
+        foreach (var profile in Profiles.Where(profile => profile.BecomesChildWithRanking))
         {
-            var (label, movies) = profile.Kind == ProfileKind.Child
-                ? ("Enfant", "les films d'animation et familiaux")
-                : ("Cinéma d'auteur", "les films d'auteur, historiques, littéraires et les grands classiques");
             var message =
                 $"Le profil \"{profile.OriginalName}\" a déjà {FrenchFormat.Count(profile.DuelCount, "duel", "duels")}. "
-                + $"En le passant en \"{label}\", son classement ne montrera plus que {movies}, "
+                + "En le passant en profil enfant, son classement ne montrera plus que les films d'animation et familiaux, "
                 + "et les duels joués ensuite s'ajouteront à ce classement."
                 + Environment.NewLine + Environment.NewLine
-                + $"Pour une autre personne, utilise plutôt \"Ajouter un profil\". Passer quand même ce profil en \"{label}\" ?";
+                + "Pour une autre personne, utilise plutôt \"Ajouter un profil\". Le passer quand même en profil enfant ?";
 
             if (!dialogService.Confirm(message))
             {

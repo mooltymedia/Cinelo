@@ -36,7 +36,7 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
             $"""
             SELECT m.id, m.tmdb_id, m.file_name, m.catalog_id, m.catalog_themes, m.is_in_catalog, m.title, m.original_title,
                    m.release_year, m.runtime_minutes, m.genres, m.director, m.overview, m.tmdb_poster_path, m.poster_file_name,
-                   m.metadata_updated_at, m.for_children, m.for_arthouse, m.created_at, m.updated_at,
+                   m.metadata_updated_at, m.for_children, m.created_at, m.updated_at,
                    {availability} AS is_present,
                    CAST(COALESCE(p.elo_rating, {Movie.InitialEloRating.ToString(System.Globalization.CultureInfo.InvariantCulture)}) AS REAL) AS elo_rating,
                    COALESCE(p.duel_count, 0) AS duel_count,
@@ -54,12 +54,9 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
             new { ProfileId = profile.Id },
             cancellationToken: cancellationToken));
 
-        return profile.Kind switch
-        {
-            ProfileKind.Child => [.. movies.Where(movie => movie.IsForChildren)],
-            ProfileKind.Arthouse => [.. movies.Where(movie => movie.IsForArthouse)],
-            _ => [.. movies],
-        };
+        return profile.Kind == ProfileKind.Child
+            ? [.. movies.Where(movie => movie.IsForChildren)]
+            : [.. movies];
     }
 
     public async Task SetExclusionAsync(
@@ -94,20 +91,6 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
         await connection.ExecuteAsync(new CommandDefinition(
             "UPDATE movies SET for_children = @ForChildren, updated_at = @Timestamp WHERE id = @MovieId;",
             new { MovieId = movieId, ForChildren = forChildren, Timestamp = timestamp },
-            cancellationToken: cancellationToken));
-    }
-
-    public async Task SetForArthouseAsync(
-        long movieId,
-        bool? forArthouse,
-        DateTimeOffset timestamp,
-        CancellationToken cancellationToken = default)
-    {
-        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
-
-        await connection.ExecuteAsync(new CommandDefinition(
-            "UPDATE movies SET for_arthouse = @ForArthouse, updated_at = @Timestamp WHERE id = @MovieId;",
-            new { MovieId = movieId, ForArthouse = forArthouse, Timestamp = timestamp },
             cancellationToken: cancellationToken));
     }
 

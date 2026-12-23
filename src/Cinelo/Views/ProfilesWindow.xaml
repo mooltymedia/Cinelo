@@ -8,7 +8,7 @@
         d:DataContext="{d:DesignInstance Type=viewModels:ProfilesViewModel}"
         Title="Profils"
         Icon="/Assets/cinelo.ico"
-        Width="850"
+        Width="760"
         SizeToContent="Height"
         ResizeMode="NoResize"
         ShowInTaskbar="False"
@@ -23,7 +23,7 @@
                    FontSize="12"
                    TextWrapping="Wrap"
                    Margin="0,6,0,18"
-                   Text="Chaque profil a ses propres duels, son classement et ses films écartés. Renommer un profil garde son classement : pour une autre personne, utilise &quot;Ajouter un profil&quot;. Le type choisit les films proposés. Enfant : animation et films familiaux. Cinéma d'auteur : films d'auteur, drames, films historiques et littéraires, documentaires et grands classiques populaires. Le menu d'un film, dans le classement d'un profil &quot;Tous les films&quot;, corrige ces choix. &quot;Mon dossier&quot; propose tes propres films, &quot;Films connus&quot; la liste fournie avec Cinelo." />
+                   Text="Chaque profil a ses propres duels, son classement et ses films écartés. Renommer un profil garde son classement : pour une autre personne, utilise &quot;Ajouter un profil&quot;. Coche &quot;Enfant&quot; pour ne proposer que les films d'animation et familiaux ; le menu d'un film, dans le classement d'un autre profil, corrige ce choix. &quot;Mon dossier&quot; propose tes propres films, &quot;Films connus&quot; la liste fournie avec Cinelo." />
 
         <ItemsControl ItemsSource="{Binding Profiles}" Focusable="False">
             <ItemsControl.ItemTemplate>
@@ -46,15 +46,13 @@
                                    FontSize="12"
                                    Margin="12,0,0,0"
                                    VerticalAlignment="Center" />
-                        <ComboBox Grid.Column="2"
-                                  Width="170"
+                        <CheckBox Grid.Column="2"
                                   Margin="12,0,0,0"
                                   VerticalAlignment="Center"
-                                  AutomationProperties.Name="Type de profil"
-                                  ItemsSource="{x:Static viewModels:ProfileKindOptions.All}"
-                                  DisplayMemberPath="Label"
-                                  SelectedValuePath="Kind"
-                                  SelectedValue="{Binding Kind}" />
+                                  Content="Enfant"
+                                  ToolTip="Ne propose que les films pour les enfants"
+                                  AutomationProperties.Name="Profil enfant"
+                                  IsChecked="{Binding IsChild}" />
                         <ComboBox Grid.Column="3"
                                   Width="140"
                                   Margin="12,0,0,0"
