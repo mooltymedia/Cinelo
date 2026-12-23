@@ -88,6 +88,16 @@ Pour sortir une version :
 
 Les zips ne contiennent ni `config.json` ni la base, et le `config.json` du setup ne contient que `DataDirectory` : la clé TMDb n'y est jamais.
 
+### Mise à jour depuis Cinelo
+
+`src/Cinelo.Core/Updates` lit la dernière release avec l'API de GitHub, sans clé, et compare son tag à la version de l'appli. Le fichier à prendre dépend de l'installation : setup s'il y a un `unins000.exe` à côté de l'exe, zip complet s'il y a `wpfgfx_cor3.dll`, zip léger sinon. Une version lancée depuis Visual Studio (`Cinelo.dll` présent) ne cherche rien.
+
+- Les noms des 3 fichiers et le tag `vX.Y.Z` ne doivent pas changer : les versions déjà installées les cherchent sous ces noms.
+- Le fichier est téléchargé dans `updates\` du dossier de données. Sa taille et son SHA-256 doivent être ceux annoncés par GitHub, sinon il est supprimé.
+- Setup : il est lancé avec `/SILENT /RELAUNCH=1` et relance Cinelo à la fin.
+- Portable : le nouvel exe est lancé depuis `updates\` avec `--install-update`. Il attend la fermeture de l'ancien, remplace les fichiers du programme, puis relance Cinelo. En cas d'échec, il remet les anciens fichiers. Il ne copie jamais `config.json` ni la base. Cette option doit rester comprise par toutes les versions suivantes.
+- `updates\` est vidé au lancement suivant.
+
 ## Textes
 
 Les textes affichés sont dans `src/Cinelo.Core/Localization/Strings.resx`. La classe `Strings` est générée à la compilation : un texte manquant est une erreur de compilation. Dans une fenêtre, un texte s'écrit `{x:Static text:Strings.Common_Close}`. Dans le code, `TextFormat` remplit les textes à trous et gère les pluriels (`_One` et `_Other`), les rangs et les nombres.

@@ -397,6 +397,12 @@ Pour garder tous les films, choisis plutôt "Les deux". Continuer ?</value>
   <data name="Settings_Browse" xml:space="preserve">
     <value>Parcourir...</value>
   </data>
+  <data name="Settings_CheckForUpdates" xml:space="preserve">
+    <value>Prévenir quand une nouvelle version existe</value>
+  </data>
+  <data name="Settings_CheckForUpdatesHint" xml:space="preserve">
+    <value>Au lancement, Cinelo demande à GitHub quelle est la dernière version. Rien n'est envoyé sur tes films ni tes profils.</value>
+  </data>
   <data name="Settings_Checking" xml:space="preserve">
     <value>Vérification...</value>
   </data>
@@ -471,6 +477,9 @@ Pour garder tous les films, choisis plutôt "Les deux". Continuer ?</value>
   </data>
   <data name="Settings_TmdbUnreachable" xml:space="preserve">
     <value>TMDb injoignable : {0}</value>
+  </data>
+  <data name="Settings_Updates" xml:space="preserve">
+    <value>Mises à jour</value>
   </data>
   <data name="Showdown_Ranks" xml:space="preserve">
     <value>{0}  ·  {1} contre {2}</value>
@@ -658,5 +667,43 @@ Tu l'as sans doute lancé depuis le zip. Décompresse d'abord le zip : clic droi
   </data>
   <data name="Tier_Top50" xml:space="preserve">
     <value>Top 50</value>
+  </data>
+  <data name="Update_Available" xml:space="preserve">
+    <value>Cinelo {0} est disponible</value>
+  </data>
+  <data name="Update_Corrupted" xml:space="preserve">
+    <value>le fichier téléchargé est incomplet ou modifié</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>Téléchargement de Cinelo {0} : {1} %</value>
+  </data>
+  <data name="Update_Failed" xml:space="preserve">
+    <value>Mise à jour impossible : {0}</value>
+  </data>
+  <data name="Update_Install" xml:space="preserve">
+    <value>Mettre à jour</value>
+  </data>
+  <data name="Update_InstallFailed" xml:space="preserve">
+    <value>La mise à jour n'a pas pu être installée : {0}
+
+Cinelo garde la version actuelle.</value>
+  </data>
+  <data name="Update_Later" xml:space="preserve">
+    <value>Plus tard</value>
+  </data>
+  <data name="Update_News" xml:space="preserve">
+    <value>Nouveautés</value>
+  </data>
+  <data name="Update_Ready" xml:space="preserve">
+    <value>Cinelo {0} est prêt</value>
+  </data>
+  <data name="Update_Restart" xml:space="preserve">
+    <value>Redémarrer</value>
+  </data>
+  <data name="Update_Retry" xml:space="preserve">
+    <value>Réessayer</value>
+  </data>
+  <data name="Update_StillRunning" xml:space="preserve">
+    <value>l'ancienne version de Cinelo est encore ouverte</value>
   </data>
 </root>

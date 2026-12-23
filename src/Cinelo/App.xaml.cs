@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -13,6 +14,7 @@ using Cinelo.Core.Metadata;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Profiles;
 using Cinelo.Core.Tmdb;
+using Cinelo.Core.Updates;
 using Cinelo.Services;
 using Cinelo.ViewModels;
 using Cinelo.Views;
@@ -37,6 +39,12 @@ public partial class App : Application
         base.OnStartup(e);
         GC.KeepAlive(RunningMutex);
         TextFormat.Use(AppLanguages.Resolve(null, hasExistingData: false, CultureInfo.CurrentUICulture));
+
+        if (UpdateCommand.Parse(e.Args) is { } updateCommand)
+        {
+            await InstallUpdateAsync(updateCommand);
+            return;
+        }
 
         if (!NativeLibrary.TryLoad("e_sqlite3", typeof(SqliteConnection).Assembly, null, out _))
         {
@@ -68,6 +76,21 @@ public partial class App : Application
         }
     }
 
+    private async Task InstallUpdateAsync(UpdateCommand command)
+    {
+        try
+        {
+            await command.InstallAsync(ApplicationDirectory);
+        }
+        catch (Exception exception)
+        {
+            MessageBox.Show(TextFormat.Fill(Strings.Update_InstallFailed, exception.Message), "Cinelo", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+
+        Process.Start(new ProcessStartInfo(command.ExecutablePath, command.Arguments))?.Dispose();
+        Shutdown();
+    }
+
     private void Fail(string message)
     {
         MessageBox.Show(message, "Cinelo", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -81,7 +104,8 @@ public partial class App : Application
             var restarter = _host.Services.GetRequiredService<AppRestarter>();
             _host.StopAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
             _host.Dispose();
-            restarter.StartAgainIfRequested();
+            RunningMutex.Dispose();
+            restarter.StartNextIfRequested();
         }
 
         base.OnExit(e);
@@ -156,6 +180,13 @@ public partial class App : Application
             })
             .AddStandardResilienceHandler();
 
+        builder.Services.AddHttpClient(UpdateClient.HttpClientName, client =>
+        {
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(AppInfo.UserAgent);
+            client.Timeout = TimeSpan.FromMinutes(1);
+        });
+        builder.Services.AddSingleton<IUpdateClient, UpdateClient>();
+
         builder.Services.AddSingleton<ProfileContext>();
         builder.Services.AddSingleton<IProfileRepository, ProfileRepository>();
         builder.Services.AddSingleton<IMovieRepository, MovieRepository>();
@@ -172,6 +203,8 @@ public partial class App : Application
         builder.Services.AddSingleton<IDialogService, DialogService>();
         builder.Services.AddSingleton<AppRestarter>();
         builder.Services.AddSingleton<IAppRestarter>(services => services.GetRequiredService<AppRestarter>());
+        builder.Services.AddSingleton<IAppUpdater, AppUpdater>();
+        builder.Services.AddSingleton<UpdateViewModel>();
         builder.Services.AddSingleton<MoviePosterResolver>();
         builder.Services.AddSingleton<IPosterImageLoader, PosterImageLoader>();
         builder.Services.AddSingleton<ISoundPlayer, SoundPlayer>();

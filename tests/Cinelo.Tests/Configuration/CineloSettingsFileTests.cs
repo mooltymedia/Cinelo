@@ -49,6 +49,7 @@ public sealed class CineloSettingsFileTests : IDisposable
             MoviesDirectory = @"\\NAS\Films",
             TmdbApiKey = "new-key",
             Sounds = false,
+            CheckForUpdates = false,
         });
 
         var document = JsonNode.Parse(File.ReadAllText(FilePath))!;
@@ -57,6 +58,7 @@ public sealed class CineloSettingsFileTests : IDisposable
         Assert.Equal(@"\\NAS\Films", section[nameof(CineloSettings.MoviesDirectory)]?.GetValue<string>());
         Assert.Equal("new-key", section[nameof(CineloSettings.TmdbApiKey)]?.GetValue<string>());
         Assert.False(section[nameof(CineloSettings.Sounds)]?.GetValue<bool>());
+        Assert.False(section[nameof(CineloSettings.CheckForUpdates)]?.GetValue<bool>());
         Assert.Equal(42, document["Other"]?["Value"]?.GetValue<int>());
     }
 

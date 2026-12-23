@@ -784,6 +784,39 @@
                        HorizontalAlignment="Center"
                        TextAlignment="Center"
                        TextWrapping="Wrap" />
+            <Border BorderBrush="{StaticResource AccentBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="16,6,8,6"
+                    Margin="0,10,0,0"
+                    HorizontalAlignment="Center"
+                    Visibility="{Binding Update.IsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding Update.Message}"
+                               FontSize="13"
+                               MaxWidth="460"
+                               TextWrapping="Wrap"
+                               Foreground="{StaticResource TextPrimaryBrush}"
+                               Margin="0,0,8,0"
+                               VerticalAlignment="Center" />
+                    <Button Content="{Binding Update.ActionLabel}"
+                            Style="{StaticResource ChipButtonStyle}"
+                            Foreground="{StaticResource AccentBrush}"
+                            Margin="8,0,0,0"
+                            VerticalAlignment="Center"
+                            Command="{Binding Update.InstallCommand}" />
+                    <Button Content="{x:Static text:Strings.Update_News}"
+                            Style="{StaticResource ChipButtonStyle}"
+                            Margin="8,0,0,0"
+                            VerticalAlignment="Center"
+                            Command="{Binding Update.OpenPageCommand}" />
+                    <Button Content="{x:Static text:Strings.Update_Later}"
+                            Style="{StaticResource ChipButtonStyle}"
+                            Margin="8,0,0,0"
+                            VerticalAlignment="Center"
+                            Command="{Binding Update.HideCommand}" />
+                </StackPanel>
+            </Border>
         </StackPanel>
     </Grid>
         <Canvas x:Name="EffectsLayer" IsHitTestVisible="False" ClipToBounds="True" />

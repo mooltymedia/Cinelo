@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
 
@@ -5,21 +6,33 @@ namespace Cinelo.Services;
 
 public sealed class AppRestarter : IAppRestarter
 {
-    private bool _isRequested;
+    private ProcessStartInfo? _next;
 
-    public void Restart()
+    private static ProcessStartInfo CurrentApplication =>
+        new(Environment.ProcessPath!, Environment.GetCommandLineArgs().Skip(1));
+
+    public void Restart() => CloseAndStart(CurrentApplication);
+
+    public void CloseAndStart(ProcessStartInfo program)
     {
-        _isRequested = true;
+        _next = program;
         Application.Current.Shutdown();
     }
 
-    public void StartAgainIfRequested()
+    public void StartNextIfRequested()
     {
-        if (!_isRequested || Environment.ProcessPath is not { } path)
+        if (_next is null)
         {
             return;
         }
 
-        Process.Start(new ProcessStartInfo(path, Environment.GetCommandLineArgs().Skip(1)))?.Dispose();
+        try
+        {
+            Process.Start(_next)?.Dispose();
+        }
+        catch (Win32Exception)
+        {
+            Process.Start(CurrentApplication)?.Dispose();
+        }
     }
 }

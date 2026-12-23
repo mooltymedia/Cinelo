@@ -70,3 +70,9 @@ Every movie starts with 1500 points. After a duel, each movie wins or loses `K Ã
 The "Ranking" button (Ctrl+L) lists the movies by Elo, with their duels and win rate. Movies with the same Elo share the same rank. The top three get a gold, silver or bronze medal, as long as they have won at least one duel. Three tabs separate the ranked movies, those without duels and those set aside. The search looks at the title, in French and in English, the original title and the director.
 
 At the top left of the duel screen, a bar shows how far you've come: ranked movies (at least 1 duel), stable (10 duels) and reliable (30 duels).
+
+## Updates
+
+When it starts, Cinelo asks GitHub for the latest version. If there is a newer one, a message appears at the bottom of the window. "Update" downloads it while you keep playing, then "Restart" installs it and opens Cinelo again. "What's new" opens the page of that version and "Later" hides the message until the next start. Your duels, settings and posters are not touched.
+
+Nothing about your movies or profiles is sent. You can turn this off in the Settings, with "Tell me when a new version is available". Without internet, nothing is shown.

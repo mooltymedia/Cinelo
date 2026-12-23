@@ -25,13 +25,16 @@ public partial class MainViewModel(
     IProfileRepository profileRepository,
     ProfileContext profileContext,
     TimeProvider timeProvider,
-    DuelViewModel duel) : ObservableObject
+    DuelViewModel duel,
+    UpdateViewModel update) : ObservableObject
 {
     private CancellationToken _lifetimeToken;
 
     private bool HasMoviesDirectory => !string.IsNullOrWhiteSpace(settings.MoviesDirectory);
 
     public DuelViewModel Duel { get; } = duel;
+
+    public UpdateViewModel Update { get; } = update;
 
     public bool SoundsEnabled => settings.Sounds;
 
@@ -68,6 +71,7 @@ public partial class MainViewModel(
         _lifetimeToken = cancellationToken;
         await NameFirstProfileAsync(migrationResult, cancellationToken);
         await LoadProfilesAsync(null, cancellationToken);
+        _ = Update.CheckAsync(cancellationToken);
         var metadataResult = await RefreshLibraryAsync(migrationResult, cancellationToken);
 
         if (HasMoviesDirectory && metadataResult is { IsTmdbConfigured: false } && !cancellationToken.IsCancellationRequested)

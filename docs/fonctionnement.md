@@ -63,6 +63,12 @@ Le bouton "Classement" (Ctrl+L) liste les films triés par Elo, avec leur nombre
 
 Un clic droit sur un film, ou le bouton ⋯ en bout de ligne, l'écarte ou le réintègre. Les films écartés n'ont pas de rang ; l'onglet "Écartés" les liste avec un bouton "Réintégrer". En base, `profile_movies.exclusion_reason` vaut `not_seen` pour un film écarté (`not_interested` reste accepté pour ceux écartés en 1.1 et 1.2) et est vide sinon.
 
+## Mises à jour
+
+Au lancement, Cinelo demande à GitHub quelle est la dernière version publiée. S'il y en a une plus récente, un message s'affiche en bas de la fenêtre. "Mettre à jour" la télécharge pendant que les duels continuent, puis "Redémarrer" l'installe et relance Cinelo. "Nouveautés" ouvre la page de la version et "Plus tard" cache le message jusqu'au prochain lancement. Les duels, les réglages et les affiches ne sont pas touchés.
+
+La demande n'envoie rien sur les films ni les profils. Elle se coupe dans les Paramètres, avec la case "Prévenir quand une nouvelle version existe". Sans internet, rien ne s'affiche.
+
 ## À propos
 
 Le bouton ⓘ (ou F1) ouvre la fenêtre À propos : version, logo MooltyMedia, auteur, résumé de la bibliothèque, dossier des données, lien vers le dépôt GitHub et mention de TMDb.

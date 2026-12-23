@@ -54,3 +54,10 @@ Name: "{autodesktop}\Cinelo"; Filename: "{app}\Cinelo.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\Cinelo.exe"; Description: "{cm:LaunchProgram,Cinelo}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Cinelo.exe"; Flags: nowait runasoriginaluser skipifnotsilent; Check: MustRelaunch
+
+[Code]
+function MustRelaunch: Boolean;
+begin
+  Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
+end;

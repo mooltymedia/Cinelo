@@ -39,6 +39,7 @@ public static class CineloSettingsFile
             section[nameof(CineloSettings.ShowDuelStats)] = settings.ShowDuelStats;
             section[nameof(CineloSettings.Animations)] = settings.Animations;
             section[nameof(CineloSettings.Sounds)] = settings.Sounds;
+            section[nameof(CineloSettings.CheckForUpdates)] = settings.CheckForUpdates;
         });
     }
 

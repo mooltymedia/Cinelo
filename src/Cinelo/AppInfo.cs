@@ -1,4 +1,5 @@
 using System.Reflection;
+using Cinelo.Core.Updates;
 
 namespace Cinelo;
 
@@ -8,7 +9,7 @@ public static class AppInfo
 
     public const string Author = "Mathieu Colin";
 
-    public const string RepositoryUrl = "https://github.com/mooltymedia/Cinelo";
+    public const string RepositoryUrl = UpdateClient.RepositoryUrl;
 
     public const string TmdbUrl = "https://www.themoviedb.org";
 

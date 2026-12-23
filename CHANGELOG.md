@@ -2,6 +2,12 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante. Seule la dernière release reste téléchargeable sur GitHub, les précédentes sont supprimées.
 
+## 4.1.0 - 2026-12-24
+
+- Cinelo prévient quand une nouvelle version existe. "Mettre à jour" la télécharge pendant que tu continues tes duels, puis "Redémarrer" l'installe. Rien ne se fait sans ces clics, et tes duels, tes réglages et tes affiches ne bougent pas.
+- La mise à jour fonctionne pour la version installée comme pour les deux versions portables.
+- Le message se coupe dans les Paramètres, rubrique "Mises à jour".
+
 ## 4.0.0 - 2026-12-23
 
 - Cinelo existe aussi en anglais : textes, setup, titres des films connus et leurs affiches, jusqu'aux petits textes des dessins.

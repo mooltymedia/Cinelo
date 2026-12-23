@@ -36,6 +36,7 @@ public partial class SettingsViewModel : ObservableObject
         ShowDuelStats = settings.ShowDuelStats;
         Animations = settings.Animations;
         Sounds = settings.Sounds;
+        CheckForUpdates = settings.CheckForUpdates;
         UpdateMoviesDirectoryStatus();
     }
 
@@ -67,6 +68,9 @@ public partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool Sounds { get; set; }
+
+    [ObservableProperty]
+    public partial bool CheckForUpdates { get; set; }
 
     [ObservableProperty]
     public partial string MoviesDirectoryStatus { get; set; } = string.Empty;
@@ -132,6 +136,7 @@ public partial class SettingsViewModel : ObservableObject
         var previousShowDuelStats = _settings.ShowDuelStats;
         var previousAnimations = _settings.Animations;
         var previousSounds = _settings.Sounds;
+        var previousCheckForUpdates = _settings.CheckForUpdates;
 
         _settings.Language = Language;
         _settings.MoviesDirectory = MoviesDirectory.Trim();
@@ -141,6 +146,7 @@ public partial class SettingsViewModel : ObservableObject
         _settings.ShowDuelStats = ShowDuelStats;
         _settings.Animations = Animations;
         _settings.Sounds = Sounds;
+        _settings.CheckForUpdates = CheckForUpdates;
 
         try
         {
@@ -156,6 +162,7 @@ public partial class SettingsViewModel : ObservableObject
             _settings.ShowDuelStats = previousShowDuelStats;
             _settings.Animations = previousAnimations;
             _settings.Sounds = previousSounds;
+            _settings.CheckForUpdates = previousCheckForUpdates;
             ErrorMessage = TextFormat.Fill(Strings.Settings_SaveFailed, _location.FilePath, exception.Message);
             return;
         }

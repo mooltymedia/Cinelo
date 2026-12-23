@@ -21,4 +21,6 @@ public sealed class CineloSettings
     public bool Animations { get; set; } = true;
 
     public bool Sounds { get; set; } = true;
+
+    public bool CheckForUpdates { get; set; } = true;
 }
