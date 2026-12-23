@@ -3,6 +3,8 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Cinelo.Core.Configuration;
+using Cinelo.Core.Localization;
+using Cinelo.Core.Movies;
 
 namespace Cinelo.Core.Tmdb;
 
@@ -29,7 +31,7 @@ public sealed class TmdbClient : ITmdbClient
 
     private string ApiKey => _settings.TmdbApiKey?.Trim() ?? string.Empty;
 
-    private string Language => string.IsNullOrWhiteSpace(_settings.TmdbLanguage) ? "fr-FR" : _settings.TmdbLanguage.Trim();
+    private string Language => AppLanguages.FromCode(_settings.Language).CultureName;
 
     public async Task<TmdbMovieDetails?> GetMovieAsync(int tmdbId, CancellationToken cancellationToken = default)
     {
@@ -94,7 +96,7 @@ public sealed class TmdbClient : ITmdbClient
             : null;
 
         var genres = movie.Genres is { Count: > 0 }
-            ? string.Join(", ", movie.Genres.Select(genre => genre.Name))
+            ? string.Join(", ", movie.Genres.Select(genre => ChildrenMovies.StoredGenreName(genre.Id, genre.Name)))
             : null;
 
         var directors = movie.Credits?.Crew?

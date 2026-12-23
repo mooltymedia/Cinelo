@@ -1,5 +1,5 @@
 using System.Collections.ObjectModel;
-using System.Globalization;
+using Cinelo.Core.Localization;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Profiles;
 using Cinelo.Core.Ranking;
@@ -15,8 +15,6 @@ public partial class RankingViewModel(
     MoviePosterResolver posterResolver,
     TimeProvider timeProvider) : ObservableObject
 {
-    private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
-
     private IReadOnlyList<RankingRowViewModel> _allRows = [];
 
     public ObservableCollection<RankingRowViewModel> Rows { get; } = [];
@@ -33,13 +31,13 @@ public partial class RankingViewModel(
     public partial RankingView View { get; set; }
 
     [ObservableProperty]
-    public partial string RankedTabText { get; private set; } = "Classés";
+    public partial string RankedTabText { get; private set; } = Strings.Ranking_RankedTab;
 
     [ObservableProperty]
-    public partial string UnrankedTabText { get; private set; } = "Sans duel";
+    public partial string UnrankedTabText { get; private set; } = Strings.Ranking_UnrankedTab;
 
     [ObservableProperty]
-    public partial string ExcludedTabText { get; private set; } = "Écartés";
+    public partial string ExcludedTabText { get; private set; } = Strings.Ranking_ExcludedTab;
 
     [ObservableProperty]
     public partial string Summary { get; private set; } = string.Empty;
@@ -69,12 +67,12 @@ public partial class RankingViewModel(
     }
 
     public string EmptyMessage => SearchText.Trim().Length > 0
-        ? "Aucun film ne correspond à la recherche."
+        ? Strings.Ranking_NoMatch
         : View switch
         {
-            RankingView.Ranked => "Aucun film classé pour l'instant : joue quelques duels.",
-            RankingView.Unranked => "Tous les films ont déjà eu au moins un duel.",
-            _ => "Aucun film écarté. Clic droit ou ⋯ sur un film pour l'écarter.",
+            RankingView.Ranked => Strings.Ranking_EmptyRanked,
+            RankingView.Unranked => Strings.Ranking_EmptyUnranked,
+            _ => Strings.Ranking_EmptyExcluded,
         };
 
     [RelayCommand]
@@ -89,9 +87,9 @@ public partial class RankingViewModel(
         var excludedCount = entries.Count(entry => entry.IsExcluded);
         var unrankedCount = entries.Count - rankedCount - excludedCount;
 
-        RankedTabText = string.Create(French, $"Classés ({rankedCount:N0})");
-        UnrankedTabText = string.Create(French, $"Sans duel ({unrankedCount:N0})");
-        ExcludedTabText = string.Create(French, $"Écartés ({excludedCount:N0})");
+        RankedTabText = TextFormat.Fill(Strings.Ranking_TabCount, Strings.Ranking_RankedTab, rankedCount);
+        UnrankedTabText = TextFormat.Fill(Strings.Ranking_TabCount, Strings.Ranking_UnrankedTab, unrankedCount);
+        ExcludedTabText = TextFormat.Fill(Strings.Ranking_TabCount, Strings.Ranking_ExcludedTab, excludedCount);
         Summary = FormatSummary(rankedCount, unrankedCount, excludedCount);
         ApplyFilter();
     }
@@ -160,7 +158,7 @@ public partial class RankingViewModel(
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            ErrorMessage = $"Erreur : {exception.Message}";
+            ErrorMessage = TextFormat.Fill(Strings.Common_Error, exception.Message);
         }
     }
 
@@ -198,7 +196,7 @@ public partial class RankingViewModel(
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            ErrorMessage = $"Erreur : {exception.Message}";
+            ErrorMessage = TextFormat.Fill(Strings.Common_Error, exception.Message);
         }
     }
 
@@ -245,13 +243,10 @@ public partial class RankingViewModel(
     private static string FormatSummary(int rankedCount, int unrankedCount, int excludedCount)
     {
         var total = rankedCount + unrankedCount + excludedCount;
-        var summary = string.Create(French, $"{total:N0} films · {rankedCount:N0} classés · {unrankedCount:N0} sans duel");
+        var summary = TextFormat.Fill(Strings.Ranking_Summary, total, rankedCount, unrankedCount);
 
-        return excludedCount switch
-        {
-            0 => summary,
-            1 => $"{summary} · 1 écarté",
-            _ => string.Create(French, $"{summary} · {excludedCount:N0} écartés"),
-        };
+        return excludedCount == 0
+            ? summary
+            : $"{summary} · {TextFormat.Count(excludedCount, Strings.Count_Excluded_One, Strings.Count_Excluded_Other)}";
     }
 }

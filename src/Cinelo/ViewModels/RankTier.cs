@@ -1,3 +1,4 @@
+using Cinelo.Core.Localization;
 using Cinelo.Core.Ranking;
 
 namespace Cinelo.ViewModels;
@@ -31,21 +32,21 @@ public static class RankTiers
 
     public static string? SectionTitle(RankTier tier) => tier switch
     {
-        RankTier.Top10 => "Top 10",
-        RankTier.Top20 => "Top 20",
-        RankTier.Top50 => "Top 50",
-        RankTier.Other => "Au-delà du top 50",
+        RankTier.Top10 => Strings.Tier_Top10,
+        RankTier.Top20 => Strings.Tier_Top20,
+        RankTier.Top50 => Strings.Tier_Top50,
+        RankTier.Other => Strings.Tier_Other,
         _ => null,
     };
 
     public static string? Label(RankTier tier) => tier switch
     {
-        RankTier.Gold => "Médaille d'or",
-        RankTier.Silver => "Médaille d'argent",
-        RankTier.Bronze => "Médaille de bronze",
-        RankTier.Top10 => "Top 10",
-        RankTier.Top20 => "Top 20",
-        RankTier.Top50 => "Top 50",
+        RankTier.Gold => Strings.Tier_Gold,
+        RankTier.Silver => Strings.Tier_Silver,
+        RankTier.Bronze => Strings.Tier_Bronze,
+        RankTier.Top10 => Strings.Tier_Top10,
+        RankTier.Top20 => Strings.Tier_Top20,
+        RankTier.Top50 => Strings.Tier_Top50,
         _ => null,
     };
 }

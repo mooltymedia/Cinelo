@@ -1,0 +1,662 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="About_Author" xml:space="preserve">
+    <value>Author</value>
+  </data>
+  <data name="About_Brand" xml:space="preserve">
+    <value>Cinelo is a MooltyMedia app, the label Mathieu Colin publishes under.</value>
+  </data>
+  <data name="About_Credits" xml:space="preserve">
+    <value>Built with the help of Claude, Anthropic's AI assistant.</value>
+  </data>
+  <data name="About_Description" xml:space="preserve">
+    <value>Your movies ranked through duels: two posters, one choice, and an Elo ranking that builds up as you play.</value>
+  </data>
+  <data name="About_Library" xml:space="preserve">
+    <value>Your library</value>
+  </data>
+  <data name="About_LibrarySummary" xml:space="preserve">
+    <value>{0} in this profile · {1} · {2}</value>
+  </data>
+  <data name="About_OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="About_Sources" xml:space="preserve">
+    <value>Sources</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="About_TmdbLabel" xml:space="preserve">
+    <value>Official details and posters: </value>
+  </data>
+  <data name="About_TmdbNotice" xml:space="preserve">
+    <value>This product uses the TMDb API but is not endorsed or certified by TMDb.</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="About_WikidataNotice" xml:space="preserve">
+    <value>The famous movies list is based on open data (CC0) from Wikidata. Its posters were drawn for Cinelo.</value>
+  </data>
+  <data name="Card_Favorite" xml:space="preserve">
+    <value>FAVORITE</value>
+  </data>
+  <data name="Card_Undefeated" xml:space="preserve">
+    <value>UNBEATEN</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Common_Error" xml:space="preserve">
+    <value>Error: {0}</value>
+  </data>
+  <data name="Common_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Count_Duels_One" xml:space="preserve">
+    <value>{0:N0} duel</value>
+  </data>
+  <data name="Count_Duels_Other" xml:space="preserve">
+    <value>{0:N0} duels</value>
+  </data>
+  <data name="Count_Excluded_One" xml:space="preserve">
+    <value>{0:N0} set aside</value>
+  </data>
+  <data name="Count_Excluded_Other" xml:space="preserve">
+    <value>{0:N0} set aside</value>
+  </data>
+  <data name="Count_Movies_One" xml:space="preserve">
+    <value>{0:N0} movie</value>
+  </data>
+  <data name="Count_Movies_Other" xml:space="preserve">
+    <value>{0:N0} movies</value>
+  </data>
+  <data name="Count_Places_One" xml:space="preserve">
+    <value>{0} place</value>
+  </data>
+  <data name="Count_Places_Other" xml:space="preserve">
+    <value>{0} places</value>
+  </data>
+  <data name="Count_Ranked_One" xml:space="preserve">
+    <value>{0:N0} ranked</value>
+  </data>
+  <data name="Count_Ranked_Other" xml:space="preserve">
+    <value>{0:N0} ranked</value>
+  </data>
+  <data name="Count_Reliable_One" xml:space="preserve">
+    <value>{0:N0} reliable</value>
+  </data>
+  <data name="Count_Reliable_Other" xml:space="preserve">
+    <value>{0:N0} reliable</value>
+  </data>
+  <data name="Count_Stable_One" xml:space="preserve">
+    <value>{0:N0} stable</value>
+  </data>
+  <data name="Count_Stable_Other" xml:space="preserve">
+    <value>{0:N0} stable</value>
+  </data>
+  <data name="Count_Wins_One" xml:space="preserve">
+    <value>{0:N0} win</value>
+  </data>
+  <data name="Count_Wins_Other" xml:space="preserve">
+    <value>{0:N0} wins</value>
+  </data>
+  <data name="Duel_BeginnerHint" xml:space="preserve">
+    <value>Click its poster. Haven't seen it? Set it aside. Too close to call? Skip.</value>
+  </data>
+  <data name="Duel_BeginnerTitle" xml:space="preserve">
+    <value>Which one do you prefer?</value>
+  </data>
+  <data name="Duel_ChoiceUndone" xml:space="preserve">
+    <value>Last choice undone</value>
+  </data>
+  <data name="Duel_Exclude" xml:space="preserve">
+    <value>Set aside</value>
+  </data>
+  <data name="Duel_ExcludeToolTip" xml:space="preserve">
+    <value>Not seen or not interested</value>
+  </data>
+  <data name="Duel_KeyboardHint" xml:space="preserve">
+    <value>Click to choose  ·  ← → then Enter  ·  Esc to deselect  ·  ↓ to skip  ·  Ctrl+Z to undo  ·  Ctrl+L for the ranking  ·  F1 about</value>
+  </data>
+  <data name="Duel_LibraryTotal" xml:space="preserve">
+    <value>of {0} in play · {1}</value>
+  </data>
+  <data name="Duel_MovieExcluded" xml:space="preserve">
+    <value>{0} set aside from duels and ranking</value>
+  </data>
+  <data name="Duel_MovieRestored" xml:space="preserve">
+    <value>{0} is back in</value>
+  </data>
+  <data name="Duel_NoDuelYet" xml:space="preserve">
+    <value>No duels yet</value>
+  </data>
+  <data name="Duel_Pass" xml:space="preserve">
+    <value>Skip</value>
+  </data>
+  <data name="Duel_PassToolTip" xml:space="preserve">
+    <value>Skip this duel (↓)</value>
+  </data>
+  <data name="Duel_Passed" xml:space="preserve">
+    <value>Duel skipped</value>
+  </data>
+  <data name="Duel_QuickKeyboardHint" xml:space="preserve">
+    <value>Click or ← → to choose  ·  ↓ to skip  ·  Ctrl+Z to undo  ·  Ctrl+L for the ranking  ·  F1 about</value>
+  </data>
+  <data name="Format_Gain" xml:space="preserve">
+    <value>+{0:0}</value>
+  </data>
+  <data name="Format_HoursMinutes" xml:space="preserve">
+    <value>{0}h {1:00}m</value>
+  </data>
+  <data name="Format_Loss" xml:space="preserve">
+    <value>−{0:0}</value>
+  </data>
+  <data name="Format_Minutes" xml:space="preserve">
+    <value>{0}m</value>
+  </data>
+  <data name="Format_Ordinal_First" xml:space="preserve">
+    <value>{0}st</value>
+  </data>
+  <data name="Format_Ordinal_Other" xml:space="preserve">
+    <value>{0}th</value>
+  </data>
+  <data name="Format_Ordinal_Second" xml:space="preserve">
+    <value>{0}nd</value>
+  </data>
+  <data name="Format_Ordinal_Third" xml:space="preserve">
+    <value>{0}rd</value>
+  </data>
+  <data name="Format_Percent" xml:space="preserve">
+    <value>{0:0%}</value>
+  </data>
+  <data name="Main_AboutToolTip" xml:space="preserve">
+    <value>About (F1)</value>
+  </data>
+  <data name="Main_ChangeProfile" xml:space="preserve">
+    <value>Switch profile</value>
+  </data>
+  <data name="Main_LevelsToolTip" xml:space="preserve">
+    <value>Ranked: at least 1 duel · Stable: 10 duels · Reliable: 30 duels</value>
+  </data>
+  <data name="Main_ManageProfiles" xml:space="preserve">
+    <value>Manage profiles...</value>
+  </data>
+  <data name="Main_NoMovies" xml:space="preserve">
+    <value>No duels to play. Set your movie folder in Settings, or pick "Famous movies" in "Manage profiles...".</value>
+  </data>
+  <data name="Main_OfferLibrary" xml:space="preserve">
+    <value>Add the movies in this folder to the "{0}" profile, along with the famous movies?</value>
+  </data>
+  <data name="Main_Profile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="Main_RankingToolTip" xml:space="preserve">
+    <value>Ranking (Ctrl+L)</value>
+  </data>
+  <data name="Main_SoundNotSaved" xml:space="preserve">
+    <value>Sound setting not saved: {0}</value>
+  </data>
+  <data name="Main_SoundsOff" xml:space="preserve">
+    <value>Turn sounds off (M)</value>
+  </data>
+  <data name="Main_SoundsOn" xml:space="preserve">
+    <value>Turn sounds on (M)</value>
+  </data>
+  <data name="Profiles_Add" xml:space="preserve">
+    <value>Add a profile</value>
+  </data>
+  <data name="Profiles_Child" xml:space="preserve">
+    <value>Child</value>
+  </data>
+  <data name="Profiles_ChildName" xml:space="preserve">
+    <value>Child profile</value>
+  </data>
+  <data name="Profiles_ChildToolTip" xml:space="preserve">
+    <value>Only offers movies for children</value>
+  </data>
+  <data name="Profiles_ChildWithSource" xml:space="preserve">
+    <value>Child profile · {0}</value>
+  </data>
+  <data name="Profiles_ConfirmChild" xml:space="preserve">
+    <value>The "{0}" profile already has {1}. As a child profile, its ranking will only show animated and family movies, and new duels will add to that ranking.
+
+For someone else, use "Add a profile" instead. Make it a child profile anyway?</value>
+  </data>
+  <data name="Profiles_ConfirmDelete_One" xml:space="preserve">
+    <value>The {0} profile will be deleted along with its duels and ranking. This can't be undone. Continue?</value>
+  </data>
+  <data name="Profiles_ConfirmDelete_Other" xml:space="preserve">
+    <value>The {0} profiles will be deleted along with their duels and rankings. This can't be undone. Continue?</value>
+  </data>
+  <data name="Profiles_ConfirmSource" xml:space="preserve">
+    <value>The "{0}" profile already has {1}. With "{2}", the other movies leave its duels and its ranking. Nothing is erased: they come back if you switch back.
+
+To keep every movie, pick "Both" instead. Continue?</value>
+  </data>
+  <data name="Profiles_DefaultName" xml:space="preserve">
+    <value>Profile {0}</value>
+  </data>
+  <data name="Profiles_Delete" xml:space="preserve">
+    <value>Delete this profile</value>
+  </data>
+  <data name="Profiles_Description" xml:space="preserve">
+    <value>Each profile has its own duels, ranking and movies set aside. Renaming a profile keeps its ranking: for someone else, use "Add a profile". Tick "Child" to only offer animated and family movies; the menu of a movie, in the ranking of another profile, changes that choice. "My folder" offers your own movies, "Famous movies" the list that comes with Cinelo.</value>
+  </data>
+  <data name="Profiles_DuplicateName" xml:space="preserve">
+    <value>Two profiles are named "{0}".</value>
+  </data>
+  <data name="Profiles_FirstName" xml:space="preserve">
+    <value>Me</value>
+  </data>
+  <data name="Profiles_Name" xml:space="preserve">
+    <value>Profile name</value>
+  </data>
+  <data name="Profiles_NameRequired" xml:space="preserve">
+    <value>Every profile needs a name.</value>
+  </data>
+  <data name="Profiles_New" xml:space="preserve">
+    <value>New profile</value>
+  </data>
+  <data name="Profiles_NoDuel" xml:space="preserve">
+    <value>No duels</value>
+  </data>
+  <data name="Profiles_Source" xml:space="preserve">
+    <value>Movies offered</value>
+  </data>
+  <data name="Profiles_Title" xml:space="preserve">
+    <value>Profiles</value>
+  </data>
+  <data name="Ranking_Actions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="Ranking_ActionsToolTip" xml:space="preserve">
+    <value>Actions for this movie</value>
+  </data>
+  <data name="Ranking_DuelsColumn" xml:space="preserve">
+    <value>Duels</value>
+  </data>
+  <data name="Ranking_EmptyExcluded" xml:space="preserve">
+    <value>No movies set aside. Right-click a movie or use ⋯ to set it aside.</value>
+  </data>
+  <data name="Ranking_EmptyRanked" xml:space="preserve">
+    <value>No ranked movies yet: play a few duels.</value>
+  </data>
+  <data name="Ranking_EmptyUnranked" xml:space="preserve">
+    <value>Every movie has had at least one duel.</value>
+  </data>
+  <data name="Ranking_Exclude" xml:space="preserve">
+    <value>Set aside (not seen or not interested)</value>
+  </data>
+  <data name="Ranking_ExcludedTab" xml:space="preserve">
+    <value>Set aside</value>
+  </data>
+  <data name="Ranking_ForChildren" xml:space="preserve">
+    <value>for children</value>
+  </data>
+  <data name="Ranking_Hint" xml:space="preserve">
+    <value>Right-click a movie or use ⋯ to set it aside (not seen, not interested) or bring it back.</value>
+  </data>
+  <data name="Ranking_MarkForChildren" xml:space="preserve">
+    <value>Offer to child profiles</value>
+  </data>
+  <data name="Ranking_MarkNotForChildren" xml:space="preserve">
+    <value>Don't offer to child profiles</value>
+  </data>
+  <data name="Ranking_MovieColumn" xml:space="preserve">
+    <value>Movie</value>
+  </data>
+  <data name="Ranking_NoMatch" xml:space="preserve">
+    <value>No movies match your search.</value>
+  </data>
+  <data name="Ranking_RankedTab" xml:space="preserve">
+    <value>Ranked</value>
+  </data>
+  <data name="Ranking_Restore" xml:space="preserve">
+    <value>Bring back</value>
+  </data>
+  <data name="Ranking_RestoreToDuels" xml:space="preserve">
+    <value>Bring back into duels</value>
+  </data>
+  <data name="Ranking_SearchHint" xml:space="preserve">
+    <value>Search for a title or director</value>
+  </data>
+  <data name="Ranking_SearchName" xml:space="preserve">
+    <value>Search for a movie</value>
+  </data>
+  <data name="Ranking_Summary" xml:space="preserve">
+    <value>{0:N0} movies · {1:N0} ranked · {2:N0} without duels</value>
+  </data>
+  <data name="Ranking_TabCount" xml:space="preserve">
+    <value>{0} ({1:N0})</value>
+  </data>
+  <data name="Ranking_Title" xml:space="preserve">
+    <value>Ranking</value>
+  </data>
+  <data name="Ranking_UnrankedTab" xml:space="preserve">
+    <value>No duels</value>
+  </data>
+  <data name="Ranking_WinsColumn" xml:space="preserve">
+    <value>Wins</value>
+  </data>
+  <data name="Result_Loser" xml:space="preserve">
+    <value>Loser</value>
+  </data>
+  <data name="Result_NewChip" xml:space="preserve">
+    <value>✦ New</value>
+  </data>
+  <data name="Result_NewEntry" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Result_RankUnchanged" xml:space="preserve">
+    <value>same rank</value>
+  </data>
+  <data name="Result_Title" xml:space="preserve">
+    <value>Last duel</value>
+  </data>
+  <data name="Result_Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Result_UndoToolTip" xml:space="preserve">
+    <value>Undo (Ctrl+Z)</value>
+  </data>
+  <data name="Result_Winner" xml:space="preserve">
+    <value>Winner</value>
+  </data>
+  <data name="Settings_Ambience" xml:space="preserve">
+    <value>Atmosphere</value>
+  </data>
+  <data name="Settings_Animations" xml:space="preserve">
+    <value>Animations</value>
+  </data>
+  <data name="Settings_AnimationsHint" xml:space="preserve">
+    <value>Effects when you choose a movie, and the staging of big duels.</value>
+  </data>
+  <data name="Settings_ApiKey" xml:space="preserve">
+    <value>TMDb key (optional)</value>
+  </data>
+  <data name="Settings_ApiKeyHint" xml:space="preserve">
+    <value>Used to download the official posters. Paste the API Read Access Token from your themoviedb.org account, under Settings &gt; API. The older API key works too.</value>
+  </data>
+  <data name="Settings_Browse" xml:space="preserve">
+    <value>Browse...</value>
+  </data>
+  <data name="Settings_Checking" xml:space="preserve">
+    <value>Checking...</value>
+  </data>
+  <data name="Settings_CheckingFolder" xml:space="preserve">
+    <value>Checking the folder...</value>
+  </data>
+  <data name="Settings_ConfirmRestart" xml:space="preserve">
+    <value>The new language applies the next time Cinelo starts. Restart it now?</value>
+  </data>
+  <data name="Settings_Duels" xml:space="preserve">
+    <value>Duels</value>
+  </data>
+  <data name="Settings_FolderFound" xml:space="preserve">
+    <value>Folder found</value>
+  </data>
+  <data name="Settings_FolderNotFound" xml:space="preserve">
+    <value>Folder not found</value>
+  </data>
+  <data name="Settings_KeyRefused" xml:space="preserve">
+    <value>Key rejected by TMDb</value>
+  </data>
+  <data name="Settings_KeyValid" xml:space="preserve">
+    <value>Valid key</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Settings_MoviesDirectory" xml:space="preserve">
+    <value>My movie folder (optional)</value>
+  </data>
+  <data name="Settings_NoFolder" xml:space="preserve">
+    <value>Without a folder, Cinelo offers its list of famous movies.</value>
+  </data>
+  <data name="Settings_OfficialPosters" xml:space="preserve">
+    <value>Official posters for the famous movies</value>
+  </data>
+  <data name="Settings_OfficialPostersHint" xml:space="preserve">
+    <value>With a TMDb key. Untick to see the posters drawn for Cinelo.</value>
+  </data>
+  <data name="Settings_PickFolder" xml:space="preserve">
+    <value>Movie folder</value>
+  </data>
+  <data name="Settings_QuickChoice" xml:space="preserve">
+    <value>Quick choice: the ← → arrows choose right away, without pressing Enter</value>
+  </data>
+  <data name="Settings_QuickChoiceHint" xml:space="preserve">
+    <value>Without quick choice, the arrows highlight a movie, Enter confirms and Esc cancels.</value>
+  </data>
+  <data name="Settings_SaveFailed" xml:space="preserve">
+    <value>Couldn't save {0}: {1}</value>
+  </data>
+  <data name="Settings_SavedIn" xml:space="preserve">
+    <value>Saved in</value>
+  </data>
+  <data name="Settings_ShowDuelStats" xml:space="preserve">
+    <value>Show each movie's rank and stats during duels</value>
+  </data>
+  <data name="Settings_ShowDuelStatsHint" xml:space="preserve">
+    <value>Stats can sway your choice: without them, you vote blind.</value>
+  </data>
+  <data name="Settings_Sounds" xml:space="preserve">
+    <value>Sounds</value>
+  </data>
+  <data name="Settings_SoundsHint" xml:space="preserve">
+    <value>During duels, the speaker button or the M key turns them off and on.</value>
+  </data>
+  <data name="Settings_TestApiKey" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings_TmdbUnreachable" xml:space="preserve">
+    <value>Can't reach TMDb: {0}</value>
+  </data>
+  <data name="Showdown_Ranks" xml:space="preserve">
+    <value>{0}  ·  {1} vs {2}</value>
+  </data>
+  <data name="Showdown_Top100_Subtitle" xml:space="preserve">
+    <value>Two top 100 movies</value>
+  </data>
+  <data name="Showdown_Top100_Title" xml:space="preserve">
+    <value>TOP 100 CLASH</value>
+  </data>
+  <data name="Showdown_Top10_Subtitle" xml:space="preserve">
+    <value>Two top 10 movies</value>
+  </data>
+  <data name="Showdown_Top10_Title" xml:space="preserve">
+    <value>TOP 10 SHOWDOWN</value>
+  </data>
+  <data name="Showdown_Top20_Subtitle" xml:space="preserve">
+    <value>Two top 20 movies</value>
+  </data>
+  <data name="Showdown_Top20_Title" xml:space="preserve">
+    <value>TOP 20 CLASH</value>
+  </data>
+  <data name="Showdown_Top50_Subtitle" xml:space="preserve">
+    <value>Two top 50 movies</value>
+  </data>
+  <data name="Showdown_Top50_Title" xml:space="preserve">
+    <value>TOP 50 CLASH</value>
+  </data>
+  <data name="Source_Both" xml:space="preserve">
+    <value>Both</value>
+  </data>
+  <data name="Source_Catalog" xml:space="preserve">
+    <value>Famous movies</value>
+  </data>
+  <data name="Source_Library" xml:space="preserve">
+    <value>My folder</value>
+  </data>
+  <data name="Source_LibraryAndCatalog" xml:space="preserve">
+    <value>My folder and famous movies</value>
+  </data>
+  <data name="Startup_CannotWrite" xml:space="preserve">
+    <value>Cinelo isn't allowed to write to its folder:
+{0}
+
+Move the Cinelo folder somewhere else, such as your Documents, then start it again.</value>
+  </data>
+  <data name="Startup_Failed" xml:space="preserve">
+    <value>Cinelo couldn't start.
+
+{0}</value>
+  </data>
+  <data name="Startup_MissingFiles" xml:space="preserve">
+    <value>Some of Cinelo's files are missing.
+
+You probably started it from inside the zip. Extract the zip first: right-click it, then "Extract All...". Then run Cinelo.exe from the extracted folder.</value>
+  </data>
+  <data name="Stats_Elo" xml:space="preserve">
+    <value>Elo</value>
+  </data>
+  <data name="Stats_Rank" xml:space="preserve">
+    <value>Rank</value>
+  </data>
+  <data name="Stats_Record" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="Stats_Record_Format" xml:space="preserve">
+    <value>{0} W · {1} L</value>
+  </data>
+  <data name="Stats_Undefeated" xml:space="preserve">
+    <value>Unbeaten</value>
+  </data>
+  <data name="Stats_WinsShort" xml:space="preserve">
+    <value>{0} W</value>
+  </data>
+  <data name="Status_Added_One" xml:space="preserve">
+    <value>{0} new movie</value>
+  </data>
+  <data name="Status_Added_Other" xml:space="preserve">
+    <value>{0} new movies</value>
+  </data>
+  <data name="Status_DatabaseUpgraded" xml:space="preserve">
+    <value>database upgraded to version {0}</value>
+  </data>
+  <data name="Status_Duplicates_One" xml:space="preserve">
+    <value>{0} duplicate ignored</value>
+  </data>
+  <data name="Status_Duplicates_Other" xml:space="preserve">
+    <value>{0} duplicates ignored</value>
+  </data>
+  <data name="Status_Failed_One" xml:space="preserve">
+    <value>{0} failure (will retry at next launch)</value>
+  </data>
+  <data name="Status_Failed_Other" xml:space="preserve">
+    <value>{0} failures (will retry at next launch)</value>
+  </data>
+  <data name="Status_FolderUnavailable" xml:space="preserve">
+    <value>folder {0} unavailable, {1}</value>
+  </data>
+  <data name="Status_KnownMovies_One" xml:space="preserve">
+    <value>{0} known movie</value>
+  </data>
+  <data name="Status_KnownMovies_Other" xml:space="preserve">
+    <value>{0} known movies</value>
+  </data>
+  <data name="Status_MetadataProgress" xml:space="preserve">
+    <value>details and posters: {0} / {1}</value>
+  </data>
+  <data name="Status_Metadata_One" xml:space="preserve">
+    <value>{0} TMDb entry</value>
+  </data>
+  <data name="Status_Metadata_Other" xml:space="preserve">
+    <value>{0} TMDb entries</value>
+  </data>
+  <data name="Status_MissingKey" xml:space="preserve">
+    <value>TMDb key missing</value>
+  </data>
+  <data name="Status_Missing_One" xml:space="preserve">
+    <value>{0} movie gone</value>
+  </data>
+  <data name="Status_Missing_Other" xml:space="preserve">
+    <value>{0} movies gone</value>
+  </data>
+  <data name="Status_NotFound_One" xml:space="preserve">
+    <value>{0} movie not found on TMDb</value>
+  </data>
+  <data name="Status_NotFound_Other" xml:space="preserve">
+    <value>{0} movies not found on TMDb</value>
+  </data>
+  <data name="Status_Posters_One" xml:space="preserve">
+    <value>{0} poster saved</value>
+  </data>
+  <data name="Status_Posters_Other" xml:space="preserve">
+    <value>{0} posters saved</value>
+  </data>
+  <data name="Status_PreparingMovies" xml:space="preserve">
+    <value>Preparing movies...</value>
+  </data>
+  <data name="Status_ReadingFolder" xml:space="preserve">
+    <value>Reading the movie folder...</value>
+  </data>
+  <data name="Status_RefreshProgress" xml:space="preserve">
+    <value>Updating TMDb details: {0} / {1}</value>
+  </data>
+  <data name="Status_Refreshed_One" xml:space="preserve">
+    <value>{0} TMDb entry updated</value>
+  </data>
+  <data name="Status_Refreshed_Other" xml:space="preserve">
+    <value>{0} TMDb entries updated</value>
+  </data>
+  <data name="Status_Renamed_One" xml:space="preserve">
+    <value>{0} movie renamed</value>
+  </data>
+  <data name="Status_Renamed_Other" xml:space="preserve">
+    <value>{0} movies renamed</value>
+  </data>
+  <data name="Status_Returned_One" xml:space="preserve">
+    <value>{0} movie back</value>
+  </data>
+  <data name="Status_Returned_Other" xml:space="preserve">
+    <value>{0} movies back</value>
+  </data>
+  <data name="Status_WithoutPoster_One" xml:space="preserve">
+    <value>{0} movie without a poster</value>
+  </data>
+  <data name="Status_WithoutPoster_Other" xml:space="preserve">
+    <value>{0} movies without a poster</value>
+  </data>
+  <data name="Tier_Bronze" xml:space="preserve">
+    <value>Bronze medal</value>
+  </data>
+  <data name="Tier_Gold" xml:space="preserve">
+    <value>Gold medal</value>
+  </data>
+  <data name="Tier_Other" xml:space="preserve">
+    <value>Beyond the top 50</value>
+  </data>
+  <data name="Tier_Silver" xml:space="preserve">
+    <value>Silver medal</value>
+  </data>
+  <data name="Tier_Top10" xml:space="preserve">
+    <value>Top 10</value>
+  </data>
+  <data name="Tier_Top20" xml:space="preserve">
+    <value>Top 20</value>
+  </data>
+  <data name="Tier_Top50" xml:space="preserve">
+    <value>Top 50</value>
+  </data>
+</root>

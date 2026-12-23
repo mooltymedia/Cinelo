@@ -10,7 +10,8 @@ public sealed record CatalogMovie(
     string? Director,
     IReadOnlyList<string> Countries,
     string Region,
-    IReadOnlyList<string> Themes)
+    IReadOnlyList<string> Themes,
+    string? EnglishTitle = null)
 {
     public string ThemesText => string.Join(',', Themes);
 }

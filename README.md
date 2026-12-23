@@ -1,97 +1,102 @@
 <div align="center">
 
-<img src="docs/images/logo.png" width="96" alt="Logo de Cinelo">
+**English** · [Français](README.fr.md)
+
+<img src="docs/images/logo.png" width="96" alt="Cinelo logo">
 
 # Cinelo
 
-### Deux films. Un seul choix. Ton vrai classement.
+### Two movies. One choice. Your real ranking.
 
-Tu préfères La Guerre des étoiles ou Jurassic Park ? Réponds, recommence,<br>et Cinelo construit duel après duel le classement de tes films préférés.
+Star Wars or Jurassic Park? Pick one, then do it again,<br>and Cinelo builds the ranking of your favorite movies, duel after duel.
 
-**[Télécharger](https://github.com/mooltymedia/Cinelo/releases/latest)** · [Comment ça marche](docs/fonctionnement.md) · [Nouveautés](CHANGELOG.md)
+**[Download](https://github.com/mooltymedia/Cinelo/releases/latest)** · [How it works](docs/how-it-works.md) · [What's new (in French)](CHANGELOG.md)
 
 <br>
 
-<img src="docs/images/duel.png" width="860" alt="Un duel au sommet entre La Guerre des étoiles et Jurassic Park">
+<img src="docs/images/en/duel.png" width="860" alt="A top 10 showdown between Star Wars and Jurassic Park">
 
 </div>
 
-## Pourquoi c'est bien
+## Why you'll like it
 
-- 🎬 **Prêt tout de suite** : 302 films connus, du monde entier et de France. Rien à régler, pas de compte, pas besoin d'internet.
-- ⚔️ **Un clic suffit** : noter un film sur 10 est difficile, choisir entre deux est un jeu.
-- 🏆 **Un classement qui te ressemble** : chaque duel fait monter ou descendre les films, avec le même calcul Elo qu'aux échecs.
-- 👨‍👩‍👧 **Un profil par personne** : chacun ses duels et son classement. Un profil enfant ne propose que les films d'animation et familiaux.
-- 🎵 **Une ambiance de cinéma** : projecteurs, étincelles et musique. Tout se coupe si tu préfères le calme.
-- 💾 **Installé ou portable** : un setup classique, ou un simple dossier à décompresser. Tes données restent chez toi.
+- 🎬 **Ready to play**: 302 famous movies from around the world and from France. Nothing to set up, no account, no internet needed.
+- ⚔️ **One click is enough**: rating a movie out of 10 is hard, choosing between two is a game.
+- 🏆 **A ranking that looks like you**: each duel moves movies up or down, with the same Elo system as chess.
+- 👨‍👩‍👧 **One profile per person**: everyone has their own duels and ranking. A child profile only offers animated and family movies.
+- 🎵 **The feel of a movie theater**: spotlights, sparks and music. Turn it all off if you prefer things quiet.
+- 🌍 **In English and in French**: the app, the movie titles and the posters.
+- 💾 **Installed or portable**: a classic setup, or a simple folder to unzip. Your data stays on your computer.
 
-## Simple, duel après duel
+## Simple, duel after duel
 
-Deux affiches, un clic, au suivant. Pas vu le film ? Écarte-le. Trop dur de choisir ? Passe. Les projecteurs, eux, ne s'allument que pour les grandes affiches, comme le "Duel au sommet" entre deux films du top 10.
+Two posters, one click, next. Haven't seen the movie? Set it aside. Too hard to choose? Skip. The spotlights only come on for the big matchups, like the "Top 10 showdown" between two of your ten best movies.
 
 <div align="center">
-<img src="docs/images/duel-simple.png" width="720" alt="Le même duel, sans animation">
+<img src="docs/images/en/duel-simple.png" width="720" alt="The same duel, without animations">
 </div>
 
-## Ton palmarès, en or, argent et bronze
+## Your hall of fame, in gold, silver and bronze
 
-Médailles, Elo, victoires et défaites : ton classement se consulte à tout moment, avec une recherche par titre ou réalisateur.
+Medals, Elo, wins and losses: your ranking is always one click away, and you can search it by title or director.
 
 <div align="center">
-<img src="docs/images/classement.png" width="640" alt="Le classement, avec La Guerre des étoiles en tête">
+<img src="docs/images/en/ranking.png" width="640" alt="The ranking, with Star Wars in first place">
 </div>
 
-## Des affiches dessinées pour Cinelo
+## Posters drawn for Cinelo
 
 <div align="center">
 
-<img src="src/Cinelo/Assets/Posters/Q44578.jpg" width="130" alt="Affiche Cinelo de Titanic">
-<img src="src/Cinelo/Assets/Posters/Q487789.jpg" width="130" alt="Affiche Cinelo de La Grande Vadrouille">
-<img src="src/Cinelo/Assets/Posters/Q170035.jpg" width="130" alt="Affiche Cinelo de Ratatouille">
-<img src="src/Cinelo/Assets/Posters/Q186341.jpg" width="130" alt="Affiche Cinelo de Shining">
-<img src="src/Cinelo/Assets/Posters/Q132689.jpg" width="130" alt="Affiche Cinelo de Casablanca">
-<img src="src/Cinelo/Assets/Posters/Q134773.jpg" width="130" alt="Affiche Cinelo de Forrest Gump">
+<img src="src/Cinelo/Assets/Posters/Q44578.jpg" width="130" alt="Cinelo poster for Titanic">
+<img src="src/Cinelo/Assets/Posters/en/Q487789.jpg" width="130" alt="Cinelo poster for La Grande Vadrouille">
+<img src="src/Cinelo/Assets/Posters/Q170035.jpg" width="130" alt="Cinelo poster for Ratatouille">
+<img src="src/Cinelo/Assets/Posters/en/Q186341.jpg" width="130" alt="Cinelo poster for The Shining">
+<img src="src/Cinelo/Assets/Posters/Q132689.jpg" width="130" alt="Cinelo poster for Casablanca">
+<img src="src/Cinelo/Assets/Posters/Q134773.jpg" width="130" alt="Cinelo poster for Forrest Gump">
 <br>
-<img src="src/Cinelo/Assets/Posters/Q17738.jpg" width="130" alt="Affiche Cinelo de La Guerre des étoiles">
-<img src="src/Cinelo/Assets/Posters/Q167726.jpg" width="130" alt="Affiche Cinelo de Jurassic Park">
-<img src="src/Cinelo/Assets/Posters/Q83495.jpg" width="130" alt="Affiche Cinelo de Matrix">
-<img src="src/Cinelo/Assets/Posters/Q36479.jpg" width="130" alt="Affiche Cinelo de Le Roi lion">
-<img src="src/Cinelo/Assets/Posters/Q484048.jpg" width="130" alt="Affiche Cinelo de Le Fabuleux Destin d'Amélie Poulain">
-<img src="src/Cinelo/Assets/Posters/Q13417189.jpg" width="130" alt="Affiche Cinelo de Interstellar">
+<img src="src/Cinelo/Assets/Posters/en/Q17738.jpg" width="130" alt="Cinelo poster for Star Wars">
+<img src="src/Cinelo/Assets/Posters/en/Q167726.jpg" width="130" alt="Cinelo poster for Jurassic Park">
+<img src="src/Cinelo/Assets/Posters/en/Q83495.jpg" width="130" alt="Cinelo poster for The Matrix">
+<img src="src/Cinelo/Assets/Posters/en/Q36479.jpg" width="130" alt="Cinelo poster for The Lion King">
+<img src="src/Cinelo/Assets/Posters/en/Q484048.jpg" width="130" alt="Cinelo poster for Amélie">
+<img src="src/Cinelo/Assets/Posters/Q13417189.jpg" width="130" alt="Cinelo poster for Interstellar">
 
 </div>
 
-Les 302 films de la liste ont tous la leur.
+All 302 movies in the list have their own.
 
-Tu préfères les affiches officielles ? Ajoute ta clé [TMDb](https://www.themoviedb.org/) gratuite dans les Paramètres et Cinelo les télécharge.
+Prefer the official posters? Add your free [TMDb](https://www.themoviedb.org/) key in the Settings and Cinelo downloads them.
 
-## Tu as déjà une collection de films ?
+## Already have a movie collection?
 
-Indique ton dossier dans les Paramètres : Cinelo y lit tes films (bibliothèque Emby, par exemple). Chaque profil choisit ensuite "Mon dossier", "Films connus" ou "Les deux".
+Choose your folder in the Settings and Cinelo reads your movies from it (an Emby library, for example). Each profile then picks "My folder", "Famous movies" or "Both".
 
-## Commencer
+## Get started
 
-1. Télécharge le setup de la [dernière version](https://github.com/mooltymedia/Cinelo/releases/latest) et lance-le.
-2. Choisis ton premier film !
+1. Download the setup of the [latest version](https://github.com/mooltymedia/Cinelo/releases/latest) and run it.
+2. Pick your first movie!
 
-Il faut Windows 10 ou 11, en 64 bits. Trois fichiers au choix :
+You need Windows 10 or 11, 64-bit. Three files to choose from:
 
-| Fichier | Pour qui |
+| File | Who it's for |
 |---|---|
-| `Cinelo-X.Y.Z-setup.exe` | La plupart des gens : installation, raccourci et désinstallation, rien d'autre à prévoir. |
-| `Cinelo-X.Y.Z-portable.zip` | Sans installation : décompresse le zip (clic droit, "Extraire tout...") dans un dossier à toi, puis lance `Cinelo.exe`. |
-| `Cinelo-X.Y.Z-portable-sans-dotnet.zip` | La même version, plus légère, si tu as déjà le [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0). |
+| `Cinelo-X.Y.Z-setup.exe` | Most people: installs Cinelo with a shortcut and an uninstaller, nothing else needed. |
+| `Cinelo-X.Y.Z-portable.zip` | No installation: unzip it (right-click, "Extract All...") into a folder of your own, then run `Cinelo.exe`. |
+| `Cinelo-X.Y.Z-portable-sans-dotnet.zip` | The same version, lighter, if you already have the [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0). |
 
-Les versions portables gardent tes données dans leur dossier, la version installée dans `AppData\Local\MooltyMedia\Cinelo`.
+Portable versions keep your data in their own folder. The installed version keeps it in `AppData\Local\MooltyMedia\Cinelo`.
 
-Cinelo n'est pas signé : au lancement du setup ou de Cinelo, Windows peut afficher "Windows a protégé votre ordinateur". Clique sur "Informations complémentaires", puis sur "Exécuter quand même".
+Cinelo is not signed: when you run the setup or Cinelo, Windows may say "Windows protected your PC". Click "More info", then "Run anyway".
 
-## En savoir plus
+Cinelo starts in the language of Windows, French or English. You can change it in the Settings.
 
-- [Comment marche Cinelo](docs/fonctionnement.md) : duels, profils, choix des films, calcul Elo et classement
-- [Développer Cinelo](docs/developpement.md) : technologies, compilation, publication, données et TMDb
-- [Historique des versions](CHANGELOG.md)
+## Learn more
+
+- [How Cinelo works](docs/how-it-works.md): duels, profiles, movie selection, Elo and ranking
+- [Developing Cinelo (in French)](docs/developpement.md): technologies, build, publishing, data and TMDb
+- [Version history (in French)](CHANGELOG.md)
 
 ---
 
-<sub>La liste des films s'appuie sur les données libres (CC0) de [Wikidata](https://www.wikidata.org/). Ce produit utilise l'API TMDb mais n'est ni approuvé ni certifié par TMDb. Les titres de films appartiennent à leurs ayants droit.</sub>
+<sub>The movie list is based on free data (CC0) from [Wikidata](https://www.wikidata.org/). This product uses the TMDb API but is not endorsed or certified by TMDb. Movie titles belong to their respective owners.</sub>

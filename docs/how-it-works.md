@@ -1,0 +1,72 @@
+# How Cinelo works
+
+[Back to the main page](../README.md) · [Version française](fonctionnement.md)
+
+## Duels
+
+Click the poster of the movie you prefer. With the keyboard, the ← → arrows highlight a movie, Enter confirms and Esc cancels. With "Quick choice" in the Settings, the arrows choose right away. "Skip" (↓) moves on without touching the ranking, and "Undo" (Ctrl+Z) takes back the last choice and shows that duel again.
+
+"Set aside" removes a movie you haven't seen or don't care about: it leaves the duels and the ranking, but its past duels are kept. The other movie stays and gets a new opponent. You can bring a movie back from the ranking.
+
+After each choice, the "Last duel" strip shows the new rank, Elo and record of both movies. During a duel, nothing is shown by default, so that your choice stays yours. The option "Show each movie's rank and stats during duels" adds:
+
+- the rank, Elo and record of each movie;
+- a golden "Favorite" badge on the movie most likely to win according to its Elo, with the percentage;
+- an ice blue border and an "Unbeaten" tab on a movie that has never lost.
+
+A duel is a big one when both movies are in the top 10, 20, 50 or 100. The screen then goes dark, spotlights sweep the room and a golden title appears. The higher the level, the richer the scene. To keep these duels rare, a level only counts once enough movies are ranked:
+
+| Level | Ranked movies needed |
+|---|---|
+| Top 10 | 40 |
+| Top 20 | 80 |
+| Top 50 | 200 |
+| Top 100 | 400 |
+
+Animations and sounds can be turned off separately in the Settings. The speaker button or the M key also turns the sounds off. Cinelo contains no audio files: it computes its sounds when it starts.
+
+## Profiles
+
+Each profile has its own duels, ranking and movies set aside. The profile button, at the top right, switches profiles, and "Manage profiles..." adds, renames or deletes them. Renaming a profile keeps its ranking: for someone else, use "Add a profile".
+
+A child profile only offers animated and family movies. If a movie is sorted wrongly, right-click it in the ranking of another profile and choose "Offer to child profiles" or "Don't offer to child profiles".
+
+## Movies offered
+
+Each profile chooses where its movies come from: "My folder", "Famous movies" or "Both". A new installation starts with "Famous movies". Changing this choice never deletes duels: hidden movies come back with their ranking if you switch back.
+
+The famous movies list comes with Cinelo: 302 movies, including 101 from France. A movie in your folder is recognized by its TMDb number, or by its French or English title and its year.
+
+## Posters
+
+Official posters can't be distributed with the app, so each famous movie has a poster drawn for Cinelo. With a TMDb key and the option "Official posters for the famous movies", the official poster takes its place. A movie from your folder that isn't in the list keeps its official or local poster.
+
+## Language
+
+Cinelo is available in English and in French. The first time, it follows the language of Windows, and English is used for any other language. The "Language" choice in the Settings applies to all profiles, the next time Cinelo starts.
+
+In English, the famous movies have their English title, on screen and on their poster. French movies keep their French title unless they are well known under an English one. With a TMDb key, the details and official posters are downloaded again after a language change. Duels and rankings don't change.
+
+## Elo ranking
+
+Every movie starts with 1500 points. After a duel, each movie wins or loses `K × (result − expected result)`, where the expected result is `1 / (1 + 10^((opponent's Elo − Elo) / 400))`. The K factor depends on how many duels the movie has played:
+
+| Duels played | K |
+|---|---|
+| fewer than 10 | 40 |
+| 10 to 29 | 20 |
+| 30 or more | 10 |
+
+## How pairs are chosen
+
+- The movies seen in the last duels (up to 10) are left out.
+- As long as some movies have no duel yet, the first movie is picked among them, so each duel brings at least one new movie into the ranking.
+- Then the first movie is picked at random, with better odds for movies with few duels and lower odds for movies often skipped.
+- Its opponent is one it hasn't faced yet, preferably with a close Elo.
+- Any movie can appear on the left or on the right.
+
+## Ranking
+
+The "Ranking" button (Ctrl+L) lists the movies by Elo, with their duels and win rate. Movies with the same Elo share the same rank. The top three get a gold, silver or bronze medal, as long as they have won at least one duel. Three tabs separate the ranked movies, those without duels and those set aside. The search looks at the title, in French and in English, the original title and the director.
+
+At the top left of the duel screen, a bar shows how far you've come: ranked movies (at least 1 duel), stable (10 duels) and reliable (30 duels).

@@ -47,7 +47,10 @@ public sealed class CatalogSynchronizer(
         {
             var movie = moviesByCatalogId.GetValueOrDefault(entry.Id)
                 ?? (entry.TmdbId is { } tmdbId ? moviesByTmdbId.GetValueOrDefault(tmdbId) : null)
-                ?? untaggedMovies[MovieTitleKey.Create(entry.Title, entry.ReleaseYear)].FirstOrDefault();
+                ?? untaggedMovies[MovieTitleKey.Create(entry.Title, entry.ReleaseYear)].FirstOrDefault()
+                ?? (entry.EnglishTitle is { } englishTitle
+                    ? untaggedMovies[MovieTitleKey.Create(englishTitle, entry.ReleaseYear)].FirstOrDefault()
+                    : null);
 
             if (movie is null || !matchedMovieIds.Add(movie.Id))
             {

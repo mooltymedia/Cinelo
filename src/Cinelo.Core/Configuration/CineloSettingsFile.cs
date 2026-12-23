@@ -29,6 +29,24 @@ public static class CineloSettingsFile
     {
         ArgumentNullException.ThrowIfNull(settings);
 
+        Update(filePath, section =>
+        {
+            section[nameof(CineloSettings.Language)] = settings.Language;
+            section[nameof(CineloSettings.MoviesDirectory)] = settings.MoviesDirectory;
+            section[nameof(CineloSettings.TmdbApiKey)] = settings.TmdbApiKey;
+            section[nameof(CineloSettings.OfficialPosters)] = settings.OfficialPosters;
+            section[nameof(CineloSettings.QuickKeyboardChoice)] = settings.QuickKeyboardChoice;
+            section[nameof(CineloSettings.ShowDuelStats)] = settings.ShowDuelStats;
+            section[nameof(CineloSettings.Animations)] = settings.Animations;
+            section[nameof(CineloSettings.Sounds)] = settings.Sounds;
+        });
+    }
+
+    public static void SaveLanguage(string filePath, string language) =>
+        Update(filePath, section => section[nameof(CineloSettings.Language)] = language);
+
+    private static void Update(string filePath, Action<JsonObject> apply)
+    {
         var document = File.Exists(filePath)
             ? JsonNode.Parse(File.ReadAllText(filePath)) as JsonObject ?? []
             : [];
@@ -39,14 +57,7 @@ public static class CineloSettingsFile
             document[CineloSettings.SectionName] = section;
         }
 
-        section[nameof(CineloSettings.MoviesDirectory)] = settings.MoviesDirectory;
-        section[nameof(CineloSettings.TmdbApiKey)] = settings.TmdbApiKey;
-        section[nameof(CineloSettings.TmdbLanguage)] = settings.TmdbLanguage;
-        section[nameof(CineloSettings.OfficialPosters)] = settings.OfficialPosters;
-        section[nameof(CineloSettings.QuickKeyboardChoice)] = settings.QuickKeyboardChoice;
-        section[nameof(CineloSettings.ShowDuelStats)] = settings.ShowDuelStats;
-        section[nameof(CineloSettings.Animations)] = settings.Animations;
-        section[nameof(CineloSettings.Sounds)] = settings.Sounds;
+        apply(section);
 
         var temporaryPath = $"{filePath}.tmp";
         File.WriteAllText(temporaryPath, document.ToJsonString(SerializerOptions));

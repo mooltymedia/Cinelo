@@ -14,16 +14,16 @@ public static class RankingBuilder
             .Where(movie => !movie.IsExcluded && movie.DuelCount > 0)
             .OrderByDescending(movie => movie.EloRating)
             .ThenByDescending(movie => movie.DuelCount)
-            .ThenBy(movie => movie.Title, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(movie => movie.DisplayTitle, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
         var unranked = present
             .Where(movie => !movie.IsExcluded && movie.DuelCount == 0)
-            .OrderBy(movie => movie.Title, StringComparer.CurrentCultureIgnoreCase);
+            .OrderBy(movie => movie.DisplayTitle, StringComparer.CurrentCultureIgnoreCase);
 
         var excluded = present
             .Where(movie => movie.IsExcluded)
-            .OrderBy(movie => movie.Title, StringComparer.CurrentCultureIgnoreCase);
+            .OrderBy(movie => movie.DisplayTitle, StringComparer.CurrentCultureIgnoreCase);
 
         var entries = new List<RankingEntry>(present.Count);
         for (var index = 0; index < ranked.Count; index++)

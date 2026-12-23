@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows.Media;
+using Cinelo.Core.Localization;
 using Cinelo.Core.Movies;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -22,7 +23,7 @@ public sealed partial class MovieCardViewModel(Movie movie, ImageSource? poster,
 
     public bool HasStats => Stats is not null;
 
-    public string Title => Movie.Title;
+    public string Title => Movie.DisplayTitle;
 
     public string Details => string.Join(
         " · ",
@@ -32,7 +33,7 @@ public sealed partial class MovieCardViewModel(Movie movie, ImageSource? poster,
     internal static string? FormatRuntime(int? minutes) => minutes switch
     {
         null or <= 0 => null,
-        < 60 => $"{minutes} min",
-        _ => $"{minutes / 60} h {minutes % 60:00}",
+        < 60 => TextFormat.Fill(Strings.Format_Minutes, minutes),
+        _ => TextFormat.Fill(Strings.Format_HoursMinutes, minutes / 60, minutes % 60),
     };
 }

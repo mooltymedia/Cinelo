@@ -1,0 +1,102 @@
+<div align="center">
+
+[English](README.md) · **Français**
+
+<img src="docs/images/logo.png" width="96" alt="Logo de Cinelo">
+
+# Cinelo
+
+### Deux films. Un seul choix. Ton vrai classement.
+
+Tu préfères La Guerre des étoiles ou Jurassic Park ? Réponds, recommence,<br>et Cinelo construit duel après duel le classement de tes films préférés.
+
+**[Télécharger](https://github.com/mooltymedia/Cinelo/releases/latest)** · [Comment ça marche](docs/fonctionnement.md) · [Nouveautés](CHANGELOG.md)
+
+<br>
+
+<img src="docs/images/duel.png" width="860" alt="Un duel au sommet entre La Guerre des étoiles et Jurassic Park">
+
+</div>
+
+## Pourquoi c'est bien
+
+- 🎬 **Prêt tout de suite** : 302 films connus, du monde entier et de France. Rien à régler, pas de compte, pas besoin d'internet.
+- ⚔️ **Un clic suffit** : noter un film sur 10 est difficile, choisir entre deux est un jeu.
+- 🏆 **Un classement qui te ressemble** : chaque duel fait monter ou descendre les films, avec le même calcul Elo qu'aux échecs.
+- 👨‍👩‍👧 **Un profil par personne** : chacun ses duels et son classement. Un profil enfant ne propose que les films d'animation et familiaux.
+- 🎵 **Une ambiance de cinéma** : projecteurs, étincelles et musique. Tout se coupe si tu préfères le calme.
+- 🌍 **En français et en anglais** : l'appli, les titres des films et les affiches.
+- 💾 **Installé ou portable** : un setup classique, ou un simple dossier à décompresser. Tes données restent chez toi.
+
+## Simple, duel après duel
+
+Deux affiches, un clic, au suivant. Pas vu le film ? Écarte-le. Trop dur de choisir ? Passe. Les projecteurs, eux, ne s'allument que pour les grandes affiches, comme le "Duel au sommet" entre deux films du top 10.
+
+<div align="center">
+<img src="docs/images/duel-simple.png" width="720" alt="Le même duel, sans animation">
+</div>
+
+## Ton palmarès, en or, argent et bronze
+
+Médailles, Elo, victoires et défaites : ton classement se consulte à tout moment, avec une recherche par titre ou réalisateur.
+
+<div align="center">
+<img src="docs/images/classement.png" width="640" alt="Le classement, avec La Guerre des étoiles en tête">
+</div>
+
+## Des affiches dessinées pour Cinelo
+
+<div align="center">
+
+<img src="src/Cinelo/Assets/Posters/Q44578.jpg" width="130" alt="Affiche Cinelo de Titanic">
+<img src="src/Cinelo/Assets/Posters/Q487789.jpg" width="130" alt="Affiche Cinelo de La Grande Vadrouille">
+<img src="src/Cinelo/Assets/Posters/Q170035.jpg" width="130" alt="Affiche Cinelo de Ratatouille">
+<img src="src/Cinelo/Assets/Posters/Q186341.jpg" width="130" alt="Affiche Cinelo de Shining">
+<img src="src/Cinelo/Assets/Posters/Q132689.jpg" width="130" alt="Affiche Cinelo de Casablanca">
+<img src="src/Cinelo/Assets/Posters/Q134773.jpg" width="130" alt="Affiche Cinelo de Forrest Gump">
+<br>
+<img src="src/Cinelo/Assets/Posters/Q17738.jpg" width="130" alt="Affiche Cinelo de La Guerre des étoiles">
+<img src="src/Cinelo/Assets/Posters/Q167726.jpg" width="130" alt="Affiche Cinelo de Jurassic Park">
+<img src="src/Cinelo/Assets/Posters/Q83495.jpg" width="130" alt="Affiche Cinelo de Matrix">
+<img src="src/Cinelo/Assets/Posters/Q36479.jpg" width="130" alt="Affiche Cinelo de Le Roi lion">
+<img src="src/Cinelo/Assets/Posters/Q484048.jpg" width="130" alt="Affiche Cinelo de Le Fabuleux Destin d'Amélie Poulain">
+<img src="src/Cinelo/Assets/Posters/Q13417189.jpg" width="130" alt="Affiche Cinelo de Interstellar">
+
+</div>
+
+Les 302 films de la liste ont tous la leur.
+
+Tu préfères les affiches officielles ? Ajoute ta clé [TMDb](https://www.themoviedb.org/) gratuite dans les Paramètres et Cinelo les télécharge.
+
+## Tu as déjà une collection de films ?
+
+Indique ton dossier dans les Paramètres : Cinelo y lit tes films (bibliothèque Emby, par exemple). Chaque profil choisit ensuite "Mon dossier", "Films connus" ou "Les deux".
+
+## Commencer
+
+1. Télécharge le setup de la [dernière version](https://github.com/mooltymedia/Cinelo/releases/latest) et lance-le.
+2. Choisis ton premier film !
+
+Il faut Windows 10 ou 11, en 64 bits. Trois fichiers au choix :
+
+| Fichier | Pour qui |
+|---|---|
+| `Cinelo-X.Y.Z-setup.exe` | La plupart des gens : installation, raccourci et désinstallation, rien d'autre à prévoir. |
+| `Cinelo-X.Y.Z-portable.zip` | Sans installation : décompresse le zip (clic droit, "Extraire tout...") dans un dossier à toi, puis lance `Cinelo.exe`. |
+| `Cinelo-X.Y.Z-portable-sans-dotnet.zip` | La même version, plus légère, si tu as déjà le [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0). |
+
+Les versions portables gardent tes données dans leur dossier, la version installée dans `AppData\Local\MooltyMedia\Cinelo`.
+
+Cinelo n'est pas signé : au lancement du setup ou de Cinelo, Windows peut afficher "Windows a protégé votre ordinateur". Clique sur "Informations complémentaires", puis sur "Exécuter quand même".
+
+Cinelo démarre dans la langue de Windows, en français ou en anglais. Elle se change dans les Paramètres.
+
+## En savoir plus
+
+- [Comment marche Cinelo](docs/fonctionnement.md) : duels, profils, choix des films, calcul Elo et classement
+- [Développer Cinelo](docs/developpement.md) : technologies, compilation, publication, données et TMDb
+- [Historique des versions](CHANGELOG.md)
+
+---
+
+<sub>La liste des films s'appuie sur les données libres (CC0) de [Wikidata](https://www.wikidata.org/). Ce produit utilise l'API TMDb mais n'est ni approuvé ni certifié par TMDb. Les titres de films appartiennent à leurs ayants droit.</sub>

@@ -52,6 +52,19 @@ public sealed class TmdbClientTests
     }
 
     [Fact]
+    public async Task GetMovieAsync_KeepsTheStoredChildrenGenresInAnyLanguage()
+    {
+        var json = JurassicParkJson
+            .Replace("\"id\": 12, \"name\": \"Aventure\"", "\"id\": 16, \"name\": \"Animated\"", StringComparison.Ordinal)
+            .Replace("\"id\": 878, \"name\": \"Science-Fiction\"", "\"id\": 10751, \"name\": \"Family\"", StringComparison.Ordinal);
+        var handler = new FakeHttpMessageHandler(_ => FakeHttpMessageHandler.Json(json));
+
+        var movie = await CreateClient(handler, ReadAccessToken).GetMovieAsync(329, CancellationToken);
+
+        Assert.Equal("Animation, Familial", movie?.Genres);
+    }
+
+    [Fact]
     public async Task GetMovieAsync_WithReadAccessToken_SendsBearerHeaderAndFrenchLanguage()
     {
         var handler = new FakeHttpMessageHandler(_ => FakeHttpMessageHandler.Json(JurassicParkJson));
@@ -64,6 +77,20 @@ public sealed class TmdbClientTests
         Assert.Equal(
             "https://api.themoviedb.org/3/movie/329?language=fr-FR&append_to_response=credits",
             request.RequestUri?.ToString());
+    }
+
+    [Theory]
+    [InlineData("", "fr-FR")]
+    [InlineData("fr", "fr-FR")]
+    [InlineData("en", "en-US")]
+    public async Task GetMovieAsync_AsksForTheLanguageOfTheApplication(string language, string expected)
+    {
+        var handler = new FakeHttpMessageHandler(_ => FakeHttpMessageHandler.Json(JurassicParkJson));
+        var settings = new CineloSettings { TmdbApiKey = ReadAccessToken, Language = language };
+
+        await new TmdbClient(new FakeHttpClientFactory(handler), settings).GetMovieAsync(329, CancellationToken);
+
+        Assert.Contains($"language={expected}&", Assert.Single(handler.Requests).RequestUri?.Query, StringComparison.Ordinal);
     }
 
     [Fact]

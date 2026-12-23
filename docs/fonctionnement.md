@@ -1,6 +1,6 @@
 # Comment marche Cinelo
 
-[Retour à la présentation](../README.md)
+[Retour à la présentation](../README.fr.md) · [English version](how-it-works.md)
 
 ## Duels
 
@@ -26,11 +26,17 @@ Un profil enfant ne propose, en duel comme dans son classement, que les films do
 
 Chaque profil choisit d'où viennent ses films : "Mon dossier", "Films connus" ou "Les deux" (`profiles.source` : `library`, `catalog` ou `both`). Une nouvelle installation démarre sur "Films connus" ; un profil créé avant la 3.0.0 reste sur "Mon dossier". Changer ce choix n'efface aucun duel : les films masqués reviennent avec leur classement si on le remet.
 
-La liste des films connus est embarquée : `src/Cinelo.Core/Catalog/catalog.json`, 302 films dont 101 pour la France, chacun avec son identifiant Wikidata et son numéro TMDb. Elle n'entre dans la base que si au moins un profil l'utilise. Un film du dossier est reconnu par son numéro TMDb, sinon par son titre et son année : il garde alors sa fiche, son affiche et ses duels. Pour les films sans fichier, les profils enfants suivent les thèmes de la liste ; le menu du classement permet toujours de corriger au cas par cas.
+La liste des films connus est embarquée : `src/Cinelo.Core/Catalog/catalog.json`, 302 films dont 101 pour la France, chacun avec son identifiant Wikidata et son numéro TMDb. Elle n'entre dans la base que si au moins un profil l'utilise. Un film du dossier est reconnu par son numéro TMDb, sinon par son titre français ou anglais et son année : il garde alors sa fiche, son affiche et ses duels. Pour les films sans fichier, les profils enfants suivent les thèmes de la liste ; le menu du classement permet toujours de corriger au cas par cas.
 
 ## Affiches
 
 Les affiches officielles ne peuvent pas être distribuées avec l'application. Les films connus ont donc une affiche propre à Cinelo : une image `src/Cinelo/Assets/Posters/<identifiant Wikidata>.jpg` (600 x 900) si elle existe, sinon une affiche provisoire tracée par `CatalogArtworkRenderer`. Avec une clé TMDb et l'option "Affiches officielles pour les films connus", l'affiche officielle est téléchargée et prend sa place ; celle de Cinelo revient si elle manque ou si l'option est décochée. Un film du dossier qui n'est pas dans la liste garde toujours son affiche officielle ou locale.
+
+## Langue
+
+Cinelo existe en français et en anglais. Au premier lancement, il prend la langue de Windows, ou l'anglais pour toute autre langue ; une installation qui a déjà des données reste en français. Le choix "Langue" des Paramètres vaut pour tous les profils et s'applique au démarrage suivant.
+
+En anglais, les films connus portent leur titre anglais, à l'écran et sur leur affiche. Les films français gardent leur titre, sauf s'ils sont connus sous un titre anglais. Avec une clé TMDb, les infos et les affiches officielles sont téléchargées de nouveau après un changement de langue, sans toucher aux duels ni aux classements.
 
 ## Classement Elo
 
@@ -53,7 +59,7 @@ Chaque film part de 1500 points. Après un duel, chaque film gagne ou perd `K ×
 
 ## Classement
 
-Le bouton "Classement" (Ctrl+L) liste les films triés par Elo, avec leur nombre de duels et leur taux de victoire. Deux films à égalité d'Elo partagent le même rang. Les trois premiers portent une médaille d'or, d'argent et de bronze sur une ligne teintée de leur couleur, à condition d'avoir gagné au moins un duel. Dans l'onglet "Classés", sans recherche, des intertitres "Top 10", "Top 20", "Top 50" et "Au-delà du top 50" découpent la liste ; les rangs 4 à 10 sont cerclés, ceux jusqu'au 50e sont en blanc et les suivants en gris. Un film qui n'a jamais perdu a sa vignette cerclée de bleu glacier et un onglet "Invaincu" avec son nombre de victoires à côté de son titre. Trois onglets séparent les films classés, les films sans duel et les films écartés, chacun avec son nombre de films. En haut à gauche de l'écran du duel, une barre à trois niveaux de doré suit la progression des films retenus (non écartés), calée sur les paliers du facteur K : classés (au moins 1 duel), stables (10 duels) et fiables (30 duels). Le nombre de films écartés est rappelé en dessous. La recherche porte sur le titre, le titre original et le réalisateur.
+Le bouton "Classement" (Ctrl+L) liste les films triés par Elo, avec leur nombre de duels et leur taux de victoire. Deux films à égalité d'Elo partagent le même rang. Les trois premiers portent une médaille d'or, d'argent et de bronze sur une ligne teintée de leur couleur, à condition d'avoir gagné au moins un duel. Dans l'onglet "Classés", sans recherche, des intertitres "Top 10", "Top 20", "Top 50" et "Au-delà du top 50" découpent la liste ; les rangs 4 à 10 sont cerclés, ceux jusqu'au 50e sont en blanc et les suivants en gris. Un film qui n'a jamais perdu a sa vignette cerclée de bleu glacier et un onglet "Invaincu" avec son nombre de victoires à côté de son titre. Trois onglets séparent les films classés, les films sans duel et les films écartés, chacun avec son nombre de films. En haut à gauche de l'écran du duel, une barre à trois niveaux de doré suit la progression des films retenus (non écartés), calée sur les paliers du facteur K : classés (au moins 1 duel), stables (10 duels) et fiables (30 duels). Le nombre de films écartés est rappelé en dessous. La recherche porte sur le titre (français et anglais), le titre original et le réalisateur.
 
 Un clic droit sur un film, ou le bouton ⋯ en bout de ligne, l'écarte ou le réintègre. Les films écartés n'ont pas de rang ; l'onglet "Écartés" les liste avec un bouton "Réintégrer". En base, `profile_movies.exclusion_reason` vaut `not_seen` pour un film écarté (`not_interested` reste accepté pour ceux écartés en 1.1 et 1.2) et est vide sinon.
 

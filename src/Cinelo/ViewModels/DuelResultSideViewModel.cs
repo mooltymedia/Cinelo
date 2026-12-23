@@ -1,4 +1,5 @@
 using System.Globalization;
+using Cinelo.Core.Localization;
 
 namespace Cinelo.ViewModels;
 
@@ -16,7 +17,7 @@ public sealed class DuelResultSideViewModel(
 
     public bool IsWinner { get; } = isWinner;
 
-    public string RoleText => IsWinner ? "Gagnant" : "Perdant";
+    public string RoleText => IsWinner ? Strings.Result_Winner : Strings.Result_Loser;
 
     public int? RankBefore { get; } = rankBefore;
 
@@ -28,7 +29,7 @@ public sealed class DuelResultSideViewModel(
 
     public double EloChange { get; } = eloChange;
 
-    public string RankText => RankAfter is { } rank ? FrenchFormat.Ordinal(rank) : "–";
+    public string RankText => RankAfter is { } rank ? TextFormat.Ordinal(rank) : "–";
 
     public int RankMove => RankBefore is { } before && RankAfter is { } after ? before - after : 0;
 
@@ -40,17 +41,17 @@ public sealed class DuelResultSideViewModel(
 
     public string RankMoveText => (RankBefore, RankAfter) switch
     {
-        (null, not null) => "Nouveau",
-        _ when RankMove > 0 => $"▲ {FrenchFormat.Places(RankMove)}",
-        _ when RankMove < 0 => $"▼ {FrenchFormat.Places(-RankMove)}",
-        _ => "rang inchangé",
+        (null, not null) => Strings.Result_NewEntry,
+        _ when RankMove > 0 => $"▲ {TextFormat.Places(RankMove)}",
+        _ when RankMove < 0 => $"▼ {TextFormat.Places(-RankMove)}",
+        _ => Strings.Result_RankUnchanged,
     };
 
     public string EloText => EloAfter.ToString("0", CultureInfo.InvariantCulture);
 
     public bool IsGain => Math.Round(EloChange) >= 0;
 
-    public string ChangeText => FrenchFormat.Change(EloChange);
+    public string ChangeText => TextFormat.Change(EloChange);
 
-    public string RecordText => FrenchFormat.Record(winCount, lossCount);
+    public string RecordText => TextFormat.Record(winCount, lossCount);
 }

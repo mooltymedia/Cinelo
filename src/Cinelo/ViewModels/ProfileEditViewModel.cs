@@ -1,3 +1,4 @@
+using Cinelo.Core.Localization;
 using Cinelo.Core.Profiles;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -18,8 +19,8 @@ public partial class ProfileEditViewModel(long id, string name, ProfileKind kind
     public int DuelCount { get; } = duelCount;
 
     public string DuelCountText => IsNew
-        ? "Nouveau profil"
-        : DuelCount == 0 ? "Aucun duel" : FrenchFormat.Count(DuelCount, "duel", "duels");
+        ? Strings.Profiles_New
+        : DuelCount == 0 ? Strings.Profiles_NoDuel : TextFormat.Count(DuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other);
 
     [ObservableProperty]
     public partial string Name { get; set; } = name;

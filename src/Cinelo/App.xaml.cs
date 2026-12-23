@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -7,6 +8,7 @@ using Cinelo.Core.Data;
 using Cinelo.Core.Data.Migrations;
 using Cinelo.Core.Duels;
 using Cinelo.Core.Library;
+using Cinelo.Core.Localization;
 using Cinelo.Core.Metadata;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Profiles;
@@ -34,6 +36,7 @@ public partial class App : Application
     {
         base.OnStartup(e);
         GC.KeepAlive(RunningMutex);
+        TextFormat.Use(AppLanguages.Resolve(null, hasExistingData: false, CultureInfo.CurrentUICulture));
 
         if (!NativeLibrary.TryLoad("e_sqlite3", typeof(SqliteConnection).Assembly, null, out _))
         {
@@ -75,8 +78,10 @@ public partial class App : Application
     {
         if (_host is not null)
         {
+            var restarter = _host.Services.GetRequiredService<AppRestarter>();
             _host.StopAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
             _host.Dispose();
+            restarter.StartAgainIfRequested();
         }
 
         base.OnExit(e);
@@ -130,10 +135,11 @@ public partial class App : Application
 
         var settings = builder.Configuration.GetSection(CineloSettings.SectionName).Get<CineloSettings>()
             ?? new CineloSettings();
+        var settingsFilePath = hasSeparateDataSettings ? dataSettingsFilePath : applicationSettingsFilePath;
+        ApplyLanguage(settings, settingsFilePath, File.Exists(paths.DatabasePath));
 
         builder.Services.AddSingleton(settings);
-        builder.Services.AddSingleton(new CineloSettingsLocation(
-            hasSeparateDataSettings ? dataSettingsFilePath : applicationSettingsFilePath));
+        builder.Services.AddSingleton(new CineloSettingsLocation(settingsFilePath));
         builder.Services.AddSingleton(paths);
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddSingleton<ISqliteConnectionFactory>(new SqliteConnectionFactory(paths.DatabasePath));
@@ -164,6 +170,8 @@ public partial class App : Application
         builder.Services.AddSingleton<IDuelService, DuelService>();
 
         builder.Services.AddSingleton<IDialogService, DialogService>();
+        builder.Services.AddSingleton<AppRestarter>();
+        builder.Services.AddSingleton<IAppRestarter>(services => services.GetRequiredService<AppRestarter>());
         builder.Services.AddSingleton<MoviePosterResolver>();
         builder.Services.AddSingleton<IPosterImageLoader, PosterImageLoader>();
         builder.Services.AddSingleton<ISoundPlayer, SoundPlayer>();
@@ -176,5 +184,18 @@ public partial class App : Application
         builder.Services.AddSingleton<MainWindow>();
 
         return builder.Build();
+    }
+
+    private static void ApplyLanguage(CineloSettings settings, string settingsFilePath, bool hasExistingData)
+    {
+        var language = AppLanguages.Resolve(settings.Language, hasExistingData, CultureInfo.CurrentUICulture);
+        TextFormat.Use(language);
+
+        if (!hasExistingData && settings.Language != language.Code)
+        {
+            CineloSettingsFile.SaveLanguage(settingsFilePath, language.Code);
+        }
+
+        settings.Language = language.Code;
     }
 }

@@ -1,3 +1,4 @@
+using Cinelo.Core.Localization;
 using Microsoft.Data.Sqlite;
 
 namespace Cinelo.Core.Configuration;
@@ -7,29 +8,15 @@ public static class StartupFailure
     private const int SqliteReadOnly = 8;
     private const int SqliteCannotOpen = 14;
 
-    public static string MissingFiles =>
-        """
-        Il manque des fichiers à Cinelo.
-
-        Tu l'as sans doute lancé depuis le zip. Décompresse d'abord le zip : clic droit dessus, puis "Extraire tout...". Lance ensuite Cinelo.exe dans le dossier obtenu.
-        """;
+    public static string MissingFiles => Strings.Startup_MissingFiles;
 
     public static string Describe(Exception exception, string dataDirectory)
     {
         ArgumentNullException.ThrowIfNull(exception);
 
         return IsWriteFailure(exception)
-            ? $"""
-              Cinelo n'a pas le droit d'écrire dans son dossier :
-              {dataDirectory}
-
-              Déplace le dossier de Cinelo ailleurs, par exemple dans tes Documents, puis relance-le.
-              """
-            : $"""
-              Cinelo n'a pas pu démarrer.
-
-              {exception.Message}
-              """;
+            ? TextFormat.Fill(Strings.Startup_CannotWrite, dataDirectory)
+            : TextFormat.Fill(Strings.Startup_Failed, exception.Message);
     }
 
     private static bool IsWriteFailure(Exception exception) =>

@@ -1,12 +1,13 @@
 <Window x:Class="Cinelo.Views.AboutWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:Cinelo.Core.Localization;assembly=Cinelo.Core"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:viewModels="clr-namespace:Cinelo.ViewModels"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=viewModels:AboutViewModel}"
-        Title="À propos"
+        Title="{x:Static text:Strings.About_Title}"
         Icon="/Assets/cinelo.ico"
         Width="520"
         SizeToContent="Height"
@@ -57,15 +58,13 @@
                     <TextBlock Text="elo" FontSize="32" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" />
                 </StackPanel>
                 <TextBlock Style="{StaticResource SubtitleTextStyle}">
-                    <Run Text="Version" />
+                    <Run Text="{x:Static text:Strings.About_Version}" />
                     <Run Text="{Binding Version, Mode=OneWay}" />
                 </TextBlock>
             </StackPanel>
         </StackPanel>
 
-        <TextBlock Style="{StaticResource BodyTextStyle}" Margin="0,20,0,0" Foreground="{StaticResource TextSecondaryBrush}">
-            Tes films classés par duels : deux affiches, un choix, et un classement Elo qui se construit au fil des parties.
-        </TextBlock>
+        <TextBlock Text="{x:Static text:Strings.About_Description}" Style="{StaticResource BodyTextStyle}" Margin="0,20,0,0" Foreground="{StaticResource TextSecondaryBrush}" />
 
         <Border Margin="0,20,0,0"
                 Padding="18,16"
@@ -78,19 +77,15 @@
                        Height="34"
                        HorizontalAlignment="Left"
                        AutomationProperties.Name="MooltyMedia" />
-                <TextBlock Style="{StaticResource BodyTextStyle}" Margin="0,10,0,0" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13">
-                    Cinelo est un logiciel MooltyMedia, la marque sous laquelle Mathieu Colin publie ses créations.
-                </TextBlock>
+                <TextBlock Text="{x:Static text:Strings.About_Brand}" Style="{StaticResource BodyTextStyle}" Margin="0,10,0,0" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" />
             </StackPanel>
         </Border>
 
-        <TextBlock Text="Auteur" Style="{StaticResource SectionTextStyle}" />
+        <TextBlock Text="{x:Static text:Strings.About_Author}" Style="{StaticResource SectionTextStyle}" />
         <TextBlock Text="{Binding Author}" Style="{StaticResource BodyTextStyle}" FontWeight="SemiBold" />
-        <TextBlock Style="{StaticResource BodyTextStyle}" Margin="0,4,0,0" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13">
-            Développé avec l'aide de Claude, l'assistant IA d'Anthropic.
-        </TextBlock>
+        <TextBlock Text="{x:Static text:Strings.About_Credits}" Style="{StaticResource BodyTextStyle}" Margin="0,4,0,0" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" />
 
-        <TextBlock Text="Ta bibliothèque" Style="{StaticResource SectionTextStyle}" />
+        <TextBlock Text="{x:Static text:Strings.About_Library}" Style="{StaticResource SectionTextStyle}" />
         <TextBlock Text="{Binding LibrarySummary}" Style="{StaticResource BodyTextStyle}" />
         <Grid Margin="0,6,0,0">
             <Grid.ColumnDefinitions>
@@ -104,7 +99,7 @@
                        ToolTip="{Binding DataDirectory}"
                        VerticalAlignment="Center" />
             <Button Grid.Column="1"
-                    Content="Ouvrir le dossier"
+                    Content="{x:Static text:Strings.About_OpenFolder}"
                     Margin="12,0,0,0"
                     Padding="10,3"
                     FontSize="12"
@@ -112,24 +107,20 @@
                     Command="{Binding OpenDataDirectoryCommand}" />
         </Grid>
 
-        <TextBlock Text="Sources" Style="{StaticResource SectionTextStyle}" />
+        <TextBlock Text="{x:Static text:Strings.About_Sources}" Style="{StaticResource SectionTextStyle}" />
         <Button Content="{Binding RepositoryUrl}"
                 Style="{StaticResource LinkButtonStyle}"
                 Command="{Binding OpenLinkCommand}"
                 CommandParameter="{Binding RepositoryUrl}" />
         <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-            <TextBlock Text="Infos et affiches officielles : " Style="{StaticResource BodyTextStyle}" />
+            <TextBlock Text="{x:Static text:Strings.About_TmdbLabel}" Style="{StaticResource BodyTextStyle}" />
             <Button Content="The Movie Database (TMDb)"
                     Style="{StaticResource LinkButtonStyle}"
                     Command="{Binding OpenLinkCommand}"
                     CommandParameter="{Binding TmdbUrl}" />
         </StackPanel>
-        <TextBlock Style="{StaticResource SubtitleTextStyle}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap">
-            Ce produit utilise l'API TMDb mais n'est ni approuvé ni certifié par TMDb.
-        </TextBlock>
-        <TextBlock Style="{StaticResource SubtitleTextStyle}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap">
-            La liste des films connus s'appuie sur les données libres (CC0) de Wikidata. Ses affiches sont dessinées pour Cinelo.
-        </TextBlock>
+        <TextBlock Text="{x:Static text:Strings.About_TmdbNotice}" Style="{StaticResource SubtitleTextStyle}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap" />
+        <TextBlock Text="{x:Static text:Strings.About_WikidataNotice}" Style="{StaticResource SubtitleTextStyle}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap" />
 
         <TextBlock Text="{Binding Runtime}"
                    Style="{StaticResource SubtitleTextStyle}"
@@ -142,7 +133,7 @@
                        Style="{StaticResource SubtitleTextStyle}"
                        FontSize="12"
                        VerticalAlignment="Center" />
-            <Button Content="Fermer"
+            <Button Content="{x:Static text:Strings.Common_Close}"
                     MinWidth="110"
                     HorizontalAlignment="Right"
                     IsCancel="True"

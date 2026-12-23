@@ -68,6 +68,19 @@ public sealed class CineloSettingsFileTests : IDisposable
         Assert.Equal("key", ReadSection()[nameof(CineloSettings.TmdbApiKey)]?.GetValue<string>());
     }
 
+    [Fact]
+    public void SaveLanguage_ChangesNothingElse()
+    {
+        File.WriteAllText(FilePath, """{ "Cinelo": { "TmdbApiKey": "kept" } }""");
+
+        CineloSettingsFile.SaveLanguage(FilePath, "en");
+
+        var section = ReadSection();
+        Assert.Equal("en", section[nameof(CineloSettings.Language)]?.GetValue<string>());
+        Assert.Equal("kept", section[nameof(CineloSettings.TmdbApiKey)]?.GetValue<string>());
+        Assert.Equal(2, section.Count);
+    }
+
     private JsonObject ReadSection() =>
         JsonNode.Parse(File.ReadAllText(FilePath))![CineloSettings.SectionName]!.AsObject();
 }

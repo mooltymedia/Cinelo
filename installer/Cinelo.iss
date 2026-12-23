@@ -29,13 +29,16 @@ SetupIconFile=..\src\Cinelo\Assets\cinelo.ico
 UninstallDisplayIcon={app}\Cinelo.exe
 UninstallDisplayName=Cinelo
 WizardStyle=modern dynamic
+ShowLanguageDialog=no
 Compression=lzma2/max
 SolidCompression=yes
 
 [Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 
 [Messages]
+english.UninstalledAll=%1 was removed. Your duels and your ranking are kept in AppData\Local\MooltyMedia\Cinelo.
 french.UninstalledAll=%1 a été désinstallé. Tes duels et ton classement sont gardés dans AppData\Local\MooltyMedia\Cinelo.
 
 [Tasks]

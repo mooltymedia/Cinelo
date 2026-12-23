@@ -20,6 +20,8 @@ public sealed class Movie
 
     public required string Title { get; init; }
 
+    public string DisplayTitle => Catalog.CatalogTitles.Display(this);
+
     public string? OriginalTitle { get; init; }
 
     public int? ReleaseYear { get; init; }
@@ -35,6 +37,8 @@ public sealed class Movie
     public string? TmdbPosterPath { get; init; }
 
     public string? PosterFileName { get; init; }
+
+    public string? TmdbLanguage { get; init; }
 
     public DateTimeOffset? MetadataUpdatedAt { get; init; }
 

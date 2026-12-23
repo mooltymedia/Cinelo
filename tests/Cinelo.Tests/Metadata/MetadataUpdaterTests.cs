@@ -279,6 +279,52 @@ public sealed class MetadataUpdaterTests : IDisposable
         Assert.Equal(0, await CreateUpdater(officialPosters).RefreshExpiredAsync(cancellationToken: CancellationToken));
     }
 
+    [Fact]
+    public async Task RefreshExpiredAsync_AfterALanguageChange_RenewsMetadataAndPosterOnce()
+    {
+        await AddMoviesAsync("Jurassic Park (1993) [tmdbid=329].mkv");
+        await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken);
+        Assert.Equal(0, await CreateUpdater(language: "fr").RefreshExpiredAsync(cancellationToken: CancellationToken));
+        _tmdbClient.Movies[329] = _tmdbClient.Movies[329] with { Title = "English title", PosterPath = "/english.jpg" };
+        _tmdbClient.CurrentPosterBytes = [1, 2, 3];
+
+        Assert.Equal(1, await CreateUpdater(language: "en").RefreshExpiredAsync(cancellationToken: CancellationToken));
+
+        var movie = Assert.Single(await _repository.GetAllAsync(CancellationToken));
+        Assert.Equal(("English title", "en"), (movie.Title, movie.TmdbLanguage));
+        Assert.Equal([1, 2, 3], await File.ReadAllBytesAsync(Path.Combine(_paths.PostersDirectory, "329.jpg"), CancellationToken));
+        Assert.Equal(0, await CreateUpdater(language: "en").RefreshExpiredAsync(cancellationToken: CancellationToken));
+        Assert.Equal(1, await CreateUpdater(language: "fr").RefreshExpiredAsync(cancellationToken: CancellationToken));
+    }
+
+    [Fact]
+    public async Task RefreshExpiredAsync_WithDataOlderThanTheLanguageColumn_ConsidersItFrench()
+    {
+        await AddMoviesAsync("Jurassic Park (1993) [tmdbid=329].mkv");
+        await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken);
+        await _database.ExecuteAsync("UPDATE movies SET tmdb_language = NULL;");
+
+        Assert.Equal(0, await CreateUpdater(language: "fr").RefreshExpiredAsync(cancellationToken: CancellationToken));
+        Assert.Equal(1, await CreateUpdater(language: "en").RefreshExpiredAsync(cancellationToken: CancellationToken));
+    }
+
+    [Theory]
+    [InlineData(true, 1)]
+    [InlineData(false, 0)]
+    public async Task RefreshExpiredAsync_AfterALanguageChange_RenewsOfficialPostersOfCatalogMovies(bool officialPosters, int expected)
+    {
+        var entry = new CatalogMovie("Q167726", 329, "Mon titre", null, 1993, 127, "Steven Spielberg", ["US"], "WORLD", ["action"]);
+        await _repository.SaveCatalogChangesAsync(new CatalogChanges([entry], [], [], DateTimeOffset.UnixEpoch), CancellationToken);
+        await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken);
+
+        Assert.Equal(expected, await CreateUpdater(officialPosters, "en").RefreshExpiredAsync(cancellationToken: CancellationToken));
+
+        var movie = Assert.Single(await _repository.GetAllAsync(CancellationToken));
+        Assert.Equal("Mon titre", movie.Title);
+        Assert.Null(movie.MetadataUpdatedAt);
+        Assert.Equal(0, await CreateUpdater(officialPosters, "en").RefreshExpiredAsync(cancellationToken: CancellationToken));
+    }
+
     private async Task AddMoviesAsync(params string[] fileNames)
     {
         foreach (var fileName in fileNames)
@@ -289,10 +335,10 @@ public sealed class MetadataUpdaterTests : IDisposable
         await new LibrarySynchronizer(_repository, TimeProvider.System).SynchronizeAsync(_moviesDirectory, CancellationToken);
     }
 
-    private MetadataUpdater CreateUpdater(bool officialPosters = true) => new(
+    private MetadataUpdater CreateUpdater(bool officialPosters = true, string language = "") => new(
         _repository,
         _tmdbClient,
-        new CineloSettings { MoviesDirectory = _moviesDirectory, OfficialPosters = officialPosters },
+        new CineloSettings { MoviesDirectory = _moviesDirectory, OfficialPosters = officialPosters, Language = language },
         _paths,
         _timeProvider,
         NullLogger<MetadataUpdater>.Instance);

@@ -23,8 +23,8 @@ function Invoke-Checked([string]$Program, [string[]]$Arguments) {
 New-Item -ItemType Directory -Force $OutputDirectory, "$work\light", "$work\complete" | Out-Null
 
 try {
-    Invoke-Checked 'dotnet' @('publish', "$repository\src\Cinelo", '-p:PublishProfile=Portable', "-p:CineloPublishDir=$work/light/", '-nologo', '-v', 'q')
-    Invoke-Checked 'dotnet' @('publish', "$repository\src\Cinelo", '-p:PublishProfile=Complete', "-p:CineloCompletePublishDir=$work/complete/", '-nologo', '-v', 'q')
+    Invoke-Checked 'dotnet' @('publish', "$repository\src\Cinelo", '-p:PublishProfile=Portable', "-p:CineloPublishDir=$work/light/", '--artifacts-path', "$work\artifacts-light", '-nologo', '-v', 'q')
+    Invoke-Checked 'dotnet' @('publish', "$repository\src\Cinelo", '-p:PublishProfile=Complete', "-p:CineloCompletePublishDir=$work/complete/", '--artifacts-path', "$work\artifacts-complete", '-nologo', '-v', 'q')
 
     Compress-Archive -Path "$work\light\*" -DestinationPath $light
     Compress-Archive -Path "$work\complete\*" -DestinationPath $complete

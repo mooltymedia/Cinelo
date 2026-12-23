@@ -72,6 +72,29 @@ public sealed class CatalogSynchronizerTests : IDisposable
         Assert.All(await _movies.GetAllAsync(CancellationToken), movie => Assert.Equal(movie.CreatedAt, movie.UpdatedAt));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task SynchronizeAsync_LinksFilesNamedInEnglish(bool catalogFirst)
+    {
+        CreateFiles("Jaws (1975).mkv");
+
+        if (catalogFirst)
+        {
+            await _catalog.SynchronizeAsync(CancellationToken);
+            await _library.SynchronizeAsync(_moviesDirectory, CancellationToken);
+        }
+        else
+        {
+            await _library.SynchronizeAsync(_moviesDirectory, CancellationToken);
+            await _catalog.SynchronizeAsync(CancellationToken);
+        }
+
+        var movies = await _movies.GetAllAsync(CancellationToken);
+        Assert.Equal(302, movies.Count);
+        Assert.Equal("Q189505", Assert.Single(movies, movie => movie.FileName is not null).CatalogId);
+    }
+
     [Fact]
     public async Task SynchronizeAsync_LinksLibraryMoviesWithoutChangingThem()
     {

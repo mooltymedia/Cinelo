@@ -1,3 +1,4 @@
+using Cinelo.Core.Localization;
 using Cinelo.Core.Profiles;
 
 namespace Cinelo.ViewModels;
@@ -8,8 +9,8 @@ public static class ProfileSourceOptions
 {
     public static IReadOnlyList<ProfileSourceOption> All { get; } =
     [
-        new(ProfileSource.Library, "Mon dossier"),
-        new(ProfileSource.Catalog, "Films connus"),
-        new(ProfileSource.Both, "Les deux"),
+        new(ProfileSource.Library, Strings.Source_Library),
+        new(ProfileSource.Catalog, Strings.Source_Catalog),
+        new(ProfileSource.Both, Strings.Source_Both),
     ];
 }

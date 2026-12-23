@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Cinelo.Core.Localization;
 
 namespace Cinelo.Services;
 
@@ -43,7 +44,9 @@ public static class PosterImages
 
     private static BitmapImage? LoadDrawnPoster(string catalogId, int decodePixelWidth)
     {
-        using var stream = typeof(PosterImages).Assembly.GetManifestResourceStream($"posters/{catalogId}.jpg");
+        var assembly = typeof(PosterImages).Assembly;
+        using var stream = assembly.GetManifestResourceStream($"posters/{TextFormat.Language.Code}/{catalogId}.jpg")
+            ?? assembly.GetManifestResourceStream($"posters/{catalogId}.jpg");
         return stream is null ? null : Decode(stream, decodePixelWidth);
     }
 

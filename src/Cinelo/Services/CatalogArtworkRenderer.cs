@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
 using Cinelo.Core.Catalog;
+using Cinelo.Core.Localization;
 
 namespace Cinelo.Services;
 
@@ -17,7 +18,6 @@ public static class CatalogArtworkRenderer
     private const double TitleCenter = 620;
     private const double CaptionBottom = 852;
 
-    private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
 
     private static readonly (string Theme, Palette Palette)[] Palettes =
     [
@@ -133,7 +133,7 @@ public static class CatalogArtworkRenderer
 
     private static void DrawCaption(DrawingContext context, CatalogArtwork artwork, Color accent)
     {
-        var parts = new[] { artwork.ReleaseYear?.ToString(CultureInfo.InvariantCulture), artwork.Director?.ToUpper(French) }
+        var parts = new[] { artwork.ReleaseYear?.ToString(CultureInfo.InvariantCulture), artwork.Director?.ToUpper(TextFormat.Culture) }
             .Where(part => !string.IsNullOrEmpty(part));
         var text = CreateText(string.Join("  ·  ", parts), "Segoe UI", FontWeights.SemiBold, 19, accent);
         text.MaxTextWidth = CaptionWidth;
@@ -145,7 +145,7 @@ public static class CatalogArtworkRenderer
     private static FormattedText CreateText(string text, string font, FontWeight weight, double size, Color color) =>
         new(
             text,
-            French,
+            TextFormat.Culture,
             FlowDirection.LeftToRight,
             new Typeface(new FontFamily(font), FontStyles.Normal, weight, FontStretches.Normal),
             size,

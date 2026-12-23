@@ -1,6 +1,7 @@
 using System.IO;
 using System.Net.Http;
 using Cinelo.Core.Configuration;
+using Cinelo.Core.Localization;
 using Cinelo.Core.Tmdb;
 using Cinelo.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -27,6 +28,7 @@ public partial class SettingsViewModel : ObservableObject
         _tmdbClient = tmdbClient;
         _dialogService = dialogService;
 
+        Language = settings.Language;
         MoviesDirectory = settings.MoviesDirectory;
         TmdbApiKey = settings.TmdbApiKey;
         OfficialPosters = settings.OfficialPosters;
@@ -40,6 +42,9 @@ public partial class SettingsViewModel : ObservableObject
     public event EventHandler<bool>? CloseRequested;
 
     public string SettingsFilePath => _location.FilePath;
+
+    [ObservableProperty]
+    public partial string Language { get; set; }
 
     [ObservableProperty]
     public partial string MoviesDirectory { get; set; }
@@ -89,7 +94,7 @@ public partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private void BrowseMoviesDirectory()
     {
-        var folder = _dialogService.PickFolder("Dossier des films", MoviesDirectory);
+        var folder = _dialogService.PickFolder(Strings.Settings_PickFolder, MoviesDirectory);
         if (folder is not null)
         {
             MoviesDirectory = folder;
@@ -102,23 +107,24 @@ public partial class SettingsViewModel : ObservableObject
     private async Task TestApiKeyAsync(CancellationToken cancellationToken)
     {
         IsApiKeyValid = null;
-        ApiKeyStatus = "Vérification...";
+        ApiKeyStatus = Strings.Settings_Checking;
 
         try
         {
             IsApiKeyValid = await _tmdbClient.IsApiKeyValidAsync(TmdbApiKey, cancellationToken);
-            ApiKeyStatus = IsApiKeyValid == true ? "Clé valide" : "Clé refusée par TMDb";
+            ApiKeyStatus = IsApiKeyValid == true ? Strings.Settings_KeyValid : Strings.Settings_KeyRefused;
         }
         catch (HttpRequestException exception)
         {
             IsApiKeyValid = false;
-            ApiKeyStatus = $"TMDb injoignable : {exception.Message}";
+            ApiKeyStatus = TextFormat.Fill(Strings.Settings_TmdbUnreachable, exception.Message);
         }
     }
 
     [RelayCommand]
     private void Save()
     {
+        var previousLanguage = _settings.Language;
         var previousMoviesDirectory = _settings.MoviesDirectory;
         var previousApiKey = _settings.TmdbApiKey;
         var previousOfficialPosters = _settings.OfficialPosters;
@@ -127,6 +133,7 @@ public partial class SettingsViewModel : ObservableObject
         var previousAnimations = _settings.Animations;
         var previousSounds = _settings.Sounds;
 
+        _settings.Language = Language;
         _settings.MoviesDirectory = MoviesDirectory.Trim();
         _settings.TmdbApiKey = TmdbApiKey.Trim();
         _settings.OfficialPosters = OfficialPosters;
@@ -141,6 +148,7 @@ public partial class SettingsViewModel : ObservableObject
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            _settings.Language = previousLanguage;
             _settings.MoviesDirectory = previousMoviesDirectory;
             _settings.TmdbApiKey = previousApiKey;
             _settings.OfficialPosters = previousOfficialPosters;
@@ -148,7 +156,7 @@ public partial class SettingsViewModel : ObservableObject
             _settings.ShowDuelStats = previousShowDuelStats;
             _settings.Animations = previousAnimations;
             _settings.Sounds = previousSounds;
-            ErrorMessage = $"Impossible d'enregistrer {_location.FilePath} : {exception.Message}";
+            ErrorMessage = TextFormat.Fill(Strings.Settings_SaveFailed, _location.FilePath, exception.Message);
             return;
         }
 
@@ -166,12 +174,12 @@ public partial class SettingsViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(directory))
         {
             IsMoviesDirectoryValid = null;
-            MoviesDirectoryStatus = "Sans dossier, Cinelo propose sa liste de films connus.";
+            MoviesDirectoryStatus = Strings.Settings_NoFolder;
             return;
         }
 
         IsMoviesDirectoryValid = null;
-        MoviesDirectoryStatus = "Vérification du dossier...";
+        MoviesDirectoryStatus = Strings.Settings_CheckingFolder;
         var exists = await Task.Run(() => Directory.Exists(directory));
         if (check != _directoryCheck)
         {
@@ -179,6 +187,6 @@ public partial class SettingsViewModel : ObservableObject
         }
 
         IsMoviesDirectoryValid = exists;
-        MoviesDirectoryStatus = exists ? "Dossier trouvé" : "Dossier introuvable";
+        MoviesDirectoryStatus = exists ? Strings.Settings_FolderFound : Strings.Settings_FolderNotFound;
     }
 }

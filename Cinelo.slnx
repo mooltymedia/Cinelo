@@ -6,6 +6,7 @@
     <File Path="Directory.Packages.props" />
     <File Path="global.json" />
     <File Path="README.md" />
+    <File Path="README.fr.md" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Cinelo/Cinelo.csproj" />

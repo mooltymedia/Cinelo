@@ -1,4 +1,5 @@
 using Cinelo.Core.Configuration;
+using Cinelo.Core.Localization;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Tmdb;
 using Microsoft.Extensions.Logging;
@@ -20,6 +21,8 @@ public sealed partial class MetadataUpdater(
     private const string LocalPosterPrefix = "local-";
 
     private static readonly string[] LocalPosterExtensions = [".jpg", ".jpeg", ".png", ".webp"];
+
+    private string Language => AppLanguages.FromCode(settings.Language).Code;
 
     public async Task<MetadataUpdateResult> UpdateAsync(
         IProgress<MetadataProgress>? progress = null,
@@ -111,7 +114,12 @@ public sealed partial class MetadataUpdater(
     private bool IsExpired(Movie movie, DateTimeOffset limit) =>
         movie.TmdbId is not null
         && (movie.MetadataUpdatedAt < limit
+            || IsInAnotherLanguage(movie)
             || (UsesOfficialPoster(movie) && PosterExists(movie) && File.GetLastWriteTimeUtc(GetPosterPath(movie)) < limit.UtcDateTime));
+
+    private bool IsInAnotherLanguage(Movie movie) =>
+        AppLanguages.FromCode(movie.TmdbLanguage).Code != Language
+        && (movie.MetadataUpdatedAt is not null || (UsesOfficialPoster(movie) && PosterExists(movie)));
 
     private bool UsesOfficialPoster(Movie movie) =>
         movie.PosterFileName?.StartsWith(LocalPosterPrefix, StringComparison.Ordinal) != true
@@ -147,6 +155,7 @@ public sealed partial class MetadataUpdater(
             await movieRepository.SaveMetadataAsync(movie.Id, details, timeProvider.GetUtcNow(), cancellationToken);
         }
 
+        await movieRepository.SaveTmdbLanguageAsync(movie.Id, Language, cancellationToken);
         return true;
     }
 
@@ -181,6 +190,7 @@ public sealed partial class MetadataUpdater(
                     return;
                 }
 
+                await movieRepository.SaveTmdbLanguageAsync(movie.Id, Language, cancellationToken);
                 tmdbPosterPath = details.PosterPath;
             }
             else if (NeedsMetadata(movie))
@@ -195,6 +205,7 @@ public sealed partial class MetadataUpdater(
                 else
                 {
                     await movieRepository.SaveMetadataAsync(movie.Id, details, timeProvider.GetUtcNow(), cancellationToken);
+                    await movieRepository.SaveTmdbLanguageAsync(movie.Id, Language, cancellationToken);
                     Interlocked.Increment(ref counters.MetadataUpdated);
                     tmdbPosterPath = details.PosterPath;
                 }

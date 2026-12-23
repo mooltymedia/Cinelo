@@ -10,6 +10,7 @@ using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using Cinelo.Core.Duels;
+using Cinelo.Core.Localization;
 using Cinelo.Core.Sounds;
 using Cinelo.ViewModels;
 
@@ -192,7 +193,7 @@ public partial class MainWindow : Window, IDuelAnimator
         });
         manage.Children.Add(new TextBlock
         {
-            Text = "Gérer les profils...",
+            Text = Strings.Main_ManageProfiles,
             Margin = new Thickness(10, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Center,
         });
@@ -782,7 +783,7 @@ public partial class MainWindow : Window, IDuelAnimator
             return DuelShowdowns.Subtitle(showdown);
         }
 
-        return $"{DuelShowdowns.Subtitle(showdown)}  ·  {FrenchFormat.Ordinal(Math.Min(a, b))} contre {FrenchFormat.Ordinal(Math.Max(a, b))}";
+        return TextFormat.Fill(Strings.Showdown_Ranks, DuelShowdowns.Subtitle(showdown), TextFormat.Ordinal(Math.Min(a, b)), TextFormat.Ordinal(Math.Max(a, b)));
     }
 
     private static DoubleAnimationUsingKeyFrames Hold(double from, double to, int delay, int duration, int exit, int exitDuration, IEasingFunction easing)
@@ -1087,7 +1088,7 @@ public partial class MainWindow : Window, IDuelAnimator
         }
 
         var color = up ? _gainColor : _lossColor;
-        var label = side.IsNewEntry ? "Nouveau" : FrenchFormat.Places(Math.Abs(side.RankMove));
+        var label = side.IsNewEntry ? Strings.Result_NewEntry : TextFormat.Places(Math.Abs(side.RankMove));
         var direction = up ? -1 : 1;
 
         for (var ghost = 6; ghost >= 1; ghost--)
@@ -1203,7 +1204,7 @@ public partial class MainWindow : Window, IDuelAnimator
 
         if (Find<TextBlock>("Rank") is { } rank && side.RankBefore is { } before && side.RankAfter is { } after && before != after)
         {
-            CountUp(rank, before, after, count, start, value => FrenchFormat.Ordinal((int)Math.Round(value)));
+            CountUp(rank, before, after, count, start, value => TextFormat.Ordinal((int)Math.Round(value)));
         }
 
         if (Find<TextBlock>("Elo") is { } elo && Math.Round(side.EloBefore) != Math.Round(side.EloAfter))

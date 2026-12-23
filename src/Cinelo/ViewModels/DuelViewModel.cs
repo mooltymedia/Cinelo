@@ -1,6 +1,6 @@
-using System.Globalization;
 using Cinelo.Core.Configuration;
 using Cinelo.Core.Duels;
+using Cinelo.Core.Localization;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Ranking;
 using Cinelo.Core.Sounds;
@@ -110,8 +110,8 @@ public partial class DuelViewModel(
     public bool AnimationsEnabled => settings.Animations;
 
     public string KeyboardHint => settings.QuickKeyboardChoice
-        ? "Clic ou ← → pour choisir  ·  ↓ pour passer  ·  Ctrl+Z pour annuler  ·  Ctrl+L pour le classement  ·  F1 à propos"
-        : "Clic pour choisir  ·  ← → puis Entrée  ·  Échap pour désélectionner  ·  ↓ pour passer  ·  Ctrl+Z pour annuler  ·  Ctrl+L pour le classement  ·  F1 à propos";
+        ? Strings.Duel_QuickKeyboardHint
+        : Strings.Duel_KeyboardHint;
 
     public async Task LoadNextAsync(CancellationToken cancellationToken = default)
     {
@@ -263,7 +263,7 @@ public partial class DuelViewModel(
                 await duelService.SetExclusionAsync(exclusion.Movie.Id, null, cancellationToken);
                 _lastExclusion = null;
                 CanUndoLastDuel = false;
-                ShowMessage($"{exclusion.Movie.Title} réintégré");
+                ShowMessage(TextFormat.Fill(Strings.Duel_MovieRestored, exclusion.Movie.DisplayTitle));
                 await ShowPairAsync(await duelService.RefreshPairAsync(exclusion.Pair, cancellationToken), cancellationToken);
                 await UpdateDuelCountAsync(cancellationToken);
             });
@@ -276,7 +276,7 @@ public partial class DuelViewModel(
             soundPlayer.Play(SoundEffect.Undo);
             var pair = await duelService.UndoLastAsync(cancellationToken);
             CanUndoLastDuel = false;
-            ShowMessage("Dernier choix annulé");
+            ShowMessage(Strings.Duel_ChoiceUndone);
 
             if (pair is not null)
             {
@@ -325,7 +325,7 @@ public partial class DuelViewModel(
 
             if (duel is null)
             {
-                ShowMessage("Duel passé");
+                ShowMessage(Strings.Duel_Passed);
             }
             else
             {
@@ -367,7 +367,7 @@ public partial class DuelViewModel(
 
             _lastExclusion = (movie, pair);
             CanUndoLastDuel = true;
-            ShowMessage($"{movie.Title} écarté des duels et du classement");
+            ShowMessage(TextFormat.Fill(Strings.Duel_MovieExcluded, movie.DisplayTitle));
 
             ApplyPair(nextPair, next);
             await UpdateDuelCountAsync(cancellationToken);
@@ -436,12 +436,9 @@ public partial class DuelViewModel(
     {
         var count = await duelService.CountDecidedAsync(cancellationToken);
         IsBeginner = count == 0;
-        DuelCountMessage = count switch
-        {
-            0 => "Aucun duel pour l'instant",
-            1 => "1 duel",
-            _ => string.Create(CultureInfo.GetCultureInfo("fr-FR"), $"{count:N0} duels"),
-        };
+        DuelCountMessage = count == 0
+            ? Strings.Duel_NoDuelYet
+            : TextFormat.Count(count, Strings.Count_Duels_One, Strings.Count_Duels_Other);
 
         var entries = (await duelService.GetRankingAsync(cancellationToken)).Values.ToList();
         var playing = entries.Where(entry => !entry.IsExcluded).ToList();
@@ -450,10 +447,13 @@ public partial class DuelViewModel(
         StableCount = playing.Count(entry => entry.Movie.DuelCount >= EloCalculator.PlacementDuelCount);
         ReliableCount = playing.Count(entry => entry.Movie.DuelCount >= EloCalculator.EstablishedDuelCount);
         PlayableCount = Math.Max(1, playing.Count);
-        RankedText = FrenchFormat.Count(RankedCount, "classé", "classés");
-        StableText = FrenchFormat.Count(StableCount, "stable", "stables");
-        ReliableText = FrenchFormat.Count(ReliableCount, "fiable", "fiables");
-        LibraryTotalText = $"sur {FrenchFormat.Count(playing.Count, "film", "films")} retenus · {FrenchFormat.Count(excluded, "écarté", "écartés")}";
+        RankedText = TextFormat.Count(RankedCount, Strings.Count_Ranked_One, Strings.Count_Ranked_Other);
+        StableText = TextFormat.Count(StableCount, Strings.Count_Stable_One, Strings.Count_Stable_Other);
+        ReliableText = TextFormat.Count(ReliableCount, Strings.Count_Reliable_One, Strings.Count_Reliable_Other);
+        LibraryTotalText = TextFormat.Fill(
+            Strings.Duel_LibraryTotal,
+            TextFormat.Count(playing.Count, Strings.Count_Movies_One, Strings.Count_Movies_Other),
+            TextFormat.Count(excluded, Strings.Count_Excluded_One, Strings.Count_Excluded_Other));
         IsLibraryProgressReady = true;
     }
 
@@ -470,7 +470,7 @@ public partial class DuelViewModel(
         }
         catch (Exception exception)
         {
-            ShowMessage($"Erreur : {exception.Message}");
+            ShowMessage(TextFormat.Fill(Strings.Common_Error, exception.Message));
         }
         finally
         {
@@ -512,7 +512,7 @@ public partial class DuelViewModel(
         var lossCount = updated?.LossCount ?? movie.DuelCount - movie.WinCount + (isWinner ? 0 : 1);
 
         return new DuelResultSideViewModel(
-            movie.Title,
+            movie.DisplayTitle,
             isWinner,
             before.GetValueOrDefault(movie.Id)?.Rank,
             updated?.Rank,

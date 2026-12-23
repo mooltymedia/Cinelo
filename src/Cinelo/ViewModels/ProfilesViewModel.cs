@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using Cinelo.Core.Configuration;
+using Cinelo.Core.Localization;
 using Cinelo.Core.Profiles;
 using Cinelo.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -40,10 +41,10 @@ public partial class ProfilesViewModel(
     private void Add()
     {
         var number = Profiles.Count + 1;
-        var name = $"Profil {number}";
+        var name = TextFormat.Fill(Strings.Profiles_DefaultName, number);
         while (Profiles.Any(profile => string.Equals(profile.Name.Trim(), name, StringComparison.OrdinalIgnoreCase)))
         {
-            name = $"Profil {++number}";
+            name = TextFormat.Fill(Strings.Profiles_DefaultName, ++number);
         }
 
         var source = string.IsNullOrWhiteSpace(settings.MoviesDirectory) ? ProfileSource.Catalog : ProfileSource.Library;
@@ -80,7 +81,7 @@ public partial class ProfilesViewModel(
 
         if (Profiles.Any(profile => string.IsNullOrWhiteSpace(profile.Name)))
         {
-            ErrorMessage = "Chaque profil doit avoir un nom.";
+            ErrorMessage = Strings.Profiles_NameRequired;
             return;
         }
 
@@ -89,18 +90,13 @@ public partial class ProfilesViewModel(
             .FirstOrDefault(group => group.Count() > 1);
         if (duplicate is not null)
         {
-            ErrorMessage = $"Deux profils s'appellent \"{duplicate.Key}\".";
+            ErrorMessage = TextFormat.Fill(Strings.Profiles_DuplicateName, duplicate.Key);
             return;
         }
 
         foreach (var profile in Profiles.Where(profile => profile.BecomesChildWithRanking))
         {
-            var message =
-                $"Le profil \"{profile.OriginalName}\" a déjà {FrenchFormat.Count(profile.DuelCount, "duel", "duels")}. "
-                + "En le passant en profil enfant, son classement ne montrera plus que les films d'animation et familiaux, "
-                + "et les duels joués ensuite s'ajouteront à ce classement."
-                + Environment.NewLine + Environment.NewLine
-                + "Pour une autre personne, utilise plutôt \"Ajouter un profil\". Le passer quand même en profil enfant ?";
+            var message = TextFormat.Fill(Strings.Profiles_ConfirmChild, profile.OriginalName, TextFormat.Count(profile.DuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other));
 
             if (!dialogService.Confirm(message))
             {
@@ -110,13 +106,8 @@ public partial class ProfilesViewModel(
 
         foreach (var profile in Profiles.Where(profile => profile.HidesRankedMovies))
         {
-            var label = profile.Source == ProfileSource.Library ? "Mon dossier" : "Films connus";
-            var message =
-                $"Le profil \"{profile.OriginalName}\" a déjà {FrenchFormat.Count(profile.DuelCount, "duel", "duels")}. "
-                + $"Avec \"{label}\", les autres films sortent de ses duels et de son classement. "
-                + "Rien n'est effacé : ils reviennent si tu remets le choix d'avant."
-                + Environment.NewLine + Environment.NewLine
-                + "Pour garder tous les films, choisis plutôt \"Les deux\". Continuer ?";
+            var label = profile.Source == ProfileSource.Library ? Strings.Source_Library : Strings.Source_Catalog;
+            var message = TextFormat.Fill(Strings.Profiles_ConfirmSource, profile.OriginalName, TextFormat.Count(profile.DuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other), label);
 
             if (!dialogService.Confirm(message))
             {
@@ -126,10 +117,10 @@ public partial class ProfilesViewModel(
 
         if (_deleted.Count > 0)
         {
-            var names = string.Join(", ", _deleted.Select(profile => $"\"{profile.OriginalName}\" ({FrenchFormat.Count(profile.DuelCount, "duel", "duels")})"));
+            var names = string.Join(", ", _deleted.Select(profile => $"\"{profile.OriginalName}\" ({TextFormat.Count(profile.DuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other)})"));
             var message = _deleted.Count == 1
-                ? $"Le profil {names} va être supprimé avec ses duels et son classement. Ce n'est pas réversible. Continuer ?"
-                : $"Les profils {names} vont être supprimés avec leurs duels et leurs classements. Ce n'est pas réversible. Continuer ?";
+                ? TextFormat.Fill(Strings.Profiles_ConfirmDelete_One, names)
+                : TextFormat.Fill(Strings.Profiles_ConfirmDelete_Other, names);
 
             if (!dialogService.Confirm(message))
             {
@@ -160,7 +151,7 @@ public partial class ProfilesViewModel(
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            ErrorMessage = $"Erreur : {exception.Message}";
+            ErrorMessage = TextFormat.Fill(Strings.Common_Error, exception.Message);
         }
     }
 }

@@ -2,6 +2,14 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante. Seule la dernière release reste téléchargeable sur GitHub, les précédentes sont supprimées.
 
+## 4.0.0 - 2026-12-23
+
+- Cinelo existe aussi en anglais : textes, setup, titres des films connus et leurs affiches, jusqu'aux petits textes des dessins.
+- Au premier lancement, Cinelo prend la langue de Windows. Une installation existante reste en français. Le choix "Langue" se trouve dans les Paramètres.
+- Avec une clé TMDb, les infos et les affiches officielles suivent la langue choisie. Changer de langue ne touche ni aux duels ni aux classements.
+- La recherche du classement trouve un film par son titre français ou anglais, et un film du dossier est reconnu sous les deux.
+- La page GitHub est en anglais, avec sa version française à côté.
+
 ## 3.7.0 - 2026-12-23
 
 - Cinelo s'installe avec un setup : .NET est inclus, un raccourci est créé, et la désinstallation garde tes duels. L'installation se fait pour toi seulement, sans droits d'administrateur, ou pour tous les utilisateurs du PC.

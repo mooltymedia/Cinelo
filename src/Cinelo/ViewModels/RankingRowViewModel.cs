@@ -1,4 +1,5 @@
 using System.Globalization;
+using Cinelo.Core.Localization;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Ranking;
 using Cinelo.Services;
@@ -7,8 +8,6 @@ namespace Cinelo.ViewModels;
 
 public sealed class RankingRowViewModel(RankingEntry entry, MoviePoster poster, bool showAudienceTags = false)
 {
-    private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
-
     public RankingEntry Entry { get; } = entry;
 
     public long MovieId => Entry.Movie.Id;
@@ -25,11 +24,11 @@ public sealed class RankingRowViewModel(RankingEntry entry, MoviePoster poster, 
 
     public MoviePoster Poster { get; } = poster;
 
-    public string Title => Entry.Movie.Title;
+    public string Title => Entry.Movie.DisplayTitle;
 
     public string Details => string.Join(
         " · ",
-        new[] { Entry.Movie.ReleaseYear?.ToString(CultureInfo.InvariantCulture), Entry.Movie.Director, showAudienceTags && IsForChildren ? "pour les enfants" : null }
+        new[] { Entry.Movie.ReleaseYear?.ToString(CultureInfo.InvariantCulture), Entry.Movie.Director, showAudienceTags && IsForChildren ? Strings.Ranking_ForChildren : null }
             .Where(part => !string.IsNullOrEmpty(part)));
 
     public bool IsExcluded => Entry.IsExcluded;
@@ -44,22 +43,23 @@ public sealed class RankingRowViewModel(RankingEntry entry, MoviePoster poster, 
 
     public bool IsUndefeated => Entry.Movie.DuelCount > 0 && Entry.LossCount == 0;
 
-    public string WinsShortText => string.Create(CultureInfo.InvariantCulture, $"{Entry.Movie.WinCount} V");
+    public string WinsShortText => TextFormat.Fill(Strings.Stats_WinsShort, Entry.Movie.WinCount);
 
-    public string WinsText => FrenchFormat.Count(Entry.Movie.WinCount, "victoire", "victoires");
+    public string WinsText => TextFormat.Count(Entry.Movie.WinCount, Strings.Count_Wins_One, Strings.Count_Wins_Other);
 
     public string DuelsText => Entry.Movie.DuelCount.ToString(CultureInfo.InvariantCulture);
 
     public string RecordText => Entry.Movie.DuelCount > 0
-        ? string.Create(CultureInfo.InvariantCulture, $"{Entry.Movie.WinCount} V · {Entry.LossCount} D")
+        ? TextFormat.Record(Entry.Movie.WinCount, Entry.LossCount)
         : string.Empty;
 
     public string WinRateText => Entry.WinRate is { } rate
-        ? rate.ToString("0 %", French)
+        ? TextFormat.Fill(Strings.Format_Percent, rate)
         : string.Empty;
 
     public bool Matches(string search) =>
         Title.Contains(search, StringComparison.CurrentCultureIgnoreCase)
+        || Entry.Movie.Title.Contains(search, StringComparison.CurrentCultureIgnoreCase)
         || (Entry.Movie.OriginalTitle?.Contains(search, StringComparison.CurrentCultureIgnoreCase) ?? false)
         || (Entry.Movie.Director?.Contains(search, StringComparison.CurrentCultureIgnoreCase) ?? false);
 

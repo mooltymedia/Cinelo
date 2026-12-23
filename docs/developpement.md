@@ -1,6 +1,6 @@
 # Développer Cinelo
 
-[Retour à la présentation](../README.md)
+[Retour à la présentation](../README.fr.md)
 
 ## Technologies
 
@@ -70,6 +70,8 @@ Le profil `Complete.pubxml` publie Cinelo avec .NET inclus dans `src\Cinelo\bin\
 
 Pour passer d'une version portable à la version installée, fermer Cinelo et copier `cinelo.db`, `config.json` et `posters\` dans le dossier de données (À propos > Ouvrir le dossier).
 
+Les deux profils ne doivent pas partager leurs fichiers intermédiaires : publier `Portable` après `Complete` dans les mêmes dossiers donne un exe qui plante au démarrage. `installer/build-release.ps1` compile donc chaque version dans son propre dossier (`--artifacts-path`). À la main, supprimer `src\Cinelo\obj\Release` entre les deux.
+
 ### Versions
 
 Le numéro de version est défini à un seul endroit, `<Version>` dans `Directory.Build.props`, au format `majeur.mineur.correctif` (semver). Il apparaît dans le titre de la fenêtre, dans la fenêtre À propos et dans les propriétés de l'exe. Les nouveautés de chaque version sont listées dans [CHANGELOG.md](../CHANGELOG.md).
@@ -85,6 +87,14 @@ Pour sortir une version :
 ```
 
 Les zips ne contiennent ni `config.json` ni la base, et le `config.json` du setup ne contient que `DataDirectory` : la clé TMDb n'y est jamais.
+
+## Textes
+
+Les textes affichés sont dans `src/Cinelo.Core/Localization/Strings.resx`. La classe `Strings` est générée à la compilation : un texte manquant est une erreur de compilation. Dans une fenêtre, un texte s'écrit `{x:Static text:Strings.Common_Close}`. Dans le code, `TextFormat` remplit les textes à trous et gère les pluriels (`_One` et `_Other`), les rangs et les nombres.
+
+L'anglais est dans `Strings.en.resx`. Un test vérifie que les deux fichiers ont les mêmes textes et les mêmes trous. La langue est le réglage `Language` (`fr` ou `en`) de `config.json`, modifiable dans les Paramètres et appliqué au démarrage. Vide, il vaut le français s'il y a déjà une base, sinon la langue de Windows, ou l'anglais si Cinelo ne la connaît pas. Pour ajouter une langue : un fichier `Strings.xx.resx`, une ligne dans `AppLanguages`, et `xx` dans `SatelliteResourceLanguages` des deux profils de publication.
+
+Pour les films connus, la base garde toujours le titre français : `Movie.DisplayTitle` les traduit à l'affichage avec le champ `englishTitle` de `catalog.json`. Un film sans `englishTitle` garde son titre français, comme un film dont le titre a été changé. La recherche du classement trouve les deux titres. Une affiche dont le titre ou un texte du dessin change est dans `Assets/Posters/en`, sous le même nom que l'affiche française, qui sert si elle manque.
 
 ## Données
 
@@ -102,6 +112,7 @@ Au premier lancement, l'application crée un `config.json` à côté de l'exe :
 ```json
 {
   "Cinelo": {
+    "Language": "",
     "MoviesDirectory": "",
     "DataDirectory": "",
     "TmdbApiKey": "",
@@ -114,7 +125,7 @@ Au premier lancement, l'application crée un `config.json` à côté de l'exe :
 
 ### TMDb
 
-La clé est facultative. Avec un dossier, Cinelo récupère sur TMDb, en français, le titre, l'année, la durée, les genres, le réalisateur, le résumé et l'affiche de chaque film qui a un `tmdbid` dans son nom de fichier. Une affiche est téléchargée de nouveau si son fichier manque dans `posters\`. Les conditions de TMDb limitent la conservation des données à 6 mois : au lancement, après l'affichage du duel, `MetadataUpdater.RefreshExpiredAsync` relit les infos (`movies.metadata_updated_at`) et les affiches officielles (date du fichier) de plus de 150 jours. L'ancienne version reste en place tant que la nouvelle n'est pas téléchargée, et la mise à jour s'arrête après 5 échecs pour reprendre au lancement suivant. Un film sans `tmdbid` prend l'affiche locale `<nom du fichier>-poster.jpg` posée à côté de lui par Emby.
+La clé est facultative. Avec un dossier, Cinelo récupère sur TMDb, dans la langue de l'application, le titre, l'année, la durée, les genres, le réalisateur, le résumé et l'affiche de chaque film qui a un `tmdbid` dans son nom de fichier. Une affiche est téléchargée de nouveau si son fichier manque dans `posters\`. Les conditions de TMDb limitent la conservation des données à 6 mois : au lancement, après l'affichage du duel, `MetadataUpdater.RefreshExpiredAsync` relit les infos (`movies.metadata_updated_at`) et les affiches officielles (date du fichier) de plus de 150 jours. La même méthode relit les films dont `movies.tmdb_language` n'est pas la langue actuelle (vide vaut `fr`), ce qui traduit le dossier après un changement de langue. L'ancienne version reste en place tant que la nouvelle n'est pas téléchargée, et la mise à jour s'arrête après 5 échecs pour reprendre au lancement suivant. Un film sans `tmdbid` prend l'affiche locale `<nom du fichier>-poster.jpg` posée à côté de lui par Emby.
 
 La clé se crée dans le compte themoviedb.org, rubrique Paramètres > API. Le jeton d'accès en lecture ("API Read Access Token") est recommandé ; l'ancienne clé d'API marche aussi. Elle se renseigne dans la fenêtre Paramètres (roue dentée en haut à droite, ouverte d'office quand un dossier est indiqué sans clé), qui l'enregistre dans `TmdbApiKey` du `config.json` du dossier de données :
 
