@@ -1,6 +1,10 @@
 # Historique des versions
 
-Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante.
+Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante. Seule la dernière release reste téléchargeable sur GitHub, les précédentes sont supprimées.
+
+## 3.4.0 - 2026-12-23
+
+- 10 affiches dessinées dans les premiers temps sont refaites, avec plus de décor et d'humour : La Guerre des étoiles, Jurassic Park, Avengers, Terminator, Kung Fu Panda, Le Cinquième Élément, Avatar, Fight Club, WALL-E et The Artist.
 
 ## 3.3.0 - 2026-12-23
 
