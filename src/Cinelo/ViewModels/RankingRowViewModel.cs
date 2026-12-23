@@ -15,7 +15,7 @@ public sealed class RankingRowViewModel(RankingEntry entry, MoviePoster poster, 
 
     public string RankText => Entry.Rank?.ToString(CultureInfo.InvariantCulture) ?? "–";
 
-    public RankTier Tier => RankTiers.From(Entry.Rank);
+    public RankTier Tier => RankTiers.From(Entry);
 
     public string? TierLabel => RankTiers.Label(Tier);
 

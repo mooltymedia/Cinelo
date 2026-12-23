@@ -71,11 +71,13 @@ Indique ton dossier dans les Paramètres : Cinelo y lit tes films (bibliothèque
 
 ## Commencer
 
-1. Télécharge le zip de la [dernière version](https://github.com/mooltymedia/Cinelo/releases/latest) et décompresse-le dans un dossier.
-2. Lance `Cinelo.exe`.
+1. Télécharge le zip de la [dernière version](https://github.com/mooltymedia/Cinelo/releases/latest) et décompresse-le (clic droit, "Extraire tout...") dans un dossier à toi, par exemple dans Documents.
+2. Lance `Cinelo.exe` dans ce dossier, pas depuis le zip.
 3. Choisis ton premier film !
 
 Il faut Windows 64 bits et le [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0). S'il manque, Windows propose de le télécharger au premier lancement.
+
+Cinelo n'est pas signé : au premier lancement, Windows peut afficher "Windows a protégé votre ordinateur". Clique sur "Informations complémentaires", puis sur "Exécuter quand même".
 
 ## En savoir plus
 

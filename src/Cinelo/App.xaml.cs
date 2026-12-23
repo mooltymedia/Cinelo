@@ -1,4 +1,5 @@
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using Cinelo.Core.Catalog;
 using Cinelo.Core.Configuration;
@@ -13,6 +14,7 @@ using Cinelo.Core.Tmdb;
 using Cinelo.Services;
 using Cinelo.ViewModels;
 using Cinelo.Views;
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -24,9 +26,17 @@ public partial class App : Application
 {
     private IHost? _host;
 
+    private static string ApplicationDirectory => Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        if (!NativeLibrary.TryLoad("e_sqlite3", typeof(SqliteConnection).Assembly, null, out _))
+        {
+            Fail(StartupFailure.MissingFiles);
+            return;
+        }
 
         var stopping = CancellationToken.None;
 
@@ -48,13 +58,14 @@ public partial class App : Application
         }
         catch (Exception exception)
         {
-            MessageBox.Show(
-                $"Cinelo n'a pas pu démarrer.{Environment.NewLine}{Environment.NewLine}{exception.Message}",
-                "Cinelo",
-                MessageBoxButton.OK,
-                MessageBoxImage.Error);
-            Shutdown(1);
+            Fail(StartupFailure.Describe(exception, ApplicationDirectory));
         }
+    }
+
+    private void Fail(string message)
+    {
+        MessageBox.Show(message, "Cinelo", MessageBoxButton.OK, MessageBoxImage.Error);
+        Shutdown(1);
     }
 
     protected override void OnExit(ExitEventArgs e)
@@ -70,7 +81,7 @@ public partial class App : Application
 
     private static IHost CreateHost(string[] args)
     {
-        var applicationDirectory = Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
+        var applicationDirectory = ApplicationDirectory;
         var applicationSettingsFilePath = Path.Combine(applicationDirectory, CineloSettingsFile.FileName);
         CineloSettingsFile.EnsureExists(applicationSettingsFilePath);
 

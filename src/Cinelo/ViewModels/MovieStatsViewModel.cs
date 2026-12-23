@@ -9,7 +9,7 @@ public sealed class MovieStatsViewModel(RankingEntry entry, double? winChance)
 
     public string RankText => entry.Rank is { } rank ? FrenchFormat.Ordinal(rank) : "–";
 
-    public RankTier Tier => RankTiers.From(entry.Rank);
+    public RankTier Tier => RankTiers.From(entry);
 
     public string? TierLabel => RankTiers.Label(Tier);
 

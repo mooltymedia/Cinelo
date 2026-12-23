@@ -10,6 +10,7 @@ public partial class AboutWindow : Window
         ArgumentNullException.ThrowIfNull(viewModel);
 
         InitializeComponent();
+        ScreenFit.Apply(this);
         DataContext = viewModel;
         Loaded += (_, _) => viewModel.LoadCommand.Execute(null);
     }

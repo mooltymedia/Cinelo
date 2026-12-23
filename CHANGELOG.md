@@ -2,6 +2,13 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante. Seule la dernière release reste téléchargeable sur GitHub, les précédentes sont supprimées.
 
+## 3.4.1 - 2026-12-23
+
+- Premier lancement : la question "Lequel préfères-tu ?" et un mode d'emploi d'une ligne s'affichent sous les affiches jusqu'au premier choix.
+- Petits écrans : la fenêtre s'ouvre à la taille de l'écran quand il est trop petit pour elle. Les affiches y prennent plus de place, le logo ne passe plus sous les boutons et les fenêtres trop hautes défilent. Ailleurs, l'affichage ne change pas.
+- Cinelo lancé depuis le zip sans le décompresser, ou depuis un dossier protégé, explique maintenant quoi faire.
+- Un film qui n'a encore gagné aucun duel ne reçoit plus de médaille.
+
 ## 3.4.0 - 2026-12-23
 
 - 10 affiches dessinées dans les premiers temps sont refaites, avec plus de décor et d'humour : La Guerre des étoiles, Jurassic Park, Avengers, Terminator, Kung Fu Panda, Le Cinquième Élément, Avatar, Fight Club, WALL-E et The Artist.

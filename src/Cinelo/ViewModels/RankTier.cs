@@ -1,3 +1,5 @@
+using Cinelo.Core.Ranking;
+
 namespace Cinelo.ViewModels;
 
 public enum RankTier
@@ -14,9 +16,10 @@ public enum RankTier
 
 public static class RankTiers
 {
-    public static RankTier From(int? rank) => rank switch
+    public static RankTier From(RankingEntry entry) => entry.Rank switch
     {
         null => RankTier.None,
+        <= 3 when !entry.HasMedal => RankTier.Top10,
         1 => RankTier.Gold,
         2 => RankTier.Silver,
         3 => RankTier.Bronze,

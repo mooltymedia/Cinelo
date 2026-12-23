@@ -14,6 +14,7 @@ public partial class RankingWindow : Window
         ArgumentNullException.ThrowIfNull(viewModel);
 
         InitializeComponent();
+        ScreenFit.Apply(this);
         DataContext = viewModel;
         Loaded += (_, _) => viewModel.LoadCommand.Execute(null);
         PreviewKeyDown += (_, e) =>

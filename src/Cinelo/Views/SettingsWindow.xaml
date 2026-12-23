@@ -46,6 +46,7 @@
         </Style>
     </Window.Resources>
 
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
     <StackPanel Margin="28,24,28,24">
         <TextBlock Text="Paramètres" FontSize="24" FontWeight="Bold"
                    Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,20" />
@@ -121,4 +122,5 @@
                     Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveCommand}" />
         </StackPanel>
     </StackPanel>
+    </ScrollViewer>
 </Window>

@@ -24,12 +24,12 @@ public partial class DuelViewModel(
     private DuelSide? _hoveredSide;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasDuel))]
+    [NotifyPropertyChangedFor(nameof(HasDuel), nameof(ShowsWelcome))]
     [NotifyCanExecuteChangedFor(nameof(ChooseLeftCommand), nameof(ChooseRightCommand), nameof(SkipCommand), nameof(ExcludeLeftCommand), nameof(ExcludeRightCommand), nameof(SelectLeftCommand), nameof(SelectRightCommand), nameof(ConfirmSelectionCommand))]
     public partial MovieCardViewModel? LeftMovie { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasDuel))]
+    [NotifyPropertyChangedFor(nameof(HasDuel), nameof(ShowsWelcome))]
     [NotifyCanExecuteChangedFor(nameof(ChooseLeftCommand), nameof(ChooseRightCommand), nameof(SkipCommand), nameof(ExcludeLeftCommand), nameof(ExcludeRightCommand), nameof(SelectLeftCommand), nameof(SelectRightCommand), nameof(ConfirmSelectionCommand))]
     public partial MovieCardViewModel? RightMovie { get; set; }
 
@@ -42,17 +42,23 @@ public partial class DuelViewModel(
     public partial bool CanUndoLastDuel { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasLastAction))]
+    [NotifyPropertyChangedFor(nameof(HasLastAction), nameof(ShowsWelcome))]
     public partial string LastResultMessage { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLastDuel))]
-    [NotifyPropertyChangedFor(nameof(HasLastAction))]
+    [NotifyPropertyChangedFor(nameof(HasLastAction), nameof(ShowsWelcome))]
     public partial DuelResultViewModel? LastDuel { get; private set; }
 
     public bool HasLastDuel => LastDuel is not null;
 
     public bool HasLastAction => HasLastDuel || !string.IsNullOrEmpty(LastResultMessage);
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsWelcome))]
+    public partial bool IsBeginner { get; private set; }
+
+    public bool ShowsWelcome => IsBeginner && HasDuel && !HasLastAction;
 
     [ObservableProperty]
     public partial string DuelCountMessage { get; set; } = string.Empty;
@@ -128,6 +134,7 @@ public partial class DuelViewModel(
         LastDuel = null;
         LastResultMessage = string.Empty;
         IsLibraryProgressReady = false;
+        IsBeginner = false;
         ApplyPair(null, null);
         return LoadNextAsync(cancellationToken);
     }
@@ -428,6 +435,7 @@ public partial class DuelViewModel(
     private async Task UpdateDuelCountAsync(CancellationToken cancellationToken)
     {
         var count = await duelService.CountDecidedAsync(cancellationToken);
+        IsBeginner = count == 0;
         DuelCountMessage = count switch
         {
             0 => "Aucun duel pour l'instant",

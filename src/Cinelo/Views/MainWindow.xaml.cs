@@ -22,6 +22,7 @@ public partial class MainWindow : Window, IDuelAnimator
     private const int ExclusionDuration = 340;
     private const int ParticleCount = 40;
     private const int RankMoveDuration = 1100;
+    private const double CompactHeight = 780;
 
     private static readonly Color[] ParticleColors =
     [
@@ -55,12 +56,18 @@ public partial class MainWindow : Window, IDuelAnimator
     private int? _stageLevel;
     private Point _winnerCenter;
     private Point _loserCenter;
+    private readonly Thickness _contentMargin;
+    private readonly Thickness _duelMargin;
+    private double _rankingLabelWidth;
 
     public MainWindow(MainViewModel viewModel)
     {
         ArgumentNullException.ThrowIfNull(viewModel);
 
         InitializeComponent();
+        ScreenFit.Apply(this);
+        _contentMargin = ContentRoot.Margin;
+        _duelMargin = DuelArea.Margin;
         _viewModel = viewModel;
         DataContext = viewModel;
 
@@ -79,11 +86,35 @@ public partial class MainWindow : Window, IDuelAnimator
         ContentRoot.RenderTransform = _shake;
 
         StageLayer.SizeChanged += OnStageSizeChanged;
+        StageLayer.SizeChanged += (_, e) => ApplyDensity(e.NewSize.Height < CompactHeight);
         viewModel.Duel.Animator = this;
         viewModel.Duel.PropertyChanged += OnDuelPropertyChanged;
     }
 
     private bool AnimationsEnabled => _viewModel.Duel.AnimationsEnabled;
+
+    private void ApplyDensity(bool isCompact)
+    {
+        ContentRoot.Margin = isCompact ? new Thickness(24, 12, 24, 6) : _contentMargin;
+        DuelArea.Margin = isCompact ? new Thickness(0, 4, 0, 4) : _duelMargin;
+        KeyboardHint.Visibility = isCompact ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void OnHeaderSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var isLabelVisible = RankingLabel.Visibility == Visibility.Visible;
+        if (isLabelVisible)
+        {
+            _rankingLabelWidth = RankingLabel.ActualWidth + RankingLabel.Margin.Left;
+        }
+
+        var available = (Header.ActualWidth - Logo.ActualWidth) / 2;
+        var fullWidth = HeaderButtons.ActualWidth + (isLabelVisible ? 0 : _rankingLabelWidth);
+        var fits = fullWidth <= available;
+
+        RankingLabel.Visibility = fits ? Visibility.Visible : Visibility.Collapsed;
+        Logo.Visibility = fits || fullWidth - _rankingLabelWidth <= available ? Visibility.Visible : Visibility.Hidden;
+    }
 
     private void OnProfileButtonClick(object sender, RoutedEventArgs e)
     {

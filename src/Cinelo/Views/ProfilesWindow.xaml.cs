@@ -10,6 +10,7 @@ public partial class ProfilesWindow : Window
         ArgumentNullException.ThrowIfNull(viewModel);
 
         InitializeComponent();
+        ScreenFit.Apply(this);
         DataContext = viewModel;
         viewModel.CloseRequested += (_, result) => DialogResult = result;
         Loaded += (_, _) => viewModel.LoadCommand.Execute(null);

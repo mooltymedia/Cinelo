@@ -47,6 +47,7 @@
         </Style>
     </Window.Resources>
 
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
     <StackPanel Margin="32,28,32,24">
         <StackPanel Orientation="Horizontal">
             <Image Source="/Assets/cinelo.ico" Width="56" Height="56" VerticalAlignment="Center" />
@@ -150,4 +151,5 @@
                     Click="OnCloseClick" />
         </Grid>
     </StackPanel>
+    </ScrollViewer>
 </Window>

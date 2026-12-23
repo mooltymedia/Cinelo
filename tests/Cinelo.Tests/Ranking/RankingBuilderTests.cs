@@ -23,6 +23,18 @@ public sealed class RankingBuilderTests
             IsPresent = isPresent,
         };
 
+    [Theory]
+    [InlineData(1, 1, true)]
+    [InlineData(3, 5, true)]
+    [InlineData(2, 0, false)]
+    [InlineData(4, 5, false)]
+    public void HasMedal_NeedsATopThreeRankAndAWin(int rank, int winCount, bool expected)
+    {
+        var entry = new RankingEntry(rank, CreateMovie(1, "Alien", duelCount: 6, winCount: winCount));
+
+        Assert.Equal(expected, entry.HasMedal);
+    }
+
     [Fact]
     public void Build_SortsRankedMoviesByEloThenListsUnrankedByTitle()
     {

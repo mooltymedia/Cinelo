@@ -103,7 +103,7 @@ public partial class RankingViewModel(
 
         foreach (var entry in entries)
         {
-            var tier = RankTiers.From(entry.Rank);
+            var tier = RankTiers.From(entry);
             var startsSection = entry.IsRanked && tier != previousTier;
 
             if (entry.IsRanked)
