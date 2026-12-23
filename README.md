@@ -23,7 +23,7 @@ Tu préfères La Guerre des étoiles ou Jurassic Park ? Réponds, recommence,<br
 - 🏆 **Un classement qui te ressemble** : chaque duel fait monter ou descendre les films, avec le même calcul Elo qu'aux échecs.
 - 👨‍👩‍👧 **Un profil par personne** : chacun ses duels et son classement. Un profil enfant ne propose que les films d'animation et familiaux.
 - 🎵 **Une ambiance de cinéma** : projecteurs, étincelles et musique. Tout se coupe si tu préfères le calme.
-- 💾 **Portable** : un dossier, pas d'installation. Tes données restent chez toi.
+- 💾 **Installé ou portable** : un setup classique, ou un simple dossier à décompresser. Tes données restent chez toi.
 
 ## Simple, duel après duel
 
@@ -71,13 +71,20 @@ Indique ton dossier dans les Paramètres : Cinelo y lit tes films (bibliothèque
 
 ## Commencer
 
-1. Télécharge le zip de la [dernière version](https://github.com/mooltymedia/Cinelo/releases/latest) et décompresse-le (clic droit, "Extraire tout...") dans un dossier à toi, par exemple dans Documents.
-2. Lance `Cinelo.exe` dans ce dossier, pas depuis le zip.
-3. Choisis ton premier film !
+1. Télécharge le setup de la [dernière version](https://github.com/mooltymedia/Cinelo/releases/latest) et lance-le.
+2. Choisis ton premier film !
 
-Il faut Windows 64 bits et le [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0). S'il manque, Windows propose de le télécharger au premier lancement.
+Il faut Windows 10 ou 11, en 64 bits. Trois fichiers au choix :
 
-Cinelo n'est pas signé : au premier lancement, Windows peut afficher "Windows a protégé votre ordinateur". Clique sur "Informations complémentaires", puis sur "Exécuter quand même".
+| Fichier | Pour qui |
+|---|---|
+| `Cinelo-X.Y.Z-setup.exe` | La plupart des gens : installation, raccourci et désinstallation, rien d'autre à prévoir. |
+| `Cinelo-X.Y.Z-portable.zip` | Sans installation : décompresse le zip (clic droit, "Extraire tout...") dans un dossier à toi, puis lance `Cinelo.exe`. |
+| `Cinelo-X.Y.Z-portable-sans-dotnet.zip` | La même version, plus légère, si tu as déjà le [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0). |
+
+Les versions portables gardent tes données dans leur dossier, la version installée dans `AppData\Local\MooltyMedia\Cinelo`.
+
+Cinelo n'est pas signé : au lancement du setup ou de Cinelo, Windows peut afficher "Windows a protégé votre ordinateur". Clique sur "Informations complémentaires", puis sur "Exécuter quand même".
 
 ## En savoir plus
 

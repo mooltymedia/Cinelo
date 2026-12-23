@@ -199,6 +199,7 @@ publish/
 # but database connection strings (with potential passwords) will be unencrypted
 *.pubxml
 !**/PublishProfiles/Portable.pubxml
+!**/PublishProfiles/Complete.pubxml
 *.publishproj
 
 # Microsoft Azure Web App publish settings. Comment the next line if you want to

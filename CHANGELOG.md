@@ -2,6 +2,11 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante. Seule la dernière release reste téléchargeable sur GitHub, les précédentes sont supprimées.
 
+## 3.7.0 - 2026-12-23
+
+- Cinelo s'installe avec un setup : .NET est inclus, un raccourci est créé, et la désinstallation garde tes duels. L'installation se fait pour toi seulement, sans droits d'administrateur, ou pour tous les utilisateurs du PC.
+- La version portable existe maintenant avec .NET inclus, sans rien à installer à part. La version légère, sans .NET, reste disponible.
+
 ## 3.6.0 - 2026-12-23
 
 - Avec une clé TMDb, Cinelo met à jour les infos et les affiches officielles vieilles de plus de 5 mois, comme TMDb le demande (6 mois au maximum). Cela se fait au lancement, une fois le duel affiché, sans toucher aux duels ni aux classements.

@@ -19,6 +19,7 @@ Cinelo.slnx
 src/Cinelo/            Application WPF (vues, view models)
 src/Cinelo.Core/       Logique métier (Elo, choix des duels, données)
 tests/Cinelo.Tests/    Tests unitaires de Cinelo.Core
+installer/             Setup (Inno Setup) et script de fabrication des fichiers de release
 ```
 
 ## Compiler et lancer
@@ -56,6 +57,19 @@ dotnet publish src/Cinelo -p:PublishProfile=Portable
 
 La publication ne remplace que `Cinelo.exe` et `e_sqlite3.dll` (`DeleteExistingFiles` à `false`) : `config.json`, la base, les affiches, les sauvegardes et les journaux, tous à côté de l'exe, sont conservés. Pour changer de PC, il suffit de copier le dossier, si le runtime y est installé.
 
+## Version complète et setup
+
+Le profil `Complete.pubxml` publie Cinelo avec .NET inclus dans `src\Cinelo\bin\publish-complete`, ou dans `CineloCompletePublishDir`. `DirectWriteForwarder.dll` et `System.Printing.dll` restent à côté de l'exe : WPF ne sait pas les charger depuis un exe unique et Cinelo planterait au lancement. .NET n'est alors plus mis à jour par Windows Update : une nouvelle version de Cinelo apporte ses correctifs.
+
+`installer/Cinelo.iss` fabrique le setup avec [Inno Setup](https://jrsoftware.org/isinfo.php) 6.7 :
+
+- par défaut, installation pour l'utilisateur seul dans `%LOCALAPPDATA%\Programs\MooltyMedia\Cinelo`, sans droits d'administrateur ;
+- au choix, installation pour tous dans `C:\Program Files\MooltyMedia\Cinelo` ;
+- `installer/config.json` est posé à côté de l'exe et envoie les données dans `%LOCALAPPDATA%\MooltyMedia\Cinelo`, propres à chaque utilisateur. La désinstallation ne les supprime pas ;
+- le setup et la désinstallation demandent de fermer Cinelo s'il est ouvert, grâce au mutex `MooltyMedia.Cinelo`.
+
+Pour passer d'une version portable à la version installée, fermer Cinelo et copier `cinelo.db`, `config.json` et `posters\` dans le dossier de données (À propos > Ouvrir le dossier).
+
 ### Versions
 
 Le numéro de version est défini à un seul endroit, `<Version>` dans `Directory.Build.props`, au format `majeur.mineur.correctif` (semver). Il apparaît dans le titre de la fenêtre, dans la fenêtre À propos et dans les propriétés de l'exe. Les nouveautés de chaque version sont listées dans [CHANGELOG.md](../CHANGELOG.md).
@@ -64,7 +78,13 @@ Pour sortir une version :
 
 1. Monter `<Version>` dans `Directory.Build.props`, ajouter la version en tête de `CHANGELOG.md`, puis commiter et pousser.
 2. Poser le tag `vX.Y.Z` sur ce commit et le pousser.
-3. Publier avec le profil `Portable` dans un dossier vide, puis zipper `Cinelo.exe` et `e_sqlite3.dll` en `Cinelo-X.Y.Z-win-x64.zip`. Le zip ne contient ni `config.json` ni la base : la clé TMDb n'y est jamais.
+3. Fabriquer le setup et les deux zips portables :
+
+```powershell
+.\installer\build-release.ps1 -OutputDirectory D:\Releases -InnoSetupCompiler "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+```
+
+Les zips ne contiennent ni `config.json` ni la base, et le `config.json` du setup ne contient que `DataDirectory` : la clé TMDb n'y est jamais.
 
 ## Données
 
@@ -90,7 +110,7 @@ Au premier lancement, l'application crée un `config.json` à côté de l'exe :
 }
 ```
 
-`MoviesDirectory` vide signifie qu'aucun dossier n'est lu. `DataDirectory` vide signifie le dossier de l'exe : l'application publiée est donc portable. En développement, le profil de lancement (`src/Cinelo/Properties/launchSettings.json`) le remplace par un dossier `data` placé deux niveaux au-dessus du dépôt, avec la variable d'environnement `Cinelo__DataDirectory`.
+`MoviesDirectory` vide signifie qu'aucun dossier n'est lu. `DataDirectory` vide signifie le dossier de l'exe : l'application publiée est donc portable. Il accepte les variables d'environnement, comme `%LOCALAPPDATA%`. En développement, le profil de lancement (`src/Cinelo/Properties/launchSettings.json`) le remplace par un dossier `data` placé deux niveaux au-dessus du dépôt, avec la variable d'environnement `Cinelo__DataDirectory`.
 
 ### TMDb
 

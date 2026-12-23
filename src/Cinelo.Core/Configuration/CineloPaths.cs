@@ -31,7 +31,7 @@ public sealed class CineloPaths
 
         var dataDirectory = string.IsNullOrWhiteSpace(settings.DataDirectory)
             ? applicationDirectory
-            : Path.Combine(applicationDirectory, settings.DataDirectory);
+            : Path.Combine(applicationDirectory, Environment.ExpandEnvironmentVariables(settings.DataDirectory));
 
         return new CineloPaths(dataDirectory);
     }

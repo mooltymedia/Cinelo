@@ -24,6 +24,8 @@ namespace Cinelo;
 
 public partial class App : Application
 {
+    private static readonly Mutex RunningMutex = new(false, "MooltyMedia.Cinelo");
+
     private IHost? _host;
 
     private static string ApplicationDirectory => Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
@@ -31,6 +33,7 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        GC.KeepAlive(RunningMutex);
 
         if (!NativeLibrary.TryLoad("e_sqlite3", typeof(SqliteConnection).Assembly, null, out _))
         {
