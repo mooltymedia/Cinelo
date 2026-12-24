@@ -419,7 +419,10 @@ To keep every movie, pick "Both" instead. Continue?</value>
     <value>Folder found</value>
   </data>
   <data name="Settings_FolderNotFound" xml:space="preserve">
-    <value>Folder not found</value>
+    <value>Folder not found. If it is on a NAS or an external drive, it may be turned off. The movies Cinelo already knows stay in place.</value>
+  </data>
+  <data name="Settings_HideApiKey" xml:space="preserve">
+    <value>Hide</value>
   </data>
   <data name="Settings_KeyRefused" xml:space="preserve">
     <value>Key rejected by TMDb</value>
@@ -454,8 +457,8 @@ To keep every movie, pick "Both" instead. Continue?</value>
   <data name="Settings_SaveFailed" xml:space="preserve">
     <value>Couldn't save {0}: {1}</value>
   </data>
-  <data name="Settings_SavedIn" xml:space="preserve">
-    <value>Saved in</value>
+  <data name="Settings_ShowApiKey" xml:space="preserve">
+    <value>Show</value>
   </data>
   <data name="Settings_ShowDuelStats" xml:space="preserve">
     <value>Show each movie's rank and stats during duels</value>

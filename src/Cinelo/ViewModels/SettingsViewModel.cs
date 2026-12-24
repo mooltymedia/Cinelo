@@ -42,8 +42,6 @@ public partial class SettingsViewModel : ObservableObject
 
     public event EventHandler<bool>? CloseRequested;
 
-    public string SettingsFilePath => _location.FilePath;
-
     [ObservableProperty]
     public partial string Language { get; set; }
 

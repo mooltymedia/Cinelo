@@ -31,6 +31,9 @@
         <Style x:Key="StatusTextStyle" TargetType="TextBlock" BasedOn="{StaticResource HintTextStyle}">
             <Setter Property="Foreground" Value="#FFE06C6C" />
             <Style.Triggers>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </Trigger>
                 <DataTrigger Value="True">
                     <DataTrigger.Binding>
                         <Binding Path="Tag" RelativeSource="{RelativeSource Self}" />
@@ -85,16 +88,24 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBox Grid.Column="0" Text="{Binding TmdbApiKey, UpdateSourceTrigger=PropertyChanged}"
-                     FontFamily="Cascadia Mono, Consolas" />
-            <Button Grid.Column="1" Content="{x:Static text:Strings.Settings_TestApiKey}" Margin="8,0,0,0"
+            <PasswordBox x:Name="HiddenApiKey" Grid.Column="0"
+                         AutomationProperties.Name="{x:Static text:Strings.Settings_ApiKey}"
+                         PasswordChanged="OnHiddenApiKeyChanged" />
+            <TextBox x:Name="VisibleApiKey" Grid.Column="0" Text="{Binding TmdbApiKey, UpdateSourceTrigger=PropertyChanged}"
+                     AutomationProperties.Name="{x:Static text:Strings.Settings_ApiKey}"
+                     FontFamily="Cascadia Mono, Consolas"
+                     Visibility="Collapsed" />
+            <Button x:Name="ApiKeyToggle" Grid.Column="1" Content="{x:Static text:Strings.Settings_ShowApiKey}" MinWidth="86" Margin="8,0,0,0"
+                    Click="OnApiKeyToggleClick" />
+            <Button Grid.Column="2" Content="{x:Static text:Strings.Settings_TestApiKey}" Margin="8,0,0,0"
                     Command="{Binding TestApiKeyCommand}" />
         </Grid>
         <TextBlock Text="{Binding ApiKeyStatus}" Tag="{Binding IsApiKeyValid}"
                    Style="{StaticResource StatusTextStyle}" />
         <TextBlock Text="{x:Static text:Strings.Settings_ApiKeyHint}" Style="{StaticResource HintTextStyle}" />
-        <CheckBox Content="{x:Static text:Strings.Settings_OfficialPosters}" IsChecked="{Binding OfficialPosters}" Margin="0,10,0,0" />
+        <CheckBox Content="{x:Static text:Strings.Settings_OfficialPosters}" IsChecked="{Binding OfficialPosters}" Margin="0,14,0,0" />
         <TextBlock Text="{x:Static text:Strings.Settings_OfficialPostersHint}" Style="{StaticResource HintTextStyle}" Margin="28,2,0,0" />
 
         <TextBlock Text="{x:Static text:Strings.Settings_Duels}" Style="{StaticResource LabelTextStyle}" Margin="0,22,0,8" />
@@ -114,12 +125,6 @@
         <TextBlock Text="{x:Static text:Strings.Settings_Updates}" Style="{StaticResource LabelTextStyle}" Margin="0,22,0,8" />
         <CheckBox Content="{x:Static text:Strings.Settings_CheckForUpdates}" IsChecked="{Binding CheckForUpdates}" />
         <TextBlock Text="{x:Static text:Strings.Settings_CheckForUpdatesHint}" Style="{StaticResource HintTextStyle}" Margin="28,2,0,0" />
-
-        <TextBlock Style="{StaticResource HintTextStyle}" Margin="0,22,0,0">
-            <Run Text="{x:Static text:Strings.Settings_SavedIn}" />
-            <Run Text="{Binding SettingsFilePath, Mode=OneWay}" />
-        </TextBlock>
-
 
         <TextBlock Text="{Binding ErrorMessage}" Foreground="#FFE06C6C" TextWrapping="Wrap" Margin="0,8,0,0" />
 

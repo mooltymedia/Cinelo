@@ -2,6 +2,12 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante. Seule la dernière release reste téléchargeable sur GitHub, les précédentes sont supprimées.
 
+## 4.1.2 - 2026-12-24
+
+- Paramètres : la clé TMDb est masquée, avec un bouton "Afficher".
+- Paramètres : un dossier de films introuvable, par exemple sur un NAS éteint, est mieux expliqué.
+- Paramètres : l'explication de la clé TMDb est juste sous son champ, et le chemin du fichier de réglages n'est plus affiché.
+
 ## 4.1.1 - 2026-12-24
 
 - Cinelo ne s'ouvre plus deux fois sur les mêmes données, ce qui pouvait fausser un score ou annuler le mauvais duel. Le relancer ramène la fenêtre déjà ouverte au premier plan.

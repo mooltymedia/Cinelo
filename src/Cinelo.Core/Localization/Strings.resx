@@ -419,7 +419,10 @@ Pour garder tous les films, choisis plutôt "Les deux". Continuer ?</value>
     <value>Dossier trouvé</value>
   </data>
   <data name="Settings_FolderNotFound" xml:space="preserve">
-    <value>Dossier introuvable</value>
+    <value>Dossier introuvable. S'il est sur un NAS ou un disque externe, il est peut-être éteint. Tes films déjà connus restent dans Cinelo.</value>
+  </data>
+  <data name="Settings_HideApiKey" xml:space="preserve">
+    <value>Masquer</value>
   </data>
   <data name="Settings_KeyRefused" xml:space="preserve">
     <value>Clé refusée par TMDb</value>
@@ -454,8 +457,8 @@ Pour garder tous les films, choisis plutôt "Les deux". Continuer ?</value>
   <data name="Settings_SaveFailed" xml:space="preserve">
     <value>Impossible d'enregistrer {0} : {1}</value>
   </data>
-  <data name="Settings_SavedIn" xml:space="preserve">
-    <value>Enregistré dans</value>
+  <data name="Settings_ShowApiKey" xml:space="preserve">
+    <value>Afficher</value>
   </data>
   <data name="Settings_ShowDuelStats" xml:space="preserve">
     <value>Afficher le rang et les stats des films pendant les duels</value>
