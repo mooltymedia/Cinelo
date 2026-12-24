@@ -71,6 +71,10 @@ The "Ranking" button (Ctrl+L) lists the movies by Elo, with their duels and win 
 
 At the top left of the duel screen, a bar shows how far you've come: ranked movies (at least 1 duel), stable (10 duels) and reliable (30 duels).
 
+## One window
+
+Cinelo opens only once on the same data: starting it again brings back the window already open.
+
 ## Updates
 
 When it starts, Cinelo asks GitHub for the latest version. If there is a newer one, a message appears at the bottom of the window. "Update" downloads it while you keep playing, then "Restart" installs it and opens Cinelo again. "What's new" opens the page of that version and "Later" hides the message until the next start. Your duels, settings and posters are not touched.

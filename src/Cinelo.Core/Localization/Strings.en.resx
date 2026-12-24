@@ -520,6 +520,9 @@ To keep every movie, pick "Both" instead. Continue?</value>
   <data name="Source_LibraryAndCatalog" xml:space="preserve">
     <value>My folder and famous movies</value>
   </data>
+  <data name="Startup_AlreadyOpen" xml:space="preserve">
+    <value>Cinelo is already open but not responding. Close it, then start it again.</value>
+  </data>
   <data name="Startup_CannotWrite" xml:space="preserve">
     <value>Cinelo isn't allowed to write to its folder:
 {0}

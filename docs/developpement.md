@@ -88,6 +88,10 @@ Pour sortir une version :
 
 Les zips ne contiennent ni `config.json` ni la base, et le `config.json` du setup ne contient que `DataDirectory` : la clé TMDb n'y est jamais.
 
+### Une seule instance
+
+`InstanceLock` n'autorise qu'un Cinelo par dossier de données et par session Windows, avec un mutex dont le nom dépend de ce dossier. Une deuxième instance demande à la première de se montrer, puis se ferme. Si la première est en train de se fermer, elle prend sa place. Pour ouvrir une version de développement à côté de la version installée, lui donner un autre `DataDirectory`.
+
 ### Mise à jour depuis Cinelo
 
 `src/Cinelo.Core/Updates` lit la dernière release avec l'API de GitHub, sans clé, et compare son tag à la version de l'appli. Le fichier à prendre dépend de l'installation : setup s'il y a un `unins000.exe` à côté de l'exe, zip complet s'il y a `wpfgfx_cor3.dll`, zip léger sinon. Une version lancée depuis Visual Studio (`Cinelo.dll` présent) ne cherche rien.

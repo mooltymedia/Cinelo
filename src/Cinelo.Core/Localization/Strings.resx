@@ -520,6 +520,9 @@ Pour garder tous les films, choisis plutôt "Les deux". Continuer ?</value>
   <data name="Source_LibraryAndCatalog" xml:space="preserve">
     <value>Mon dossier et films connus</value>
   </data>
+  <data name="Startup_AlreadyOpen" xml:space="preserve">
+    <value>Cinelo est déjà ouvert, mais il ne répond pas. Ferme-le, puis relance-le.</value>
+  </data>
   <data name="Startup_CannotWrite" xml:space="preserve">
     <value>Cinelo n'a pas le droit d'écrire dans son dossier :
 {0}

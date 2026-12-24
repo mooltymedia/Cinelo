@@ -30,7 +30,11 @@ public partial class App : Application
 {
     private static readonly Mutex RunningMutex = new(false, "MooltyMedia.Cinelo");
 
+    private static readonly TimeSpan InstanceTimeout = TimeSpan.FromSeconds(10);
+
     private IHost? _host;
+
+    private InstanceLock? _instanceLock;
 
     private static string ApplicationDirectory => Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
 
@@ -56,7 +60,13 @@ public partial class App : Application
 
         try
         {
-            _host = CreateHost(e.Args);
+            var paths = ReadPaths(e.Args);
+            if (!await AcquireInstanceAsync(paths.DataDirectory))
+            {
+                return;
+            }
+
+            _host = CreateHost(e.Args, paths);
             await _host.StartAsync();
             stopping = _host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping;
 
@@ -74,6 +84,34 @@ public partial class App : Application
         {
             Fail(StartupFailure.Describe(exception, ApplicationDirectory));
         }
+    }
+
+    private async Task<bool> AcquireInstanceAsync(string dataDirectory)
+    {
+        ForegroundWindow.AllowOtherProcesses();
+        var result = await Task.Run(() => InstanceLock.AcquireOrShowExisting(dataDirectory, InstanceTimeout));
+        if (result.Lock is null)
+        {
+            if (!result.ExistingWasShown)
+            {
+                MessageBox.Show(Strings.Startup_AlreadyOpen, "Cinelo", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+
+            Shutdown();
+            return false;
+        }
+
+        _instanceLock = result.Lock;
+        _instanceLock.OnShowRequested(confirm => Dispatcher.BeginInvoke(() =>
+        {
+            if (MainWindow is { IsVisible: true } window)
+            {
+                ForegroundWindow.Show(window);
+            }
+
+            confirm();
+        }));
+        return true;
     }
 
     private async Task InstallUpdateAsync(UpdateCommand command)
@@ -105,13 +143,14 @@ public partial class App : Application
             _host.StopAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
             _host.Dispose();
             RunningMutex.Dispose();
+            _instanceLock?.Dispose();
             restarter.StartNextIfRequested();
         }
 
         base.OnExit(e);
     }
 
-    private static IHost CreateHost(string[] args)
+    private static CineloPaths ReadPaths(string[] args)
     {
         var applicationDirectory = ApplicationDirectory;
         var applicationSettingsFilePath = Path.Combine(applicationDirectory, CineloSettingsFile.FileName);
@@ -124,7 +163,13 @@ public partial class App : Application
             .Build();
         var bootstrapSettings = bootstrapConfiguration.GetSection(CineloSettings.SectionName).Get<CineloSettings>()
             ?? new CineloSettings();
-        var paths = CineloPaths.FromSettings(bootstrapSettings, applicationDirectory);
+        return CineloPaths.FromSettings(bootstrapSettings, applicationDirectory);
+    }
+
+    private static IHost CreateHost(string[] args, CineloPaths paths)
+    {
+        var applicationDirectory = ApplicationDirectory;
+        var applicationSettingsFilePath = Path.Combine(applicationDirectory, CineloSettingsFile.FileName);
         paths.EnsureDirectoriesExist();
 
         var dataSettingsFilePath = Path.Combine(paths.DataDirectory, CineloSettingsFile.FileName);

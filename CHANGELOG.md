@@ -2,6 +2,10 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante. Seule la dernière release reste téléchargeable sur GitHub, les précédentes sont supprimées.
 
+## 4.1.1 - 2026-12-24
+
+- Cinelo ne s'ouvre plus deux fois sur les mêmes données, ce qui pouvait fausser un score ou annuler le mauvais duel. Le relancer ramène la fenêtre déjà ouverte au premier plan.
+
 ## 4.1.0 - 2026-12-24
 
 - Cinelo prévient quand une nouvelle version existe. "Mettre à jour" la télécharge pendant que tu continues tes duels, puis "Redémarrer" l'installe. Rien ne se fait sans ces clics, et tes duels, tes réglages et tes affiches ne bougent pas.
