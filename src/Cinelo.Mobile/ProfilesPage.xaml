@@ -49,6 +49,16 @@
                             <Label Text="{x:Static text:Strings.Main_LevelsToolTip}" TextColor="{StaticResource TextSecondaryColor}" FontSize="12" />
                         </VerticalStackLayout>
                     </Border>
+                    <Border StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 16" BackgroundColor="#141418" Padding="16,14">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="{x:Static local:MobileTexts.Transfer}" FontFamily="OpenSansSemibold" FontSize="16" />
+                            <Label x:Name="TransferHint" TextColor="{StaticResource TextSecondaryColor}" FontSize="13" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                <Button x:Name="ExportButton" AutomationId="ExportProfileButton" Text="{x:Static text:Strings.Exchange_Export}" Clicked="OnExportClicked" />
+                                <Button Grid.Column="1" AutomationId="ImportProfileButton" Text="{x:Static local:MobileTexts.Import}" Clicked="OnImportClicked" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
                 </VerticalStackLayout>
             </ScrollView>
             <Button Grid.Row="2" AutomationId="AddProfileButton" Text="{x:Static text:Strings.Profiles_Add}" Clicked="OnAddClicked" BackgroundColor="{StaticResource AccentColor}" BorderWidth="0" TextColor="#2A1E00" />

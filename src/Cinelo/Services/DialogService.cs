@@ -1,5 +1,7 @@
 using System.IO;
 using System.Windows;
+using Cinelo.Core.Exchange;
+using Cinelo.Core.Localization;
 using Cinelo.ViewModels;
 using Cinelo.Views;
 using Microsoft.Extensions.DependencyInjection;
@@ -39,14 +41,16 @@ public sealed class DialogService(IServiceProvider services) : IDialogService
         window.ShowDialog();
     }
 
-    public bool ShowProfiles()
+    public ProfilesDialogResult ShowProfiles()
     {
-        var window = new ProfilesWindow(services.GetRequiredService<ProfilesViewModel>())
+        var viewModel = services.GetRequiredService<ProfilesViewModel>();
+        var window = new ProfilesWindow(viewModel)
         {
             Owner = Application.Current.MainWindow,
         };
 
-        return window.ShowDialog() == true;
+        var hasChanges = window.ShowDialog() == true;
+        return new ProfilesDialogResult(hasChanges, viewModel.ImportedProfileId);
     }
 
     public bool Confirm(string message) =>
@@ -73,4 +77,30 @@ public sealed class DialogService(IServiceProvider services) : IDialogService
 
         return dialog.ShowDialog(Application.Current.MainWindow) == true ? dialog.FolderName : null;
     }
+
+    public string? PickProfileFile()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = Strings.Exchange_Import,
+            Filter = ProfileFileFilter,
+        };
+
+        return dialog.ShowDialog(Application.Current.MainWindow) == true ? dialog.FileName : null;
+    }
+
+    public string? PickProfileDestination(string fileName)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = Strings.Exchange_Export,
+            Filter = ProfileFileFilter,
+            DefaultExt = ProfileFile.Extension,
+            FileName = fileName,
+        };
+
+        return dialog.ShowDialog(Application.Current.MainWindow) == true ? dialog.FileName : null;
+    }
+
+    private static string ProfileFileFilter => $"{Strings.Exchange_FileType} (*{ProfileFile.Extension})|*{ProfileFile.Extension}";
 }

@@ -159,6 +159,33 @@
   <data name="Duel_QuickKeyboardHint" xml:space="preserve">
     <value>Click or ← → to choose  ·  ↓ to skip  ·  Ctrl+Z to undo  ·  Ctrl+L for the ranking  ·  F1 about</value>
   </data>
+  <data name="Exchange_ConfirmReplace" xml:space="preserve">
+    <value>The profile "{0}" already exists here ({1}). Its duels and ranking will be replaced by those in the file ({2}). Continue?</value>
+  </data>
+  <data name="Exchange_Export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="Exchange_ExportToolTip" xml:space="preserve">
+    <value>Export this profile to a file, for a phone or another PC</value>
+  </data>
+  <data name="Exchange_Exported" xml:space="preserve">
+    <value>Profile "{0}" exported.</value>
+  </data>
+  <data name="Exchange_FileType" xml:space="preserve">
+    <value>Cinelo profile</value>
+  </data>
+  <data name="Exchange_Import" xml:space="preserve">
+    <value>Import a profile</value>
+  </data>
+  <data name="Exchange_InvalidFile" xml:space="preserve">
+    <value>This file is not a Cinelo profile, or it is damaged.</value>
+  </data>
+  <data name="Exchange_NewerFile" xml:space="preserve">
+    <value>This file comes from a newer version of Cinelo. Update Cinelo here first.</value>
+  </data>
+  <data name="Exchange_PendingChanges" xml:space="preserve">
+    <value>Save your changes first, then come back here.</value>
+  </data>
   <data name="Format_Gain" xml:space="preserve">
     <value>+{0:0}</value>
   </data>

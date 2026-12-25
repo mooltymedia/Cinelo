@@ -31,6 +31,8 @@ Each profile has its own duels, ranking and movies set aside. The profile button
 
 A child profile only offers animated and family movies. If a movie is sorted wrongly, right-click it in the ranking of another profile and choose "Offer to child profiles" or "Don't offer to child profiles".
 
+A profile moves between devices with a `.cinelo` file (JSON): all its duels, Elo ratings and set-aside movies, without any video file name. On import, each movie is recognized by its Wikidata ID, then its TMDb number, then its title and year. A movie the device does not know is kept in reserve, hidden: its duels leave with the profile on the next export, and it reappears if its file shows up in the folder. Importing a profile with the same name replaces its duels and ranking, after a confirmation and a copy of the old one in `backups`. Two devices are therefore never merged: the last imported file wins.
+
 ## Movies offered
 
 Each profile chooses where its movies come from: "My folder", "Famous movies" or "Both". A new installation starts with "Famous movies". Changing this choice never deletes duels: hidden movies come back with their ranking if you switch back.

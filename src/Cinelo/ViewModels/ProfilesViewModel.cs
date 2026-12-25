@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using Cinelo.Core.Configuration;
+using Cinelo.Core.Exchange;
 using Cinelo.Core.Localization;
 using Cinelo.Core.Profiles;
 using Cinelo.Services;
@@ -10,6 +12,7 @@ namespace Cinelo.ViewModels;
 
 public partial class ProfilesViewModel(
     IProfileRepository profileRepository,
+    IProfileExchange profileExchange,
     IDialogService dialogService,
     CineloSettings settings,
     TimeProvider timeProvider) : ObservableObject
@@ -19,6 +22,11 @@ public partial class ProfilesViewModel(
     public event EventHandler<bool>? CloseRequested;
 
     public ObservableCollection<ProfileEditViewModel> Profiles { get; } = [];
+
+    public long? ImportedProfileId { get; private set; }
+
+    [ObservableProperty]
+    public partial string StatusMessage { get; private set; } = string.Empty;
 
     [ObservableProperty]
     public partial string ErrorMessage { get; private set; } = string.Empty;
@@ -69,6 +77,87 @@ public partial class ProfilesViewModel(
         }
 
         DeleteCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool HasPendingChanges => _deleted.Count > 0 || Profiles.Any(profile => profile.IsNew || profile.HasChanges);
+
+    [RelayCommand]
+    private Task ExportAsync(ProfileEditViewModel? profile, CancellationToken cancellationToken) => TransferAsync(async () =>
+    {
+        if (profile is null || dialogService.PickProfileDestination(profileExchange.GetFileName(profile.OriginalName)) is not { } path)
+        {
+            return;
+        }
+
+        var temporaryPath = path + ".tmp";
+        try
+        {
+            await using (var stream = File.Create(temporaryPath))
+            {
+                await profileExchange.ExportAsync(profile.Id, stream, cancellationToken);
+            }
+
+            File.Move(temporaryPath, path, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(temporaryPath);
+        }
+
+        StatusMessage = TextFormat.Fill(Strings.Exchange_Exported, profile.OriginalName);
+    });
+
+    [RelayCommand]
+    private Task ImportAsync(CancellationToken cancellationToken) => TransferAsync(async () =>
+    {
+        if (dialogService.PickProfileFile() is not { } path)
+        {
+            return;
+        }
+
+        ProfileFile file;
+        await using (var stream = File.OpenRead(path))
+        {
+            file = await profileExchange.ReadAsync(stream, cancellationToken);
+        }
+
+        if (await profileExchange.FindExistingAsync(file, cancellationToken) is { } existing
+            && !dialogService.Confirm(TextFormat.Fill(
+                Strings.Exchange_ConfirmReplace,
+                existing.Name,
+                TextFormat.Count(existing.DuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other),
+                TextFormat.Count(file.DecidedDuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other))))
+        {
+            return;
+        }
+
+        ImportedProfileId = await profileExchange.ImportAsync(file, cancellationToken: cancellationToken);
+        CloseRequested?.Invoke(this, true);
+    });
+
+    private async Task TransferAsync(Func<Task> transfer)
+    {
+        ErrorMessage = string.Empty;
+        StatusMessage = string.Empty;
+
+        if (HasPendingChanges)
+        {
+            ErrorMessage = Strings.Exchange_PendingChanges;
+            return;
+        }
+
+        try
+        {
+            await transfer();
+        }
+        catch (ProfileFileException exception)
+        {
+            ErrorMessage = exception.Message;
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            ErrorMessage = TextFormat.Fill(Strings.Common_Error, exception.Message);
+        }
     }
 
     [RelayCommand]

@@ -82,3 +82,18 @@ appId: com.mooltymedia.cinelo
     visible: "Passer"
     timeout: 15000
 - takeScreenshot: 12-after-settings
+- tapOn:
+    id: "ProfileButton"
+- extendedWaitUntil:
+    visible: "Ajouter un profil"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "ExportProfileButton"
+    direction: DOWN
+- takeScreenshot: 13-transfer
+- tapOn:
+    id: "ExportProfileButton"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: 14-export

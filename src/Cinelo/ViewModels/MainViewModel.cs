@@ -119,19 +119,20 @@ public partial class MainViewModel(
     [RelayCommand]
     private async Task ManageProfilesAsync()
     {
-        if (!dialogService.ShowProfiles())
+        var result = dialogService.ShowProfiles();
+        if (!result.HasChanges)
         {
             return;
         }
 
         var previousSources = Profiles.Select(choice => (choice.Profile.Id, choice.Profile.Source)).ToHashSet();
         var previous = profileContext.Current;
-        await LoadProfilesAsync(previous.Id, _lifetimeToken);
+        await LoadProfilesAsync(result.ImportedProfileId ?? previous.Id, _lifetimeToken);
         var current = profileContext.Current;
 
         var usesCatalog = await catalogSynchronizer.SynchronizeAsync(_lifetimeToken);
 
-        if (current.Id != previous.Id || current.Kind != previous.Kind || current.Source != previous.Source)
+        if (result.ImportedProfileId is not null || current.Id != previous.Id || current.Kind != previous.Kind || current.Source != previous.Source)
         {
             await profileRepository.MarkUsedAsync(current.Id, timeProvider.GetUtcNow(), _lifetimeToken);
             await Duel.StartOverAsync(_lifetimeToken);

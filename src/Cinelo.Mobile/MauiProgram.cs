@@ -4,6 +4,7 @@ using Cinelo.Core.Configuration;
 using Cinelo.Core.Data;
 using Cinelo.Core.Data.Migrations;
 using Cinelo.Core.Duels;
+using Cinelo.Core.Exchange;
 using Cinelo.Core.Localization;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Profiles;
@@ -68,6 +69,13 @@ public static class MauiProgram
         builder.Services.AddSingleton<ProfileContext>();
         builder.Services.AddSingleton<IProfileRepository, ProfileRepository>();
         builder.Services.AddSingleton<IMovieRepository, MovieRepository>();
+        builder.Services.AddSingleton<IProfileExchange>(services => new ProfileExchange(
+            services.GetRequiredService<ISqliteConnectionFactory>(),
+            services.GetRequiredService<IProfileRepository>(),
+            services.GetRequiredService<IMovieRepository>(),
+            paths.BackupsDirectory,
+            services.GetRequiredService<TimeProvider>()));
+        builder.Services.AddSingleton<ProfileFileTransfer>();
         builder.Services.AddSingleton<ICatalogSynchronizer, CatalogSynchronizer>();
         builder.Services.AddSingleton(Random.Shared);
         builder.Services.AddSingleton<DuelPairSelector>();

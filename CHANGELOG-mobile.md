@@ -10,4 +10,5 @@
 - Sons pendant les duels, comme sur PC, à couper dans les paramètres.
 - Pendant les duels : rang, bilan, Elo, favori et film invaincu, à cacher dans les paramètres pour voter à l'aveugle.
 - Progression de chaque profil : films classés, stables et fiables.
+- Export et import d'un profil dans un fichier `.cinelo`, pour passer du PC au téléphone et inversement sans perdre un duel.
 - Français et anglais, selon la langue du téléphone.

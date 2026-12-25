@@ -2,6 +2,11 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante. Seule la dernière release reste téléchargeable sur GitHub, les précédentes sont supprimées.
 
+## 4.2.0 - 2026-12-25
+
+- Profils : chaque profil s'exporte dans un fichier `.cinelo`, avec ses duels, son classement et ses films écartés, pour l'emporter sur un téléphone ou un autre PC.
+- Profils : "Importer un profil" reprend un de ces fichiers. Si le profil existe déjà, Cinelo demande avant de le remplacer et garde une copie de l'ancien dans le dossier `backups`.
+
 ## 4.1.2 - 2026-12-24
 
 - Paramètres : la clé TMDb est masquée, avec un bouton "Afficher".

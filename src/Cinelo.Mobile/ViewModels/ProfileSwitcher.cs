@@ -1,4 +1,6 @@
+using Cinelo.Core.Catalog;
 using Cinelo.Core.Data.Migrations;
+using Cinelo.Core.Exchange;
 using Cinelo.Core.Localization;
 using Cinelo.Core.Profiles;
 using Cinelo.ViewModels;
@@ -10,6 +12,8 @@ public sealed partial class ProfileSwitcher(
     IProfileRepository repository,
     ProfileContext context,
     DuelViewModel duel,
+    IProfileExchange exchange,
+    ICatalogSynchronizer catalogSynchronizer,
     TimeProvider timeProvider) : ObservableObject
 {
     [ObservableProperty]
@@ -54,6 +58,15 @@ public sealed partial class ProfileSwitcher(
 
         await repository.MarkUsedAsync(profile.Id, timeProvider.GetUtcNow());
         await RefreshAsync(profile.Id);
+        await duel.StartOverAsync();
+    }
+
+    public async Task ImportAsync(ProfileFile file)
+    {
+        var profileId = await exchange.ImportAsync(file, ProfileSource.Catalog);
+        await catalogSynchronizer.SynchronizeAsync();
+        await repository.MarkUsedAsync(profileId, timeProvider.GetUtcNow());
+        await RefreshAsync(profileId);
         await duel.StartOverAsync();
     }
 

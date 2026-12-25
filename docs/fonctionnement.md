@@ -22,6 +22,8 @@ Chaque profil a ses propres duels, son classement Elo, sa barre de progression e
 
 Un profil enfant ne propose, en duel comme dans son classement, que les films dont les genres TMDb contiennent "Animation" ou "Familial". Dans le classement d'un autre profil, le menu d'un film (clic droit ou ⋯) propose "Proposer aux profils enfants" ou "Ne pas proposer aux profils enfants" pour corriger un genre trompeur ; le film affiche alors "pour les enfants" dans sa ligne. En base, movies.for_children vaut 1 ou 0 pour ces corrections et reste vide quand le genre décide.
 
+Un profil passe d'un appareil à l'autre par un fichier `.cinelo` (du JSON) : tous ses duels, ses scores Elo et ses films écartés, sans aucun nom de fichier vidéo. À l'import, chaque film est reconnu par son identifiant Wikidata, puis son numéro TMDb, puis son titre et son année. Un film inconnu de l'appareil est gardé en réserve, invisible : ses duels repartent avec le profil à l'export suivant, et il réapparaît si son fichier arrive dans le dossier. Importer un profil du même nom remplace ses duels et son classement, après confirmation et une copie de l'ancien dans `backups`. Deux appareils ne se fusionnent donc pas : le dernier fichier importé gagne.
+
 ## Films proposés
 
 Chaque profil choisit d'où viennent ses films : "Mon dossier", "Films connus" ou "Les deux" (`profiles.source` : `library`, `catalog` ou `both`). Une nouvelle installation démarre sur "Films connus" ; un profil créé avant la 3.0.0 reste sur "Mon dossier". Changer ce choix n'efface aucun duel : les films masqués reviennent avec leur classement si on le remet.

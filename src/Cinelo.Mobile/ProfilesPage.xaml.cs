@@ -1,3 +1,4 @@
+using Cinelo.Core.Exchange;
 using Cinelo.Core.Localization;
 using Cinelo.Core.Profiles;
 using Cinelo.ViewModels;
@@ -8,12 +9,16 @@ public partial class ProfilesPage : ContentPage
 {
     private readonly ProfileSwitcher _switcher;
     private readonly DuelViewModel _duel;
+    private readonly IProfileExchange _exchange;
+    private readonly ProfileFileTransfer _transfer;
     private Profile? _edited;
     private bool _isBusy;
     private TaskCompletionSource<bool>? _confirmation;
 
-    public ProfilesPage(ProfileSwitcher switcher, DuelViewModel duel)
+    public ProfilesPage(ProfileSwitcher switcher, DuelViewModel duel, IProfileExchange exchange, ProfileFileTransfer transfer)
     {
+        _exchange = exchange;
+        _transfer = transfer;
         _switcher = switcher;
         _duel = duel;
         InitializeComponent();
@@ -59,6 +64,7 @@ public partial class ProfilesPage : ContentPage
         }
 
         ProgressTitle.Text = TextFormat.Fill(MobileTexts.Progress, _switcher.Current.Name);
+        TransferHint.Text = TextFormat.Fill(MobileTexts.TransferHint, $"\"{_switcher.Current.Name}\"");
         UpdateProgress();
     }
 
@@ -84,6 +90,10 @@ public partial class ProfilesPage : ContentPage
         {
             await action();
         }
+        catch (ProfileFileException exception)
+        {
+            await DisplayAlertAsync(Strings.Exchange_Import, exception.Message, Strings.Common_Close);
+        }
         catch (Exception exception)
         {
             await DisplayAlertAsync(Strings.Profiles_Title, TextFormat.Fill(Strings.Common_Error, exception.Message), Strings.Common_Close);
@@ -103,6 +113,33 @@ public partial class ProfilesPage : ContentPage
     private async void OnEditRequested(object? sender, Profile profile) => await RunAsync(() => OpenSheetAsync(profile));
 
     private async void OnAddClicked(object? sender, EventArgs e) => await RunAsync(() => OpenSheetAsync(null));
+
+    private async void OnExportClicked(object? sender, EventArgs e) =>
+        await RunAsync(() => _transfer.ShareAsync(_switcher.Current, new Rect(Width / 2, Height / 2, 1, 1)));
+
+    private async void OnImportClicked(object? sender, EventArgs e) => await RunAsync(async () =>
+    {
+        if (await _transfer.PickAsync() is not { } file)
+        {
+            return;
+        }
+
+        if (await _exchange.FindExistingAsync(file) is { } existing
+            && !await ConfirmAsync(
+                TextFormat.Fill(
+                    Strings.Exchange_ConfirmReplace,
+                    existing.Name,
+                    CountDuels(existing),
+                    TextFormat.Count(file.DecidedDuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other)),
+                MobileTexts.Replace,
+                existing.DuelCount > 0))
+        {
+            return;
+        }
+
+        await _switcher.ImportAsync(file);
+        ShowCards();
+    });
 
     private async void OnBackTapped(object? sender, TappedEventArgs e) => await RunAsync(() => Navigation.PopModalAsync());
 

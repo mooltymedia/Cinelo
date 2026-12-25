@@ -8,9 +8,13 @@ public interface IDialogService
 
     void ShowAbout();
 
-    bool ShowProfiles();
+    ProfilesDialogResult ShowProfiles();
 
     bool Confirm(string message);
 
     string? PickFolder(string title, string? initialDirectory);
+
+    string? PickProfileFile();
+
+    string? PickProfileDestination(string fileName);
 }
