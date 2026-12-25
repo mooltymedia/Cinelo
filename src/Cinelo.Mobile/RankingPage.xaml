@@ -85,6 +85,9 @@
                 </BoxView.GestureRecognizers>
             </BoxView>
             <Border x:Name="Sheet" VerticalOptions="End" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 24,24,0,0" BackgroundColor="#17171C" Padding="20,20,20,8" SafeAreaEdges="Container">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer />
+                </Border.GestureRecognizers>
                 <VerticalStackLayout Spacing="14">
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
                         <Border StrokeThickness="0" StrokeShape="RoundRectangle 12" WidthRequest="120" HeightRequest="180" BackgroundColor="{StaticResource SurfaceBorderColor}">
@@ -110,6 +113,7 @@
                             <Label Text="{x:Static text:Strings.Stats_Record}" TextColor="{StaticResource TextSecondaryColor}" FontSize="12" HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
                     </Grid>
+                    <Button x:Name="SheetAudience" Clicked="OnSheetAudienceClicked" />
                     <Button x:Name="SheetAction" Clicked="OnSheetActionClicked" />
                     <Button Text="{x:Static text:Strings.Common_Close}" Clicked="OnSheetCloseClicked" BackgroundColor="{StaticResource AccentColor}" BorderWidth="0" TextColor="#2A1E00" />
                 </VerticalStackLayout>

@@ -8,18 +8,22 @@ public partial class DuelPage : ContentPage, IDuelAnimator
 {
     private readonly AppStartup _startup;
     private readonly IServiceProvider _services;
+    private readonly ProfileSwitcher _profiles;
     private bool _isRankingOpen;
+    private bool _isProfilesOpen;
     private DuelSide _winner;
 
-    public DuelPage(DuelViewModel duel, AppStartup startup, IServiceProvider services)
+    public DuelPage(DuelViewModel duel, AppStartup startup, ProfileSwitcher profiles, IServiceProvider services)
     {
         Duel = duel;
         _startup = startup;
+        _profiles = profiles;
         _services = services;
         InitializeComponent();
         BindingContext = duel;
         duel.Animator = this;
         duel.PropertyChanged += OnDuelPropertyChanged;
+        profiles.PropertyChanged += OnProfilesPropertyChanged;
     }
 
     public DuelViewModel Duel { get; }
@@ -51,6 +55,7 @@ public partial class DuelPage : ContentPage, IDuelAnimator
         {
             await _startup.RunAsync();
             StartupPanel.IsVisible = false;
+            _isProfilesOpen = false;
             if (_isRankingOpen)
             {
                 _isRankingOpen = false;
@@ -64,9 +69,28 @@ public partial class DuelPage : ContentPage, IDuelAnimator
         }
     }
 
+    private void OnProfilesPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ProfileSwitcher.Current))
+        {
+            Avatar.Show(_profiles.Current.Name, _profiles.Current.Kind);
+        }
+    }
+
+    private async void OnProfileTapped(object? sender, TappedEventArgs e)
+    {
+        if (_isProfilesOpen || _isRankingOpen || Duel.IsWorking || StartupPanel.IsVisible)
+        {
+            return;
+        }
+
+        _isProfilesOpen = true;
+        await Navigation.PushModalAsync(_services.GetRequiredService<ProfilesPage>());
+    }
+
     private async void OnRankingTapped(object? sender, TappedEventArgs e)
     {
-        if (_isRankingOpen || StartupPanel.IsVisible)
+        if (_isRankingOpen || _isProfilesOpen || StartupPanel.IsVisible)
         {
             return;
         }

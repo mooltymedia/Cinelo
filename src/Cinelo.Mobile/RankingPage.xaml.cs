@@ -125,12 +125,14 @@ public partial class RankingPage : ContentPage
         SheetRank.Text = row.Entry.Rank is { } rank ? TextFormat.Ordinal(rank) : string.Empty;
         SheetRank.TextColor = MedalStyle.From(row.Tier)?.TextColor ?? Color.FromArgb("#E5A00D");
         SheetTitle.Text = row.Title;
-        SheetDetails.Text = RankingRow.DetailsOf(row);
+        SheetDetails.Text = row.Details;
         SheetFigures.IsVisible = row.Entry.IsRanked;
         SheetElo.Text = row.EloText;
         SheetRate.Text = row.WinRateText;
         SheetRecord.Text = row.RecordText;
         SheetAction.Text = row.IsExcluded ? Strings.Ranking_RestoreToDuels : Strings.Ranking_Exclude;
+        SheetAudience.IsVisible = Ranking.ShowAudienceOptions;
+        SheetAudience.Text = row.IsForChildren ? Strings.Ranking_MarkNotForChildren : Strings.Ranking_MarkForChildren;
         Sheet.TranslationY = 420;
         SheetLayer.IsVisible = true;
         await Task.WhenAll(Shade.FadeToAsync(1, 180), Sheet.TranslateToAsync(0, 0, 240, Easing.CubicOut));
@@ -145,6 +147,13 @@ public partial class RankingPage : ContentPage
     private async void OnShadeTapped(object? sender, TappedEventArgs e) => await CloseSheetAsync();
 
     private async void OnSheetCloseClicked(object? sender, EventArgs e) => await CloseSheetAsync();
+
+    private async void OnSheetAudienceClicked(object? sender, EventArgs e)
+    {
+        var row = _selected;
+        await CloseSheetAsync();
+        await (row is { IsForChildren: true } ? Ranking.MarkNotForChildrenCommand : Ranking.MarkForChildrenCommand).ExecuteAsync(row);
+    }
 
     private async void OnSheetActionClicked(object? sender, EventArgs e)
     {

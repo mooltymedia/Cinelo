@@ -14,5 +14,15 @@ public static class MobileTexts
         ? "Aucun film écarté. Touche un film pour l'écarter."
         : "No movie set aside. Tap a movie to set it aside.";
 
+    public static string ProfilesHint => IsFrench
+        ? "Chaque profil a ses propres duels et son classement. Touche un profil pour jouer avec."
+        : "Each profile has its own duels and ranking. Tap a profile to play with it.";
+
+    public static string EditProfile => IsFrench ? "Modifier le profil" : "Edit profile";
+
+    public static string Continue => IsFrench ? "Continuer" : "Continue";
+
+    public static string Delete => IsFrench ? "Supprimer" : "Delete";
+
     public static string UndoVote => IsFrench ? "Annuler ce vote" : "Undo this vote";
 }

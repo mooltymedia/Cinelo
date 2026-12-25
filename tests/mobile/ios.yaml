@@ -43,3 +43,31 @@ appId: com.mooltymedia.cinelo
     visible: "Annuler ce vote"
     timeout: 15000
 - takeScreenshot: 6-last-vote
+- tapOn: "Fermer"
+- extendedWaitUntil:
+    visible: "Passer"
+    timeout: 15000
+- tapOn:
+    id: "ProfileButton"
+- extendedWaitUntil:
+    visible: "Ajouter un profil"
+    timeout: 15000
+- takeScreenshot: 7-profiles
+- tapOn: "Ajouter un profil"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "ProfileNameEntry"
+- inputText: "Lou"
+- tapOn: "Ne propose que les films pour les enfants"
+- takeScreenshot: 8-new-profile
+- tapOn: "Enregistrer"
+- extendedWaitUntil:
+    visible: "Enfant · Aucun duel"
+    timeout: 15000
+- takeScreenshot: 9-two-profiles
+- tapOn: "Enfant · Aucun duel"
+- extendedWaitUntil:
+    visible: "Passer"
+    timeout: 15000
+- takeScreenshot: 10-child-duel

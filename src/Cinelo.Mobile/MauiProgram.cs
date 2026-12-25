@@ -29,8 +29,13 @@ public static class MauiProgram
         {
 #if ANDROID
             handler.PlatformView.Background = null;
+            if (OperatingSystem.IsAndroidVersionAtLeast(29))
+            {
+                handler.PlatformView.TextCursorDrawable?.SetTint(unchecked((int)0xFFE5A00D));
+            }
 #elif IOS
             handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
+            handler.PlatformView.TintColor = UIKit.UIColor.FromRGB(229, 160, 13);
 #elif WINDOWS
             handler.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
 #endif
@@ -75,6 +80,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<MoviePosterResolver>();
         builder.Services.AddTransient<RankingViewModel>();
         builder.Services.AddTransient<RankingPage>();
+        builder.Services.AddSingleton<ProfileSwitcher>();
+        builder.Services.AddTransient<ProfilesPage>();
         builder.Services.AddSingleton<AppStartup>();
         builder.Services.AddSingleton<DuelPage>();
 

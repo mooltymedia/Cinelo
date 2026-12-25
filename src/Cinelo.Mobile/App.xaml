@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="Cinelo.Mobile.App">
+             xmlns:android="clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific;assembly=Microsoft.Maui.Controls"
+             x:Class="Cinelo.Mobile.App"
+             android:Application.WindowSoftInputModeAdjust="Resize">
     <Application.Resources>
         <Color x:Key="BackgroundColor">#0F0F12</Color>
         <Color x:Key="SurfaceColor">#1A1A20</Color>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:text="clr-namespace:Cinelo.Core.Localization;assembly=Cinelo.Core"
+             xmlns:local="clr-namespace:Cinelo.Mobile"
+             x:Class="Cinelo.Mobile.ProfilesPage"
+             BackgroundColor="{StaticResource BackgroundColor}"
+             SafeAreaEdges="None">
+    <Grid SafeAreaEdges="None">
+        <Grid SafeAreaEdges="Container" RowDefinitions="Auto,*,Auto" RowSpacing="14" Padding="16,6,16,16">
+            <Grid HeightRequest="48">
+                <Border AutomationId="ProfilesBackButton" HorizontalOptions="Start" VerticalOptions="Center" WidthRequest="44" HeightRequest="44" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 22" BackgroundColor="#141418" SemanticProperties.Description="{x:Static text:Strings.Common_Close}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnBackTapped" />
+                    </Border.GestureRecognizers>
+                    <Path Data="M 14.5,5 L 8,12 L 14.5,19" Stroke="{StaticResource TextPrimaryColor}" StrokeThickness="2" StrokeLineCap="Round" StrokeLineJoin="Round" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" VerticalOptions="Center" InputTransparent="True" />
+                </Border>
+                <Label Text="{x:Static text:Strings.Profiles_Title}" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Grid>
+            <ScrollView Grid.Row="1">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{x:Static local:MobileTexts.ProfilesHint}" TextColor="{StaticResource TextSecondaryColor}" FontSize="13" />
+                    <VerticalStackLayout x:Name="Cards" Spacing="10" />
+                </VerticalStackLayout>
+            </ScrollView>
+            <Button Grid.Row="2" AutomationId="AddProfileButton" Text="{x:Static text:Strings.Profiles_Add}" Clicked="OnAddClicked" BackgroundColor="{StaticResource AccentColor}" BorderWidth="0" TextColor="#2A1E00" />
+        </Grid>
+
+        <Grid x:Name="SheetLayer" IsVisible="False" SafeAreaEdges="None">
+            <BoxView x:Name="Shade" Color="#B3000000" Opacity="0">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnShadeTapped" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+            <Border x:Name="Sheet" VerticalOptions="End" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 24,24,0,0" BackgroundColor="#17171C" Padding="20,20,20,8" SafeAreaEdges="All">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer />
+                </Border.GestureRecognizers>
+                <VerticalStackLayout Spacing="14">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                        <local:ProfileAvatar x:Name="SheetAvatar" />
+                        <Label x:Name="SheetTitle" Grid.Column="1" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="20" VerticalOptions="Center" MaxLines="1" LineBreakMode="TailTruncation" />
+                    </Grid>
+                    <Border StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 12" BackgroundColor="{StaticResource SurfaceColor}" Padding="12,0,8,0" HeightRequest="50">
+                        <Entry x:Name="NameEntry" AutomationId="ProfileNameEntry" BackgroundColor="Transparent" VerticalOptions="Fill" VerticalTextAlignment="Center" MaxLength="24" Placeholder="{x:Static text:Strings.Profiles_Name}" PlaceholderColor="{StaticResource TextSecondaryColor}" TextColor="{StaticResource TextPrimaryColor}" FontFamily="OpenSansRegular" FontSize="16" ReturnType="Done" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextChanged="OnNameChanged" />
+                    </Border>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnChildTapped" />
+                        </Grid.GestureRecognizers>
+                        <VerticalStackLayout Spacing="2" VerticalOptions="Center" InputTransparent="True">
+                            <Label Text="{x:Static text:Strings.Profiles_Child}" FontFamily="OpenSansSemibold" FontSize="16" />
+                            <Label Text="{x:Static text:Strings.Profiles_ChildToolTip}" TextColor="{StaticResource TextSecondaryColor}" FontSize="13" />
+                        </VerticalStackLayout>
+                        <Switch x:Name="ChildSwitch" Grid.Column="1" AutomationId="ChildSwitch" VerticalOptions="Center" OnColor="{StaticResource AccentColor}" ThumbColor="#F2F2F5" Toggled="OnChildToggled" SemanticProperties.Description="{x:Static text:Strings.Profiles_Child}" />
+                    </Grid>
+                    <Label x:Name="SheetError" IsVisible="False" TextColor="#FF8A80" FontSize="13" />
+                    <Button x:Name="DeleteButton" AutomationId="DeleteProfileButton" Text="{x:Static text:Strings.Profiles_Delete}" TextColor="#FF8A80" Clicked="OnDeleteClicked" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Text="{x:Static text:Strings.Common_Cancel}" Clicked="OnCancelClicked" />
+                        <Button Grid.Column="1" AutomationId="SaveProfileButton" Text="{x:Static text:Strings.Common_Save}" Clicked="OnSaveClicked" BackgroundColor="{StaticResource AccentColor}" BorderWidth="0" TextColor="#2A1E00" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+        <Grid x:Name="ConfirmLayer" IsVisible="False" SafeAreaEdges="None" BackgroundColor="#B3000000" Padding="24,0">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer />
+            </Grid.GestureRecognizers>
+            <Border VerticalOptions="Center" MaximumWidthRequest="420" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 20" BackgroundColor="#1F1F26" Padding="20">
+                <VerticalStackLayout Spacing="20">
+                    <Label x:Name="ConfirmText" FontSize="16" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Text="{x:Static text:Strings.Common_Cancel}" Clicked="OnConfirmCancelled" />
+                        <Button x:Name="ConfirmButton" Grid.Column="1" AutomationId="ConfirmButton" Clicked="OnConfirmAccepted" BorderWidth="0" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

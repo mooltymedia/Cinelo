@@ -12,7 +12,14 @@
     <Grid SafeAreaEdges="None">
         <Grid SafeAreaEdges="Container" RowDefinitions="Auto,*,58,*,Auto" Padding="16,6,16,10">
             <Grid HeightRequest="48">
-                <Label Text="{Binding DuelCountMessage}" TextColor="{StaticResource TextSecondaryColor}" FontSize="12" VerticalOptions="Center" HorizontalOptions="Start" MaximumWidthRequest="110" />
+                <HorizontalStackLayout HorizontalOptions="Start" VerticalOptions="Center" Spacing="8">
+                    <local:ProfileAvatar x:Name="Avatar" AutomationId="ProfileButton" SemanticProperties.Description="{x:Static text:Strings.Main_ChangeProfile}">
+                        <local:ProfileAvatar.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnProfileTapped" />
+                        </local:ProfileAvatar.GestureRecognizers>
+                    </local:ProfileAvatar>
+                    <Label Text="{Binding DuelCountMessage}" TextColor="{StaticResource TextSecondaryColor}" FontSize="12" VerticalOptions="Center" MaximumWidthRequest="76" />
+                </HorizontalStackLayout>
                 <Label HorizontalOptions="Center" VerticalOptions="Center" FontSize="27" FontFamily="OpenSansSemibold" FontAttributes="Bold">
                     <Label.FormattedText>
                         <FormattedString>

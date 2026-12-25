@@ -49,9 +49,18 @@ Médailles, Elo, victoires et défaites : ton classement se consulte à tout mom
 Le même duel, dans ta poche : Cinelo arrive sur Android, puis sur iPhone. La version mobile est en préparation, elle n'est pas encore à télécharger.
 
 <div align="center">
-<img src="docs/images/mobile/android-duel.png" width="270" alt="Titanic contre Gladiator sur Android">
-&nbsp;&nbsp;
-<img src="docs/images/mobile/android-classement.png" width="270" alt="Le classement sur Android">
+<table>
+<tr>
+<td align="center" valign="top"><b>Android</b><br><br>
+<img src="docs/images/mobile/android-duel.png" width="175" alt="Titanic contre Gladiator sur Android">
+<img src="docs/images/mobile/android-classement.png" width="175" alt="Le classement sur Android">
+</td>
+<td align="center" valign="top"><b>iPhone</b><br><br>
+<img src="docs/images/mobile/iphone-duel.png" width="175" alt="Titanic contre Gladiator sur iPhone">
+<img src="docs/images/mobile/iphone-classement.png" width="175" alt="Le classement sur iPhone">
+</td>
+</tr>
+</table>
 </div>
 
 ## Des affiches dessinées pour Cinelo

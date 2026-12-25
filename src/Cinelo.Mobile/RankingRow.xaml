@@ -16,8 +16,8 @@
             <Border.GestureRecognizers>
                 <TapGestureRecognizer Tapped="OnTapped" />
             </Border.GestureRecognizers>
-            <Grid ColumnDefinitions="44,Auto,*,Auto,26" ColumnSpacing="8">
-                <Grid VerticalOptions="Center" HorizontalOptions="Center" WidthRequest="44" HeightRequest="44">
+            <Grid ColumnDefinitions="42,Auto,*,Auto,20" ColumnSpacing="6">
+                <Grid VerticalOptions="Center" HorizontalOptions="Center" WidthRequest="42" HeightRequest="42">
                     <Border x:Name="Medal" StrokeThickness="0" StrokeShape="RoundRectangle 20" WidthRequest="40" HeightRequest="40" HorizontalOptions="Center" VerticalOptions="Center" />
                     <Border x:Name="Ring" StrokeThickness="1.5" StrokeShape="RoundRectangle 18" WidthRequest="36" HeightRequest="36" HorizontalOptions="Center" VerticalOptions="Center" BackgroundColor="Transparent" />
                     <Label x:Name="RankLabel" Text="{Binding RankText}" FontFamily="OpenSansSemibold" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center" LineBreakMode="NoWrap" />
@@ -27,7 +27,7 @@
                 </Border>
                 <VerticalStackLayout Grid.Column="2" Spacing="2" VerticalOptions="Center" Margin="4,0,0,0">
                     <Label Text="{Binding Title}" FontFamily="OpenSansSemibold" FontSize="15" MaxLines="2" LineBreakMode="TailTruncation" />
-                    <Label x:Name="DetailsLabel" TextColor="{StaticResource TextSecondaryColor}" FontSize="12" MaxLines="1" LineBreakMode="TailTruncation" />
+                    <Label x:Name="DetailsLabel" TextColor="{StaticResource TextSecondaryColor}" FontSize="12" MaxLines="2" LineBreakMode="TailTruncation" />
                     <Border x:Name="UndefeatedPill" StrokeThickness="0" StrokeShape="RoundRectangle 9" Padding="8,1" HorizontalOptions="Start" Margin="0,3,0,0">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">

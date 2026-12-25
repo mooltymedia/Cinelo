@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:text="clr-namespace:Cinelo.Core.Localization;assembly=Cinelo.Core"
+             xmlns:local="clr-namespace:Cinelo.Mobile"
+             x:Class="Cinelo.Mobile.ProfileCard">
+    <Border x:Name="Box" StrokeThickness="1.5" StrokeShape="RoundRectangle 16" Padding="14,12,8,12">
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnTapped" />
+        </Border.GestureRecognizers>
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+            <local:ProfileAvatar x:Name="Avatar" VerticalOptions="Center" />
+            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center" InputTransparent="True">
+                <Label x:Name="NameLabel" FontFamily="OpenSansSemibold" FontSize="17" MaxLines="1" LineBreakMode="TailTruncation" />
+                <Label x:Name="DetailsLabel" TextColor="{StaticResource TextSecondaryColor}" FontSize="13" />
+            </VerticalStackLayout>
+            <Border x:Name="EditButton" Grid.Column="2" WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 22" BackgroundColor="Transparent" SemanticProperties.Description="{x:Static local:MobileTexts.EditProfile}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnEditTapped" />
+                </Border.GestureRecognizers>
+                <Path Data="M 4,20 L 5,15.5 L 16,4.5 L 19.5,8 L 8.5,19 Z M 13.5,7 L 17,10.5" Stroke="{StaticResource TextSecondaryColor}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeLineJoin="Round" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" VerticalOptions="Center" InputTransparent="True" />
+            </Border>
+        </Grid>
+    </Border>
+</ContentView>

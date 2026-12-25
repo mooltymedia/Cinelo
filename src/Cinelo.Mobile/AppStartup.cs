@@ -1,17 +1,16 @@
 using Cinelo.Core.Catalog;
 using Cinelo.Core.Data.Migrations;
-using Cinelo.Core.Profiles;
 using Cinelo.ViewModels;
 
 namespace Cinelo.Mobile;
 
 public sealed class AppStartup(
     IDatabaseMigrator migrator,
-    IProfileRepository profileRepository,
-    ProfileContext profileContext,
+    ProfileSwitcher profiles,
     ICatalogSynchronizer catalogSynchronizer,
     DuelViewModel duel)
 {
+    private DatabaseMigrationResult? _migration;
     private bool _isStarted;
 
     public async Task RunAsync()
@@ -24,10 +23,10 @@ public sealed class AppStartup(
         _isStarted = true;
         await Task.Run(async () =>
         {
-            await migrator.MigrateAsync();
-            profileContext.Set((await profileRepository.GetAllAsync())[0]);
+            _migration = await migrator.MigrateAsync();
             await catalogSynchronizer.SynchronizeAsync();
         });
+        await profiles.InitializeAsync(_migration!);
         await duel.LoadNextAsync();
     }
 }

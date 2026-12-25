@@ -1,0 +1,205 @@
+using Cinelo.Core.Localization;
+using Cinelo.Core.Profiles;
+
+namespace Cinelo.Mobile;
+
+public partial class ProfilesPage : ContentPage
+{
+    private readonly ProfileSwitcher _switcher;
+    private Profile? _edited;
+    private bool _isBusy;
+    private TaskCompletionSource<bool>? _confirmation;
+
+    public ProfilesPage(ProfileSwitcher switcher)
+    {
+        _switcher = switcher;
+        InitializeComponent();
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await RunAsync(async () =>
+        {
+            await _switcher.RefreshAsync(_switcher.Current.Id);
+            ShowCards();
+        });
+    }
+
+    protected override bool OnBackButtonPressed()
+    {
+        if (_confirmation is not null)
+        {
+            CompleteConfirmation(false);
+            return true;
+        }
+
+        if (!SheetLayer.IsVisible)
+        {
+            return base.OnBackButtonPressed();
+        }
+
+        _ = CloseSheetAsync();
+        return true;
+    }
+
+    private void ShowCards()
+    {
+        Cards.Clear();
+        foreach (var profile in _switcher.Profiles)
+        {
+            var card = new ProfileCard(profile, profile.Id == _switcher.Current.Id);
+            card.Selected += OnProfileSelected;
+            card.EditRequested += OnEditRequested;
+            Cards.Add(card);
+        }
+    }
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        if (_isBusy)
+        {
+            return;
+        }
+
+        _isBusy = true;
+        try
+        {
+            await action();
+        }
+        catch (Exception exception)
+        {
+            await DisplayAlertAsync(Strings.Profiles_Title, TextFormat.Fill(Strings.Common_Error, exception.Message), Strings.Common_Close);
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private async void OnProfileSelected(object? sender, Profile profile) => await RunAsync(async () =>
+    {
+        await _switcher.SwitchAsync(profile);
+        await Navigation.PopModalAsync();
+    });
+
+    private async void OnEditRequested(object? sender, Profile profile) => await RunAsync(() => OpenSheetAsync(profile));
+
+    private async void OnAddClicked(object? sender, EventArgs e) => await RunAsync(() => OpenSheetAsync(null));
+
+    private async void OnBackTapped(object? sender, TappedEventArgs e) => await RunAsync(() => Navigation.PopModalAsync());
+
+    private async Task OpenSheetAsync(Profile? profile)
+    {
+        _edited = profile;
+        SheetTitle.Text = profile?.Name ?? Strings.Profiles_New;
+        NameEntry.Text = profile?.Name ?? string.Empty;
+        ChildSwitch.IsToggled = profile?.Kind == ProfileKind.Child;
+        DeleteButton.IsVisible = profile is not null && _switcher.Profiles.Count > 1;
+        ShowError(null);
+        UpdateAvatar();
+        Sheet.TranslationY = 420;
+        SheetLayer.IsVisible = true;
+        await Task.WhenAll(Shade.FadeToAsync(1, 180), Sheet.TranslateToAsync(0, 0, 240, Easing.CubicOut));
+    }
+
+    private async Task CloseSheetAsync()
+    {
+        await NameEntry.HideSoftInputAsync(CancellationToken.None);
+        await Task.WhenAll(Shade.FadeToAsync(0, 160), Sheet.TranslateToAsync(0, Sheet.Height, 180, Easing.CubicIn));
+        SheetLayer.IsVisible = false;
+    }
+
+    private void ShowError(string? message)
+    {
+        SheetError.Text = message;
+        SheetError.IsVisible = message is not null;
+    }
+
+    private void UpdateAvatar() => SheetAvatar.Show(NameEntry.Text ?? string.Empty, SelectedKind);
+
+    private ProfileKind SelectedKind => ChildSwitch.IsToggled ? ProfileKind.Child : ProfileKind.General;
+
+    private void OnNameChanged(object? sender, TextChangedEventArgs e)
+    {
+        ShowError(null);
+        UpdateAvatar();
+    }
+
+    private void OnChildToggled(object? sender, ToggledEventArgs e) => UpdateAvatar();
+
+    private void OnChildTapped(object? sender, TappedEventArgs e) => ChildSwitch.IsToggled = !ChildSwitch.IsToggled;
+
+    private async void OnShadeTapped(object? sender, TappedEventArgs e) => await RunAsync(CloseSheetAsync);
+
+    private async void OnCancelClicked(object? sender, EventArgs e) => await RunAsync(CloseSheetAsync);
+
+    private async void OnSaveClicked(object? sender, EventArgs e) => await RunAsync(async () =>
+    {
+        var name = NameEntry.Text ?? string.Empty;
+        var kind = SelectedKind;
+        if (_switcher.FindError(_edited, name) is { } error)
+        {
+            ShowError(error);
+            return;
+        }
+
+        if (_edited is not { } profile)
+        {
+            await _switcher.AddAsync(name, kind);
+        }
+        else
+        {
+            if (kind == ProfileKind.Child && profile.Kind != ProfileKind.Child && profile.DuelCount > 0
+                && !await ConfirmAsync(TextFormat.Fill(Strings.Profiles_ConfirmChild, profile.Name, CountDuels(profile)), MobileTexts.Continue, false))
+            {
+                return;
+            }
+
+            await _switcher.UpdateAsync(profile, name, kind);
+        }
+
+        ShowCards();
+        await CloseSheetAsync();
+    });
+
+    private async void OnDeleteClicked(object? sender, EventArgs e) => await RunAsync(async () =>
+    {
+        if (_edited is not { } profile
+            || !await ConfirmAsync(TextFormat.Fill(Strings.Profiles_ConfirmDelete_One, $"\"{profile.Name}\" ({CountDuels(profile)})"), MobileTexts.Delete, true))
+        {
+            return;
+        }
+
+        await _switcher.DeleteAsync(profile);
+        ShowCards();
+        await CloseSheetAsync();
+    });
+
+    private async Task<bool> ConfirmAsync(string message, string accept, bool isDestructive)
+    {
+        await NameEntry.HideSoftInputAsync(CancellationToken.None);
+        ConfirmText.Text = message;
+        ConfirmButton.Text = accept;
+        ConfirmButton.BackgroundColor = Color.FromArgb(isDestructive ? "#C9423A" : "#E5A00D");
+        ConfirmButton.TextColor = isDestructive ? Colors.White : Color.FromArgb("#2A1E00");
+        _confirmation = new TaskCompletionSource<bool>();
+        ConfirmLayer.IsVisible = true;
+        return await _confirmation.Task;
+    }
+
+    private void CompleteConfirmation(bool isAccepted)
+    {
+        var confirmation = _confirmation;
+        _confirmation = null;
+        ConfirmLayer.IsVisible = false;
+        confirmation?.TrySetResult(isAccepted);
+    }
+
+    private void OnConfirmCancelled(object? sender, EventArgs e) => CompleteConfirmation(false);
+
+    private void OnConfirmAccepted(object? sender, EventArgs e) => CompleteConfirmation(true);
+
+    private static string CountDuels(Profile profile) =>
+        TextFormat.Count(profile.DuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other);
+}
