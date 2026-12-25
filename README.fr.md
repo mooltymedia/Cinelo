@@ -8,13 +8,13 @@
 
 ### Deux films. Un seul choix. Ton vrai classement.
 
-Tu préfères La Guerre des étoiles ou Jurassic Park ? Réponds, recommence,<br>et Cinelo construit duel après duel le classement de tes films préférés.
+Tu préfères Titanic ou Gladiator ? Réponds, recommence,<br>et Cinelo construit duel après duel le classement de tes films préférés.
 
 **[Télécharger](https://github.com/mooltymedia/Cinelo/releases/latest)** · [Comment ça marche](docs/fonctionnement.md) · [Nouveautés](CHANGELOG.md)
 
 <br>
 
-<img src="docs/images/duel.png" width="860" alt="Un duel au sommet entre La Guerre des étoiles et Jurassic Park">
+<img src="docs/images/duel.png" width="860" alt="Un duel au sommet entre Titanic et Gladiator">
 
 </div>
 
@@ -41,7 +41,17 @@ Deux affiches, un clic, au suivant. Pas vu le film ? Écarte-le. Trop dur de cho
 Médailles, Elo, victoires et défaites : ton classement se consulte à tout moment, avec une recherche par titre ou réalisateur.
 
 <div align="center">
-<img src="docs/images/classement.png" width="640" alt="Le classement, avec La Guerre des étoiles en tête">
+<img src="docs/images/classement.png" width="640" alt="Le classement, avec Titanic en tête">
+</div>
+
+## Bientôt sur téléphone
+
+Le même duel, dans ta poche : Cinelo arrive sur Android, puis sur iPhone. La version mobile est en préparation, elle n'est pas encore à télécharger.
+
+<div align="center">
+<img src="docs/images/mobile/android-duel.png" width="270" alt="Titanic contre Gladiator sur Android">
+&nbsp;&nbsp;
+<img src="docs/images/mobile/android-classement.png" width="270" alt="Le classement sur Android">
 </div>
 
 ## Des affiches dessinées pour Cinelo
@@ -55,8 +65,8 @@ Médailles, Elo, victoires et défaites : ton classement se consulte à tout mom
 <img src="src/Cinelo/Assets/Posters/Q132689.jpg" width="130" alt="Affiche Cinelo de Casablanca">
 <img src="src/Cinelo/Assets/Posters/Q134773.jpg" width="130" alt="Affiche Cinelo de Forrest Gump">
 <br>
-<img src="src/Cinelo/Assets/Posters/Q17738.jpg" width="130" alt="Affiche Cinelo de La Guerre des étoiles">
-<img src="src/Cinelo/Assets/Posters/Q167726.jpg" width="130" alt="Affiche Cinelo de Jurassic Park">
+<img src="src/Cinelo/Assets/Posters/Q128518.jpg" width="130" alt="Affiche Cinelo de Gladiator">
+<img src="src/Cinelo/Assets/Posters/Q20856802.jpg" width="130" alt="Affiche Cinelo de La La Land">
 <img src="src/Cinelo/Assets/Posters/Q83495.jpg" width="130" alt="Affiche Cinelo de Matrix">
 <img src="src/Cinelo/Assets/Posters/Q36479.jpg" width="130" alt="Affiche Cinelo de Le Roi lion">
 <img src="src/Cinelo/Assets/Posters/Q484048.jpg" width="130" alt="Affiche Cinelo de Le Fabuleux Destin d'Amélie Poulain">

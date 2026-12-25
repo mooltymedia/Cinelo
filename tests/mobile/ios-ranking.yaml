@@ -1,0 +1,13 @@
+appId: com.mooltymedia.cinelo
+---
+- extendedWaitUntil:
+    visible:
+      id: "RankingButton"
+    timeout: 60000
+- tapOn:
+    id: "RankingButton"
+- extendedWaitUntil:
+    visible: "Titanic"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000

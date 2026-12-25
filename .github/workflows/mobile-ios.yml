@@ -56,27 +56,51 @@ jobs:
           xcrun simctl bootstatus "$device" -b
           xcrun simctl spawn "$device" defaults write -g AppleLanguages -array fr-FR
           xcrun simctl spawn "$device" defaults write -g AppleLocale fr_FR
-          xcrun simctl shutdown "$device"
-          xcrun simctl boot "$device"
-          xcrun simctl bootstatus "$device" -b
+          xcrun simctl status_bar "$device" override --time 9:41 --dataNetwork wifi --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
 
       - name: Start Cinelo
         run: |
           xcrun simctl install "$DEVICE" src/Cinelo.Mobile/bin/Debug/net11.0-ios/iossimulator-arm64/Cinelo.Mobile.app
           xcrun simctl launch --stdout="$RESULTS/stdout.txt" --stderr="$RESULTS/stderr.txt" "$DEVICE" "$APP_ID"
           sleep 25
-          xcrun simctl io "$DEVICE" screenshot "$RESULTS/0-start.png"
+          xcrun simctl io "$DEVICE" screenshot "$RESULTS/start.png"
           xcrun simctl spawn "$DEVICE" launchctl list | grep "$APP_ID"
 
-      - name: Play duels and open the ranking
+      - name: Install Maestro
         run: |
           curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
           echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
-          export JAVA_HOME="$JAVA_HOME_21_arm64"
-          flow="$PWD/tests/mobile/ios.yaml"
-          cd "$RESULTS"
-          "$RUNNER_TEMP/maestro/bin/maestro" --device "$DEVICE" test --debug-output "$RESULTS/maestro" "$flow"
+          echo "JAVA_HOME=$JAVA_HOME_21_arm64" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Take the screenshots
+        run: |
+          xcrun simctl terminate "$DEVICE" "$APP_ID"
+          database=$(find "$(xcrun simctl get_app_container "$DEVICE" "$APP_ID" data)" -name cinelo.db)
+          sqlite3 "$database" ".backup '$RUNNER_TEMP/ranking.db'"
+          sqlite3 -bail "$RUNNER_TEMP/ranking.db" ".read tests/mobile/demo.sql"
+          cp "$RUNNER_TEMP/ranking.db" "$RUNNER_TEMP/duel.db"
+          sqlite3 -bail "$RUNNER_TEMP/duel.db" ".read tests/mobile/demo-duel.sql"
+          start() {
+            xcrun simctl terminate "$DEVICE" "$APP_ID" || true
+            rm -f "$database-wal" "$database-shm"
+            cp "$RUNNER_TEMP/$1.db" "$database"
+            xcrun simctl launch "$DEVICE" "$APP_ID" -AppleLanguages "($2)" -AppleLocale "$2"
+            sleep 12
+          }
+          for language in fr en; do
+            for attempt in 1 2 3 4 5; do
+              start duel "$language"
+              xcrun simctl io "$DEVICE" screenshot "$RESULTS/$language-duel-$attempt.png"
+            done
+            start ranking "$language"
+            maestro --device "$DEVICE" test tests/mobile/ios-ranking.yaml
+            xcrun simctl io "$DEVICE" screenshot "$RESULTS/$language-ranking.png"
+          done
+
+      - name: Play duels
+        run: maestro --device "$DEVICE" test --test-output-dir "$RESULTS/maestro" --debug-output "$RESULTS/maestro" tests/mobile/ios.yaml
 
       - name: Collect logs
         if: always()
@@ -90,3 +114,4 @@ jobs:
           name: iphone
           path: results
           retention-days: 14
+          include-hidden-files: true

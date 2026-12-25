@@ -8,13 +8,13 @@
 
 ### Two movies. One choice. Your real ranking.
 
-Star Wars or Jurassic Park? Pick one, then do it again,<br>and Cinelo builds the ranking of your favorite movies, duel after duel.
+Titanic or Gladiator? Pick one, then do it again,<br>and Cinelo builds the ranking of your favorite movies, duel after duel.
 
 **[Download](https://github.com/mooltymedia/Cinelo/releases/latest)** · [How it works](docs/how-it-works.md) · [What's new (in French)](CHANGELOG.md)
 
 <br>
 
-<img src="docs/images/en/duel.png" width="860" alt="A top 10 showdown between Star Wars and Jurassic Park">
+<img src="docs/images/en/duel.png" width="860" alt="A top 10 showdown between Titanic and Gladiator">
 
 </div>
 
@@ -41,7 +41,17 @@ Two posters, one click, next. Haven't seen the movie? Set it aside. Too hard to 
 Medals, Elo, wins and losses: your ranking is always one click away, and you can search it by title or director.
 
 <div align="center">
-<img src="docs/images/en/ranking.png" width="640" alt="The ranking, with Star Wars in first place">
+<img src="docs/images/en/ranking.png" width="640" alt="The ranking, with Titanic in first place">
+</div>
+
+## Coming soon to your phone
+
+The same duel, in your pocket: Cinelo is coming to Android, then to iPhone. The mobile version is in the works and can't be downloaded yet.
+
+<div align="center">
+<img src="docs/images/en/mobile/android-duel.png" width="270" alt="Titanic versus Gladiator on Android">
+&nbsp;&nbsp;
+<img src="docs/images/en/mobile/android-ranking.png" width="270" alt="The ranking on Android">
 </div>
 
 ## Posters drawn for Cinelo
@@ -55,8 +65,8 @@ Medals, Elo, wins and losses: your ranking is always one click away, and you can
 <img src="src/Cinelo/Assets/Posters/Q132689.jpg" width="130" alt="Cinelo poster for Casablanca">
 <img src="src/Cinelo/Assets/Posters/Q134773.jpg" width="130" alt="Cinelo poster for Forrest Gump">
 <br>
-<img src="src/Cinelo/Assets/Posters/en/Q17738.jpg" width="130" alt="Cinelo poster for Star Wars">
-<img src="src/Cinelo/Assets/Posters/en/Q167726.jpg" width="130" alt="Cinelo poster for Jurassic Park">
+<img src="src/Cinelo/Assets/Posters/Q128518.jpg" width="130" alt="Cinelo poster for Gladiator">
+<img src="src/Cinelo/Assets/Posters/Q20856802.jpg" width="130" alt="Cinelo poster for La La Land">
 <img src="src/Cinelo/Assets/Posters/en/Q83495.jpg" width="130" alt="Cinelo poster for The Matrix">
 <img src="src/Cinelo/Assets/Posters/en/Q36479.jpg" width="130" alt="Cinelo poster for The Lion King">
 <img src="src/Cinelo/Assets/Posters/en/Q484048.jpg" width="130" alt="Cinelo poster for Amélie">

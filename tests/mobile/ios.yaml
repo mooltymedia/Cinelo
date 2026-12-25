@@ -29,3 +29,17 @@ appId: com.mooltymedia.cinelo
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 5-movie
+- tapOn: "Fermer"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "BackButton"
+- extendedWaitUntil:
+    visible: "Passer"
+    timeout: 15000
+- tapOn:
+    id: "HistoryButton"
+- extendedWaitUntil:
+    visible: "Annuler ce vote"
+    timeout: 15000
+- takeScreenshot: 6-last-vote
