@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:text="clr-namespace:Cinelo.Core.Localization;assembly=Cinelo.Core"
+             xmlns:vm="clr-namespace:Cinelo.ViewModels"
+             xmlns:local="clr-namespace:Cinelo.Mobile"
+             x:Class="Cinelo.Mobile.DuelCard"
+             x:Name="Card"
+             x:DataType="vm:MovieCardViewModel">
+    <Grid x:Name="CardGrid" ColumnDefinitions="Auto,*" ColumnSpacing="16">
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Command="{Binding ChooseCommand, Source={x:Reference Card}, x:DataType={x:Null}}" />
+        </Grid.GestureRecognizers>
+
+        <Grid x:Name="PosterHost">
+            <BoxView x:Name="Halo" InputTransparent="True">
+                <BoxView.Background>
+                    <RadialGradientBrush Center="0.5,0.5" Radius="0.5">
+                        <GradientStop x:Name="HaloInner" Offset="0.3" />
+                        <GradientStop x:Name="HaloOuter" Offset="1" />
+                    </RadialGradientBrush>
+                </BoxView.Background>
+            </BoxView>
+            <BoxView x:Name="WinnerGlow" Opacity="0" InputTransparent="True">
+                <BoxView.Background>
+                    <RadialGradientBrush Center="0.5,0.5" Radius="0.5">
+                        <GradientStop Color="#F2FFA51E" Offset="0.4" />
+                        <GradientStop Color="#00E5A00D" Offset="1" />
+                    </RadialGradientBrush>
+                </BoxView.Background>
+            </BoxView>
+            <Border x:Name="PosterFrame" StrokeThickness="0" StrokeShape="RoundRectangle 14" BackgroundColor="{StaticResource SurfaceColor}">
+                <Border.Shadow>
+                    <Shadow Brush="Black" Offset="0,8" Radius="18" Opacity="0.6" />
+                </Border.Shadow>
+                <Image Source="{Binding Poster}" Aspect="AspectFill" SemanticProperties.Description="{Binding Title}" />
+            </Border>
+            <Border x:Name="WinnerFrame" Margin="-4" Opacity="0" StrokeThickness="5" Stroke="#FFC93C" StrokeShape="RoundRectangle 18" BackgroundColor="Transparent" InputTransparent="True" />
+            <Border IsVisible="{Binding IsFavorite}" Margin="9" Padding="9,4" StrokeThickness="0" StrokeShape="RoundRectangle 13" HorizontalOptions="Start" VerticalOptions="Start" InputTransparent="True">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#FFE9A6" Offset="0" />
+                        <GradientStop Color="#F4B932" Offset="0.5" />
+                        <GradientStop Color="#C88A08" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Label Text="{Binding FavoriteText}" TextColor="#3A2A00" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="11" />
+            </Border>
+        </Grid>
+
+        <Grid x:Name="Side" Grid.Column="1">
+            <VerticalStackLayout x:Name="Info" Spacing="3" VerticalOptions="Center">
+                <Label x:Name="RankLabel" Text="{Binding Stats.RankText}" IsVisible="{Binding IsRanked}" TextColor="{StaticResource AccentColor}" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="34" />
+                <Label x:Name="TitleLabel" Text="{Binding Title}" FontFamily="OpenSansSemibold" FontSize="17" MaxLines="4" LineBreakMode="TailTruncation" />
+                <Label x:Name="YearLabel" Text="{Binding YearAndRuntime}" TextColor="#C4C4CE" FontSize="12" />
+                <Label x:Name="RecordLabel" Text="{Binding Stats.RecordText}" IsVisible="{Binding IsRanked}" TextColor="{StaticResource TextPrimaryColor}" FontSize="13" Margin="0,4,0,0" />
+                <Border x:Name="ExcludeChip" Margin="0,14,0,0" Padding="14,0" HeightRequest="36" StrokeThickness="1" Stroke="#3A3A46" StrokeShape="RoundRectangle 18" BackgroundColor="#B3141418" HorizontalOptions="Start" AutomationProperties.IsInAccessibleTree="True">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ExcludeCommand, Source={x:Reference Card}, x:DataType={x:Null}}" />
+                    </Border.GestureRecognizers>
+                    <Label Text="{x:Static local:MobileTexts.NotSeen}" TextColor="#C4C4CE" FontSize="13" VerticalOptions="Center" />
+                </Border>
+            </VerticalStackLayout>
+            <VerticalStackLayout x:Name="Outcome" Opacity="0" Spacing="2" VerticalOptions="Center" InputTransparent="True">
+                <Label x:Name="OutcomeRank" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="40" />
+                <Label x:Name="OutcomeMove" FontFamily="OpenSansSemibold" FontSize="15" />
+                <Label x:Name="OutcomeChange" FontSize="13" TextColor="{StaticResource TextSecondaryColor}" />
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
+</ContentView>

@@ -11,6 +11,7 @@
   <Folder Name="/src/">
     <Project Path="src/Cinelo/Cinelo.csproj" />
     <Project Path="src/Cinelo.Core/Cinelo.Core.csproj" />
+    <Project Path="src/Cinelo.Mobile/Cinelo.Mobile.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Cinelo.Tests/Cinelo.Tests.csproj" />

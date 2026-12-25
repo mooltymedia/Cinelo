@@ -1,0 +1,87 @@
+using System.Globalization;
+using Cinelo.Core.Catalog;
+using Cinelo.Core.Configuration;
+using Cinelo.Core.Data;
+using Cinelo.Core.Data.Migrations;
+using Cinelo.Core.Duels;
+using Cinelo.Core.Localization;
+using Cinelo.Core.Movies;
+using Cinelo.Core.Profiles;
+using Cinelo.Services;
+using Cinelo.ViewModels;
+
+namespace Cinelo.Mobile;
+
+public static class MauiProgram
+{
+    public static MauiApp CreateMauiApp()
+    {
+        var builder = MauiApp.CreateBuilder();
+        builder
+            .UseMauiApp<App>()
+            .ConfigureFonts(fonts =>
+            {
+                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+                fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+            });
+
+        Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("Borderless", (handler, _) =>
+        {
+#if ANDROID
+            handler.PlatformView.Background = null;
+#elif WINDOWS
+            handler.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
+#endif
+        });
+
+        var paths = new CineloPaths(DataDirectory);
+        paths.EnsureDirectoriesExist();
+
+        var language = AppLanguages.Resolve(
+            Environment.GetEnvironmentVariable("Cinelo__Language") ?? string.Empty,
+            false,
+            CultureInfo.CurrentUICulture);
+        TextFormat.Use(language);
+
+        var settings = new CineloSettings
+        {
+            Language = language.Code,
+            Animations = true,
+            Sounds = false,
+            ShowDuelStats = true,
+        };
+
+        builder.Services.AddSingleton(settings);
+        builder.Services.AddSingleton(paths);
+        builder.Services.AddSingleton(TimeProvider.System);
+        builder.Services.AddSingleton<ISqliteConnectionFactory>(new SqliteConnectionFactory(paths.DatabasePath));
+        builder.Services.AddSingleton<IDatabaseMigrator>(services => new DatabaseMigrator(
+            services.GetRequiredService<ISqliteConnectionFactory>(),
+            paths.BackupsDirectory,
+            services.GetRequiredService<TimeProvider>()));
+        builder.Services.AddSingleton<ProfileContext>();
+        builder.Services.AddSingleton<IProfileRepository, ProfileRepository>();
+        builder.Services.AddSingleton<IMovieRepository, MovieRepository>();
+        builder.Services.AddSingleton<ICatalogSynchronizer, CatalogSynchronizer>();
+        builder.Services.AddSingleton(Random.Shared);
+        builder.Services.AddSingleton<DuelPairSelector>();
+        builder.Services.AddSingleton<IDuelRepository, DuelRepository>();
+        builder.Services.AddSingleton<IDuelService, DuelService>();
+        builder.Services.AddSingleton<IPosterImageLoader, DrawnPosterLoader>();
+        builder.Services.AddSingleton<ISoundPlayer, SilentSoundPlayer>();
+        builder.Services.AddSingleton<DuelViewModel>();
+        builder.Services.AddSingleton<MoviePosterResolver>();
+        builder.Services.AddTransient<RankingViewModel>();
+        builder.Services.AddTransient<RankingPage>();
+        builder.Services.AddSingleton<AppStartup>();
+        builder.Services.AddSingleton<DuelPage>();
+
+        return builder.Build();
+    }
+
+#if WINDOWS
+    private static string DataDirectory => Path.Combine(AppContext.BaseDirectory, "data");
+#else
+    private static string DataDirectory => FileSystem.AppDataDirectory;
+#endif
+}

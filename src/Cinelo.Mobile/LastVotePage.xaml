@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:text="clr-namespace:Cinelo.Core.Localization;assembly=Cinelo.Core"
+             xmlns:vm="clr-namespace:Cinelo.ViewModels"
+             xmlns:local="clr-namespace:Cinelo.Mobile"
+             x:Class="Cinelo.Mobile.LastVotePage"
+             x:DataType="vm:DuelViewModel"
+             BackgroundColor="{StaticResource BackgroundColor}"
+             SafeAreaEdges="Container">
+    <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="12" Padding="20,16,20,20">
+        <Label Text="{x:Static local:MobileTexts.LastVote}" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="24" />
+        <VerticalStackLayout Grid.Row="1" Spacing="12" VerticalOptions="Center">
+            <Label Text="{Binding LastResultMessage}" FontSize="17" HorizontalTextAlignment="Center" />
+            <Border IsVisible="{Binding HasLastDuel}" Padding="18,14" StrokeThickness="1.5" Stroke="{StaticResource AccentColor}" StrokeShape="RoundRectangle 14" BackgroundColor="#221D14">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="14" RowSpacing="3">
+                    <Label Text="{Binding LastDuel.Winner.RoleText}" TextColor="{StaticResource AccentColor}" FontSize="12" />
+                    <Label Grid.Row="1" Text="{Binding LastDuel.Winner.Title}" FontFamily="OpenSansSemibold" FontSize="18" MaxLines="2" />
+                    <Label Grid.Column="1" Text="{Binding LastDuel.Winner.RankMoveText}" TextColor="#6CCB8B" FontSize="12" HorizontalTextAlignment="End" />
+                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding LastDuel.Winner.RankText}" TextColor="{StaticResource AccentColor}" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="22" HorizontalTextAlignment="End" />
+                </Grid>
+            </Border>
+            <Border IsVisible="{Binding HasLastDuel}" Padding="18,14" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 14" BackgroundColor="{StaticResource SurfaceColor}">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="14" RowSpacing="3">
+                    <Label Text="{Binding LastDuel.Loser.RoleText}" TextColor="{StaticResource TextSecondaryColor}" FontSize="12" />
+                    <Label Grid.Row="1" Text="{Binding LastDuel.Loser.Title}" FontFamily="OpenSansSemibold" FontSize="18" MaxLines="2" />
+                    <Label Grid.Column="1" Text="{Binding LastDuel.Loser.RankMoveText}" TextColor="{StaticResource TextSecondaryColor}" FontSize="12" HorizontalTextAlignment="End" />
+                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding LastDuel.Loser.RankText}" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="22" HorizontalTextAlignment="End" />
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+        <Button Grid.Row="2" AutomationId="UndoVoteButton" Text="{x:Static local:MobileTexts.UndoVote}" Clicked="OnUndoClicked" />
+        <Button Grid.Row="3" Text="{x:Static text:Strings.Common_Close}" Clicked="OnCloseClicked" BackgroundColor="{StaticResource AccentColor}" BorderWidth="0" TextColor="#2A1E00" />
+    </Grid>
+</ContentPage>

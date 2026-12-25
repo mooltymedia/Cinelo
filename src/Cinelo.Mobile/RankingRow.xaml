@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:text="clr-namespace:Cinelo.Core.Localization;assembly=Cinelo.Core"
+             xmlns:vm="clr-namespace:Cinelo.ViewModels"
+             xmlns:local="clr-namespace:Cinelo.Mobile"
+             x:Class="Cinelo.Mobile.RankingRow"
+             x:Name="Row"
+             x:DataType="vm:RankingRowViewModel">
+    <VerticalStackLayout Padding="0,0,0,4">
+        <Grid x:Name="Section" IsVisible="False" ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="8,14,8,8">
+            <Label Text="{Binding SectionTitle}" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="13" />
+            <BoxView Grid.Column="1" HeightRequest="1" VerticalOptions="Center" Color="{StaticResource SurfaceBorderColor}" />
+        </Grid>
+        <Border x:Name="RowBox" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="6,6,2,6">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnTapped" />
+            </Border.GestureRecognizers>
+            <Grid ColumnDefinitions="44,Auto,*,Auto,26" ColumnSpacing="8">
+                <Grid VerticalOptions="Center" HorizontalOptions="Center" WidthRequest="44" HeightRequest="44">
+                    <Border x:Name="Medal" StrokeThickness="0" StrokeShape="RoundRectangle 20" WidthRequest="40" HeightRequest="40" HorizontalOptions="Center" VerticalOptions="Center" />
+                    <Border x:Name="Ring" StrokeThickness="1.5" StrokeShape="RoundRectangle 18" WidthRequest="36" HeightRequest="36" HorizontalOptions="Center" VerticalOptions="Center" BackgroundColor="Transparent" />
+                    <Label x:Name="RankLabel" Text="{Binding RankText}" FontFamily="OpenSansSemibold" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center" LineBreakMode="NoWrap" />
+                </Grid>
+                <Border x:Name="PosterFrame" Grid.Column="1" StrokeThickness="0" Stroke="#A9D3FF" StrokeShape="RoundRectangle 7" BackgroundColor="{StaticResource SurfaceBorderColor}" VerticalOptions="Center">
+                    <Image x:Name="Poster" Aspect="AspectFill" />
+                </Border>
+                <VerticalStackLayout Grid.Column="2" Spacing="2" VerticalOptions="Center" Margin="4,0,0,0">
+                    <Label Text="{Binding Title}" FontFamily="OpenSansSemibold" FontSize="15" MaxLines="2" LineBreakMode="TailTruncation" />
+                    <Label x:Name="DetailsLabel" TextColor="{StaticResource TextSecondaryColor}" FontSize="12" MaxLines="1" LineBreakMode="TailTruncation" />
+                    <Border x:Name="UndefeatedPill" StrokeThickness="0" StrokeShape="RoundRectangle 9" Padding="8,1" HorizontalOptions="Start" Margin="0,3,0,0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#F2F9FF" Offset="0" />
+                                <GradientStop Color="#A9D3FF" Offset="0.5" />
+                                <GradientStop Color="#5E9BF7" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Label Text="{x:Static text:Strings.Card_Undefeated}" TextColor="#0B2447" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="10" />
+                    </Border>
+                </VerticalStackLayout>
+                <VerticalStackLayout x:Name="Figures" Grid.Column="3" VerticalOptions="Center">
+                    <Label x:Name="EloLabel" Text="{Binding EloText}" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="18" HorizontalTextAlignment="End" />
+                    <Label Text="{Binding RecordText}" TextColor="{StaticResource TextSecondaryColor}" FontSize="11" HorizontalTextAlignment="End" />
+                </VerticalStackLayout>
+                <Label Grid.Column="4" Text="⋮" TextColor="{StaticResource TextSecondaryColor}" FontSize="20" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Grid>
+        </Border>
+    </VerticalStackLayout>
+</ContentView>

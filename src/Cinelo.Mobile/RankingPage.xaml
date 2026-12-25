@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:text="clr-namespace:Cinelo.Core.Localization;assembly=Cinelo.Core"
+             xmlns:vm="clr-namespace:Cinelo.ViewModels"
+             xmlns:local="clr-namespace:Cinelo.Mobile"
+             x:Class="Cinelo.Mobile.RankingPage"
+             x:Name="Page"
+             x:DataType="vm:RankingViewModel"
+             BackgroundColor="{StaticResource BackgroundColor}"
+             SafeAreaEdges="None">
+    <Grid SafeAreaEdges="None">
+        <Grid SafeAreaEdges="Container" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10" Padding="12,6,12,0">
+            <Grid HeightRequest="48">
+                <Border AutomationId="BackButton" HorizontalOptions="Start" VerticalOptions="Center" WidthRequest="44" HeightRequest="44" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 22" BackgroundColor="#141418" SemanticProperties.Description="{x:Static text:Strings.Common_Close}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnBackTapped" />
+                    </Border.GestureRecognizers>
+                    <Path Data="M 14.5,5 L 7.5,12 L 14.5,19" Stroke="{StaticResource TextPrimaryColor}" StrokeThickness="2" StrokeLineCap="Round" StrokeLineJoin="Round" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" VerticalOptions="Center" InputTransparent="True" />
+                </Border>
+                <Label Text="{x:Static text:Strings.Ranking_Title}" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Grid>
+
+            <Border Grid.Row="1" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 12" BackgroundColor="{StaticResource SurfaceColor}" Padding="3">
+                <Grid ColumnDefinitions="*,*,*" HeightRequest="40">
+                    <Border x:Name="RankedTab" StrokeThickness="0" StrokeShape="RoundRectangle 9">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnRankedTapped" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="RankedLabel" Text="{Binding RankedTabText}" FontFamily="OpenSansSemibold" FontSize="13" HorizontalOptions="Center" VerticalOptions="Center" LineBreakMode="NoWrap" />
+                    </Border>
+                    <Border x:Name="UnrankedTab" Grid.Column="1" StrokeThickness="0" StrokeShape="RoundRectangle 9">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnUnrankedTapped" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="UnrankedLabel" Text="{Binding UnrankedTabText}" FontFamily="OpenSansSemibold" FontSize="13" HorizontalOptions="Center" VerticalOptions="Center" LineBreakMode="NoWrap" />
+                    </Border>
+                    <Border x:Name="ExcludedTab" Grid.Column="2" StrokeThickness="0" StrokeShape="RoundRectangle 9">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnExcludedTapped" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="ExcludedLabel" Text="{Binding ExcludedTabText}" FontFamily="OpenSansSemibold" FontSize="13" HorizontalOptions="Center" VerticalOptions="Center" LineBreakMode="NoWrap" />
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="2" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 12" BackgroundColor="{StaticResource SurfaceColor}" Padding="12,0,8,0" HeightRequest="46">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <Path Data="M 10.5,4 A 6.5,6.5 0 1 0 10.51,4 M 15.3,15.3 L 20,20" Stroke="{StaticResource TextSecondaryColor}" StrokeThickness="1.8" StrokeLineCap="Round" WidthRequest="22" HeightRequest="22" VerticalOptions="Center" InputTransparent="True" />
+                    <Entry x:Name="Search"
+                           Grid.Column="1"
+                           BackgroundColor="Transparent"
+                           VerticalOptions="Center"
+                           Text="{Binding SearchText}"
+                           Placeholder="{x:Static text:Strings.Ranking_SearchHint}"
+                           PlaceholderColor="{StaticResource TextSecondaryColor}"
+                           TextColor="{StaticResource TextPrimaryColor}"
+                           FontFamily="OpenSansRegular"
+                           FontSize="14"
+                           ClearButtonVisibility="WhileEditing"
+                           ReturnType="Search"
+                           IsSpellCheckEnabled="False"
+                           IsTextPredictionEnabled="False" />
+                </Grid>
+            </Border>
+
+            <CollectionView x:Name="Movies" Grid.Row="3" ItemsSource="{Binding Rows}" ItemSizingStrategy="MeasureAllItems" SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:RankingRowViewModel">
+                        <local:RankingRow ShowSections="{Binding Ranking.ShowSections, Source={x:Reference Page}, x:DataType=local:RankingPage}" Selected="OnRowSelected" />
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="24" Color="Transparent" />
+                </CollectionView.Footer>
+            </CollectionView>
+
+            <Label x:Name="EmptyLabel" Grid.Row="3" IsVisible="False" Margin="24" TextColor="{StaticResource TextSecondaryColor}" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+        </Grid>
+
+        <Grid x:Name="SheetLayer" IsVisible="False" SafeAreaEdges="None">
+            <BoxView x:Name="Shade" Color="#B3000000" Opacity="0">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnShadeTapped" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+            <Border x:Name="Sheet" VerticalOptions="End" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 24,24,0,0" BackgroundColor="#17171C" Padding="20,20,20,8" SafeAreaEdges="Container">
+                <VerticalStackLayout Spacing="14">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                        <Border StrokeThickness="0" StrokeShape="RoundRectangle 12" WidthRequest="120" HeightRequest="180" BackgroundColor="{StaticResource SurfaceBorderColor}">
+                            <Image x:Name="SheetPoster" Aspect="AspectFill" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                            <Label x:Name="SheetRank" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="34" />
+                            <Label x:Name="SheetTitle" FontFamily="OpenSansSemibold" FontSize="19" MaxLines="3" LineBreakMode="TailTruncation" />
+                            <Label x:Name="SheetDetails" TextColor="{StaticResource TextSecondaryColor}" FontSize="13" />
+                        </VerticalStackLayout>
+                    </Grid>
+                    <Grid x:Name="SheetFigures" ColumnDefinitions="*,*,*">
+                        <VerticalStackLayout>
+                            <Label x:Name="SheetElo" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="20" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static text:Strings.Stats_Elo}" TextColor="{StaticResource TextSecondaryColor}" FontSize="12" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label x:Name="SheetRate" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="20" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static text:Strings.Ranking_WinsColumn}" TextColor="{StaticResource TextSecondaryColor}" FontSize="12" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2">
+                            <Label x:Name="SheetRecord" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="20" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static text:Strings.Stats_Record}" TextColor="{StaticResource TextSecondaryColor}" FontSize="12" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Grid>
+                    <Button x:Name="SheetAction" Clicked="OnSheetActionClicked" />
+                    <Button Text="{x:Static text:Strings.Common_Close}" Clicked="OnSheetCloseClicked" BackgroundColor="{StaticResource AccentColor}" BorderWidth="0" TextColor="#2A1E00" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

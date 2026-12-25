@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:text="clr-namespace:Cinelo.Core.Localization;assembly=Cinelo.Core"
+             xmlns:vm="clr-namespace:Cinelo.ViewModels"
+             xmlns:local="clr-namespace:Cinelo.Mobile"
+             x:Class="Cinelo.Mobile.DuelPage"
+             x:Name="Page"
+             x:DataType="vm:DuelViewModel"
+             BackgroundColor="{StaticResource BackgroundColor}"
+             SafeAreaEdges="None">
+    <Grid SafeAreaEdges="None">
+        <Grid SafeAreaEdges="Container" RowDefinitions="Auto,*,58,*,Auto" Padding="16,6,16,10">
+            <Grid HeightRequest="48">
+                <Label Text="{Binding DuelCountMessage}" TextColor="{StaticResource TextSecondaryColor}" FontSize="12" VerticalOptions="Center" HorizontalOptions="Start" MaximumWidthRequest="110" />
+                <Label HorizontalOptions="Center" VerticalOptions="Center" FontSize="27" FontFamily="OpenSansSemibold" FontAttributes="Bold">
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="Cin" TextColor="{StaticResource TextPrimaryColor}" />
+                            <Span Text="elo" TextColor="{StaticResource AccentColor}" />
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+                <Border AutomationId="HistoryButton"
+                        IsVisible="{Binding CanUndoLastDuel}"
+                        HorizontalOptions="End"
+                        Margin="0,0,52,0"
+                        VerticalOptions="Center"
+                        WidthRequest="44"
+                        HeightRequest="44"
+                        StrokeThickness="1"
+                        Stroke="{StaticResource SurfaceBorderColor}"
+                        StrokeShape="RoundRectangle 22"
+                        BackgroundColor="#99141418"
+                        SemanticProperties.Description="{x:Static local:MobileTexts.LastVote}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnHistoryTapped" />
+                    </Border.GestureRecognizers>
+                    <Path Data="M 4,12 A 8,8 0 1 0 6.6,6.1 M 4,4 L 4,8.4 L 8.4,8.4 M 12,7.6 L 12,12.4 L 15.4,14.2"
+                          Stroke="{StaticResource TextPrimaryColor}"
+                          StrokeThickness="1.8"
+                          StrokeLineCap="Round"
+                          StrokeLineJoin="Round"
+                          WidthRequest="24"
+                          HeightRequest="24"
+                          HorizontalOptions="Center"
+                          VerticalOptions="Center"
+                          InputTransparent="True" />
+                </Border>
+                <Border AutomationId="RankingButton"
+                        HorizontalOptions="End"
+                        VerticalOptions="Center"
+                        WidthRequest="44"
+                        HeightRequest="44"
+                        StrokeThickness="1"
+                        Stroke="{StaticResource SurfaceBorderColor}"
+                        StrokeShape="RoundRectangle 22"
+                        BackgroundColor="#99141418"
+                        SemanticProperties.Description="{x:Static text:Strings.Ranking_Title}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnRankingTapped" />
+                    </Border.GestureRecognizers>
+                    <Path Data="M 3.5,20 L 3.5,13 L 9,13 M 9,20 L 9,5 L 15,5 L 15,20 M 15,10 L 20.5,10 L 20.5,20 M 2.5,20 L 21.5,20"
+                          Stroke="{StaticResource AccentColor}"
+                          StrokeThickness="1.8"
+                          StrokeLineCap="Round"
+                          StrokeLineJoin="Round"
+                          WidthRequest="24"
+                          HeightRequest="24"
+                          HorizontalOptions="Center"
+                          VerticalOptions="Center"
+                          InputTransparent="True" />
+                </Border>
+            </Grid>
+
+            <local:DuelCard x:Name="LeftCard"
+                            Grid.Row="1"
+                            BindingContext="{Binding LeftMovie}"
+                            IsVisible="{Binding Duel.HasDuel, Source={x:Reference Page}, x:DataType=local:DuelPage}"
+                            ChooseCommand="{Binding Duel.ChooseLeftCommand, Source={x:Reference Page}, x:DataType=local:DuelPage}"
+                            ExcludeCommand="{Binding Duel.ExcludeLeftCommand, Source={x:Reference Page}, x:DataType=local:DuelPage}" />
+            <local:DuelCard x:Name="RightCard"
+                            Grid.Row="3"
+                            IsMirrored="True"
+                            BindingContext="{Binding RightMovie}"
+                            IsVisible="{Binding Duel.HasDuel, Source={x:Reference Page}, x:DataType=local:DuelPage}"
+                            ChooseCommand="{Binding Duel.ChooseRightCommand, Source={x:Reference Page}, x:DataType=local:DuelPage}"
+                            ExcludeCommand="{Binding Duel.ExcludeRightCommand, Source={x:Reference Page}, x:DataType=local:DuelPage}" />
+
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto,*" ColumnSpacing="12" IsVisible="{Binding HasDuel}" InputTransparent="True">
+                <Grid Grid.Column="1" VerticalOptions="Center">
+                    <BoxView x:Name="VersusAura" WidthRequest="130" HeightRequest="130" Margin="-46,-46" Opacity="0.45">
+                        <BoxView.Background>
+                            <RadialGradientBrush Center="0.5,0.5" Radius="0.5">
+                                <GradientStop Color="#99FFC93C" Offset="0" />
+                                <GradientStop Color="#40E5A00D" Offset="0.45" />
+                                <GradientStop Color="#00E5A00D" Offset="1" />
+                            </RadialGradientBrush>
+                        </BoxView.Background>
+                    </BoxView>
+                    <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center">
+                        <Label x:Name="VersusText" Text="VS" TextColor="{StaticResource AccentColor}" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="30" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Grid>
+
+            <Border x:Name="ShowdownPill" Grid.Row="2" IsVisible="{Binding HasShowdown}" Padding="12,5" StrokeThickness="0" StrokeShape="RoundRectangle 14" HorizontalOptions="End" VerticalOptions="Start" Margin="0,-30,0,0" InputTransparent="True">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#FFE9A6" Offset="0" />
+                        <GradientStop Color="#F4B932" Offset="0.5" />
+                        <GradientStop Color="#C88A08" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Label Text="{Binding ShowdownTitle}" TextColor="#3A2A00" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="11" />
+            </Border>
+
+            <Button Grid.Row="4"
+                    AutomationId="SkipButton"
+                    Text="{x:Static text:Strings.Duel_Pass}"
+                    Command="{Binding SkipCommand}"
+                    HorizontalOptions="Center"
+                    Margin="0,10,0,0"
+                    WidthRequest="150"
+                    CornerRadius="24"
+                    BackgroundColor="#CC1A1A20" />
+
+            <VerticalStackLayout x:Name="StartupPanel" Grid.Row="1" Grid.RowSpan="3" Spacing="14" VerticalOptions="Center">
+                <ActivityIndicator x:Name="StartupIndicator" IsRunning="True" Color="{StaticResource AccentColor}" />
+                <Label x:Name="StartupMessage" Text="{x:Static text:Strings.Status_PreparingMovies}" HorizontalTextAlignment="Center" TextColor="{StaticResource TextSecondaryColor}" />
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net11.0-android;net11.0-windows10.0.19041.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Cinelo.Mobile</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <NeutralLanguage>fr</NeutralLanguage>
+    <ApplicationTitle>Cinelo</ApplicationTitle>
+    <ApplicationId>com.mooltymedia.cinelo</ApplicationId>
+    <Version>1.0.0</Version>
+    <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <CineloSources>..\</CineloSources>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#0F0F12" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0F0F12" BaseSize="128,128" />
+    <MauiFont Include="Resources\Fonts\*" />
+    <EmbeddedResource Include="Resources\Raw\poster-colors.txt" LogicalName="poster-colors.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(CineloSources)Cinelo.Core\Cinelo.Core.csproj" />
+    <PackageReference Include="Microsoft.Maui.Controls" VersionOverride="$(MauiVersion)" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="$(CineloSources)Cinelo\ViewModels\CardHighlight.cs;$(CineloSources)Cinelo\ViewModels\DuelResultSideViewModel.cs;$(CineloSources)Cinelo\ViewModels\DuelResultViewModel.cs;$(CineloSources)Cinelo\ViewModels\DuelSide.cs;$(CineloSources)Cinelo\ViewModels\DuelViewModel.cs;$(CineloSources)Cinelo\ViewModels\IDuelAnimator.cs;$(CineloSources)Cinelo\ViewModels\MovieStatsViewModel.cs;$(CineloSources)Cinelo\ViewModels\RankTier.cs;$(CineloSources)Cinelo\ViewModels\RankingRowViewModel.cs;$(CineloSources)Cinelo\ViewModels\RankingView.cs;$(CineloSources)Cinelo\ViewModels\RankingViewModel.cs;$(CineloSources)Cinelo\Services\MoviePoster.cs;$(CineloSources)Cinelo\Services\MoviePosterResolver.cs;$(CineloSources)Cinelo\Services\ISoundPlayer.cs" LinkBase="Cinelo" />
+    <EmbeddedResource Include="$(CineloSources)Cinelo\Assets\Posters\*.jpg" LogicalName="posters/%(Filename)%(Extension)" Link="Affiches\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(CineloSources)Cinelo\Assets\Posters\en\*.jpg" LogicalName="posters/en/%(Filename)%(Extension)" Link="Affiches\en\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Cinelo.Mobile.App">
+    <Application.Resources>
+        <Color x:Key="BackgroundColor">#0F0F12</Color>
+        <Color x:Key="SurfaceColor">#1A1A20</Color>
+        <Color x:Key="SurfaceBorderColor">#2A2A33</Color>
+        <Color x:Key="AccentColor">#E5A00D</Color>
+        <Color x:Key="TextPrimaryColor">#F2F2F5</Color>
+        <Color x:Key="TextSecondaryColor">#9A9AA8</Color>
+
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="{StaticResource TextPrimaryColor}" />
+            <Setter Property="FontFamily" Value="OpenSansRegular" />
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+
+        <Style TargetType="Button">
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="TextColor" Value="{StaticResource TextPrimaryColor}" />
+            <Setter Property="BackgroundColor" Value="{StaticResource SurfaceColor}" />
+            <Setter Property="BorderColor" Value="{StaticResource SurfaceBorderColor}" />
+            <Setter Property="BorderWidth" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="MinimumHeightRequest" Value="48" />
+        </Style>
+    </Application.Resources>
+</Application>

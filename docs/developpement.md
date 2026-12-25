@@ -18,6 +18,7 @@
 Cinelo.slnx
 src/Cinelo/            Application WPF (vues, view models)
 src/Cinelo.Core/       Logique métier (Elo, choix des duels, données)
+src/Cinelo.Mobile/     Application mobile (.NET MAUI), en préparation
 tests/Cinelo.Tests/    Tests unitaires de Cinelo.Core
 installer/             Setup (Inno Setup) et script de fabrication des fichiers de release
 ```
@@ -33,6 +34,8 @@ dotnet build Cinelo.slnx
 dotnet test Cinelo.slnx
 dotnet run --project src/Cinelo
 ```
+
+La solution contient aussi le projet mobile, qui demande la charge de travail MAUI de Visual Studio. Sans elle, compiler seulement `src/Cinelo` et `tests/Cinelo.Tests`.
 
 ## Version portable
 
@@ -101,6 +104,21 @@ Les zips ne contiennent ni `config.json` ni la base, et le `config.json` du setu
 - Setup : il est lancé avec `/SILENT /RELAUNCH=1` et relance Cinelo à la fin.
 - Portable : le nouvel exe est lancé depuis `updates\` avec `--install-update`. Il attend la fermeture de l'ancien, remplace les fichiers du programme, puis relance Cinelo. En cas d'échec, il remet les anciens fichiers. Il ne copie jamais `config.json` ni la base. Cette option doit rester comprise par toutes les versions suivantes.
 - `updates\` est vidé au lancement suivant.
+
+## Version mobile
+
+`src/Cinelo.Mobile` est la version téléphone, en .NET MAUI. Elle est en préparation et pas encore publiée. Elle utilise `Cinelo.Core`, donc le même calcul Elo et le même schéma de base, ainsi que les affiches et une partie des view models de `src/Cinelo`, liés dans son `.csproj` : un changement dans ces fichiers touche les deux applications.
+
+- Android est la cible principale. La cible Windows sert seulement à essayer l'application dans une fenêtre, avec ses données dans `data\` à côté de l'exe.
+- Sa version est dans `Cinelo.Mobile.csproj`, indépendante de celle du PC, et ses nouveautés dans [CHANGELOG-mobile.md](../CHANGELOG-mobile.md).
+- Ses textes propres sont dans `MobileTexts.cs`, les autres viennent de `Strings`.
+- `Resources/Raw/poster-colors.txt` donne la couleur dominante de chaque affiche, pour le halo : ajouter une ligne pour chaque nouveau film connu.
+- Aucune clé de signature ne doit entrer dans le dépôt.
+
+```powershell
+dotnet build src/Cinelo.Mobile -f net11.0-windows10.0.19041.0
+dotnet build src/Cinelo.Mobile -f net11.0-android
+```
 
 ## Textes
 
