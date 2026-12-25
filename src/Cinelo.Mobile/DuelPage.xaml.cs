@@ -11,6 +11,7 @@ public partial class DuelPage : ContentPage, IDuelAnimator
     private readonly ProfileSwitcher _profiles;
     private bool _isRankingOpen;
     private bool _isProfilesOpen;
+    private bool _isSettingsOpen;
     private DuelSide _winner;
 
     public DuelPage(DuelViewModel duel, AppStartup startup, ProfileSwitcher profiles, IServiceProvider services)
@@ -56,9 +57,10 @@ public partial class DuelPage : ContentPage, IDuelAnimator
             await _startup.RunAsync();
             StartupPanel.IsVisible = false;
             _isProfilesOpen = false;
-            if (_isRankingOpen)
+            if (_isRankingOpen || _isSettingsOpen)
             {
                 _isRankingOpen = false;
+                _isSettingsOpen = false;
                 await Duel.ReloadAsync();
             }
         }
@@ -79,7 +81,7 @@ public partial class DuelPage : ContentPage, IDuelAnimator
 
     private async void OnProfileTapped(object? sender, TappedEventArgs e)
     {
-        if (_isProfilesOpen || _isRankingOpen || Duel.IsWorking || StartupPanel.IsVisible)
+        if (_isProfilesOpen || _isRankingOpen || _isSettingsOpen || Duel.IsWorking || StartupPanel.IsVisible)
         {
             return;
         }
@@ -90,13 +92,24 @@ public partial class DuelPage : ContentPage, IDuelAnimator
 
     private async void OnRankingTapped(object? sender, TappedEventArgs e)
     {
-        if (_isRankingOpen || _isProfilesOpen || StartupPanel.IsVisible)
+        if (_isRankingOpen || _isProfilesOpen || _isSettingsOpen || StartupPanel.IsVisible)
         {
             return;
         }
 
         _isRankingOpen = true;
         await Navigation.PushModalAsync(_services.GetRequiredService<RankingPage>());
+    }
+
+    private async void OnSettingsTapped(object? sender, TappedEventArgs e)
+    {
+        if (_isRankingOpen || _isProfilesOpen || _isSettingsOpen || Duel.IsWorking || StartupPanel.IsVisible)
+        {
+            return;
+        }
+
+        _isSettingsOpen = true;
+        await Navigation.PushModalAsync(_services.GetRequiredService<SettingsPage>());
     }
 
     private async void OnHistoryTapped(object? sender, TappedEventArgs e) =>

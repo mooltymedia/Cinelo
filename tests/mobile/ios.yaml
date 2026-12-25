@@ -71,3 +71,14 @@ appId: com.mooltymedia.cinelo
     visible: "Passer"
     timeout: 15000
 - takeScreenshot: 10-child-duel
+- tapOn:
+    id: "SettingsButton"
+- extendedWaitUntil:
+    visible: "Sons"
+    timeout: 15000
+- takeScreenshot: 11-settings
+- tapOn: "Fermer"
+- extendedWaitUntil:
+    visible: "Passer"
+    timeout: 15000
+- takeScreenshot: 12-after-settings

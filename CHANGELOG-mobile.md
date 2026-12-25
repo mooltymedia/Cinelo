@@ -7,4 +7,7 @@
 - Classement avec les films classés, sans duel et écartés, une recherche et la fiche de chaque film.
 - Plusieurs profils sur le même téléphone, chacun avec ses duels et son classement.
 - Case "Enfant" d'un profil : seulement les films pour les enfants, à corriger film par film depuis la fiche du classement.
+- Sons pendant les duels, comme sur PC, à couper dans les paramètres.
+- Pendant les duels : rang, bilan, Elo, favori et film invaincu, à cacher dans les paramètres pour voter à l'aveugle.
+- Progression de chaque profil : films classés, stables et fiables.
 - Français et anglais, selon la langue du téléphone.

@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:text="clr-namespace:Cinelo.Core.Localization;assembly=Cinelo.Core"
+             xmlns:vm="clr-namespace:Cinelo.ViewModels"
              xmlns:local="clr-namespace:Cinelo.Mobile"
              x:Class="Cinelo.Mobile.ProfilesPage"
              BackgroundColor="{StaticResource BackgroundColor}"
@@ -21,6 +22,33 @@
                 <VerticalStackLayout Spacing="12">
                     <Label Text="{x:Static local:MobileTexts.ProfilesHint}" TextColor="{StaticResource TextSecondaryColor}" FontSize="13" />
                     <VerticalStackLayout x:Name="Cards" Spacing="10" />
+                    <Border x:DataType="vm:DuelViewModel" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 16" BackgroundColor="#141418" Padding="16,14" Margin="0,10,0,0">
+                        <VerticalStackLayout Spacing="10">
+                            <Label x:Name="ProgressTitle" FontFamily="OpenSansSemibold" FontSize="16" MaxLines="1" LineBreakMode="TailTruncation" />
+                            <Grid x:Name="ProgressTrack" HeightRequest="6" SizeChanged="OnProgressSizeChanged">
+                                <BoxView Color="{StaticResource SurfaceBorderColor}" CornerRadius="3" />
+                                <BoxView x:Name="RankedBar" Color="#6B4E12" CornerRadius="3" HorizontalOptions="Start" WidthRequest="0" />
+                                <BoxView x:Name="StableBar" Color="#B07A10" CornerRadius="3" HorizontalOptions="Start" WidthRequest="0" />
+                                <BoxView x:Name="ReliableBar" Color="{StaticResource AccentColor}" CornerRadius="3" HorizontalOptions="Start" WidthRequest="0" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,*,*">
+                                <HorizontalStackLayout Spacing="6">
+                                    <Ellipse Fill="#6B4E12" WidthRequest="9" HeightRequest="9" VerticalOptions="Center" />
+                                    <Label Text="{Binding RankedText}" FontSize="13" />
+                                </HorizontalStackLayout>
+                                <HorizontalStackLayout Grid.Column="1" Spacing="6" HorizontalOptions="Center">
+                                    <Ellipse Fill="#B07A10" WidthRequest="9" HeightRequest="9" VerticalOptions="Center" />
+                                    <Label Text="{Binding StableText}" FontSize="13" />
+                                </HorizontalStackLayout>
+                                <HorizontalStackLayout Grid.Column="2" Spacing="6" HorizontalOptions="End">
+                                    <Ellipse Fill="#E5A00D" WidthRequest="9" HeightRequest="9" VerticalOptions="Center" />
+                                    <Label Text="{Binding ReliableText}" FontSize="13" />
+                                </HorizontalStackLayout>
+                            </Grid>
+                            <Label Text="{Binding LibraryTotalText}" TextColor="{StaticResource TextSecondaryColor}" FontSize="13" />
+                            <Label Text="{x:Static text:Strings.Main_LevelsToolTip}" TextColor="{StaticResource TextSecondaryColor}" FontSize="12" />
+                        </VerticalStackLayout>
+                    </Border>
                 </VerticalStackLayout>
             </ScrollView>
             <Button Grid.Row="2" AutomationId="AddProfileButton" Text="{x:Static text:Strings.Profiles_Add}" Clicked="OnAddClicked" BackgroundColor="{StaticResource AccentColor}" BorderWidth="0" TextColor="#2A1E00" />

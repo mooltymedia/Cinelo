@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:text="clr-namespace:Cinelo.Core.Localization;assembly=Cinelo.Core"
+             xmlns:local="clr-namespace:Cinelo.Mobile"
+             x:Class="Cinelo.Mobile.SettingsPage"
+             BackgroundColor="{StaticResource BackgroundColor}"
+             SafeAreaEdges="Container">
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="18" Padding="16,6,16,16">
+        <Label Text="{x:Static text:Strings.Settings_Title}" HeightRequest="48" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="24" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+        <VerticalStackLayout Grid.Row="1" Spacing="10">
+            <Border StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 16" BackgroundColor="{StaticResource SurfaceColor}" Padding="16,14,12,14">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnSoundsTapped" />
+                </Border.GestureRecognizers>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                    <VerticalStackLayout Spacing="3" VerticalOptions="Center" InputTransparent="True">
+                        <Label Text="{x:Static text:Strings.Settings_Sounds}" FontFamily="OpenSansSemibold" FontSize="16" />
+                        <Label Text="{x:Static local:MobileTexts.SoundsHint}" TextColor="{StaticResource TextSecondaryColor}" FontSize="13" />
+                    </VerticalStackLayout>
+                    <Switch x:Name="SoundsSwitch" Grid.Column="1" AutomationId="SoundsSwitch" VerticalOptions="Center" OnColor="{StaticResource AccentColor}" ThumbColor="#F2F2F5" Toggled="OnSoundsToggled" SemanticProperties.Description="{x:Static text:Strings.Settings_Sounds}" />
+                </Grid>
+            </Border>
+            <Border StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 16" BackgroundColor="{StaticResource SurfaceColor}" Padding="16,14,12,14">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnStatsTapped" />
+                </Border.GestureRecognizers>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                    <VerticalStackLayout Spacing="3" VerticalOptions="Center" InputTransparent="True">
+                        <Label Text="{x:Static text:Strings.Settings_ShowDuelStats}" FontFamily="OpenSansSemibold" FontSize="16" />
+                        <Label Text="{x:Static text:Strings.Settings_ShowDuelStatsHint}" TextColor="{StaticResource TextSecondaryColor}" FontSize="13" />
+                    </VerticalStackLayout>
+                    <Switch x:Name="StatsSwitch" Grid.Column="1" AutomationId="StatsSwitch" VerticalOptions="Center" OnColor="{StaticResource AccentColor}" ThumbColor="#F2F2F5" Toggled="OnStatsToggled" SemanticProperties.Description="{x:Static text:Strings.Settings_ShowDuelStats}" />
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+        <Button Grid.Row="2" Text="{x:Static text:Strings.Common_Close}" Clicked="OnCloseClicked" BackgroundColor="{StaticResource AccentColor}" BorderWidth="0" TextColor="#2A1E00" />
+    </Grid>
+</ContentPage>

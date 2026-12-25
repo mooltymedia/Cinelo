@@ -1,19 +1,23 @@
 using Cinelo.Core.Localization;
 using Cinelo.Core.Profiles;
+using Cinelo.ViewModels;
 
 namespace Cinelo.Mobile;
 
 public partial class ProfilesPage : ContentPage
 {
     private readonly ProfileSwitcher _switcher;
+    private readonly DuelViewModel _duel;
     private Profile? _edited;
     private bool _isBusy;
     private TaskCompletionSource<bool>? _confirmation;
 
-    public ProfilesPage(ProfileSwitcher switcher)
+    public ProfilesPage(ProfileSwitcher switcher, DuelViewModel duel)
     {
         _switcher = switcher;
+        _duel = duel;
         InitializeComponent();
+        BindingContext = duel;
     }
 
     protected override async void OnAppearing()
@@ -53,7 +57,20 @@ public partial class ProfilesPage : ContentPage
             card.EditRequested += OnEditRequested;
             Cards.Add(card);
         }
+
+        ProgressTitle.Text = TextFormat.Fill(MobileTexts.Progress, _switcher.Current.Name);
+        UpdateProgress();
     }
+
+    private void UpdateProgress()
+    {
+        var width = Math.Max(0, ProgressTrack.Width) / _duel.PlayableCount;
+        RankedBar.WidthRequest = width * _duel.RankedCount;
+        StableBar.WidthRequest = width * _duel.StableCount;
+        ReliableBar.WidthRequest = width * _duel.ReliableCount;
+    }
+
+    private void OnProgressSizeChanged(object? sender, EventArgs e) => UpdateProgress();
 
     private async Task RunAsync(Func<Task> action)
     {

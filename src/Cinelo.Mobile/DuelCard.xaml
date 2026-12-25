@@ -29,7 +29,7 @@
                     </RadialGradientBrush>
                 </BoxView.Background>
             </BoxView>
-            <Border x:Name="PosterFrame" StrokeThickness="0" StrokeShape="RoundRectangle 14" BackgroundColor="{StaticResource SurfaceColor}">
+            <Border x:Name="PosterFrame" StrokeThickness="{Binding UndefeatedBorder}" Stroke="#A9D3FF" StrokeShape="RoundRectangle 14" BackgroundColor="{StaticResource SurfaceColor}">
                 <Border.Shadow>
                     <Shadow Brush="Black" Offset="0,8" Radius="18" Opacity="0.6" />
                 </Border.Shadow>
@@ -50,10 +50,21 @@
 
         <Grid x:Name="Side" Grid.Column="1">
             <VerticalStackLayout x:Name="Info" Spacing="3" VerticalOptions="Center">
-                <Label x:Name="RankLabel" Text="{Binding Stats.RankText}" IsVisible="{Binding IsRanked}" TextColor="{StaticResource AccentColor}" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="34" />
+                <Label x:Name="RankLabel" Text="{Binding Stats.RankText}" IsVisible="{Binding ShowsFigures}" TextColor="{StaticResource AccentColor}" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="34" />
                 <Label x:Name="TitleLabel" Text="{Binding Title}" FontFamily="OpenSansSemibold" FontSize="17" MaxLines="4" LineBreakMode="TailTruncation" />
                 <Label x:Name="YearLabel" Text="{Binding YearAndRuntime}" TextColor="#C4C4CE" FontSize="12" />
-                <Label x:Name="RecordLabel" Text="{Binding Stats.RecordText}" IsVisible="{Binding IsRanked}" TextColor="{StaticResource TextPrimaryColor}" FontSize="13" Margin="0,4,0,0" />
+                <Label x:Name="RecordLabel" Text="{Binding Stats.RecordText}" IsVisible="{Binding ShowsRecord}" TextColor="{StaticResource TextPrimaryColor}" FontSize="13" Margin="0,4,0,0" />
+                <Border x:Name="UndefeatedPill" IsVisible="{Binding IsUndefeated}" StrokeThickness="0" StrokeShape="RoundRectangle 11" Padding="10,3" HorizontalOptions="Start" Margin="0,6,0,0">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#F2F9FF" Offset="0" />
+                            <GradientStop Color="#A9D3FF" Offset="0.5" />
+                            <GradientStop Color="#5E9BF7" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Label Text="{Binding UndefeatedText}" TextColor="#0B2447" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="11" />
+                </Border>
+                <Label x:Name="EloLabel" Text="{Binding EloText}" IsVisible="{Binding ShowsFigures}" TextColor="#C4C4CE" FontSize="13" />
                 <Border x:Name="ExcludeChip" Margin="0,14,0,0" Padding="14,0" HeightRequest="36" StrokeThickness="1" Stroke="#3A3A46" StrokeShape="RoundRectangle 18" BackgroundColor="#B3141418" HorizontalOptions="Start" AutomationProperties.IsInAccessibleTree="True">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding ExcludeCommand, Source={x:Reference Card}, x:DataType={x:Null}}" />

@@ -54,9 +54,8 @@ public static class MauiProgram
         {
             Language = language.Code,
             Animations = true,
-            Sounds = false,
-            ShowDuelStats = true,
         };
+        MobileSettings.Load(settings, Preferences.Default);
 
         builder.Services.AddSingleton(settings);
         builder.Services.AddSingleton(paths);
@@ -75,7 +74,10 @@ public static class MauiProgram
         builder.Services.AddSingleton<IDuelRepository, DuelRepository>();
         builder.Services.AddSingleton<IDuelService, DuelService>();
         builder.Services.AddSingleton<IPosterImageLoader, DrawnPosterLoader>();
-        builder.Services.AddSingleton<ISoundPlayer, SilentSoundPlayer>();
+        builder.Services.AddSingleton<ISoundPlayer, MobileSoundPlayer>();
+        builder.Services.AddSingleton(Preferences.Default);
+        builder.Services.AddSingleton<MobileSettings>();
+        builder.Services.AddTransient<SettingsPage>();
         builder.Services.AddSingleton<DuelViewModel>();
         builder.Services.AddSingleton<MoviePosterResolver>();
         builder.Services.AddTransient<RankingViewModel>();

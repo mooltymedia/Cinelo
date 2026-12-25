@@ -24,5 +24,11 @@ public static class MobileTexts
 
     public static string Delete => IsFrench ? "Supprimer" : "Delete";
 
+    public static string SoundsHint => IsFrench
+        ? "Pendant les duels, au volume du téléphone."
+        : "During duels, at your phone's volume.";
+
+    public static string Progress => IsFrench ? "Progression · {0}" : "Progress · {0}";
+
     public static string UndoVote => IsFrench ? "Annuler ce vote" : "Undo this vote";
 }

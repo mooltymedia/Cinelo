@@ -1,3 +1,5 @@
+using Cinelo.Services;
+
 namespace Cinelo.Mobile;
 
 public partial class App : Application
@@ -18,6 +20,7 @@ public partial class App : Application
         window.Width = 412;
         window.Height = 860;
 #endif
+        window.Stopped += (_, _) => _services.GetRequiredService<ISoundPlayer>().StopAll();
         return window;
     }
 }

@@ -45,12 +45,12 @@ public partial class DuelCard : ContentView
                 : [new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star)];
             Grid.SetColumn(PosterHost, value ? 1 : 0);
             Grid.SetColumn(Side, value ? 0 : 1);
-            foreach (var label in new[] { RankLabel, TitleLabel, YearLabel, RecordLabel, OutcomeRank, OutcomeMove, OutcomeChange })
+            foreach (var label in new[] { RankLabel, TitleLabel, YearLabel, RecordLabel, EloLabel, OutcomeRank, OutcomeMove, OutcomeChange })
             {
                 label.HorizontalTextAlignment = value ? TextAlignment.End : TextAlignment.Start;
             }
 
-            ExcludeChip.HorizontalOptions = value ? LayoutOptions.End : LayoutOptions.Start;
+            UndefeatedPill.HorizontalOptions = ExcludeChip.HorizontalOptions = value ? LayoutOptions.End : LayoutOptions.Start;
         }
     }
 

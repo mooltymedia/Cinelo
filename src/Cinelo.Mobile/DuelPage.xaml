@@ -18,7 +18,11 @@
                             <TapGestureRecognizer Tapped="OnProfileTapped" />
                         </local:ProfileAvatar.GestureRecognizers>
                     </local:ProfileAvatar>
-                    <Label Text="{Binding DuelCountMessage}" TextColor="{StaticResource TextSecondaryColor}" FontSize="12" VerticalOptions="Center" MaximumWidthRequest="76" />
+                    <Label Text="{Binding DuelCountMessage}" TextColor="{StaticResource TextSecondaryColor}" FontSize="12" VerticalOptions="Center" MaximumWidthRequest="76">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnProfileTapped" />
+                        </Label.GestureRecognizers>
+                    </Label>
                 </HorizontalStackLayout>
                 <Label HorizontalOptions="Center" VerticalOptions="Center" FontSize="27" FontFamily="OpenSansSemibold" FontAttributes="Bold">
                     <Label.FormattedText>
@@ -131,6 +135,31 @@
                     WidthRequest="150"
                     CornerRadius="24"
                     BackgroundColor="#CC1A1A20" />
+            <Border Grid.Row="4"
+                    AutomationId="SettingsButton"
+                    HorizontalOptions="End"
+                    VerticalOptions="Center"
+                    Margin="0,10,0,0"
+                    WidthRequest="44"
+                    HeightRequest="44"
+                    StrokeThickness="1"
+                    Stroke="{StaticResource SurfaceBorderColor}"
+                    StrokeShape="RoundRectangle 22"
+                    BackgroundColor="#99141418"
+                    SemanticProperties.Description="{x:Static text:Strings.Settings_Title}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnSettingsTapped" />
+                </Border.GestureRecognizers>
+                <Path Data="M 3.5,7 L 11,7 M 17,7 L 20.5,7 M 3.5,17 L 7,17 M 13,17 L 20.5,17 M 11,7 A 3,3 0 1 0 17,7 A 3,3 0 1 0 11,7 M 7,17 A 3,3 0 1 0 13,17 A 3,3 0 1 0 7,17"
+                      Stroke="{StaticResource TextPrimaryColor}"
+                      StrokeThickness="1.8"
+                      StrokeLineCap="Round"
+                      WidthRequest="24"
+                      HeightRequest="24"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center"
+                      InputTransparent="True" />
+            </Border>
 
             <VerticalStackLayout x:Name="StartupPanel" Grid.Row="1" Grid.RowSpan="3" Spacing="14" VerticalOptions="Center">
                 <ActivityIndicator x:Name="StartupIndicator" IsRunning="True" Color="{StaticResource AccentColor}" />
