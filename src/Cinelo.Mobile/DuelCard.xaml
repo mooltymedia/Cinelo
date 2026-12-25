@@ -33,7 +33,10 @@
                 <Border.Shadow>
                     <Shadow Brush="Black" Offset="0,8" Radius="18" Opacity="0.6" />
                 </Border.Shadow>
-                <Image Source="{Binding Poster}" Aspect="AspectFill" SemanticProperties.Description="{Binding Title}" />
+                <Grid>
+                    <Label Text="{Binding Title}" IsVisible="{Binding LacksPoster}" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="24" MaxLines="6" LineBreakMode="TailTruncation" HorizontalTextAlignment="Center" VerticalOptions="Center" Margin="16" />
+                    <Image Source="{Binding Poster}" Aspect="AspectFill" SemanticProperties.Description="{Binding Title}" />
+                </Grid>
             </Border>
             <Border x:Name="WinnerFrame" Margin="-4" Opacity="0" StrokeThickness="5" Stroke="#FFC93C" StrokeShape="RoundRectangle 18" BackgroundColor="Transparent" InputTransparent="True" />
             <Border IsVisible="{Binding IsFavorite}" Margin="9" Padding="9,4" StrokeThickness="0" StrokeShape="RoundRectangle 13" HorizontalOptions="Start" VerticalOptions="Start" InputTransparent="True">

@@ -47,7 +47,7 @@ public sealed class ProfileExchangeTests : IDisposable
         var figures = await _computer.Database.QueryStringsAsync(FiguresSql);
         var duels = await _computer.Database.QueryStringsAsync(DuelsSql);
 
-        await _phone.ImportAsync(await _computer.ExportAsync(1), ProfileSource.Catalog);
+        await _phone.ImportAsync(await _computer.ExportAsync(1), includeLibrary: true);
 
         Assert.Equal(12, duels.Count);
         Assert.Equal(duels, await _phone.Database.QueryStringsAsync(DuelsSql));
@@ -115,14 +115,14 @@ public sealed class ProfileExchangeTests : IDisposable
     }
 
     [Fact]
-    public async Task NewProfileTakesNameKindAndRequestedSource()
+    public async Task NewProfileTakesNameKindAndSource()
     {
         await _computer.Profiles.UpdateAsync(1, "Zoé", ProfileKind.Child, ProfileSource.Library, _computer.Time.GetUtcNow(), CancellationToken);
 
-        var id = await _phone.ImportAsync(await _computer.ExportAsync(1), ProfileSource.Catalog);
+        var id = await _phone.ImportAsync(await _computer.ExportAsync(1));
 
         var profile = Assert.Single(await _phone.Profiles.GetAllAsync(CancellationToken), profile => profile.Id == id);
-        Assert.Equal(("Zoé", ProfileKind.Child, ProfileSource.Catalog), (profile.Name, profile.Kind, profile.Source));
+        Assert.Equal(("Zoé", ProfileKind.Child, ProfileSource.Library), (profile.Name, profile.Kind, profile.Source));
         Assert.Equal(2, (await _phone.Profiles.GetAllAsync(CancellationToken)).Count);
     }
 
@@ -155,6 +155,56 @@ public sealed class ProfileExchangeTests : IDisposable
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(content));
 
         await Assert.ThrowsAsync<ProfileFileException>(() => _phone.Exchange.ReadAsync(stream, CancellationToken));
+    }
+
+    [Fact]
+    public async Task PhoneReceivesTheWholeFolder()
+    {
+        await _computer.AddLibraryAsync("Titanic (1997) [tmdbid=597].mkv", "Vacances (2011).mp4", "Film rare (1950) [tmdbid=999999].mkv");
+        await _phone.UseCatalogAsync();
+        var other = await _phone.Profiles.AddAsync("Autre", ProfileKind.General, ProfileSource.Catalog, _phone.Time.GetUtcNow(), CancellationToken);
+
+        await _phone.ImportAsync(await _computer.ExportAsync(1), includeLibrary: true);
+
+        var profile = await _phone.GetProfileAsync();
+        Assert.Equal(ProfileSource.Library, profile.Source);
+        var movies = await _phone.Movies.GetForProfileAsync(profile, CancellationToken);
+        Assert.Equal(["Film rare", "Titanic", "Vacances"], movies.Select(movie => movie.Title).Order(StringComparer.Ordinal));
+        Assert.All(movies, movie => Assert.True(movie.CanDuel));
+        Assert.Equal("Titanic", Assert.Single(movies, movie => !ImportedMovieIds.IsImported(movie.CatalogId)).Title);
+        Assert.Equal(302, (await _phone.Movies.GetForProfileAsync(other, CancellationToken)).Count(movie => movie.CanDuel));
+
+        await new CatalogSynchronizer(_phone.Movies, _phone.Profiles, _phone.Time).SynchronizeAsync(CancellationToken);
+        Assert.Equal(3, (await _phone.Movies.GetForProfileAsync(profile, CancellationToken)).Count(movie => movie.CanDuel));
+    }
+
+    [Fact]
+    public async Task MovieRemovedFromTheFolderLeavesThePhoneAtTheNextImport()
+    {
+        await _computer.AddLibraryAsync("A (2001).mkv", "B (2002).mkv", "C (2003).mkv");
+        await _phone.ImportAsync(await _computer.ExportAsync(1), includeLibrary: true);
+        File.Delete(Path.Combine(_computer.Database.Directory, "Films", "B (2002).mkv"));
+        await _computer.AddLibraryAsync("D (2004).mkv");
+
+        await _phone.ImportAsync(await _computer.ExportAsync(1), includeLibrary: true);
+
+        var movies = await _phone.Movies.GetForProfileAsync(await _phone.GetProfileAsync(), CancellationToken);
+        Assert.Equal(["A", "C", "D"], movies.Where(movie => movie.CanDuel).Select(movie => movie.Title).Order(StringComparer.Ordinal));
+        Assert.Equal(4, movies.Count);
+    }
+
+    [Fact]
+    public async Task CatalogProfileLeavesTheFolderOfTheOtherProfilesAlone()
+    {
+        await _computer.AddLibraryAsync("A (2001).mkv", "B (2002).mkv");
+        var file = await _computer.ExportAsync(1);
+        await _phone.ImportAsync(file, includeLibrary: true);
+        var catalog = await _computer.Profiles.AddAsync("Autre", ProfileKind.General, ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
+
+        var id = await _phone.ImportAsync(await _computer.ExportAsync(catalog.Id), includeLibrary: true);
+
+        Assert.Equal(ProfileSource.Catalog, (await _phone.Profiles.GetAllAsync(CancellationToken)).Single(profile => profile.Id == id).Source);
+        Assert.Equal(2, await _phone.Database.ExecuteScalarAsync("SELECT COUNT(*) FROM movies WHERE is_present = 1"));
     }
 
     [Theory]
@@ -228,10 +278,10 @@ public sealed class ProfileExchangeTests : IDisposable
             return stream;
         }
 
-        public async Task<long> ImportAsync(MemoryStream stream, ProfileSource? source = null)
+        public async Task<long> ImportAsync(MemoryStream stream, bool includeLibrary = false)
         {
             stream.Position = 0;
-            return await Exchange.ImportAsync(await Exchange.ReadAsync(stream, CancellationToken), source, CancellationToken);
+            return await Exchange.ImportAsync(await Exchange.ReadAsync(stream, CancellationToken), includeLibrary, CancellationToken);
         }
     }
 }

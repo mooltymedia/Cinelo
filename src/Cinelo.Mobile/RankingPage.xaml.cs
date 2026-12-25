@@ -121,6 +121,8 @@ public partial class RankingPage : ContentPage
         _selected = row;
         await Search.HideSoftInputAsync(CancellationToken.None);
         SheetPoster.Source = DrawnPosterLoader.Load(row.Entry.Movie.CatalogId);
+        SheetPosterTitle.Text = row.Title;
+        SheetPosterTitle.IsVisible = SheetPoster.Source is null;
         SheetRank.IsVisible = row.Entry.IsRanked;
         SheetRank.Text = row.Entry.Rank is { } rank ? TextFormat.Ordinal(rank) : string.Empty;
         SheetRank.TextColor = MedalStyle.From(row.Tier)?.TextColor ?? Color.FromArgb("#E5A00D");

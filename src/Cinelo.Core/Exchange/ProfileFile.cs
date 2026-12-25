@@ -59,6 +59,8 @@ public sealed class ProfileFileMovie
     public string? ExclusionReason { get; init; }
 
     public DateTimeOffset? LastDuelAt { get; init; }
+
+    public bool? InLibrary { get; init; }
 }
 
 public sealed class ProfileFileDuel

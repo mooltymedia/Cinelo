@@ -19,6 +19,8 @@ public sealed partial class MovieCardViewModel(Movie movie, ImageSource? poster,
 
     public bool HasPoster => Poster is not null;
 
+    public bool LacksPoster => Poster is null;
+
     public MovieStatsViewModel? Stats { get; } = stats;
 
     public bool HasStats => Stats is not null;

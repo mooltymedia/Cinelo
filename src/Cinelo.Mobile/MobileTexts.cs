@@ -33,8 +33,10 @@ public static class MobileTexts
     public static string Transfer => IsFrench ? "D'un appareil à l'autre" : "Between devices";
 
     public static string TransferHint => IsFrench
-        ? "Un fichier emporte le profil {0}, avec ses duels et son classement, vers un PC ou un autre téléphone."
-        : "A file takes the profile {0}, with its duels and ranking, to a PC or another phone.";
+        ? "Un fichier emporte le profil {0}, avec ses films, ses duels et son classement, vers un PC ou un autre téléphone."
+        : "A file takes the profile {0}, with its movies, duels and ranking, to a PC or another phone.";
+
+    public static string PleaseWait => IsFrench ? "Un instant..." : "One moment...";
 
     public static string Import => IsFrench ? "Importer" : "Import";
 

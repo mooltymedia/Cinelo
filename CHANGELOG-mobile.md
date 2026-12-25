@@ -11,4 +11,5 @@
 - Pendant les duels : rang, bilan, Elo, favori et film invaincu, à cacher dans les paramètres pour voter à l'aveugle.
 - Progression de chaque profil : films classés, stables et fiables.
 - Export et import d'un profil dans un fichier `.cinelo`, pour passer du PC au téléphone et inversement sans perdre un duel.
+- Un profil "Mon dossier" importé du PC propose tous les films de ce dossier. Un film que Cinelo ne connaît pas montre simplement son titre.
 - Français et anglais, selon la langue du téléphone.

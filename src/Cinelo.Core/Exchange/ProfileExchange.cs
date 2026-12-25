@@ -1,9 +1,11 @@
+using System.Data.Common;
 using System.Globalization;
 using System.Text.Json;
 using Cinelo.Core.Data;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Profiles;
 using Dapper;
+using Microsoft.Data.Sqlite;
 
 namespace Cinelo.Core.Exchange;
 
@@ -14,8 +16,6 @@ public sealed class ProfileExchange(
     string backupsDirectory,
     TimeProvider timeProvider) : IProfileExchange
 {
-    private const string ReservedIdPrefix = "import:";
-
     public string GetFileName(string profileName)
     {
         ArgumentNullException.ThrowIfNull(profileName);
@@ -30,6 +30,12 @@ public sealed class ProfileExchange(
     {
         ArgumentNullException.ThrowIfNull(destination);
 
+        var file = await CreateFileAsync(profileId, cancellationToken);
+        await JsonSerializer.SerializeAsync(destination, file, ProfileFileJsonContext.Default.ProfileFile, cancellationToken);
+    }
+
+    private async Task<ProfileFile> CreateFileAsync(long profileId, CancellationToken cancellationToken)
+    {
         await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
@@ -44,16 +50,18 @@ public sealed class ProfileExchange(
             SELECT m.id, m.title, m.original_title, m.release_year, m.runtime_minutes, m.director, m.genres,
                    m.catalog_id, m.catalog_themes, m.tmdb_id, m.for_children,
                    p.elo_rating, COALESCE(p.duel_count, 0) AS duel_count, COALESCE(p.win_count, 0) AS win_count,
-                   p.exclusion_reason, p.last_duel_at
+                   p.exclusion_reason, p.last_duel_at,
+                   CASE WHEN @HasLibrary AND m.file_name IS NOT NULL THEN m.is_present END AS in_library
             FROM movies m
             LEFT JOIN profile_movies p ON p.movie_id = m.id AND p.profile_id = @ProfileId
             WHERE p.movie_id IS NOT NULL
+               OR (@HasLibrary AND m.file_name IS NOT NULL)
                OR m.for_children IS NOT NULL
                OR m.id IN (SELECT left_movie_id FROM duels WHERE profile_id = @ProfileId)
                OR m.id IN (SELECT right_movie_id FROM duels WHERE profile_id = @ProfileId)
             ORDER BY m.id;
             """,
-            new { ProfileId = profileId },
+            new { ProfileId = profileId, HasLibrary = profile.Source != ProfileSourceCodes.Catalog },
             transaction,
             cancellationToken: cancellationToken))).ToList();
 
@@ -87,7 +95,7 @@ public sealed class ProfileExchange(
             })],
         };
 
-        await JsonSerializer.SerializeAsync(destination, file, ProfileFileJsonContext.Default.ProfileFile, cancellationToken);
+        return file;
     }
 
     public Task<ProfileFile> ReadAsync(Stream source, CancellationToken cancellationToken = default)
@@ -105,7 +113,7 @@ public sealed class ProfileExchange(
             .FirstOrDefault(profile => string.Equals(profile.Name, file.Name!.Trim(), StringComparison.OrdinalIgnoreCase));
     }
 
-    public async Task<long> ImportAsync(ProfileFile file, ProfileSource? sourceForNewProfile = null, CancellationToken cancellationToken = default)
+    public async Task<long> ImportAsync(ProfileFile file, bool includeLibrary = false, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(file);
 
@@ -135,11 +143,20 @@ public sealed class ProfileExchange(
             {
                 Name = file.Name!.Trim(),
                 file.Kind,
-                Source = sourceForNewProfile is { } source ? ProfileSourceCodes.ToCode(source) : file.Source,
+                file.Source,
                 Now = now,
             },
             transaction,
             cancellationToken: cancellationToken));
+
+        if (includeLibrary)
+        {
+            await connection.ExecuteAsync(new CommandDefinition(
+                "UPDATE profiles SET source = @Source, updated_at = @Now WHERE id = @ProfileId;",
+                new { ProfileId = profileId, file.Source, Now = now },
+                transaction,
+                cancellationToken: cancellationToken));
+        }
 
         await connection.ExecuteAsync(new CommandDefinition(
             "DELETE FROM duels WHERE profile_id = @ProfileId; DELETE FROM profile_movies WHERE profile_id = @ProfileId;",
@@ -164,7 +181,7 @@ public sealed class ProfileExchange(
                 new
                 {
                     TmdbId = movie.TmdbId is { } tmdbId && tmdbIds.Add(tmdbId) ? movie.TmdbId : null,
-                    CatalogId = movie.CatalogId is { } catalogId && catalogIds.Add(catalogId) ? catalogId : $"{ReservedIdPrefix}{Guid.NewGuid():N}",
+                    CatalogId = movie.CatalogId is { } catalogId && catalogIds.Add(catalogId) ? catalogId : ImportedMovieIds.Create(),
                     movie.CatalogThemes,
                     movie.Title,
                     movie.OriginalTitle,
@@ -176,6 +193,11 @@ public sealed class ProfileExchange(
                 },
                 transaction,
                 cancellationToken: cancellationToken));
+        }
+
+        if (includeLibrary)
+        {
+            await SaveLibraryAsync(connection, transaction, fileMovies, movieIds, now, cancellationToken);
         }
 
         await connection.ExecuteAsync(new CommandDefinition(
@@ -231,6 +253,54 @@ public sealed class ProfileExchange(
         return profileId;
     }
 
+    private static async Task SaveLibraryAsync(
+        SqliteConnection connection,
+        DbTransaction transaction,
+        IReadOnlyList<ProfileFileMovie> fileMovies,
+        long[] movieIds,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        for (var index = 0; index < fileMovies.Count; index++)
+        {
+            var movie = fileMovies[index];
+            if (movie.InLibrary is not { } isPresent)
+            {
+                continue;
+            }
+
+            await connection.ExecuteAsync(new CommandDefinition(
+                """
+                UPDATE movies
+                SET file_name = COALESCE(file_name, @FileName),
+                    is_present = @IsPresent,
+                    title = @Title,
+                    original_title = COALESCE(@OriginalTitle, original_title),
+                    release_year = COALESCE(@ReleaseYear, release_year),
+                    runtime_minutes = COALESCE(@RuntimeMinutes, runtime_minutes),
+                    director = COALESCE(@Director, director),
+                    genres = COALESCE(@Genres, genres),
+                    updated_at = @Now
+                WHERE id = @MovieId;
+                """,
+                new
+                {
+                    MovieId = movieIds[index],
+                    FileName = ImportedMovieIds.Create(),
+                    IsPresent = isPresent,
+                    movie.Title,
+                    movie.OriginalTitle,
+                    movie.ReleaseYear,
+                    movie.RuntimeMinutes,
+                    movie.Director,
+                    movie.Genres,
+                    Now = now,
+                },
+                transaction,
+                cancellationToken: cancellationToken));
+        }
+    }
+
     private async Task SaveBackupAsync(Profile profile, CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(backupsDirectory);
@@ -248,7 +318,7 @@ public sealed class ProfileExchange(
         RuntimeMinutes = movie.RuntimeMinutes,
         Director = movie.Director,
         Genres = movie.Genres,
-        CatalogId = movie.CatalogId?.StartsWith(ReservedIdPrefix, StringComparison.Ordinal) == true ? null : movie.CatalogId,
+        CatalogId = ImportedMovieIds.IsImported(movie.CatalogId) ? null : movie.CatalogId,
         CatalogThemes = movie.CatalogThemes,
         TmdbId = movie.TmdbId,
         ForChildren = movie.ForChildren,
@@ -257,6 +327,7 @@ public sealed class ProfileExchange(
         WinCount = movie.WinCount,
         ExclusionReason = movie.ExclusionReason,
         LastDuelAt = movie.LastDuelAt,
+        InLibrary = movie.InLibrary,
     };
 
     private sealed class ProfileRow
@@ -301,5 +372,7 @@ public sealed class ProfileExchange(
         public string? ExclusionReason { get; init; }
 
         public DateTimeOffset? LastDuelAt { get; init; }
+
+        public bool? InLibrary { get; init; }
     }
 }

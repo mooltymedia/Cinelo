@@ -1,5 +1,6 @@
 using System.IO;
 using Cinelo.Core.Configuration;
+using Cinelo.Core.Exchange;
 using Cinelo.Core.Movies;
 
 namespace Cinelo.Services;
@@ -10,7 +11,7 @@ public sealed class MoviePosterResolver(CineloPaths paths, CineloSettings settin
     {
         ArgumentNullException.ThrowIfNull(movie);
 
-        var artwork = movie.CatalogId is null
+        var artwork = movie.CatalogId is null || ImportedMovieIds.IsImported(movie.CatalogId)
             ? null
             : new CatalogArtwork(movie.CatalogId, movie.DisplayTitle, movie.ReleaseYear, movie.Director, movie.CatalogThemes);
 

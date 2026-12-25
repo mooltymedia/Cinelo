@@ -4,7 +4,7 @@ Les versions marquées "sans release" ont seulement été installées en local :
 
 ## 4.2.0 - 2026-12-25
 
-- Profils : chaque profil s'exporte dans un fichier `.cinelo`, avec ses duels, son classement et ses films écartés, pour l'emporter sur un téléphone ou un autre PC.
+- Profils : chaque profil s'exporte dans un fichier `.cinelo`, avec ses films, ses duels et son classement, pour l'emporter sur un téléphone ou un autre PC.
 - Profils : "Importer un profil" reprend un de ces fichiers. Si le profil existe déjà, Cinelo demande avant de le remplacer et garde une copie de l'ancien dans le dossier `backups`.
 
 ## 4.1.2 - 2026-12-24

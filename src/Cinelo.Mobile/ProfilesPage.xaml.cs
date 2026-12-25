@@ -115,7 +115,7 @@ public partial class ProfilesPage : ContentPage
     private async void OnAddClicked(object? sender, EventArgs e) => await RunAsync(() => OpenSheetAsync(null));
 
     private async void OnExportClicked(object? sender, EventArgs e) =>
-        await RunAsync(() => _transfer.ShareAsync(_switcher.Current, new Rect(Width / 2, Height / 2, 1, 1)));
+        await RunAsync(() => WaitForAsync(_transfer.ShareAsync(_switcher.Current, new Rect(Width / 2, Height / 2, 1, 1))));
 
     private async void OnImportClicked(object? sender, EventArgs e) => await RunAsync(async () =>
     {
@@ -137,9 +137,24 @@ public partial class ProfilesPage : ContentPage
             return;
         }
 
-        await _switcher.ImportAsync(file);
+        await WaitForAsync(Task.Run(() => _switcher.PrepareImportAsync(file)));
+        await _switcher.CompleteImportAsync();
         ShowCards();
     });
+
+    private async Task WaitForAsync(Task work)
+    {
+        var hint = TransferHint.Text;
+        TransferHint.Text = MobileTexts.PleaseWait;
+        try
+        {
+            await work;
+        }
+        finally
+        {
+            TransferHint.Text = hint;
+        }
+    }
 
     private async void OnBackTapped(object? sender, TappedEventArgs e) => await RunAsync(() => Navigation.PopModalAsync());
 

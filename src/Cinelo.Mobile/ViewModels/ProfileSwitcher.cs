@@ -61,12 +61,16 @@ public sealed partial class ProfileSwitcher(
         await duel.StartOverAsync();
     }
 
-    public async Task ImportAsync(ProfileFile file)
+    public async Task PrepareImportAsync(ProfileFile file)
     {
-        var profileId = await exchange.ImportAsync(file, ProfileSource.Catalog);
+        var profileId = await exchange.ImportAsync(file, includeLibrary: true);
         await catalogSynchronizer.SynchronizeAsync();
         await repository.MarkUsedAsync(profileId, timeProvider.GetUtcNow());
-        await RefreshAsync(profileId);
+    }
+
+    public async Task CompleteImportAsync()
+    {
+        await RefreshAsync();
         await duel.StartOverAsync();
     }
 

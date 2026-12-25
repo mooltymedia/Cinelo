@@ -91,7 +91,10 @@
                 <VerticalStackLayout Spacing="14">
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
                         <Border StrokeThickness="0" StrokeShape="RoundRectangle 12" WidthRequest="120" HeightRequest="180" BackgroundColor="{StaticResource SurfaceBorderColor}">
-                            <Image x:Name="SheetPoster" Aspect="AspectFill" />
+                            <Grid>
+                                <Label x:Name="SheetPosterTitle" FontFamily="OpenSansSemibold" FontSize="15" MaxLines="5" LineBreakMode="TailTruncation" HorizontalTextAlignment="Center" VerticalOptions="Center" Margin="10" />
+                                <Image x:Name="SheetPoster" Aspect="AspectFill" />
+                            </Grid>
                         </Border>
                         <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
                             <Label x:Name="SheetRank" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="34" />
