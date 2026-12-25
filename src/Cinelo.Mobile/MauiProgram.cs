@@ -29,6 +29,8 @@ public static class MauiProgram
         {
 #if ANDROID
             handler.PlatformView.Background = null;
+#elif IOS
+            handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
 #elif WINDOWS
             handler.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
 #endif

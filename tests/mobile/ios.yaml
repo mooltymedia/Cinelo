@@ -1,0 +1,31 @@
+appId: com.mooltymedia.cinelo
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Passer"
+    timeout: 60000
+- takeScreenshot: 1-duel
+- tapOn:
+    point: "30%,30%"
+- takeScreenshot: 2-choice
+- waitForAnimationToEnd:
+    timeout: 5000
+- repeat:
+    times: 5
+    commands:
+      - tapOn:
+          point: "30%,30%"
+      - waitForAnimationToEnd:
+          timeout: 5000
+- takeScreenshot: 3-next-duel
+- tapOn:
+    id: "RankingButton"
+- extendedWaitUntil:
+    visible: "Classement"
+    timeout: 15000
+- takeScreenshot: 4-ranking
+- tapOn:
+    point: "40%,35%"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 5-movie

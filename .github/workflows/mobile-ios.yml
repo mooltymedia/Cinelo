@@ -1,0 +1,92 @@
+name: Cinelo Mobile iOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/mobile-ios.yml
+      - src/Cinelo.Mobile/**
+      - tests/mobile/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-ios
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      APP_ID: com.mooltymedia.cinelo
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+      MAESTRO_CLI_NO_ANALYTICS: 1
+      MAESTRO_VERSION: 2.14.0
+      MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+      RESULTS: ${{ github.workspace }}/results
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install the MAUI workload
+        run: |
+          mkdir -p "$RESULTS"
+          dotnet --version
+          dotnet workload install maui-ios
+          dotnet workload list
+
+      - name: Select Xcode
+        run: |
+          version=$(find "$(dirname "$(readlink -f "$(command -v dotnet)")")/sdk-manifests" -path '*microsoft.net.sdk.ios/*' -name WorkloadDependencies.json -print0 | xargs -0 jq -r '.["microsoft.net.sdk.ios"].xcode.recommendedVersion' | sort -V | tail -1)
+          echo "Xcode $version"
+          sudo xcode-select -s "/Applications/Xcode_$version.app"
+          xcodebuild -version
+
+      - name: Build
+        run: dotnet build src/Cinelo.Mobile -f net11.0-ios -c Debug -p:RuntimeIdentifier=iossimulator-arm64
+
+      - name: Start the simulator
+        run: |
+          device=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries | sort_by(.key | [scan("[0-9]+") | tonumber]) | .[].value[] | select(.name == "iPhone 17")] | last | .udid')
+          echo "DEVICE=$device" >> "$GITHUB_ENV"
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl spawn "$device" defaults write -g AppleLanguages -array fr-FR
+          xcrun simctl spawn "$device" defaults write -g AppleLocale fr_FR
+          xcrun simctl shutdown "$device"
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+
+      - name: Start Cinelo
+        run: |
+          xcrun simctl install "$DEVICE" src/Cinelo.Mobile/bin/Debug/net11.0-ios/iossimulator-arm64/Cinelo.Mobile.app
+          xcrun simctl launch --stdout="$RESULTS/stdout.txt" --stderr="$RESULTS/stderr.txt" "$DEVICE" "$APP_ID"
+          sleep 25
+          xcrun simctl io "$DEVICE" screenshot "$RESULTS/0-start.png"
+          xcrun simctl spawn "$DEVICE" launchctl list | grep "$APP_ID"
+
+      - name: Play duels and open the ranking
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          export JAVA_HOME="$JAVA_HOME_21_arm64"
+          flow="$PWD/tests/mobile/ios.yaml"
+          cd "$RESULTS"
+          "$RUNNER_TEMP/maestro/bin/maestro" --device "$DEVICE" test --debug-output "$RESULTS/maestro" "$flow"
+
+      - name: Collect logs
+        if: always()
+        run: |
+          [ -n "$DEVICE" ] && xcrun simctl io "$DEVICE" screenshot "$RESULTS/9-end.png" || true
+          cp ~/Library/Logs/DiagnosticReports/Cinelo* "$RESULTS" 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: iphone
+          path: results
+          retention-days: 14
