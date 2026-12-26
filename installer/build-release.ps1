@@ -9,7 +9,7 @@ $version = ([xml](Get-Content "$repository\Directory.Build.props" -Raw)).SelectS
 $work = Join-Path ([IO.Path]::GetTempPath()) "cinelo-release-$([guid]::NewGuid().ToString('N'))"
 $setup = Join-Path $OutputDirectory "Cinelo-$version-setup.exe"
 $complete = Join-Path $OutputDirectory "Cinelo-$version-portable.zip"
-$light = Join-Path $OutputDirectory "Cinelo-$version-portable-sans-dotnet.zip"
+$light = Join-Path $OutputDirectory "Cinelo-$version-portable-no-dotnet.zip"
 
 foreach ($file in $setup, $complete, $light) {
     if (Test-Path $file) { throw "Le fichier existe déjà : $file" }

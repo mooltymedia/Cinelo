@@ -18,7 +18,7 @@ public sealed class UpdateClientTests : IDisposable
     [Theory]
     [InlineData(InstallationKind.Setup, "Cinelo-4.2.0-setup.exe", 3)]
     [InlineData(InstallationKind.PortableWithRuntime, "Cinelo-4.2.0-portable.zip", 2)]
-    [InlineData(InstallationKind.PortableWithoutRuntime, "Cinelo-4.2.0-portable-sans-dotnet.zip", 1)]
+    [InlineData(InstallationKind.PortableWithoutRuntime, "Cinelo-4.2.0-portable-no-dotnet.zip", 1)]
     public async Task FindAsync_WhenNewer_ReturnsTheFileOfTheInstallation(InstallationKind kind, string fileName, long size)
     {
         var handler = new FakeHttpMessageHandler(_ => FakeHttpMessageHandler.Json(Release("v4.2.0", "sha256:abc")));
@@ -91,7 +91,7 @@ public sealed class UpdateClientTests : IDisposable
             {
               "tag_name": "{{tag}}",
               "assets": [
-                { "name": "Cinelo-{{version}}-portable-sans-dotnet.zip", "size": 1, "digest": "{{digest}}" },
+                { "name": "Cinelo-{{version}}-portable-no-dotnet.zip", "size": 1, "digest": "{{digest}}" },
                 { "name": "Cinelo-{{version}}-portable.zip", "size": 2, "digest": "{{digest}}" },
                 { "name": "Cinelo-{{version}}-setup.exe", "size": 3, "digest": "{{digest}}" }
               ]

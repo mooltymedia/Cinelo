@@ -10,7 +10,7 @@
     <Product>Cinelo</Product>
     <Authors>Mathieu Colin</Authors>
     <Copyright>© 2026 Mathieu Colin</Copyright>
-    <Version>4.2.0</Version>
+    <Version>4.2.1</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 

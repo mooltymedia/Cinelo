@@ -25,7 +25,7 @@ public static class InstallationKinds
     {
         InstallationKind.Setup => $"Cinelo-{version}-setup.exe",
         InstallationKind.PortableWithRuntime => $"Cinelo-{version}-portable.zip",
-        InstallationKind.PortableWithoutRuntime => $"Cinelo-{version}-portable-sans-dotnet.zip",
+        InstallationKind.PortableWithoutRuntime => $"Cinelo-{version}-portable-no-dotnet.zip",
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     };
 }

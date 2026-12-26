@@ -102,7 +102,7 @@ You need Windows 10 or 11, 64-bit. Three files to choose from:
 |---|---|
 | `Cinelo-X.Y.Z-setup.exe` | Most people: installs Cinelo with a shortcut and an uninstaller, nothing else needed. |
 | `Cinelo-X.Y.Z-portable.zip` | No installation: unzip it (right-click, "Extract All...") into a folder of your own, then run `Cinelo.exe`. |
-| `Cinelo-X.Y.Z-portable-sans-dotnet.zip` | The same version, lighter, if you already have the [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0). |
+| `Cinelo-X.Y.Z-portable-no-dotnet.zip` | The same version, lighter, if you already have the [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0). |
 
 Portable versions keep your data in their own folder. The installed version keeps it in `AppData\Local\MooltyMedia\Cinelo`.
 

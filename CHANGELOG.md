@@ -2,6 +2,10 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante. Seule la dernière release reste téléchargeable sur GitHub, les précédentes sont supprimées.
 
+## 4.2.1 - 2026-12-26
+
+- La version portable sans .NET s'appelle maintenant `Cinelo-X.Y.Z-portable-no-dotnet.zip`, en anglais comme les autres fichiers. Si tu utilises cette version, télécharge la 4.2.1 à la main une fois : les mises à jour depuis Cinelo reprennent ensuite.
+
 ## 4.2.0 - 2026-12-25
 
 - Profils : chaque profil s'exporte dans un fichier `.cinelo`, avec ses films, ses duels et son classement, pour l'emporter sur un téléphone ou un autre PC.
