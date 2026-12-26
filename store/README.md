@@ -1,11 +1,12 @@
 # Magasins
 
-Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsoft Store. Rien n'est encore publié.
+Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsoft Store. Le Microsoft Store examine la version Windows, envoyée le 26 décembre 2026. Rien n'est envoyé à Apple ni à Google.
 
 | Élément | Où |
 |---|---|
 | Textes | [listing-fr.md](listing-fr.md) et [listing-en.md](listing-en.md) |
 | Captures, icône et bannière | `images/`, créées par `build-images.ps1` |
+| Google Play, étape par étape | [google-play.md](google-play.md) |
 | Page de confidentialité | [français](../docs/confidentialite.md), [anglais](../docs/privacy.md) |
 
 ## Réponses aux questionnaires
@@ -34,7 +35,7 @@ Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsof
 
 La version du Store est le même programme que le setup, dans un paquet MSIX. Microsoft la signe et la met à jour. Les fichiers de GitHub ne changent pas et restent non signés.
 
-Le compte Particulier existe, le nom "Cinelo" est réservé et l'éditeur affiché est MooltyMedia. L'identité donnée par Microsoft est dans le script. Rien n'est encore envoyé.
+Le compte Particulier existe, le nom "Cinelo" est réservé et l'éditeur affiché est MooltyMedia. L'identité donnée par Microsoft est dans le script. La 4.2.1 est envoyée.
 
 1. Fabriquer le paquet :
 

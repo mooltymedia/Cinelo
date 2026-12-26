@@ -490,3 +490,9 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Android signing and packages
+*.jks
+*.keystore
+*.aab
+*.apk
