@@ -19,19 +19,19 @@ public sealed class MobileBackup(
         remove => store.Changed -= value;
     }
 
-    public bool IsSupported => store.IsSupported;
+    public bool IsSupported => TryRead(() => store.IsSupported);
 
     public bool IsFull { get; private set; }
 
-    public CloudBackupInfo? Own => backup.FindOwn();
+    public CloudBackupInfo? Own => TryRead(backup.FindOwn);
 
-    public CloudBackupEntry? Other => backup.FindOther();
+    public CloudBackupEntry? Other => TryRead(backup.FindOther);
 
     public Task<int> CountDuelsAsync() => backup.CountDuelsAsync();
 
     public async Task<CloudBackupEntry?> FindToOfferAsync()
     {
-        if (!store.IsSupported || settings.IsBackupAnswered || backup.FindOther() is not { } entry)
+        if (!IsSupported || settings.IsBackupAnswered || Other is not { } entry)
         {
             return null;
         }
@@ -56,7 +56,7 @@ public sealed class MobileBackup(
 
     public async Task SaveAsync()
     {
-        if (!store.IsSupported)
+        if (!IsSupported)
         {
             return;
         }
@@ -80,5 +80,18 @@ public sealed class MobileBackup(
             application.EndBackgroundTask(task);
         }
 #endif
+    }
+
+    private static T? TryRead<T>(Func<T?> read)
+    {
+        try
+        {
+            return read();
+        }
+        catch (Exception exception)
+        {
+            System.Diagnostics.Trace.TraceError(exception.ToString());
+            return default;
+        }
     }
 }

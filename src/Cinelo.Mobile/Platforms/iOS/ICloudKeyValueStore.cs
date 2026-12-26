@@ -16,11 +16,11 @@ public sealed class ICloudKeyValueStore : ICloudStore, IDisposable
 
     public event EventHandler? Changed;
 
-    public bool IsSupported => true;
+    public bool IsSupported => _store.ToDictionary() is not null;
 
     public bool IsFull { get; private set; }
 
-    public IReadOnlyList<string> Keys => [.. _store.ToDictionary().Keys.Select(key => key.ToString()).OfType<string>()];
+    public IReadOnlyList<string> Keys => [.. (_store.ToDictionary()?.Keys ?? []).Select(key => key.ToString()).OfType<string>()];
 
     public byte[]? Read(string key) => _store.GetData(key)?.ToArray();
 

@@ -124,9 +124,10 @@ jobs:
         run: maestro --device "$DEVICE" test --test-output-dir "$RESULTS/maestro" --debug-output "$RESULTS/maestro" tests/mobile/ios.yaml
 
       - name: Reinstall and get the ranking back
-        if: matrix.configuration == 'Debug'
+        if: ${{ !cancelled() && matrix.configuration == 'Debug' }}
         run: |
           app=src/Cinelo.Mobile/bin/Debug/net11.0-ios/iossimulator-arm64/Cinelo.Mobile.app
+          [ -d "$app" ] && [ -n "$DEVICE" ]
           export SIMCTL_CHILD_Cinelo__CloudDirectory="$RUNNER_TEMP/cloud"
           xcrun simctl terminate "$DEVICE" "$APP_ID" || true
           xcrun simctl launch "$DEVICE" "$APP_ID"
