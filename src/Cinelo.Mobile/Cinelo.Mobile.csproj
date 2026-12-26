@@ -25,6 +25,7 @@
   <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
     <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
     <NoWarn>$(NoWarn);CA1711</NoWarn>
+    <CodesignEntitlements Condition="'$(RuntimeIdentifier)' == 'ios-arm64' And '$(EnableCodeSigning)' != 'false'">Platforms\iOS\Cinelo.entitlements</CodesignEntitlements>
   </PropertyGroup>
   <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
     <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
