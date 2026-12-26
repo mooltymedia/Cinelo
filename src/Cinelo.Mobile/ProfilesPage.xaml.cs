@@ -70,13 +70,15 @@ public partial class ProfilesPage : ContentPage
 
     private void UpdateProgress()
     {
-        var width = Math.Max(0, ProgressTrack.Width) / _duel.PlayableCount;
-        RankedBar.WidthRequest = width * _duel.RankedCount;
-        StableBar.WidthRequest = width * _duel.StableCount;
-        ReliableBar.WidthRequest = width * _duel.ReliableCount;
+        int[] parts =
+        [
+            _duel.ReliableCount,
+            _duel.StableCount - _duel.ReliableCount,
+            _duel.RankedCount - _duel.StableCount,
+            Math.Max(1, _duel.PlayableCount) - _duel.RankedCount,
+        ];
+        ProgressTrack.ColumnDefinitions = [.. parts.Select(part => new ColumnDefinition(new GridLength(Math.Max(0, part), GridUnitType.Star)))];
     }
-
-    private void OnProgressSizeChanged(object? sender, EventArgs e) => UpdateProgress();
 
     private async Task RunAsync(Func<Task> action)
     {

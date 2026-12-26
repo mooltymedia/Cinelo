@@ -25,12 +25,13 @@
                     <Border x:DataType="vm:DuelViewModel" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 16" BackgroundColor="#141418" Padding="16,14" Margin="0,10,0,0">
                         <VerticalStackLayout Spacing="10">
                             <Label x:Name="ProgressTitle" FontFamily="OpenSansSemibold" FontSize="16" MaxLines="1" LineBreakMode="TailTruncation" />
-                            <Grid x:Name="ProgressTrack" HeightRequest="6" SizeChanged="OnProgressSizeChanged">
-                                <BoxView Color="{StaticResource SurfaceBorderColor}" CornerRadius="3" />
-                                <BoxView x:Name="RankedBar" Color="#6B4E12" CornerRadius="3" HorizontalOptions="Start" WidthRequest="0" />
-                                <BoxView x:Name="StableBar" Color="#B07A10" CornerRadius="3" HorizontalOptions="Start" WidthRequest="0" />
-                                <BoxView x:Name="ReliableBar" Color="{StaticResource AccentColor}" CornerRadius="3" HorizontalOptions="Start" WidthRequest="0" />
-                            </Grid>
+                            <Border HeightRequest="6" StrokeThickness="0" StrokeShape="RoundRectangle 3" BackgroundColor="{StaticResource SurfaceBorderColor}">
+                                <Grid x:Name="ProgressTrack" ColumnSpacing="0">
+                                    <ContentView BackgroundColor="{StaticResource AccentColor}" />
+                                    <ContentView Grid.Column="1" BackgroundColor="#B07A10" />
+                                    <ContentView Grid.Column="2" BackgroundColor="#6B4E12" />
+                                </Grid>
+                            </Border>
                             <Grid ColumnDefinitions="*,*,*">
                                 <HorizontalStackLayout Spacing="6">
                                     <Ellipse Fill="#6B4E12" WidthRequest="9" HeightRequest="9" VerticalOptions="Center" />

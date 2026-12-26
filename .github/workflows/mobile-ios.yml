@@ -132,6 +132,8 @@ jobs:
               xcrun simctl io "$DEVICE" screenshot "$RESULTS/store/iphone-$language-$screen.png"
             done
           done
+          xcrun simctl terminate "$DEVICE" "$APP_ID"
+          sqlite3 -bail "$database" "PRAGMA foreign_keys = ON; DELETE FROM profiles WHERE name IN ('Lou', 'Alex')"
 
       - name: Play duels
         run: maestro --device "$DEVICE" test --test-output-dir "$RESULTS/maestro" --debug-output "$RESULTS/maestro" tests/mobile/ios.yaml
