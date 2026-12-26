@@ -70,6 +70,13 @@ appId: com.mooltymedia.cinelo
 - extendedWaitUntil:
     visible: "Passer"
     timeout: 15000
+- extendedWaitUntil:
+    visible: "C'est parti"
+    timeout: 15000
+- takeScreenshot: 10-welcome
+- tapOn: "C'est parti"
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: 10-child-duel
 - tapOn:
     id: "SettingsButton"
@@ -77,6 +84,15 @@ appId: com.mooltymedia.cinelo
     visible: "Sons"
     timeout: 15000
 - takeScreenshot: 11-settings
+- tapOn: "À propos"
+- extendedWaitUntil:
+    visible: "Confidentialité"
+    timeout: 15000
+- takeScreenshot: 11-about
+- tapOn: "Fermer"
+- extendedWaitUntil:
+    visible: "Sons"
+    timeout: 15000
 - tapOn: "Fermer"
 - extendedWaitUntil:
     visible: "Passer"

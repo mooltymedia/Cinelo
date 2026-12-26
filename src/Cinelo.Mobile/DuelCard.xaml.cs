@@ -77,6 +77,20 @@ public partial class DuelCard : ContentView
         PosterHost.FadeToAsync(0, 220),
         Side.FadeToAsync(0, 160));
 
+    public void Restore()
+    {
+        PosterHost.CancelAnimations();
+        Side.CancelAnimations();
+        Outcome.Opacity = 0;
+        Info.Opacity = 1;
+        WinnerFrame.Opacity = 0;
+        WinnerGlow.Opacity = 0;
+        PosterHost.TranslationX = 0;
+        PosterHost.Scale = 1;
+        PosterHost.Opacity = 1;
+        Side.Opacity = 1;
+    }
+
     public void ShowOutcome(DuelResultSideViewModel result)
     {
         OutcomeRank.Text = result.RankText;
@@ -100,16 +114,7 @@ public partial class DuelCard : ContentView
         HaloOuter.Color = card.Glow.WithAlpha(0f);
         var isNewMovie = _movieId != card.Movie.Id;
         _movieId = card.Movie.Id;
-        Outcome.Opacity = 0;
-        Info.Opacity = 1;
-        WinnerFrame.Opacity = 0;
-        WinnerGlow.Opacity = 0;
-        PosterHost.CancelAnimations();
-        Side.CancelAnimations();
-        PosterHost.TranslationX = 0;
-        PosterHost.Scale = 1;
-        Side.Opacity = 1;
-        PosterHost.Opacity = 1;
+        Restore();
         if (!isNewMovie)
         {
             return;

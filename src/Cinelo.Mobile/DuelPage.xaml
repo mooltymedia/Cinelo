@@ -18,7 +18,7 @@
                             <TapGestureRecognizer Tapped="OnProfileTapped" />
                         </local:ProfileAvatar.GestureRecognizers>
                     </local:ProfileAvatar>
-                    <Label Text="{Binding DuelCountMessage}" TextColor="{StaticResource TextSecondaryColor}" FontSize="12" VerticalOptions="Center" MaximumWidthRequest="76">
+                    <Label Text="{Binding DuelCountMessage}" TextColor="{StaticResource TextSecondaryColor}" FontSize="12" MaxLines="2" LineBreakMode="TailTruncation" VerticalOptions="Center" MaximumWidthRequest="76">
                         <Label.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnProfileTapped" />
                         </Label.GestureRecognizers>
@@ -129,6 +129,7 @@
             <Button Grid.Row="4"
                     AutomationId="SkipButton"
                     Text="{x:Static text:Strings.Duel_Pass}"
+                    IsVisible="{Binding HasDuel}"
                     Command="{Binding SkipCommand}"
                     HorizontalOptions="Center"
                     Margin="0,10,0,0"
@@ -164,7 +165,47 @@
             <VerticalStackLayout x:Name="StartupPanel" Grid.Row="1" Grid.RowSpan="3" Spacing="14" VerticalOptions="Center">
                 <ActivityIndicator x:Name="StartupIndicator" IsRunning="True" Color="{StaticResource AccentColor}" />
                 <Label x:Name="StartupMessage" Text="{x:Static text:Strings.Status_PreparingMovies}" HorizontalTextAlignment="Center" TextColor="{StaticResource TextSecondaryColor}" />
+                <Button x:Name="StartupRetry" IsVisible="False" Text="{x:Static local:MobileTexts.Retry}" Clicked="OnStartupRetryClicked" HorizontalOptions="Center" Padding="24,0" />
             </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="EmptyPanel" Grid.Row="1" Grid.RowSpan="3" IsVisible="False" Spacing="20" Padding="24,0" VerticalOptions="Center">
+                <Label x:Name="EmptyMessage" HorizontalTextAlignment="Center" FontSize="16" />
+                <Button x:Name="EmptyButton" AutomationId="EmptyButton" Clicked="OnEmptyClicked" HorizontalOptions="Center" Padding="24,0" BackgroundColor="{StaticResource AccentColor}" BorderWidth="0" TextColor="#2A1E00" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <Grid x:Name="WelcomeLayer" IsVisible="False" SafeAreaEdges="None">
+            <BoxView x:Name="WelcomeShade" Color="#B3000000" Opacity="0">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnWelcomeShadeTapped" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+            <Border x:Name="WelcomeSheet" VerticalOptions="End" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 24,24,0,0" BackgroundColor="#17171C" Padding="20,24,20,8" SafeAreaEdges="Container">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer />
+                </Border.GestureRecognizers>
+                <Grid RowDefinitions="*,Auto" RowSpacing="16">
+                    <ScrollView>
+                        <VerticalStackLayout Spacing="16">
+                            <Label Text="{x:Static text:Strings.Duel_BeginnerTitle}" TextColor="{StaticResource AccentColor}" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="24" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static local:MobileTexts.WelcomeChoose}" FontSize="16" HorizontalTextAlignment="Center" />
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{x:Static local:MobileTexts.NotSeen}" FontFamily="OpenSansSemibold" FontSize="15" />
+                                <Label Text="{x:Static local:MobileTexts.WelcomeNotSeen}" TextColor="{StaticResource TextSecondaryColor}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{x:Static text:Strings.Duel_Pass}" FontFamily="OpenSansSemibold" FontSize="15" />
+                                <Label Text="{x:Static local:MobileTexts.WelcomeSkip}" TextColor="{StaticResource TextSecondaryColor}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{x:Static text:Strings.Ranking_Title}" FontFamily="OpenSansSemibold" FontSize="15" />
+                                <Label Text="{x:Static local:MobileTexts.WelcomeRanking}" TextColor="{StaticResource TextSecondaryColor}" />
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                    <Button Grid.Row="1" AutomationId="WelcomeButton" Text="{x:Static local:MobileTexts.WelcomeStart}" Clicked="OnWelcomeClicked" BackgroundColor="{StaticResource AccentColor}" BorderWidth="0" TextColor="#2A1E00" />
+                </Grid>
+            </Border>
         </Grid>
     </Grid>
 </ContentPage>

@@ -6,6 +6,7 @@ public sealed class MobileSettings(CineloSettings settings, IPreferences prefere
 {
     private const string SoundsKey = "sounds";
     private const string DuelStatsKey = "duel_stats";
+    private const string WelcomeKey = "welcome_seen";
 
     public bool Sounds
     {
@@ -33,6 +34,12 @@ public sealed class MobileSettings(CineloSettings settings, IPreferences prefere
             settings.ShowDuelStats = value;
             preferences.Set(DuelStatsKey, value);
         }
+    }
+
+    public bool IsWelcomeSeen
+    {
+        get => preferences.Get(WelcomeKey, false);
+        set => preferences.Set(WelcomeKey, value);
     }
 
     public static void Load(CineloSettings settings, IPreferences preferences)

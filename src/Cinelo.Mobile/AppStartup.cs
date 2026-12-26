@@ -20,13 +20,13 @@ public sealed class AppStartup(
             return;
         }
 
-        _isStarted = true;
         await Task.Run(async () =>
         {
-            _migration = await migrator.MigrateAsync();
+            _migration ??= await migrator.MigrateAsync();
             await catalogSynchronizer.SynchronizeAsync();
         });
         await profiles.InitializeAsync(_migration!);
+        _isStarted = true;
         await duel.LoadNextAsync();
     }
 }

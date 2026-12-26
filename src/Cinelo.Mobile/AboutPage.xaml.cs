@@ -1,0 +1,28 @@
+using Cinelo.Core.Localization;
+
+namespace Cinelo.Mobile;
+
+public partial class AboutPage : ContentPage
+{
+    private const string IssuesAddress = "https://github.com/mooltymedia/Cinelo/issues";
+
+    public AboutPage()
+    {
+        InitializeComponent();
+        VersionLabel.Text = $"{Strings.About_Version} {AppInfo.Current.VersionString}";
+    }
+
+    private async void OnContactClicked(object? sender, EventArgs e)
+    {
+        try
+        {
+            await Launcher.Default.OpenAsync(IssuesAddress);
+        }
+        catch (Exception exception)
+        {
+            await DisplayAlertAsync(Strings.About_Title, TextFormat.Fill(Strings.Common_Error, exception.Message), Strings.Common_Close);
+        }
+    }
+
+    private async void OnCloseClicked(object? sender, EventArgs e) => await Navigation.PopModalAsync();
+}

@@ -5,6 +5,7 @@ namespace Cinelo.Mobile;
 public partial class SettingsPage : ContentPage
 {
     private readonly MobileSettings _settings;
+    private bool _isAboutOpen;
 
     public SettingsPage(MobileSettings settings)
     {
@@ -14,6 +15,23 @@ public partial class SettingsPage : ContentPage
         InitializeComponent();
         SoundsSwitch.IsToggled = settings.Sounds;
         StatsSwitch.IsToggled = settings.DuelStats;
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        _isAboutOpen = false;
+    }
+
+    private async void OnAboutClicked(object? sender, EventArgs e)
+    {
+        if (_isAboutOpen)
+        {
+            return;
+        }
+
+        _isAboutOpen = true;
+        await Navigation.PushModalAsync(new AboutPage());
     }
 
     private void OnSoundsTapped(object? sender, TappedEventArgs e) => SoundsSwitch.IsToggled = !SoundsSwitch.IsToggled;

@@ -22,24 +22,24 @@
             </Grid>
 
             <Border Grid.Row="1" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 12" BackgroundColor="{StaticResource SurfaceColor}" Padding="3">
-                <Grid ColumnDefinitions="*,*,*" HeightRequest="40">
+                <Grid ColumnDefinitions="*,*,*" MinimumHeightRequest="40">
                     <Border x:Name="RankedTab" StrokeThickness="0" StrokeShape="RoundRectangle 9">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnRankedTapped" />
                         </Border.GestureRecognizers>
-                        <Label x:Name="RankedLabel" Text="{Binding RankedTabText}" FontFamily="OpenSansSemibold" FontSize="13" HorizontalOptions="Center" VerticalOptions="Center" LineBreakMode="NoWrap" />
+                        <Label x:Name="RankedLabel" Text="{Binding RankedTabText}" FontFamily="OpenSansSemibold" FontSize="13" HorizontalOptions="Center" VerticalOptions="Center" HorizontalTextAlignment="Center" LineBreakMode="WordWrap" />
                     </Border>
                     <Border x:Name="UnrankedTab" Grid.Column="1" StrokeThickness="0" StrokeShape="RoundRectangle 9">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnUnrankedTapped" />
                         </Border.GestureRecognizers>
-                        <Label x:Name="UnrankedLabel" Text="{Binding UnrankedTabText}" FontFamily="OpenSansSemibold" FontSize="13" HorizontalOptions="Center" VerticalOptions="Center" LineBreakMode="NoWrap" />
+                        <Label x:Name="UnrankedLabel" Text="{Binding UnrankedTabText}" FontFamily="OpenSansSemibold" FontSize="13" HorizontalOptions="Center" VerticalOptions="Center" HorizontalTextAlignment="Center" LineBreakMode="WordWrap" />
                     </Border>
                     <Border x:Name="ExcludedTab" Grid.Column="2" StrokeThickness="0" StrokeShape="RoundRectangle 9">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnExcludedTapped" />
                         </Border.GestureRecognizers>
-                        <Label x:Name="ExcludedLabel" Text="{Binding ExcludedTabText}" FontFamily="OpenSansSemibold" FontSize="13" HorizontalOptions="Center" VerticalOptions="Center" LineBreakMode="NoWrap" />
+                        <Label x:Name="ExcludedLabel" Text="{Binding ExcludedTabText}" FontFamily="OpenSansSemibold" FontSize="13" HorizontalOptions="Center" VerticalOptions="Center" HorizontalTextAlignment="Center" LineBreakMode="WordWrap" />
                     </Border>
                 </Grid>
             </Border>

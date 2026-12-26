@@ -103,6 +103,9 @@ public partial class DuelViewModel(
     [ObservableProperty]
     public partial bool HasNoMovies { get; private set; }
 
+    [ObservableProperty]
+    public partial string ErrorMessage { get; private set; } = string.Empty;
+
     public bool HasDuel => LeftMovie is not null && RightMovie is not null;
 
     public IDuelAnimator? Animator { get; set; }
@@ -460,6 +463,7 @@ public partial class DuelViewModel(
     private async Task RunAsync(Func<Task> action)
     {
         IsWorking = true;
+        ErrorMessage = string.Empty;
 
         try
         {
@@ -470,7 +474,8 @@ public partial class DuelViewModel(
         }
         catch (Exception exception)
         {
-            ShowMessage(TextFormat.Fill(Strings.Common_Error, exception.Message));
+            ErrorMessage = TextFormat.Fill(Strings.Common_Error, exception.Message);
+            ShowMessage(ErrorMessage);
         }
         finally
         {
