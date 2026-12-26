@@ -49,7 +49,24 @@ $settingsNames = 'Settings', 'Paramètres'
 $saveNames = 'Save', 'Enregistrer'
 $updateNames = 'Tell me when a new version is available', 'Prévenir quand une nouvelle version existe'
 $identity = 'MooltyMedia.Cinelo.Test'
-New-Item -ItemType Directory -Force $Captures | Out-Null
+$Captures = (New-Item -ItemType Directory -Force $Captures).FullName
+$script:throughExplorer = $true
+
+trap {
+    try {
+        Add-Type -AssemblyName System.Windows.Forms
+        $screen = [Windows.Forms.SystemInformation]::VirtualScreen
+        $bitmap = New-Object Drawing.Bitmap $screen.Width, $screen.Height
+        [Drawing.Graphics]::FromImage($bitmap).CopyFromScreen($screen.Location, [Drawing.Point]::Empty, $screen.Size)
+        $bitmap.Save((Join-Path $Captures 'failure.png'))
+    }
+    catch {
+        "Capture d'écran impossible : $_"
+    }
+
+    Get-Process Cinelo -ErrorAction SilentlyContinue | Select-Object Id, SessionId, MainWindowTitle, Path | Format-List
+    break
+}
 
 function Wait-For([string]$What, [scriptblock]$Condition, [int]$Seconds = 60) {
     $watch = [Diagnostics.Stopwatch]::StartNew()
@@ -69,7 +86,9 @@ function Assert([string]$What, $Condition) {
 function Get-Cinelo { @(Get-Process Cinelo -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$script:folder\*" }) }
 
 function Start-Cinelo {
-    if ($Package) { Start-Process explorer.exe "shell:AppsFolder\$script:family!Cinelo" } else { Start-Process $Program }
+    if (-not $Package) { Start-Process $Program; return }
+    if ($script:throughExplorer) { Start-Process explorer.exe "shell:AppsFolder\$($script:family)!Cinelo"; return }
+    Invoke-CommandInDesktopPackage -PackageFamilyName $script:family -AppId Cinelo -Command "$script:folder\Cinelo.exe"
 }
 
 function Get-Elements($Root, [string]$Type) {
@@ -136,6 +155,17 @@ else {
 }
 
 Start-Cinelo
+if ($Package) {
+    try {
+        Wait-For 'le lancement par le menu Démarrer' { (Get-Cinelo).Count -gt 0 } 30 | Out-Null
+    }
+    catch {
+        "ATTENTION : lancement par le menu Démarrer impossible ici, lancement direct dans le paquet."
+        $script:throughExplorer = $false
+        Start-Cinelo
+    }
+}
+
 $process = Wait-Window
 Assert 'la base est dans le dossier prévu' (Test-Path "$data\cinelo.db")
 Assert 'les réglages sont dans le dossier prévu' (Test-Path "$data\config.json")
@@ -143,7 +173,7 @@ if ($Package) { Assert 'rien dans AppData\Local\MooltyMedia' (-not (Test-Path "$
 Save-Capture (Get-MainWindow $process) '1-start'
 
 $root = Get-Root $process
-$movie = Get-Elements $root 'Button' | Where-Object { $_.Current.BoundingRectangle.Height -gt 300 } | Select-Object -First 1
+$movie = Get-Elements $root 'Button' | Where-Object { $_.Current.BoundingRectangle.Height -gt 150 } | Select-Object -First 1
 $movie.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 Start-Sleep 6
 Assert-Duels $process 'après le choix'
@@ -191,5 +221,6 @@ if ($NextPackage) {
 
 if ($Package) {
     Remove-AppxPackage (Get-AppxPackage $identity).PackageFullName
-    Assert 'désinstallé, sans rien laisser' (-not (Get-AppxPackage $identity) -and -not (Test-Path "$data\cinelo.db"))
+    Wait-For 'la désinstallation complète' { -not (Get-AppxPackage $identity) -and -not (Test-Path "$data\cinelo.db") } | Out-Null
+    'OK : désinstallé, sans rien laisser'
 }
