@@ -63,6 +63,20 @@ foreach ($scene in $titles.Keys) {
 $icon = Join-Path $resources 'AppIcon'
 New-StoreImage 'google-icon' 512 512 'img{position:absolute;left:0;top:0;width:512px;height:512px}' "<img src='$(Get-FileUrl (Join-Path $icon 'appicon.svg'))'><img src='$(Get-FileUrl (Join-Path $icon 'appiconfg.svg'))'>"
 
+New-StoreImage 'windows-icon' 300 300 'img{position:absolute;left:0;top:0;width:300px;height:300px}' "<img src='$(Get-FileUrl (Join-Path $icon 'appicon.svg'))'><img src='$(Get-FileUrl (Join-Path $icon 'appiconfg.svg'))'>"
+
+$documentation = Join-Path (Split-Path $PSScriptRoot) 'docs\images'
+$windows = [ordered]@{ duel = @{ fr = 'duel.png'; en = 'en\duel.png' }; ranking = @{ fr = 'classement.png'; en = 'en\ranking.png' } }
+$position = 0
+foreach ($scene in $windows.Keys) {
+    $position++
+    foreach ($language in 'fr', 'en') {
+        $lines = $titles[$scene][$language].Split('|')
+        $style = 'body{background:radial-gradient(ellipse at 50% 0%,#4a3508 0%,#0F0F12 60%)}h1{font-size:62px;line-height:1.1;padding-top:44px}img{height:850px;margin-top:36px;border-radius:18px;border:3px solid #34343d;box-shadow:0 20px 70px #000}'
+        New-StoreImage "windows-$language-$position-$scene" 1920 1080 $style "<h1>$($lines[0]) <b>$($lines[1])</b></h1><img src='$(Get-FileUrl (Join-Path $documentation $windows[$scene][$language]))'>"
+    }
+}
+
 $taglines = @{ fr = 'Deux films. Un seul choix.'; en = 'Two films. One choice.' }
 foreach ($language in 'fr', 'en') {
     $style = 'body{background:radial-gradient(ellipse at 50% 50%,#4a3508 0%,#0F0F12 65%)}img{position:absolute;top:70px;height:360px;border-radius:18px;box-shadow:0 15px 45px #000}h1{font-size:104px;line-height:1;padding-top:165px}p{font-size:28px;margin-top:26px;color:#d5d5dc}'

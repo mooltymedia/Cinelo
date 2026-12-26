@@ -1,0 +1,78 @@
+name: Cinelo Microsoft Store
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/windows-store.yml
+      - installer/store/**
+      - tests/store/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-store
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Build two versions
+        run: |
+          $program = "$env:RUNNER_TEMP\program"
+          dotnet publish src\Cinelo -p:PublishProfile=Complete "-p:CineloCompletePublishDir=$program/" --nologo -v q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\installer\store\build-store-package.ps1 -OutputDirectory packages -ProgramDirectory $program
+          .\installer\store\build-store-package.ps1 -OutputDirectory packages -ProgramDirectory $program -Version 99.0.0
+
+      - name: Sign for this machine only
+        run: |
+          $certificate = New-SelfSignedCertificate -Type Custom -Subject 'CN=Cinelo Test' -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'
+          Export-Certificate $certificate "$env:RUNNER_TEMP\test.cer" | Out-Null
+          Import-Certificate "$env:RUNNER_TEMP\test.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Select-Object -Last 1
+          foreach ($package in Get-ChildItem packages\*.msix) {
+              & $signtool.FullName sign /fd SHA256 /sha1 $certificate.Thumbprint $package.FullName
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Install, play, update, uninstall
+        run: |
+          $packages = Get-ChildItem packages\*.msix | Sort-Object { [version]($_.Name -replace '^Cinelo-|-store\.msix$') }
+          .\tests\store\check-store-package.ps1 -Package $packages[0].FullName -NextPackage $packages[1].FullName -Captures results
+
+      - name: Windows App Certification Kit
+        if: success() || failure()
+        run: |
+          $package = Get-ChildItem packages\*.msix | Where-Object Name -NotLike '*99.0.0*'
+          $report = "$PWD\results\certification.xml"
+          New-Item -ItemType Directory -Force results | Out-Null
+          & "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe" test -appxpackagepath $package.FullName -reportoutputpath $report | Out-Null
+          $tests = ([xml](Get-Content $report -Raw)).SelectNodes('//TEST')
+          $tests | ForEach-Object { '{0,-10} {1}' -f $_.RESULT.InnerText, $_.NAME }
+          $failed = @($tests | Where-Object { $_.RESULT.InnerText -eq 'FAIL' -and $_.OPTIONAL -ne 'TRUE' })
+          $failed | ForEach-Object { $_.OuterXml }
+          exit $failed.Count
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-store
+          path: results
+          retention-days: 14

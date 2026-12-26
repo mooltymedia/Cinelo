@@ -42,6 +42,8 @@ public partial class SettingsViewModel : ObservableObject
 
     public event EventHandler<bool>? CloseRequested;
 
+    public bool HasUpdateSettings { get; } = !StorePackage.IsCurrent;
+
     [ObservableProperty]
     public partial string Language { get; set; }
 

@@ -16,7 +16,8 @@ public sealed class AppUpdater(CineloSettings settings, IUpdateClient updateClie
     {
         await ClearPreviousAsync(cancellationToken);
 
-        if (!settings.CheckForUpdates
+        if (StorePackage.IsCurrent
+            || !settings.CheckForUpdates
             || InstallationKinds.Detect(Path.GetDirectoryName(Environment.ProcessPath)!) is not { } kind)
         {
             return null;

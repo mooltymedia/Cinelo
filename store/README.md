@@ -1,6 +1,6 @@
 # Magasins
 
-Tout ce qu'il faut pour les fiches de l'App Store et de Google Play. Rien n'est encore publié.
+Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsoft Store. Rien n'est encore publié.
 
 | Élément | Où |
 |---|---|
@@ -28,7 +28,27 @@ Tout ce qu'il faut pour les fiches de l'App Store et de Google Play. Rien n'est 
 - La disponibilité du nom "Cinelo" dans l'App Store, visible seulement avec un compte.
 - Google : un vrai téléphone Android sous Android 10 ou plus pour valider un compte personnel, puis 12 testeurs pendant 14 jours d'affilée.
 
+## Microsoft Store
+
+La version du Store est le même programme que le setup, dans un paquet MSIX. Microsoft la signe et la met à jour. Les fichiers de GitHub ne changent pas et restent non signés.
+
+1. Créer un compte Particulier, gratuit, sur [storedeveloper.microsoft.com](https://storedeveloper.microsoft.com) (pièce d'identité et selfie), puis réserver le nom "Cinelo".
+2. Dans l'espace Partenaires, lire "Identité du produit" et fabriquer le paquet avec ces trois valeurs :
+
+```powershell
+.\installer\store\build-store-package.ps1 -OutputDirectory D:\Releases -IdentityName "<Package/Identity/Name>" -Publisher "<Package/Identity/Publisher>" -PublisherDisplayName "<PublisherDisplayName>"
+```
+
+3. Envoyer le `.msix`, les images `windows-*` et les textes.
+
+| Question | Réponse |
+|---|---|
+| Pourquoi `runFullTrust` ? | Cinelo est une application de bureau WPF classique. Elle lit le dossier de films choisi par l'utilisateur et enregistre ses données sur son PC. |
+| Données personnelles | Aucune collectée. L'adresse de confidentialité est à donner quand même. |
+
+La tâche GitHub `windows-store.yml` fabrique un paquet de test, l'installe sur un PC jetable, joue un duel, le met à jour, le désinstalle et passe le contrôle de Microsoft (Windows App Certification Kit).
+
 ## Refaire les images
 
 1. Poser les captures brutes dans un dossier, sous les noms `iphone-fr-duel.png`, `android-en-ranking.png`, etc. (écrans `duel`, `ranking`, `movie`, `profiles`, `child`). Celles de l'iPhone sortent de la tâche GitHub `mobile-ios.yml` (`iphone\store`).
-2. Lancer `store\build-images.ps1 -SourceDirectory <dossier>`. Il faut Microsoft Edge.
+2. Lancer `store\build-images.ps1 -SourceDirectory <dossier>`. Il faut Microsoft Edge. Les images `windows-*` viennent des captures de `docs/images`.

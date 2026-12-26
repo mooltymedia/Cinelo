@@ -122,9 +122,11 @@
         <CheckBox Content="{x:Static text:Strings.Settings_Sounds}" IsChecked="{Binding Sounds}" />
         <TextBlock Text="{x:Static text:Strings.Settings_SoundsHint}" Style="{StaticResource HintTextStyle}" Margin="28,2,0,0" />
 
-        <TextBlock Text="{x:Static text:Strings.Settings_Updates}" Style="{StaticResource LabelTextStyle}" Margin="0,22,0,8" />
-        <CheckBox Content="{x:Static text:Strings.Settings_CheckForUpdates}" IsChecked="{Binding CheckForUpdates}" />
-        <TextBlock Text="{x:Static text:Strings.Settings_CheckForUpdatesHint}" Style="{StaticResource HintTextStyle}" Margin="28,2,0,0" />
+        <StackPanel Visibility="{Binding HasUpdateSettings, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <TextBlock Text="{x:Static text:Strings.Settings_Updates}" Style="{StaticResource LabelTextStyle}" Margin="0,22,0,8" />
+            <CheckBox Content="{x:Static text:Strings.Settings_CheckForUpdates}" IsChecked="{Binding CheckForUpdates}" />
+            <TextBlock Text="{x:Static text:Strings.Settings_CheckForUpdatesHint}" Style="{StaticResource HintTextStyle}" Margin="28,2,0,0" />
+        </StackPanel>
 
         <TextBlock Text="{Binding ErrorMessage}" Foreground="#FFE06C6C" TextWrapping="Wrap" Margin="0,8,0,0" />
 

@@ -20,7 +20,7 @@ src/Cinelo/            Application WPF (vues, view models)
 src/Cinelo.Core/       Logique métier (Elo, choix des duels, données)
 src/Cinelo.Mobile/     Application mobile (.NET MAUI), en préparation
 tests/Cinelo.Tests/    Tests unitaires de Cinelo.Core
-installer/             Setup (Inno Setup) et script de fabrication des fichiers de release
+installer/             Setup (Inno Setup), paquet du Microsoft Store et script de fabrication des fichiers de release
 ```
 
 ## Compiler et lancer
@@ -74,6 +74,15 @@ Le profil `Complete.pubxml` publie Cinelo avec .NET inclus dans `src\Cinelo\bin\
 Pour passer d'une version portable à la version installée, fermer Cinelo et copier `cinelo.db`, `config.json` et `posters\` dans le dossier de données (À propos > Ouvrir le dossier).
 
 Les deux profils ne doivent pas partager leurs fichiers intermédiaires : publier `Portable` après `Complete` dans les mêmes dossiers donne un exe qui plante au démarrage. `installer/build-release.ps1` compile donc chaque version dans son propre dossier (`--artifacts-path`). À la main, supprimer `src\Cinelo\obj\Release` entre les deux.
+
+### Microsoft Store
+
+`installer/store/build-store-package.ps1` met la version `Complete` dans un paquet MSIX, avec le manifeste `AppxManifest.xml` et des logos tirés de l'icône. Il faut le SDK Windows. Le Store signe le paquet lui-même. Dans ce paquet :
+
+- `StorePackage` reconnaît la version du Store. Le dossier du programme est en lecture seule : `config.json`, la base et les affiches vont dans `%LOCALAPPDATA%\Packages\<paquet>\LocalState`, que Windows efface à la désinstallation ;
+- Cinelo ne cherche pas de mise à jour sur GitHub et n'affiche pas ce réglage.
+
+Les étapes de publication sont dans [store/README.md](../store/README.md). `tests/store/check-store-package.ps1` vérifie le paquet, ou un exe normal avec `-Program`.
 
 ### Versions
 

@@ -21,7 +21,7 @@ The app does not use the camera, the microphone, your location, your contacts or
 
 ## On Windows
 
-- **Updates**: at startup, Cinelo asks GitHub for the latest version number. Nothing about your films or profiles is sent, but GitHub sees your IP address, as with any web page. You can turn this off in Settings.
+- **Updates**: at startup, Cinelo asks GitHub for the latest version number. Nothing about your films or profiles is sent, but GitHub sees your IP address, as with any web page. You can turn this off in Settings. The Microsoft Store version does not do this: Windows keeps it up to date.
 - **TMDb posters**: only if you add your own TMDb key. Cinelo then sends [TMDb](https://www.themoviedb.org/privacy-policy) that key and the titles or numbers of the films to look up. Without a key, nothing is sent.
 
 ## Children
@@ -30,7 +30,7 @@ A "Child" profile only changes which films are offered. As with any other profil
 
 ## Deleting your data
 
-Deleting a profile on the Profiles screen removes its duels and ranking. Uninstalling the app from your phone erases what it stored there; iCloud and Google backups are deleted in your phone's settings. On Windows, the data is in Cinelo's folder (portable version) or in `AppData\Local\MooltyMedia\Cinelo` (installed version).
+Deleting a profile on the Profiles screen removes its duels and ranking. Uninstalling the app from your phone erases what it stored there; iCloud and Google backups are deleted in your phone's settings. On Windows, the data is in Cinelo's folder (portable version) or in `AppData\Local\MooltyMedia\Cinelo` (installed version). Uninstalling the Microsoft Store version erases its data.
 
 ## Questions?
 

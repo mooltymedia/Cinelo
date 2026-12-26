@@ -39,6 +39,8 @@ public partial class App : Application
 
     private static string ApplicationDirectory => Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
 
+    private static string SettingsDirectory => StorePackage.DataDirectory ?? ApplicationDirectory;
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -83,7 +85,7 @@ public partial class App : Application
         }
         catch (Exception exception)
         {
-            Fail(StartupFailure.Describe(exception, ApplicationDirectory));
+            Fail(StartupFailure.Describe(exception, SettingsDirectory));
         }
     }
 
@@ -153,8 +155,8 @@ public partial class App : Application
 
     private static CineloPaths ReadPaths(string[] args)
     {
-        var applicationDirectory = ApplicationDirectory;
-        var applicationSettingsFilePath = Path.Combine(applicationDirectory, CineloSettingsFile.FileName);
+        var settingsDirectory = SettingsDirectory;
+        var applicationSettingsFilePath = Path.Combine(settingsDirectory, CineloSettingsFile.FileName);
         CineloSettingsFile.EnsureExists(applicationSettingsFilePath);
 
         var bootstrapConfiguration = new ConfigurationBuilder()
@@ -164,13 +166,12 @@ public partial class App : Application
             .Build();
         var bootstrapSettings = bootstrapConfiguration.GetSection(CineloSettings.SectionName).Get<CineloSettings>()
             ?? new CineloSettings();
-        return CineloPaths.FromSettings(bootstrapSettings, applicationDirectory);
+        return CineloPaths.FromSettings(bootstrapSettings, settingsDirectory);
     }
 
     private static IHost CreateHost(string[] args, CineloPaths paths)
     {
-        var applicationDirectory = ApplicationDirectory;
-        var applicationSettingsFilePath = Path.Combine(applicationDirectory, CineloSettingsFile.FileName);
+        var applicationSettingsFilePath = Path.Combine(SettingsDirectory, CineloSettingsFile.FileName);
         paths.EnsureDirectoriesExist();
 
         var dataSettingsFilePath = Path.Combine(paths.DataDirectory, CineloSettingsFile.FileName);
@@ -187,7 +188,7 @@ public partial class App : Application
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
         {
             Args = args,
-            ContentRootPath = applicationDirectory,
+            ContentRootPath = ApplicationDirectory,
         });
 
         builder.Configuration.AddJsonFile(applicationSettingsFilePath, optional: false, reloadOnChange: false);
