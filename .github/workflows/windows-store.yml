@@ -36,10 +36,11 @@ jobs:
       - name: Build two versions
         run: |
           $program = "$env:RUNNER_TEMP\program"
+          $identity = @{ IdentityName = 'MooltyMedia.Cinelo.Test'; Publisher = 'CN=Cinelo Test' }
           dotnet publish src\Cinelo -p:PublishProfile=Complete "-p:CineloCompletePublishDir=$program/" --nologo -v q
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          .\installer\store\build-store-package.ps1 -OutputDirectory packages -ProgramDirectory $program
-          .\installer\store\build-store-package.ps1 -OutputDirectory packages -ProgramDirectory $program -Version 99.0.0
+          .\installer\store\build-store-package.ps1 -OutputDirectory packages -ProgramDirectory $program @identity
+          .\installer\store\build-store-package.ps1 -OutputDirectory packages -ProgramDirectory $program -Version 99.0.0 @identity
 
       - name: Sign for this machine only
         run: |

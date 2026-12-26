@@ -1,7 +1,7 @@
 ﻿param(
     [Parameter(Mandatory)] [string]$OutputDirectory,
-    [string]$IdentityName = 'MooltyMedia.Cinelo.Test',
-    [string]$Publisher = 'CN=Cinelo Test',
+    [string]$IdentityName = '36373MooltyMedia.Cinelo',
+    [string]$Publisher = 'CN=86048441-BD21-42C5-99F7-26C6E8F9BC68',
     [string]$PublisherDisplayName = 'MooltyMedia',
     [string]$Version,
     [string]$ProgramDirectory

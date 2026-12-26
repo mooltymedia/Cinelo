@@ -32,14 +32,15 @@ Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsof
 
 La version du Store est le même programme que le setup, dans un paquet MSIX. Microsoft la signe et la met à jour. Les fichiers de GitHub ne changent pas et restent non signés.
 
-1. Créer un compte Particulier, gratuit, sur [storedeveloper.microsoft.com](https://storedeveloper.microsoft.com) (pièce d'identité et selfie), puis réserver le nom "Cinelo".
-2. Dans l'espace Partenaires, lire "Identité du produit" et fabriquer le paquet avec ces trois valeurs :
+Le compte Particulier existe, le nom "Cinelo" est réservé et l'éditeur affiché est MooltyMedia. L'identité donnée par Microsoft est dans le script. Rien n'est encore envoyé.
+
+1. Fabriquer le paquet :
 
 ```powershell
-.\installer\store\build-store-package.ps1 -OutputDirectory D:\Releases -IdentityName "<Package/Identity/Name>" -Publisher "<Package/Identity/Publisher>" -PublisherDisplayName "<PublisherDisplayName>"
+.\installer\store\build-store-package.ps1 -OutputDirectory D:\Releases
 ```
 
-3. Envoyer le `.msix`, les images `windows-*` et les textes.
+2. Envoyer le `.msix`, les images `windows-*` et les textes.
 
 | Question | Réponse |
 |---|---|
