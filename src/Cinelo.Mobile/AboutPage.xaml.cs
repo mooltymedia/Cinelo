@@ -12,11 +12,15 @@ public partial class AboutPage : ContentPage
         VersionLabel.Text = $"{Strings.About_Version} {AppInfo.Current.VersionString}";
     }
 
-    private async void OnContactClicked(object? sender, EventArgs e)
+    private async void OnContactClicked(object? sender, EventArgs e) => await OpenAsync(IssuesAddress);
+
+    private async void OnPrivacyClicked(object? sender, EventArgs e) => await OpenAsync(MobileTexts.PrivacyAddress);
+
+    private async Task OpenAsync(string address)
     {
         try
         {
-            await Launcher.Default.OpenAsync(IssuesAddress);
+            await Launcher.Default.OpenAsync(address);
         }
         catch (Exception exception)
         {

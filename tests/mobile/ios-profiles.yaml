@@ -1,0 +1,17 @@
+appId: com.mooltymedia.cinelo
+---
+- tapOn: "Fermer|Close"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "BackButton"
+- extendedWaitUntil:
+    visible: "Passer|Skip"
+    timeout: 15000
+- tapOn:
+    id: "ProfileButton"
+- extendedWaitUntil:
+    visible: "Alex"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000

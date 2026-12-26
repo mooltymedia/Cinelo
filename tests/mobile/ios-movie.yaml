@@ -1,0 +1,8 @@
+appId: com.mooltymedia.cinelo
+---
+- tapOn: "Titanic"
+- extendedWaitUntil:
+    visible: "Fermer|Close"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000

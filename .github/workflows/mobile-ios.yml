@@ -100,13 +100,18 @@ jobs:
           xcrun simctl terminate "$DEVICE" "$APP_ID"
           database=$(find "$(xcrun simctl get_app_container "$DEVICE" "$APP_ID" data)" -name cinelo.db)
           sqlite3 "$database" ".backup '$RUNNER_TEMP/ranking.db'"
-          sqlite3 -bail "$RUNNER_TEMP/ranking.db" ".read tests/mobile/demo.sql"
+          sqlite3 -bail "$RUNNER_TEMP/ranking.db" ".read tests/mobile/demo.sql" ".read tests/mobile/demo-profiles.sql"
           cp "$RUNNER_TEMP/ranking.db" "$RUNNER_TEMP/duel.db"
           sqlite3 -bail "$RUNNER_TEMP/duel.db" ".read tests/mobile/demo-duel.sql"
+          cp "$RUNNER_TEMP/ranking.db" "$RUNNER_TEMP/child.db"
+          sqlite3 -bail "$RUNNER_TEMP/child.db" ".read tests/mobile/demo-child.sql"
+          mkdir -p "$RESULTS/store"
           start() {
             xcrun simctl terminate "$DEVICE" "$APP_ID" || true
             rm -f "$database-wal" "$database-shm"
             cp "$RUNNER_TEMP/$1.db" "$database"
+            [ "$2" = fr ] && name=Moi || name=Me
+            sqlite3 -bail "$database" "UPDATE profiles SET name = '$name' WHERE name IN ('Moi', 'Me')"
             xcrun simctl launch "$DEVICE" "$APP_ID" -AppleLanguages "($2)" -AppleLocale "$2"
             sleep 12
           }
@@ -115,9 +120,17 @@ jobs:
               start duel "$language"
               xcrun simctl io "$DEVICE" screenshot "$RESULTS/$language-duel-$attempt.png"
             done
+            cp "$RESULTS/$language-duel-1.png" "$RESULTS/store/iphone-$language-duel.png"
+            start child "$language"
+            xcrun simctl io "$DEVICE" screenshot "$RESULTS/store/iphone-$language-child.png"
             start ranking "$language"
             maestro --device "$DEVICE" test tests/mobile/ios-ranking.yaml
             xcrun simctl io "$DEVICE" screenshot "$RESULTS/$language-ranking.png"
+            cp "$RESULTS/$language-ranking.png" "$RESULTS/store/iphone-$language-ranking.png"
+            for screen in movie profiles; do
+              maestro --device "$DEVICE" test "tests/mobile/ios-$screen.yaml"
+              xcrun simctl io "$DEVICE" screenshot "$RESULTS/store/iphone-$language-$screen.png"
+            done
           done
 
       - name: Play duels

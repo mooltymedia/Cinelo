@@ -116,6 +116,7 @@ Les zips ne contiennent ni `config.json` ni la base, et le `config.json` du setu
 - Ses textes propres sont dans `MobileTexts.cs`, les autres viennent de `Strings`.
 - `Resources/Raw/poster-colors.txt` donne la couleur dominante de chaque affiche, pour le halo : ajouter une ligne pour chaque nouveau film connu.
 - Aucune clé de signature ne doit entrer dans le dépôt.
+- Les fiches de l'App Store et de Google Play, leurs images et les réponses aux questionnaires sont dans [store](../store/README.md). Un changement dans ce que Cinelo envoie ou enregistre doit aussi être écrit dans [confidentialite.md](confidentialite.md) et [privacy.md](privacy.md).
 
 ```powershell
 dotnet build src/Cinelo.Mobile -f net11.0-windows10.0.19041.0

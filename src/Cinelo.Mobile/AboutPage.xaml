@@ -26,6 +26,7 @@
                     <VerticalStackLayout Spacing="6">
                         <Label Text="{x:Static local:MobileTexts.Privacy}" FontFamily="OpenSansSemibold" FontSize="16" />
                         <Label Text="{x:Static local:MobileTexts.PrivacyHint}" TextColor="{StaticResource TextSecondaryColor}" FontSize="13" />
+                        <Button AutomationId="PrivacyButton" Text="{x:Static local:MobileTexts.PrivacyPolicy}" Clicked="OnPrivacyClicked" Margin="0,6,0,0" />
                     </VerticalStackLayout>
                 </Border>
                 <Border StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 16" BackgroundColor="{StaticResource SurfaceColor}" Padding="16,14">

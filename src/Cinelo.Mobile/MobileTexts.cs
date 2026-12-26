@@ -72,6 +72,12 @@ public static class MobileTexts
 
     public static string Privacy => IsFrench ? "Confidentialité" : "Privacy";
 
+    public static string PrivacyPolicy => IsFrench ? "Lire la page complète" : "Read the full page";
+
+    public static string PrivacyAddress => IsFrench
+        ? "https://github.com/mooltymedia/Cinelo/blob/main/docs/confidentialite.md"
+        : "https://github.com/mooltymedia/Cinelo/blob/main/docs/privacy.md";
+
     public static string PrivacyHint => IsFrench
         ? "Cinelo ne collecte rien : pas de compte, pas de publicité, pas de suivi. Tes profils, tes duels et ton classement restent sur ton téléphone et dans sa sauvegarde, si elle est activée."
         : "Cinelo collects nothing: no account, no ads, no tracking. Your profiles, duels and ranking stay on your phone and in its backup, if it is turned on.";
