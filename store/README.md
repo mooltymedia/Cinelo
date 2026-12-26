@@ -18,7 +18,9 @@ Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsof
 | Sécurité des données (Google) | Aucune donnée collectée ni partagée |
 | Publicité | Non |
 | Chiffrement (Apple) | Aucun, déclaré dans `Info.plist` (`ITSAppUsesNonExemptEncryption`) |
-| Violence, sexe, jeux d'argent, contenu des utilisateurs | Non |
+| Partage entre utilisateurs, achats, position | Non |
+| Contenu livré (302 affiches et titres) | Violence évoquée et enfantine ("Kill Bill", gants de boxe), alcool en image (coupes de champagne), thème du casino (jetons), titres un peu familiers ("ordure"). Ni sang, ni sexe, ni peur |
+| Contenu en ligne, sur Windows seulement | Oui, avec une clé TMDb : les affiches et les résumés officiels peuvent montrer violence, nudité ou drogue. Ce n'est pas l'objet principal |
 | Adresse de confidentialité | `https://github.com/mooltymedia/Cinelo/blob/main/docs/confidentialite.md` et `.../docs/privacy.md` |
 
 ## Ce qui manque
@@ -45,7 +47,8 @@ Le compte Particulier existe, le nom "Cinelo" est réservé et l'éditeur affich
 | Question | Réponse |
 |---|---|
 | Pourquoi `runFullTrust` ? | Cinelo est une application de bureau WPF classique. Elle lit le dossier de films choisi par l'utilisateur et enregistre ses données sur son PC. |
-| Données personnelles | Aucune collectée. L'adresse de confidentialité est à donner quand même. |
+| Données personnelles | Aucune collectée. Répondre "Oui" pour pouvoir donner l'adresse de confidentialité. |
+| Âge obtenu | 12 ans et plus dans le Store, "accord parental recommandé" en Europe (PEGI) |
 
 La tâche GitHub `windows-store.yml` fabrique un paquet de test, l'installe sur un PC jetable, joue un duel, le met à jour, le désinstalle et passe le contrôle de Microsoft (Windows App Certification Kit).
 

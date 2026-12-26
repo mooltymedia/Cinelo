@@ -58,7 +58,7 @@ Les titres de films appartiennent à leurs ayants droit. Cinelo n'est lié à au
 Même description, avec ces changements :
 
 - "touche" devient "clique sur", et "UN GESTE SUFFIT" devient "UN CLIC SUFFIT" ;
-- le paragraphe "TES DUELS TE SUIVENT" devient : "Exporte un profil dans un fichier pour le retrouver sur un téléphone ou un autre PC. Désinstaller Cinelo efface ses données : exporte d'abord tes profils." ;
+- le paragraphe "TES DUELS TE SUIVENT" devient : "Exporte un profil dans un fichier pour le retrouver sur un autre PC. Désinstaller Cinelo efface ses données : exporte d'abord tes profils." ;
 - ajouter : "TA COLLECTION AUSSI. Choisis ton dossier de films et Cinelo les ajoute aux duels." ;
 - "selon la langue du téléphone" devient "selon la langue de Windows".
 

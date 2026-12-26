@@ -58,11 +58,11 @@ Film titles belong to their respective owners. Cinelo is not affiliated with any
 Same description, with these changes:
 
 - "tap" becomes "click", and "ONE TAP IS ENOUGH" becomes "ONE CLICK IS ENOUGH";
-- the paragraph "YOUR DUELS FOLLOW YOU" becomes: "Export a profile to a file to open it on a phone or another PC. Uninstalling Cinelo erases its data: export your profiles first.";
+- the paragraph "YOUR DUELS FOLLOW YOU" becomes: "Export a profile to a file to open it on another PC. Uninstalling Cinelo erases its data: export your profiles first.";
 - add: "YOUR COLLECTION TOO. Choose your movie folder and Cinelo adds its films to the duels.";
 - "following your phone's language" becomes "following the language of Windows".
 
-Keywords (7 at most): movie, cinema, ranking, duel, top, elo, family
+Keywords (7 at most): movie ranking app, cinema, ranking, duel, top, elo, family
 
 ## What's new in version 1.0.0
 
