@@ -1,0 +1,9 @@
+appId: com.mooltymedia.cinelo
+---
+- tapOn: "Le reprendre"
+- extendedWaitUntil:
+    notVisible: "Le reprendre"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "Passer"
+    timeout: 15000

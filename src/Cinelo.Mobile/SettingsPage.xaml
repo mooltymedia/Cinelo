@@ -34,6 +34,14 @@
                         <Switch x:Name="StatsSwitch" Grid.Column="1" AutomationId="StatsSwitch" VerticalOptions="Center" OnColor="{StaticResource AccentColor}" ThumbColor="#F2F2F5" Toggled="OnStatsToggled" SemanticProperties.Description="{x:Static text:Strings.Settings_ShowDuelStats}" />
                     </Grid>
                 </Border>
+                <Border x:Name="BackupCard" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 16" BackgroundColor="{StaticResource SurfaceColor}" Padding="16,14">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{x:Static local:MobileTexts.Backup}" FontFamily="OpenSansSemibold" FontSize="16" />
+                        <Label Text="{x:Static local:MobileTexts.BackupHint}" TextColor="{StaticResource TextSecondaryColor}" FontSize="13" />
+                        <Label x:Name="BackupStatus" FontSize="13" />
+                        <Button x:Name="BackupRestoreButton" AutomationId="BackupRestoreButton" LineBreakMode="WordWrap" Clicked="OnBackupRestoreClicked" />
+                    </VerticalStackLayout>
+                </Border>
                 <Button AutomationId="AboutButton" Text="{x:Static text:Strings.About_Title}" Clicked="OnAboutClicked" />
             </VerticalStackLayout>
         </ScrollView>

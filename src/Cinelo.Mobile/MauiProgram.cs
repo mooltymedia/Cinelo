@@ -1,4 +1,5 @@
 using System.Globalization;
+using Cinelo.Core.Backup;
 using Cinelo.Core.Catalog;
 using Cinelo.Core.Configuration;
 using Cinelo.Core.Data;
@@ -85,6 +86,16 @@ public static class MauiProgram
         builder.Services.AddSingleton<ISoundPlayer, MobileSoundPlayer>();
         builder.Services.AddSingleton(Preferences.Default);
         builder.Services.AddSingleton<MobileSettings>();
+        builder.Services.AddSingleton(CreateCloudStore());
+        builder.Services.AddSingleton(services => new CloudBackup(
+            services.GetRequiredService<ICloudStore>(),
+            services.GetRequiredService<ISqliteConnectionFactory>(),
+            services.GetRequiredService<IDatabaseMigrator>(),
+            services.GetRequiredService<MobileSettings>().InstallationId,
+            Path.Combine(FileSystem.CacheDirectory, "backup"),
+            paths.BackupsDirectory,
+            services.GetRequiredService<TimeProvider>()));
+        builder.Services.AddSingleton<MobileBackup>();
         builder.Services.AddTransient<SettingsPage>();
         builder.Services.AddSingleton<DuelViewModel>();
         builder.Services.AddSingleton<MoviePosterResolver>();
@@ -96,6 +107,21 @@ public static class MauiProgram
         builder.Services.AddSingleton<DuelPage>();
 
         return builder.Build();
+    }
+
+    private static ICloudStore CreateCloudStore()
+    {
+#if DEBUG
+        if (Environment.GetEnvironmentVariable(FolderCloudStore.Variable) is { Length: > 0 } directory)
+        {
+            return new FolderCloudStore(directory);
+        }
+#endif
+#if IOS
+        return new ICloudKeyValueStore();
+#else
+        return new NoCloudStore();
+#endif
     }
 
 #if WINDOWS

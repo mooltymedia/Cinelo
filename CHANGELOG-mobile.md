@@ -14,5 +14,6 @@
 - Un profil "Mon dossier" importé du PC propose tous les films de ce dossier. Un film que Cinelo ne connaît pas montre simplement son titre.
 - Au premier lancement, les règles tiennent sur un petit panneau.
 - Quand il ne reste plus assez de films pour un duel, un bouton mène aux films écartés. Une erreur s'affiche et ne bloque plus l'écran.
+- Sur iPhone, les profils et les duels sont sauvegardés dans iCloud quand on quitte Cinelo. Après une réinstallation, Cinelo propose de reprendre le classement.
 - Page "À propos" dans les paramètres : version, confidentialité et lien pour signaler un problème.
 - Français et anglais, selon la langue du téléphone.

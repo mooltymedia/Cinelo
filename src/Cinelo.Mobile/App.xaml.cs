@@ -20,7 +20,11 @@ public partial class App : Application
         window.Width = 412;
         window.Height = 860;
 #endif
-        window.Stopped += (_, _) => _services.GetRequiredService<ISoundPlayer>().StopAll();
+        window.Stopped += (_, _) =>
+        {
+            _services.GetRequiredService<ISoundPlayer>().StopAll();
+            _ = _services.GetRequiredService<MobileBackup>().SaveAsync();
+        };
         return window;
     }
 }

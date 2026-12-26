@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Cinelo.Core.Backup;
 using Cinelo.Core.Localization;
 using Cinelo.Services;
 using Cinelo.ViewModels;
@@ -11,6 +12,9 @@ public partial class DuelPage : ContentPage, IDuelAnimator
     private readonly IServiceProvider _services;
     private readonly ProfileSwitcher _profiles;
     private readonly MobileSettings _settings;
+    private readonly MobileBackup _backup;
+    private CloudBackupEntry? _offered;
+    private bool _isOffering;
     private bool _isRankingOpen;
     private bool _isProfilesOpen;
     private bool _isSettingsOpen;
@@ -19,18 +23,20 @@ public partial class DuelPage : ContentPage, IDuelAnimator
     private DuelSide _winner;
     private Task _animation = Task.CompletedTask;
 
-    public DuelPage(DuelViewModel duel, AppStartup startup, ProfileSwitcher profiles, MobileSettings settings, IServiceProvider services)
+    public DuelPage(DuelViewModel duel, AppStartup startup, ProfileSwitcher profiles, MobileSettings settings, MobileBackup backup, IServiceProvider services)
     {
         Duel = duel;
         _startup = startup;
         _profiles = profiles;
         _settings = settings;
+        _backup = backup;
         _services = services;
         InitializeComponent();
         BindingContext = duel;
         duel.Animator = this;
         duel.PropertyChanged += OnDuelPropertyChanged;
         profiles.PropertyChanged += OnProfilesPropertyChanged;
+        backup.Changed += (_, _) => Dispatcher.Dispatch(async () => await OfferRestoreAsync());
     }
 
     public DuelViewModel Duel { get; }
@@ -63,6 +69,11 @@ public partial class DuelPage : ContentPage, IDuelAnimator
 
     protected override bool OnBackButtonPressed()
     {
+        if (RestoreLayer.IsVisible)
+        {
+            return true;
+        }
+
         if (!WelcomeLayer.IsVisible)
         {
             return base.OnBackButtonPressed();
@@ -97,6 +108,7 @@ public partial class DuelPage : ContentPage, IDuelAnimator
             }
 
             UpdateEmptyPanel();
+            await OfferRestoreAsync();
             await ShowWelcomeAsync();
         }
         catch (Exception exception)
@@ -115,7 +127,7 @@ public partial class DuelPage : ContentPage, IDuelAnimator
 
     private async Task ShowWelcomeAsync()
     {
-        if (WelcomeLayer.IsVisible || _settings.IsWelcomeSeen || !Duel.ShowsWelcome)
+        if (WelcomeLayer.IsVisible || RestoreLayer.IsVisible || _settings.IsWelcomeSeen || !Duel.ShowsWelcome)
         {
             return;
         }
@@ -124,6 +136,81 @@ public partial class DuelPage : ContentPage, IDuelAnimator
         WelcomeSheet.TranslationY = 480;
         WelcomeLayer.IsVisible = true;
         await Task.WhenAll(WelcomeShade.FadeToAsync(1, 180), WelcomeSheet.TranslateToAsync(0, 0, 240, Easing.CubicOut));
+    }
+
+    private async Task OfferRestoreAsync()
+    {
+        if (_isOffering || RestoreLayer.IsVisible || StartupPanel.IsVisible || Duel.IsWorking || Navigation.ModalStack.Count > 0)
+        {
+            return;
+        }
+
+        _isOffering = true;
+        try
+        {
+            if (await _backup.FindToOfferAsync() is not { } entry)
+            {
+                return;
+            }
+
+            var duelCount = await _backup.CountDuelsAsync();
+            _offered = entry;
+            RestoreMessage.Text = TextFormat.Fill(
+                MobileTexts.RestoreMessage,
+                MobileTexts.Profiles(entry.Info.ProfileCount),
+                TextFormat.Count(entry.Info.DuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other),
+                MobileTexts.Date(entry.Info.SavedAt));
+            RestoreWarning.IsVisible = duelCount > 0;
+            RestoreWarning.Text = TextFormat.Fill(MobileTexts.RestoreReplaces, TextFormat.Count(duelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other));
+            RestoreDeclineButton.Text = duelCount > 0 ? MobileTexts.RestoreKeep : MobileTexts.RestoreDecline;
+            WelcomeLayer.IsVisible = false;
+            RestoreLayer.IsVisible = true;
+        }
+        catch (Exception exception)
+        {
+            System.Diagnostics.Trace.TraceError(exception.ToString());
+        }
+        finally
+        {
+            _isOffering = false;
+        }
+    }
+
+    private async void OnRestoreClicked(object? sender, EventArgs e)
+    {
+        if (_offered is not { } entry || RestoreIndicator.IsVisible)
+        {
+            return;
+        }
+
+        SetRestoring(true);
+        try
+        {
+            await _backup.RestoreAsync(entry);
+            RestoreLayer.IsVisible = false;
+        }
+        catch (Exception exception)
+        {
+            RestoreLayer.IsVisible = false;
+            await DisplayAlertAsync(MobileTexts.SomethingWrong, TextFormat.Fill(Strings.Common_Error, exception.Message), Strings.Common_Close);
+        }
+        finally
+        {
+            SetRestoring(false);
+        }
+    }
+
+    private void SetRestoring(bool isRestoring)
+    {
+        RestoreIndicator.IsVisible = RestoreIndicator.IsRunning = isRestoring;
+        RestoreButton.IsEnabled = RestoreDeclineButton.IsEnabled = !isRestoring;
+    }
+
+    private async void OnRestoreDeclined(object? sender, EventArgs e)
+    {
+        _backup.Decline();
+        RestoreLayer.IsVisible = false;
+        await ShowWelcomeAsync();
     }
 
     private async Task CloseWelcomeAsync()
@@ -228,6 +315,10 @@ public partial class DuelPage : ContentPage, IDuelAnimator
             if (!Duel.IsWorking && Duel.HasDuel && Duel.ErrorMessage.Length > 0)
             {
                 await ShowErrorAsync(Duel.ErrorMessage);
+            }
+            else if (!Duel.IsWorking && !_settings.IsBackupAnswered)
+            {
+                await OfferRestoreAsync();
             }
         }
 

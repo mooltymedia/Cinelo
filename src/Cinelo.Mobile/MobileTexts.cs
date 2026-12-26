@@ -76,7 +76,44 @@ public static class MobileTexts
         ? "Cinelo ne collecte rien : pas de compte, pas de publicité, pas de suivi. Tes profils, tes duels et ton classement restent sur ton téléphone et dans sa sauvegarde, si elle est activée."
         : "Cinelo collects nothing: no account, no ads, no tracking. Your profiles, duels and ranking stay on your phone and in its backup, if it is turned on.";
 
+    public static string RestoreTitle => IsFrench ? "Ton classement est là" : "Your ranking is here";
+
+    public static string RestoreMessage => IsFrench
+        ? "iCloud a gardé {0} et {1}, sauvegardés le {2}."
+        : "iCloud kept {0} and {1}, saved on {2}.";
+
+    public static string RestoreReplaces => IsFrench
+        ? "Le reprendre remplace ce que tu viens de faire ici ({0})."
+        : "Bringing it back replaces what you just did here ({0}).";
+
+    public static string RestoreAccept => IsFrench ? "Le reprendre" : "Bring it back";
+
+    public static string RestoreDecline => IsFrench ? "Repartir de zéro" : "Start from scratch";
+
+    public static string RestoreKeep => IsFrench ? "Garder ce que j'ai ici" : "Keep what I have here";
+
+    public static string Profiles(int count) => TextFormat.Count(count, IsFrench ? "{0} profil" : "{0} profile", IsFrench ? "{0} profils" : "{0} profiles");
+
+    public static string Backup => IsFrench ? "Sauvegarde iCloud" : "iCloud backup";
+
+    public static string BackupHint => IsFrench
+        ? "Tes profils et tes duels sont confiés à iCloud quand tu quittes Cinelo. Si iCloud est activé, tu les retrouves après une réinstallation."
+        : "Your profiles and duels go to iCloud when you leave Cinelo. If iCloud is turned on, you get them back after reinstalling.";
+
+    public static string BackupNever => IsFrench ? "Pas encore de sauvegarde." : "No backup yet.";
+
+    public static string BackupDate => IsFrench ? "Dernière sauvegarde : {0}" : "Last backup: {0}";
+
+    public static string BackupFull => IsFrench
+        ? "Il n'y a plus de place pour la sauvegarde. Exporte tes profils depuis l'écran Profils."
+        : "There is no room left for the backup. Export your profiles from the Profiles screen.";
+
+    public static string BackupOther => IsFrench ? "Reprendre la sauvegarde du {0}" : "Bring back the backup from {0}";
+
     public static string Contact => IsFrench ? "Signaler un problème" : "Report a problem";
+
+    public static string Date(DateTimeOffset value) =>
+        value.ToLocalTime().ToString(IsFrench ? "d MMMM yyyy 'à' HH:mm" : "MMMM d, yyyy 'at' h:mm tt", TextFormat.Culture);
 
     public static string UndoVote => IsFrench ? "Annuler ce vote" : "Undo this vote";
 }

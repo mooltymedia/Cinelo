@@ -7,6 +7,8 @@ public sealed class MobileSettings(CineloSettings settings, IPreferences prefere
     private const string SoundsKey = "sounds";
     private const string DuelStatsKey = "duel_stats";
     private const string WelcomeKey = "welcome_seen";
+    private const string BackupAnsweredKey = "backup_answered";
+    private const string InstallationKey = "installation_id";
 
     public bool Sounds
     {
@@ -40,6 +42,27 @@ public sealed class MobileSettings(CineloSettings settings, IPreferences prefere
     {
         get => preferences.Get(WelcomeKey, false);
         set => preferences.Set(WelcomeKey, value);
+    }
+
+    public bool IsBackupAnswered
+    {
+        get => preferences.Get(BackupAnsweredKey, false);
+        set => preferences.Set(BackupAnsweredKey, value);
+    }
+
+    public string InstallationId
+    {
+        get
+        {
+            var value = preferences.Get(InstallationKey, string.Empty);
+            if (value.Length == 0)
+            {
+                value = Guid.NewGuid().ToString("N");
+                preferences.Set(InstallationKey, value);
+            }
+
+            return value;
+        }
     }
 
     public static void Load(CineloSettings settings, IPreferences preferences)

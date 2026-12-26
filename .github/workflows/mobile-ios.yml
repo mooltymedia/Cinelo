@@ -123,6 +123,25 @@ jobs:
       - name: Play duels
         run: maestro --device "$DEVICE" test --test-output-dir "$RESULTS/maestro" --debug-output "$RESULTS/maestro" tests/mobile/ios.yaml
 
+      - name: Reinstall and get the ranking back
+        if: matrix.configuration == 'Debug'
+        run: |
+          app=src/Cinelo.Mobile/bin/Debug/net11.0-ios/iossimulator-arm64/Cinelo.Mobile.app
+          export SIMCTL_CHILD_Cinelo__CloudDirectory="$RUNNER_TEMP/cloud"
+          xcrun simctl terminate "$DEVICE" "$APP_ID" || true
+          xcrun simctl launch "$DEVICE" "$APP_ID"
+          sleep 12
+          xcrun simctl launch "$DEVICE" com.apple.Preferences
+          sleep 8
+          ls -l "$RUNNER_TEMP/cloud"
+          xcrun simctl uninstall "$DEVICE" "$APP_ID"
+          xcrun simctl install "$DEVICE" "$app"
+          xcrun simctl launch "$DEVICE" "$APP_ID"
+          sleep 15
+          xcrun simctl io "$DEVICE" screenshot "$RESULTS/restore-1-offer.png"
+          maestro --device "$DEVICE" test tests/mobile/ios-restore.yaml
+          xcrun simctl io "$DEVICE" screenshot "$RESULTS/restore-2-done.png"
+
       - name: Collect logs
         if: always()
         run: |
