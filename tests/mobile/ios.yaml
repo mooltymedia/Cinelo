@@ -4,6 +4,14 @@ appId: com.mooltymedia.cinelo
 - extendedWaitUntil:
     visible: "Passer"
     timeout: 60000
+- runFlow:
+    when:
+      visible: "C'est parti"
+    commands:
+      - takeScreenshot: 0-welcome
+      - tapOn: "C'est parti"
+      - waitForAnimationToEnd:
+          timeout: 3000
 - takeScreenshot: 1-duel
 - tapOn:
     point: "30%,30%"
@@ -70,13 +78,16 @@ appId: com.mooltymedia.cinelo
 - extendedWaitUntil:
     visible: "Passer"
     timeout: 15000
-- extendedWaitUntil:
-    visible: "C'est parti"
-    timeout: 15000
-- takeScreenshot: 10-welcome
-- tapOn: "C'est parti"
 - waitForAnimationToEnd:
     timeout: 3000
+- runFlow:
+    when:
+      visible: "C'est parti"
+    commands:
+      - takeScreenshot: 10-welcome
+      - tapOn: "C'est parti"
+      - waitForAnimationToEnd:
+          timeout: 3000
 - takeScreenshot: 10-child-duel
 - tapOn:
     id: "SettingsButton"

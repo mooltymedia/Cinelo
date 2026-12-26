@@ -18,7 +18,17 @@ concurrency:
 
 jobs:
   simulator:
+    name: ${{ matrix.configuration }}
     runs-on: xcode-27
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - configuration: Debug
+            artifact: iphone
+          - configuration: Release
+            artifact: iphone-release
+            options: -p:MtouchLink=SdkOnly
     timeout-minutes: 45
     env:
       APP_ID: com.mooltymedia.cinelo
@@ -46,7 +56,13 @@ jobs:
           xcodebuild -version
 
       - name: Build
-        run: dotnet build src/Cinelo.Mobile -f net11.0-ios -c Debug -p:RuntimeIdentifier=iossimulator-arm64
+        run: dotnet build src/Cinelo.Mobile -f net11.0-ios -c ${{ matrix.configuration }} -p:RuntimeIdentifier=iossimulator-arm64 ${{ matrix.options }}
+
+      - name: Build for a real iPhone
+        if: matrix.configuration == 'Release'
+        run: |
+          dotnet build src/Cinelo.Mobile -f net11.0-ios -c Release -p:RuntimeIdentifier=ios-arm64 -p:EnableCodeSigning=false
+          du -sh src/Cinelo.Mobile/bin/Release/net11.0-ios/ios-arm64/Cinelo.Mobile.app | tee "$RESULTS/size.txt"
 
       - name: Start the simulator
         run: |
@@ -58,9 +74,13 @@ jobs:
           xcrun simctl spawn "$device" defaults write -g AppleLocale fr_FR
           xcrun simctl status_bar "$device" override --time 9:41 --dataNetwork wifi --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
 
+      - name: Run dynamic code like a real iPhone
+        if: matrix.configuration == 'Release'
+        run: xcrun simctl spawn "$DEVICE" launchctl setenv DOTNET_InterpMode 1
+
       - name: Start Cinelo
         run: |
-          xcrun simctl install "$DEVICE" src/Cinelo.Mobile/bin/Debug/net11.0-ios/iossimulator-arm64/Cinelo.Mobile.app
+          xcrun simctl install "$DEVICE" src/Cinelo.Mobile/bin/${{ matrix.configuration }}/net11.0-ios/iossimulator-arm64/Cinelo.Mobile.app
           xcrun simctl launch --stdout="$RESULTS/stdout.txt" --stderr="$RESULTS/stderr.txt" "$DEVICE" "$APP_ID"
           sleep 25
           xcrun simctl io "$DEVICE" screenshot "$RESULTS/start.png"
@@ -75,6 +95,7 @@ jobs:
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
 
       - name: Take the screenshots
+        if: matrix.configuration == 'Debug'
         run: |
           xcrun simctl terminate "$DEVICE" "$APP_ID"
           database=$(find "$(xcrun simctl get_app_container "$DEVICE" "$APP_ID" data)" -name cinelo.db)
@@ -111,7 +132,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: iphone
+          name: ${{ matrix.artifact }}
           path: results
           retention-days: 14
           include-hidden-files: true
