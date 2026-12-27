@@ -120,7 +120,7 @@ public partial class MainViewModel(
     private async Task ManageProfilesAsync()
     {
         var result = dialogService.ShowProfiles();
-        if (!result.HasChanges)
+        if (!result.HasChanges && result.ResetProfileIds.Count == 0)
         {
             return;
         }
@@ -132,7 +132,7 @@ public partial class MainViewModel(
 
         var usesCatalog = await catalogSynchronizer.SynchronizeAsync(_lifetimeToken);
 
-        if (result.ImportedProfileId is not null || current.Id != previous.Id || current.Kind != previous.Kind || current.Source != previous.Source)
+        if (result.ImportedProfileId is not null || result.ResetProfileIds.Contains(current.Id) || current.Id != previous.Id || current.Kind != previous.Kind || current.Source != previous.Source)
         {
             await profileRepository.MarkUsedAsync(current.Id, timeProvider.GetUtcNow(), _lifetimeToken);
             await Duel.StartOverAsync(_lifetimeToken);

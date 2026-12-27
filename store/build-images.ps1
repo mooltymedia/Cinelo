@@ -61,9 +61,9 @@ foreach ($scene in $titles.Keys) {
 }
 
 $icon = Join-Path $resources 'AppIcon'
-New-StoreImage 'google-icon' 512 512 'img{position:absolute;left:0;top:0;width:512px;height:512px}' "<img src='$(Get-FileUrl (Join-Path $icon 'appicon.svg'))'><img src='$(Get-FileUrl (Join-Path $icon 'appiconfg.svg'))'>"
+New-StoreImage 'google-icon' 512 512 'img{position:absolute;left:0;top:0;width:512px;height:512px}img+img{transform:scale(1.5)}' "<img src='$(Get-FileUrl (Join-Path $icon 'appicon.svg'))'><img src='$(Get-FileUrl (Join-Path $icon 'appiconfg.svg'))'>"
 
-New-StoreImage 'windows-icon' 300 300 'img{position:absolute;left:0;top:0;width:300px;height:300px}' "<img src='$(Get-FileUrl (Join-Path $icon 'appicon.svg'))'><img src='$(Get-FileUrl (Join-Path $icon 'appiconfg.svg'))'>"
+New-StoreImage 'windows-icon' 300 300 'img{position:absolute;left:0;top:0;width:300px;height:300px}img+img{transform:scale(1.5)}' "<img src='$(Get-FileUrl (Join-Path $icon 'appicon.svg'))'><img src='$(Get-FileUrl (Join-Path $icon 'appiconfg.svg'))'>"
 
 $documentation = Join-Path (Split-Path $PSScriptRoot) 'docs\images'
 $windows = [ordered]@{ duel = @{ fr = 'duel.png'; en = 'en\duel.png' }; ranking = @{ fr = 'classement.png'; en = 'en\ranking.png' } }

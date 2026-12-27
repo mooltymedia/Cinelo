@@ -272,6 +272,13 @@ For someone else, use "Add a profile" instead. Make it a child profile anyway?</
   <data name="Profiles_ConfirmDelete_Other" xml:space="preserve">
     <value>The {0} profiles will be deleted along with their duels and rankings. This can't be undone. Continue?</value>
   </data>
+  <data name="Profiles_ConfirmReset" xml:space="preserve">
+    <value>Every duel of the "{0}" profile ({1}) will be erased, along with each movie's score and rank. Its ranking starts over from scratch. Movies set aside stay set aside.
+
+Before erasing, Cinelo keeps a copy of the profile in its "backups" folder: "Import a profile" can bring it back.
+
+Reset this ranking?</value>
+  </data>
   <data name="Profiles_ConfirmSource" xml:space="preserve">
     <value>The "{0}" profile already has {1}. With "{2}", the other movies leave its duels and its ranking. Nothing is erased: they come back if you switch back.
 
@@ -303,6 +310,12 @@ To keep every movie, pick "Both" instead. Continue?</value>
   </data>
   <data name="Profiles_NoDuel" xml:space="preserve">
     <value>No duels</value>
+  </data>
+  <data name="Profiles_Reset" xml:space="preserve">
+    <value>Reset the ranking</value>
+  </data>
+  <data name="Profiles_ResetDone" xml:space="preserve">
+    <value>Ranking of "{0}" reset.</value>
   </data>
   <data name="Profiles_Source" xml:space="preserve">
     <value>Movies offered</value>

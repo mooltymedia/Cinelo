@@ -18,12 +18,15 @@ public partial class ProfilesViewModel(
     TimeProvider timeProvider) : ObservableObject
 {
     private readonly List<ProfileEditViewModel> _deleted = [];
+    private readonly HashSet<long> _reset = [];
 
     public event EventHandler<bool>? CloseRequested;
 
     public ObservableCollection<ProfileEditViewModel> Profiles { get; } = [];
 
     public long? ImportedProfileId { get; private set; }
+
+    public IReadOnlySet<long> ResetProfileIds => _reset;
 
     [ObservableProperty]
     public partial string StatusMessage { get; private set; } = string.Empty;
@@ -133,6 +136,27 @@ public partial class ProfilesViewModel(
 
         ImportedProfileId = await profileExchange.ImportAsync(file, cancellationToken: cancellationToken);
         CloseRequested?.Invoke(this, true);
+    });
+
+    private static bool CanReset(ProfileEditViewModel? profile) => profile is { IsNew: false, DuelCount: > 0 };
+
+    [RelayCommand(CanExecute = nameof(CanReset))]
+    private Task ResetAsync(ProfileEditViewModel? profile, CancellationToken cancellationToken) => TransferAsync(async () =>
+    {
+        if (profile is null
+            || !dialogService.Confirm(TextFormat.Fill(
+                Strings.Profiles_ConfirmReset,
+                profile.OriginalName,
+                TextFormat.Count(profile.DuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other))))
+        {
+            return;
+        }
+
+        await profileExchange.SaveBackupAsync(profile.Id, profile.OriginalName, cancellationToken);
+        await profileRepository.ResetRankingAsync(profile.Id, timeProvider.GetUtcNow(), cancellationToken);
+        _reset.Add(profile.Id);
+        await LoadAsync(cancellationToken);
+        StatusMessage = TextFormat.Fill(Strings.Profiles_ResetDone, profile.OriginalName);
     });
 
     private async Task TransferAsync(Func<Task> transfer)

@@ -50,7 +50,7 @@ public sealed class DialogService(IServiceProvider services) : IDialogService
         };
 
         var hasChanges = window.ShowDialog() == true;
-        return new ProfilesDialogResult(hasChanges, viewModel.ImportedProfileId);
+        return new ProfilesDialogResult(hasChanges, viewModel.ImportedProfileId, viewModel.ResetProfileIds);
     }
 
     public bool Confirm(string message) =>

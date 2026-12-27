@@ -166,6 +166,7 @@ public partial class ProfilesPage : ContentPage
         SheetTitle.Text = profile?.Name ?? Strings.Profiles_New;
         NameEntry.Text = profile?.Name ?? string.Empty;
         ChildSwitch.IsToggled = profile?.Kind == ProfileKind.Child;
+        ResetButton.IsVisible = profile?.DuelCount > 0;
         DeleteButton.IsVisible = profile is not null && _switcher.Profiles.Count > 1;
         ShowError(null);
         UpdateAvatar();
@@ -234,6 +235,19 @@ public partial class ProfilesPage : ContentPage
         await CloseSheetAsync();
     });
 
+    private async void OnResetClicked(object? sender, EventArgs e) => await RunAsync(async () =>
+    {
+        if (_edited is not { } profile
+            || !await ConfirmAsync(TextFormat.Fill(MobileTexts.ResetWarning, $"\"{profile.Name}\"", CountDuels(profile)), MobileTexts.ResetAccept, true, MobileTexts.ResetTitle))
+        {
+            return;
+        }
+
+        await _switcher.ResetAsync(profile);
+        ShowCards();
+        await CloseSheetAsync();
+    });
+
     private async void OnDeleteClicked(object? sender, EventArgs e) => await RunAsync(async () =>
     {
         if (_edited is not { } profile
@@ -247,9 +261,11 @@ public partial class ProfilesPage : ContentPage
         await CloseSheetAsync();
     });
 
-    private async Task<bool> ConfirmAsync(string message, string accept, bool isDestructive)
+    private async Task<bool> ConfirmAsync(string message, string accept, bool isDestructive, string? title = null)
     {
         await NameEntry.HideSoftInputAsync(CancellationToken.None);
+        ConfirmTitle.Text = title;
+        ConfirmTitle.IsVisible = title is not null;
         ConfirmText.Text = message;
         ConfirmButton.Text = accept;
         ConfirmButton.BackgroundColor = Color.FromArgb(isDestructive ? "#C9423A" : "#E5A00D");

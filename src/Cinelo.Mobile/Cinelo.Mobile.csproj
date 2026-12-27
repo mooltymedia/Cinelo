@@ -17,10 +17,12 @@
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <CineloSources>..\</CineloSources>
+    <CineloIconScale>1.5</CineloIconScale>
   </PropertyGroup>
 
   <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
     <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
+    <CineloIconScale>1</CineloIconScale>
   </PropertyGroup>
   <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
     <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
@@ -33,8 +35,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#0F0F12" />
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" ForegroundScale="$(CineloIconScale)" Color="#0F0F12" />
     <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0F0F12" BaseSize="128,128" />
+    <MauiImage Include="Resources\Images\mooltymedia.svg" BaseSize="320,72" />
     <MauiFont Include="Resources\Fonts\*" />
     <EmbeddedResource Include="Resources\Raw\poster-colors.txt" LogicalName="poster-colors.txt" />
   </ItemGroup>

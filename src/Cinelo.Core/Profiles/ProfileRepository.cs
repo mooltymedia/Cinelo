@@ -1,4 +1,5 @@
 using Cinelo.Core.Data;
+using Cinelo.Core.Movies;
 using Dapper;
 
 namespace Cinelo.Core.Profiles;
@@ -59,6 +60,26 @@ public sealed class ProfileRepository(ISqliteConnectionFactory connectionFactory
             "DELETE FROM profiles WHERE id = @ProfileId;",
             new { ProfileId = profileId },
             cancellationToken: cancellationToken));
+    }
+
+    public async Task ResetRankingAsync(long profileId, DateTimeOffset timestamp, CancellationToken cancellationToken = default)
+    {
+        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+
+        await connection.ExecuteAsync(new CommandDefinition(
+            """
+            DELETE FROM duels WHERE profile_id = @ProfileId;
+            DELETE FROM profile_movies WHERE profile_id = @ProfileId AND exclusion_reason IS NULL;
+            UPDATE profile_movies
+            SET elo_rating = @InitialRating, duel_count = 0, win_count = 0, last_duel_at = NULL, updated_at = @Timestamp
+            WHERE profile_id = @ProfileId;
+            """,
+            new { ProfileId = profileId, InitialRating = Movie.InitialEloRating, Timestamp = timestamp },
+            transaction,
+            cancellationToken: cancellationToken));
+
+        await transaction.CommitAsync(cancellationToken);
     }
 
     public async Task MarkUsedAsync(long profileId, DateTimeOffset timestamp, CancellationToken cancellationToken = default)

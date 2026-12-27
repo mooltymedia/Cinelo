@@ -105,6 +105,18 @@ public sealed partial class ProfileSwitcher(
         }
     }
 
+    public async Task ResetAsync(Profile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+
+        await repository.ResetRankingAsync(profile.Id, timeProvider.GetUtcNow());
+        await RefreshAsync(Current.Id);
+        if (profile.Id == Current.Id)
+        {
+            await duel.StartOverAsync();
+        }
+    }
+
     public async Task DeleteAsync(Profile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);

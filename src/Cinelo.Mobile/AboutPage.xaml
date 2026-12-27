@@ -23,6 +23,12 @@
                 </VerticalStackLayout>
                 <Label Text="{x:Static text:Strings.About_Description}" HorizontalTextAlignment="Center" />
                 <Border StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 16" BackgroundColor="{StaticResource SurfaceColor}" Padding="16,14">
+                    <VerticalStackLayout Spacing="8">
+                        <Image Source="mooltymedia.png" HeightRequest="36" WidthRequest="160" Aspect="AspectFit" HorizontalOptions="Start" SemanticProperties.Description="MooltyMedia" />
+                        <Label Text="{x:Static text:Strings.About_Brand}" TextColor="{StaticResource TextSecondaryColor}" FontSize="13" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 16" BackgroundColor="{StaticResource SurfaceColor}" Padding="16,14">
                     <VerticalStackLayout Spacing="6">
                         <Label Text="{x:Static local:MobileTexts.Privacy}" FontFamily="OpenSansSemibold" FontSize="16" />
                         <Label Text="{x:Static local:MobileTexts.PrivacyHint}" TextColor="{StaticResource TextSecondaryColor}" FontSize="13" />

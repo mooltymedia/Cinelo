@@ -94,6 +94,7 @@
                         <Switch x:Name="ChildSwitch" Grid.Column="1" AutomationId="ChildSwitch" VerticalOptions="Center" OnColor="{StaticResource AccentColor}" ThumbColor="#F2F2F5" Toggled="OnChildToggled" SemanticProperties.Description="{x:Static text:Strings.Profiles_Child}" />
                     </Grid>
                     <Label x:Name="SheetError" IsVisible="False" TextColor="#FF8A80" FontSize="13" />
+                    <Button x:Name="ResetButton" AutomationId="ResetProfileButton" Text="{x:Static text:Strings.Profiles_Reset}" TextColor="#FF8A80" Clicked="OnResetClicked" />
                     <Button x:Name="DeleteButton" AutomationId="DeleteProfileButton" Text="{x:Static text:Strings.Profiles_Delete}" TextColor="#FF8A80" Clicked="OnDeleteClicked" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                         <Button Text="{x:Static text:Strings.Common_Cancel}" Clicked="OnCancelClicked" />
@@ -109,6 +110,7 @@
             </Grid.GestureRecognizers>
             <Border VerticalOptions="Center" MaximumWidthRequest="420" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 20" BackgroundColor="#1F1F26" Padding="20">
                 <VerticalStackLayout Spacing="20">
+                    <Label x:Name="ConfirmTitle" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="20" />
                     <Label x:Name="ConfirmText" FontSize="16" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                         <Button Text="{x:Static text:Strings.Common_Cancel}" Clicked="OnConfirmCancelled" />

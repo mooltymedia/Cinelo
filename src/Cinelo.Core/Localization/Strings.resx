@@ -272,6 +272,13 @@ Pour une autre personne, utilise plutôt "Ajouter un profil". Le passer quand m�
   <data name="Profiles_ConfirmDelete_Other" xml:space="preserve">
     <value>Les profils {0} vont être supprimés avec leurs duels et leurs classements. Ce n'est pas réversible. Continuer ?</value>
   </data>
+  <data name="Profiles_ConfirmReset" xml:space="preserve">
+    <value>Tous les duels du profil "{0}" ({1}) vont être effacés, avec le score et le rang de chaque film. Son classement repart de zéro. Les films écartés restent écartés.
+
+Avant d'effacer, Cinelo garde une copie du profil dans son dossier "backups" : "Importer un profil" peut la reprendre.
+
+Remettre ce classement à zéro ?</value>
+  </data>
   <data name="Profiles_ConfirmSource" xml:space="preserve">
     <value>Le profil "{0}" a déjà {1}. Avec "{2}", les autres films sortent de ses duels et de son classement. Rien n'est effacé : ils reviennent si tu remets le choix d'avant.
 
@@ -303,6 +310,12 @@ Pour garder tous les films, choisis plutôt "Les deux". Continuer ?</value>
   </data>
   <data name="Profiles_NoDuel" xml:space="preserve">
     <value>Aucun duel</value>
+  </data>
+  <data name="Profiles_Reset" xml:space="preserve">
+    <value>Remettre le classement à zéro</value>
+  </data>
+  <data name="Profiles_ResetDone" xml:space="preserve">
+    <value>Classement de "{0}" remis à zéro.</value>
   </data>
   <data name="Profiles_Source" xml:space="preserve">
     <value>Films proposés</value>

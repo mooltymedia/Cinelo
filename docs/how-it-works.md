@@ -27,7 +27,7 @@ Animations and sounds can be turned off separately in the Settings. The speaker 
 
 ## Profiles
 
-Each profile has its own duels, ranking and movies set aside. The profile button, at the top right, switches profiles, and "Manage profiles..." adds, renames or deletes them. Renaming a profile keeps its ranking: for someone else, use "Add a profile".
+Each profile has its own duels, ranking and movies set aside. The profile button, at the top right, switches profiles, and "Manage profiles..." adds, renames or deletes them, and can reset a ranking: duels, scores and ranks are erased after a warning and a copy in `backups`, movies set aside stay set aside. Renaming a profile keeps its ranking: for someone else, use "Add a profile".
 
 A child profile only offers animated and family movies. If a movie is sorted wrongly, right-click it in the ranking of another profile and choose "Offer to child profiles" or "Don't offer to child profiles".
 

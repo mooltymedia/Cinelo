@@ -24,6 +24,14 @@ public static class MobileTexts
 
     public static string Delete => IsFrench ? "Supprimer" : "Delete";
 
+    public static string ResetTitle => IsFrench ? "Remettre le classement à zéro ?" : "Reset the ranking?";
+
+    public static string ResetWarning => IsFrench
+        ? "Tous les duels du profil {0} ({1}) vont être effacés, avec le score et le rang de chaque film. Les films écartés restent écartés.\n\nCe n'est pas réversible. Pour garder une copie, annule et exporte d'abord le profil."
+        : "Every duel of the profile {0} ({1}) will be erased, along with each movie's score and rank. Movies set aside stay set aside.\n\nThis can't be undone. To keep a copy, cancel and export the profile first.";
+
+    public static string ResetAccept => IsFrench ? "Tout effacer" : "Erase all";
+
     public static string SoundsHint => IsFrench
         ? "Pendant les duels, au volume du téléphone."
         : "During duels, at your phone's volume.";

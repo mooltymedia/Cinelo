@@ -17,4 +17,7 @@
 - Sur iPhone, les profils et les duels sont sauvegardés dans iCloud quand on quitte Cinelo. Après une réinstallation, Cinelo propose de reprendre le classement.
 - Page "À propos" dans les paramètres : version, confidentialité, avec la page complète en ligne, et lien pour signaler un problème.
 - Android ne demande ni internet, ni aucune donnée du téléphone : seulement la vibration.
+- Remise à zéro du classement d'un profil, depuis sa fiche, après un avertissement. Les films écartés le restent.
+- La même icône que sur PC, et MooltyMedia dans "À propos".
+- L'écran de duel a un vrai bandeau en haut, avec le profil, le dernier vote, le classement et les paramètres. Les affiches et "Passer" ont plus d'air.
 - Français et anglais, selon la langue du téléphone.

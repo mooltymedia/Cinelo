@@ -120,7 +120,7 @@ public sealed class ProfileExchange(
         var existing = await FindExistingAsync(file, cancellationToken);
         if (existing is not null)
         {
-            await SaveBackupAsync(existing, cancellationToken);
+            await SaveBackupAsync(existing.Id, existing.Name, cancellationToken);
         }
 
         var fileMovies = file.Movies!;
@@ -301,13 +301,13 @@ public sealed class ProfileExchange(
         }
     }
 
-    private async Task SaveBackupAsync(Profile profile, CancellationToken cancellationToken)
+    public async Task SaveBackupAsync(long profileId, string profileName, CancellationToken cancellationToken = default)
     {
         Directory.CreateDirectory(backupsDirectory);
         var timestamp = timeProvider.GetLocalNow().ToString("yyyy-MM-dd-HHmmss", CultureInfo.InvariantCulture);
-        var path = Path.Combine(backupsDirectory, $"{timestamp} {GetFileName(profile.Name)}");
+        var path = Path.Combine(backupsDirectory, $"{timestamp} {GetFileName(profileName)}");
         await using var stream = File.Create(path);
-        await ExportAsync(profile.Id, stream, cancellationToken);
+        await ExportAsync(profileId, stream, cancellationToken);
     }
 
     private static ProfileFileMovie ToFileMovie(MovieRow movie) => new()

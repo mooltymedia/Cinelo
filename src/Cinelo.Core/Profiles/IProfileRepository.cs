@@ -10,5 +10,7 @@ public interface IProfileRepository
 
     Task DeleteAsync(long profileId, CancellationToken cancellationToken = default);
 
+    Task ResetRankingAsync(long profileId, DateTimeOffset timestamp, CancellationToken cancellationToken = default);
+
     Task MarkUsedAsync(long profileId, DateTimeOffset timestamp, CancellationToken cancellationToken = default);
 }

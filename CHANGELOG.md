@@ -2,6 +2,10 @@
 
 Les versions marquées "sans release" ont seulement été installées en local : leurs nouveautés sont reprises dans la release suivante. Seule la dernière release reste téléchargeable sur GitHub, les précédentes sont supprimées.
 
+## 4.3.0 - en préparation
+
+- Profils : un bouton remet le classement d'un profil à zéro. Cinelo prévient d'abord de ce qui va être effacé, puis garde une copie dans le dossier `backups`, à reprendre avec "Importer un profil". Les films écartés le restent.
+
 ## 4.2.1 - 2026-12-26
 
 - La version portable sans .NET s'appelle maintenant `Cinelo-X.Y.Z-portable-no-dotnet.zip`, en anglais comme les autres fichiers. Si tu utilises cette version, télécharge la 4.2.1 à la main une fois : les mises à jour depuis Cinelo reprennent ensuite.

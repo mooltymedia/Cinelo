@@ -12,5 +12,7 @@ public interface IProfileExchange
 
     Task<Profile?> FindExistingAsync(ProfileFile file, CancellationToken cancellationToken = default);
 
+    Task SaveBackupAsync(long profileId, string profileName, CancellationToken cancellationToken = default);
+
     Task<long> ImportAsync(ProfileFile file, bool includeLibrary = false, CancellationToken cancellationToken = default);
 }

@@ -103,6 +103,33 @@ public sealed class ProfileExchangeTests : IDisposable
     }
 
     [Fact]
+    public async Task ResettingClearsOnlyThatRankingAndKeepsExclusions()
+    {
+        await _computer.AddLibraryAsync("A (2001) [tmdbid=1].mkv", "B (2002) [tmdbid=2].mkv", "C (2003) [tmdbid=3].mkv");
+        await _computer.PlayAsync(6);
+        await _computer.Movies.SetExclusionAsync(1, 3, MovieExclusion.NotSeen, _computer.Time.GetUtcNow(), CancellationToken);
+        var other = await _computer.Profiles.AddAsync("Autre", ProfileKind.General, ProfileSource.Library, _computer.Time.GetUtcNow(), CancellationToken);
+        await _computer.PlayAsync(4, other);
+        var figures = await _computer.Database.QueryStringsAsync(FiguresSql);
+
+        await _computer.Exchange.SaveBackupAsync(1, "Moi", CancellationToken);
+        await _computer.Profiles.ResetRankingAsync(1, _computer.Time.GetUtcNow(), CancellationToken);
+
+        Assert.Equal(0, await _computer.Database.ExecuteScalarAsync("SELECT COUNT(*) FROM duels WHERE profile_id = 1"));
+        Assert.Equal(4, await _computer.Duels.CountDecidedAsync(other.Id, CancellationToken));
+        var movies = await _computer.Movies.GetForProfileAsync(await _computer.GetProfileAsync(), CancellationToken);
+        Assert.Equal(3, movies.Count);
+        Assert.All(movies, movie => Assert.True(movie is { DuelCount: 0, WinCount: 0, EloRating: Movie.InitialEloRating }));
+        Assert.Equal(3, Assert.Single(movies, movie => !movie.CanDuel).Id);
+        await _computer.PlayAsync(1);
+
+        var backup = Assert.Single(Directory.GetFiles(_computer.Database.BackupsDirectory, "*.cinelo"));
+        await _computer.ImportAsync(new MemoryStream(await File.ReadAllBytesAsync(backup, CancellationToken)));
+
+        Assert.Equal(figures, await _computer.Database.QueryStringsAsync(FiguresSql));
+    }
+
+    [Fact]
     public async Task ImportedProfileCanUndoItsLastDuel()
     {
         await _computer.AddLibraryAsync("A (2001) [tmdbid=1].mkv", "B (2002) [tmdbid=2].mkv");
