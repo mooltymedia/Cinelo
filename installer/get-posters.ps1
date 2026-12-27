@@ -1,0 +1,112 @@
+﻿param(
+    [string]$ConfigFile,
+    [switch]$Check,
+    [string]$ApiAddress = 'https://api.themoviedb.org/3/',
+    [string]$ImageAddress = 'https://image.tmdb.org/t/p/w500'
+)
+
+$ErrorActionPreference = 'Stop'
+$repository = Split-Path $PSScriptRoot -Parent
+$catalogFile = Join-Path $repository 'src/Cinelo.Core/Catalog/catalog.json'
+$posters = Join-Path $repository 'src/Cinelo/Assets/TmdbPosters'
+$complete = Join-Path $posters 'complete.txt'
+$limit = (Get-Date).AddDays(-150)
+
+$movies = @([IO.File]::ReadAllText($catalogFile) | ConvertFrom-Json | ForEach-Object { $_ })
+
+function Test-Recent([string]$Path) {
+    (Test-Path $Path) -and (Get-Item $Path).LastWriteTime -gt $limit
+}
+
+if ($Check) {
+    $missing = @($movies | Where-Object { -not (Test-Recent (Join-Path $posters "$($_.id).jpg")) })
+    if ($missing.Count -gt 0 -or -not (Test-Recent $complete)) {
+        throw "Affiches absentes ou de plus de 150 jours ($($missing.Count) sur $($movies.Count)) : lance installer\get-posters.ps1."
+    }
+
+    "Les affiches des $($movies.Count) films sont là."
+    return
+}
+
+$key = $env:TMDB_KEY
+if (-not $key -and $ConfigFile) { $key = ([IO.File]::ReadAllText((Resolve-Path $ConfigFile)) | ConvertFrom-Json).Cinelo.TmdbApiKey }
+if (-not $key) { throw 'Il faut une clé TMDB : -ConfigFile <config.json de Cinelo>, ou la variable TMDB_KEY.' }
+$key = $key.Trim()
+$isToken = $key.StartsWith('eyJ') -and $key.Contains('.')
+
+Add-Type -AssemblyName System.Net.Http
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+[Net.ServicePointManager]::DefaultConnectionLimit = 10
+$client = New-Object Net.Http.HttpClient
+$client.Timeout = [TimeSpan]::FromSeconds(60)
+
+function Send-All([object[]]$Items, [scriptblock]$CreateRequest, [scriptblock]$Receive) {
+    $failures = 0
+    for ($start = 0; $start -lt $Items.Count; $start += 10) {
+        $batch = $Items[$start..([Math]::Min($start + 9, $Items.Count - 1))]
+        $tasks = @($batch | ForEach-Object { , $client.SendAsync((& $CreateRequest $_)) })
+        for ($index = 0; $index -lt $tasks.Count; $index++) {
+            $item = $batch[$index]
+            try {
+                $response = $tasks[$index].GetAwaiter().GetResult()
+                if ([int]$response.StatusCode -eq 401) { throw 'TMDB refuse la clé.' }
+                if (-not $response.IsSuccessStatusCode) { throw "erreur $([int]$response.StatusCode)" }
+                & $Receive $item $response.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult()
+            }
+            catch {
+                if ($_.Exception.Message -like '*refuse*') { throw 'TMDB refuse la clé.' }
+                Write-Warning "$($item.Movie.title) : $($_.Exception.Message)"
+                $failures++
+            }
+        }
+    }
+
+    $failures
+}
+
+New-Item -ItemType Directory -Force $posters, (Join-Path $posters 'en') | Out-Null
+$paths = @{}
+$searches = @(foreach ($movie in $movies) { foreach ($language in 'fr-FR', 'en-US') { [pscustomobject]@{ Movie = $movie; Language = $language } } })
+
+"Recherche des affiches de $($movies.Count) films..."
+$failures = Send-All $searches {
+    param($item)
+    $address = "$($ApiAddress)movie/$($item.Movie.tmdbId)?language=$($item.Language)"
+    if (-not $isToken) { $address += "&api_key=$([Uri]::EscapeDataString($key))" }
+    $request = New-Object Net.Http.HttpRequestMessage ([Net.Http.HttpMethod]::Get), $address
+    if ($isToken) { $request.Headers.Authorization = New-Object Net.Http.Headers.AuthenticationHeaderValue 'Bearer', $key }
+    $request
+} {
+    param($item, [byte[]]$bytes)
+    $path = ([Text.Encoding]::UTF8.GetString($bytes) | ConvertFrom-Json).poster_path
+    if (-not $path) { throw 'aucune affiche' }
+    $paths["$($item.Language)/$($item.Movie.id)"] = $path
+}
+
+$downloads = @(foreach ($movie in $movies) {
+    $french = $paths["fr-FR/$($movie.id)"]
+    $english = $paths["en-US/$($movie.id)"]
+    $englishFile = Join-Path $posters "en/$($movie.id).jpg"
+    if ($french) { [pscustomobject]@{ Movie = $movie; Address = "$ImageAddress$french"; File = Join-Path $posters "$($movie.id).jpg" } }
+    if ($english -and $english -ne $french) { [pscustomobject]@{ Movie = $movie; Address = "$ImageAddress$english"; File = $englishFile } }
+    elseif ($english -and (Test-Path $englishFile)) { Remove-Item $englishFile }
+}) | Where-Object { -not (Test-Recent $_.File) }
+$downloads = @($downloads)
+
+"Téléchargement de $($downloads.Count) images..."
+if ($downloads.Count -gt 0) {
+    $failures += Send-All $downloads {
+        param($item)
+        New-Object Net.Http.HttpRequestMessage ([Net.Http.HttpMethod]::Get), $item.Address
+    } {
+        param($item, [byte[]]$bytes)
+        if ($bytes.Length -lt 3 -or $bytes[0] -ne 0xFF -or $bytes[1] -ne 0xD8) { throw 'image illisible' }
+        [IO.File]::WriteAllBytes("$($item.File).tmp", $bytes)
+        Move-Item "$($item.File).tmp" $item.File -Force
+    }
+}
+
+if ($failures -gt 0) { throw "$failures échec(s) : relance le script, il reprend où il en était." }
+[IO.File]::WriteAllText($complete, (Get-Date).ToString('yyyy-MM-dd'))
+$files = @(Get-ChildItem $posters -Recurse -Filter *.jpg)
+"Terminé : $($files.Count) images, $([Math]::Round(($files | Measure-Object Length -Sum).Sum / 1MB)) Mo."

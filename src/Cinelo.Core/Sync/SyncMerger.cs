@@ -141,8 +141,13 @@ internal sealed class SyncMerger(
         var isUpdated = await ExecuteAsync(
             """
             UPDATE movies
-            SET file_name = @FileName, is_present = @IsPresent, genres = COALESCE(@Genres, genres), updated_at = @Now
-            WHERE id = @Id AND (file_name IS NOT @FileName OR is_present <> @IsPresent OR genres IS NOT COALESCE(@Genres, genres));
+            SET file_name = @FileName, is_present = @IsPresent, genres = COALESCE(@Genres, genres),
+                tmdb_poster_path = COALESCE(@TmdbPosterPath, tmdb_poster_path), updated_at = @Now
+            WHERE id = @Id
+              AND (file_name IS NOT @FileName
+                OR is_present <> @IsPresent
+                OR genres IS NOT COALESCE(@Genres, genres)
+                OR tmdb_poster_path IS NOT COALESCE(@TmdbPosterPath, tmdb_poster_path));
             UPDATE movies
             SET title = @Title,
                 original_title = COALESCE(@OriginalTitle, original_title),
@@ -170,6 +175,7 @@ internal sealed class SyncMerger(
                 record.RuntimeMinutes,
                 record.Director,
                 record.Genres,
+                record.TmdbPosterPath,
                 Now = now,
             }) > 0;
 

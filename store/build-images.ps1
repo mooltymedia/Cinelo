@@ -11,7 +11,6 @@ if (-not $OutputDirectory) { $OutputDirectory = Join-Path $PSScriptRoot 'images'
 
 $source = (Resolve-Path $SourceDirectory).Path
 $resources = Join-Path (Split-Path $PSScriptRoot) 'src\Cinelo.Mobile\Resources'
-$posters = Join-Path (Split-Path $PSScriptRoot) 'src\Cinelo\Assets\Posters'
 $work = Join-Path ([IO.Path]::GetTempPath()) ('cinelo-store-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force $work, $OutputDirectory | Out-Null
 
@@ -79,8 +78,6 @@ foreach ($scene in $windows.Keys) {
 
 $taglines = @{ fr = 'Deux films. Un seul choix.'; en = 'Two films. One choice.' }
 foreach ($language in 'fr', 'en') {
-    $style = 'body{background:radial-gradient(ellipse at 50% 50%,#4a3508 0%,#0F0F12 65%)}img{position:absolute;top:70px;height:360px;border-radius:18px;box-shadow:0 15px 45px #000}h1{font-size:104px;line-height:1;padding-top:165px}p{font-size:28px;margin-top:26px;color:#d5d5dc}'
-    $left = Get-FileUrl (Join-Path $posters 'Q44578.jpg')
-    $right = Get-FileUrl (Join-Path $posters 'Q128518.jpg')
-    New-StoreImage "google-banner-$language" 1024 500 $style "<img style='left:46px;transform:rotate(-5deg)' src='$left'><img style='right:46px;transform:rotate(5deg)' src='$right'><h1>Cin<b>elo</b></h1><p>$($taglines[$language])</p>"
+    $style = 'body{background:radial-gradient(ellipse at 50% 50%,#4a3508 0%,#0F0F12 65%)}.card{position:absolute;top:70px;width:240px;height:360px;line-height:360px;font-size:150px;color:#E5A00D;border:3px solid #E5A00D;border-radius:18px;background:linear-gradient(160deg,#34343d,#15151a);box-shadow:0 15px 45px #000}h1{font-size:104px;line-height:1;padding-top:165px}p{font-size:28px;margin-top:26px;color:#d5d5dc}'
+    New-StoreImage "google-banner-$language" 1024 500 $style "<div class='card' style='left:46px;transform:rotate(-5deg)'>&#9733;</div><div class='card' style='right:46px;transform:rotate(5deg)'>&#9733;</div><h1>Cin<b>elo</b></h1><p>$($taglines[$language])</p>"
 }

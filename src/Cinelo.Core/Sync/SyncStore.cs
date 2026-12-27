@@ -20,7 +20,7 @@ public sealed class SyncStore(ISqliteConnectionFactory connectionFactory, TimePr
         """
         SELECT 'movie' AS entity, m.sync_id AS id, m.title, m.original_title, m.release_year, m.runtime_minutes, m.director, m.genres,
                CASE WHEN m.catalog_id NOT LIKE 'import:%' THEN m.catalog_id END AS catalog_id,
-               m.catalog_themes, m.tmdb_id, m.for_children, m.for_children_updated_at AS updated_at,
+               m.catalog_themes, m.tmdb_id, m.tmdb_poster_path, m.for_children, m.for_children_updated_at AS updated_at,
                m.in_library, m.in_library_updated_at AS library_updated_at
         FROM movies m
         """;

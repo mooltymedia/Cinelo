@@ -51,7 +51,7 @@ public sealed class TmdbClient : ITmdbClient
         response.EnsureSuccessStatusCode();
 
         var movie = await response.Content.ReadFromJsonAsync(TmdbJsonContext.Default.TmdbMovieResponse, cancellationToken)
-            ?? throw new InvalidDataException($"TMDb returned an empty response for movie {tmdbId}.");
+            ?? throw new InvalidDataException($"TMDB returned an empty response for movie {tmdbId}.");
 
         return ToDetails(movie);
     }
@@ -144,7 +144,7 @@ public sealed class TmdbClient : ITmdbClient
     {
         if (!IsConfigured)
         {
-            throw new InvalidOperationException("The TMDb API key is not configured.");
+            throw new InvalidOperationException("The TMDB API key is not configured.");
         }
     }
 }

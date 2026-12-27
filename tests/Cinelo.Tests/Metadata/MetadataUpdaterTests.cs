@@ -2,6 +2,7 @@ using System.Net;
 using Cinelo.Core.Catalog;
 using Cinelo.Core.Configuration;
 using Cinelo.Core.Data.Migrations;
+using Cinelo.Core.Exchange;
 using Cinelo.Core.Library;
 using Cinelo.Core.Metadata;
 using Cinelo.Core.Movies;
@@ -143,23 +144,17 @@ public sealed class MetadataUpdaterTests : IDisposable
         Assert.Equal(0, result.MetadataUpdatedCount);
     }
 
-    [Theory]
-    [InlineData(true, true, 1)]
-    [InlineData(true, false, 0)]
-    [InlineData(false, true, 0)]
-    public async Task UpdateAsync_ForCatalogMovies_DownloadsOnlyWantedOfficialPosters(bool isConfigured, bool officialPosters, int expectedPosters)
+    [Fact]
+    public async Task ACatalogMovieOutsideTheFolderNeverAsksTmdb()
     {
         var entry = new CatalogMovie("Q167726", 329, "Mon titre", null, 1993, 127, "Steven Spielberg", ["US"], "WORLD", ["action"]);
         await _repository.SaveCatalogChangesAsync(new CatalogChanges([entry], [], [], DateTimeOffset.UnixEpoch), CancellationToken);
-        _tmdbClient.IsConfigured = isConfigured;
 
-        var result = await CreateUpdater(officialPosters).UpdateAsync(cancellationToken: CancellationToken);
+        var result = await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken);
 
-        Assert.Equal((expectedPosters, 0), (result.PostersSavedCount, result.WithoutPosterCount));
-        var movie = Assert.Single(await _repository.GetAllAsync(CancellationToken));
-        Assert.Equal("Mon titre", movie.Title);
-        Assert.Null(movie.MetadataUpdatedAt);
-        Assert.Equal(expectedPosters == 1 ? "329.jpg" : null, movie.PosterFileName);
+        Assert.Equal((0, 0), (result.PostersSavedCount, result.WithoutPosterCount));
+        Assert.Equal(0, await CreateUpdater(language: "en").RefreshExpiredAsync(cancellationToken: CancellationToken));
+        Assert.Empty(_tmdbClient.Calls);
     }
 
     [Fact]
@@ -257,28 +252,6 @@ public sealed class MetadataUpdaterTests : IDisposable
         Assert.StartsWith("local-", Assert.Single(await _repository.GetAllAsync(CancellationToken)).PosterFileName, StringComparison.Ordinal);
     }
 
-    [Theory]
-    [InlineData(true, true, 1)]
-    [InlineData(true, false, 0)]
-    [InlineData(false, true, 0)]
-    public async Task RefreshExpiredAsync_ForCatalogMovies_RenewsOnlyWantedPosters(bool isConfigured, bool officialPosters, int expected)
-    {
-        var entry = new CatalogMovie("Q167726", 329, "Mon titre", null, 1993, 127, "Steven Spielberg", ["US"], "WORLD", ["action"]);
-        await _repository.SaveCatalogChangesAsync(new CatalogChanges([entry], [], [], DateTimeOffset.UnixEpoch), CancellationToken);
-        await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken);
-        _tmdbClient.Calls.Clear();
-        _tmdbClient.IsConfigured = isConfigured;
-        _timeProvider.Now += TimeSpan.FromDays(200);
-
-        Assert.Equal(expected, await CreateUpdater(officialPosters).RefreshExpiredAsync(cancellationToken: CancellationToken));
-
-        Assert.Equal(expected * 2, _tmdbClient.Calls.Count);
-        var movie = Assert.Single(await _repository.GetAllAsync(CancellationToken));
-        Assert.Equal("Mon titre", movie.Title);
-        Assert.Null(movie.MetadataUpdatedAt);
-        Assert.Equal(0, await CreateUpdater(officialPosters).RefreshExpiredAsync(cancellationToken: CancellationToken));
-    }
-
     [Fact]
     public async Task RefreshExpiredAsync_AfterALanguageChange_RenewsMetadataAndPosterOnce()
     {
@@ -308,21 +281,30 @@ public sealed class MetadataUpdaterTests : IDisposable
         Assert.Equal(1, await CreateUpdater(language: "en").RefreshExpiredAsync(cancellationToken: CancellationToken));
     }
 
-    [Theory]
-    [InlineData(true, 1)]
-    [InlineData(false, 0)]
-    public async Task RefreshExpiredAsync_AfterALanguageChange_RenewsOfficialPostersOfCatalogMovies(bool officialPosters, int expected)
+    [Fact]
+    public async Task UpdateAsync_ForAReceivedMovie_NeedsNoKeyAndRenewsItsPosterBeforeSixMonths()
     {
-        var entry = new CatalogMovie("Q167726", 329, "Mon titre", null, 1993, 127, "Steven Spielberg", ["US"], "WORLD", ["action"]);
-        await _repository.SaveCatalogChangesAsync(new CatalogChanges([entry], [], [], DateTimeOffset.UnixEpoch), CancellationToken);
-        await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken);
+        await AddMoviesAsync("Jurassic Park (1993) [tmdbid=329].mkv");
+        await _database.ExecuteAsync("UPDATE movies SET file_name = 'import:1', catalog_id = 'import:2', tmdb_poster_path = '/jurassic.jpg';");
+        _tmdbClient.IsConfigured = false;
 
-        Assert.Equal(expected, await CreateUpdater(officialPosters, "en").RefreshExpiredAsync(cancellationToken: CancellationToken));
+        Assert.Equal(1, (await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken)).PostersSavedCount);
+        Assert.Equal(0, (await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken)).PostersSavedCount);
+        _timeProvider.Now += TimeSpan.FromDays(200);
+        Assert.Equal(1, (await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken)).PostersSavedCount);
 
-        var movie = Assert.Single(await _repository.GetAllAsync(CancellationToken));
-        Assert.Equal("Mon titre", movie.Title);
-        Assert.Null(movie.MetadataUpdatedAt);
-        Assert.Equal(0, await CreateUpdater(officialPosters, "en").RefreshExpiredAsync(cancellationToken: CancellationToken));
+        Assert.Equal(["poster:/jurassic.jpg", "poster:/jurassic.jpg"], _tmdbClient.Calls);
+    }
+
+    [Fact]
+    public async Task UpdateAsync_ForAReceivedMovieOfTheCatalog_KeepsTheEmbeddedPoster()
+    {
+        await AddMoviesAsync("Jurassic Park (1993) [tmdbid=329].mkv");
+        await _database.ExecuteAsync($"UPDATE movies SET file_name = '{ImportedMovieIds.Create()}', catalog_id = 'Q167726', is_in_catalog = 1, tmdb_poster_path = '/jurassic.jpg';");
+        _tmdbClient.IsConfigured = false;
+
+        Assert.Equal(0, (await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken)).PostersSavedCount);
+        Assert.Empty(_tmdbClient.Calls);
     }
 
     [Fact]
@@ -376,10 +358,10 @@ public sealed class MetadataUpdaterTests : IDisposable
         await new LibrarySynchronizer(_repository, TimeProvider.System).SynchronizeAsync(_moviesDirectory, CancellationToken);
     }
 
-    private MetadataUpdater CreateUpdater(bool officialPosters = true, string language = "") => new(
+    private MetadataUpdater CreateUpdater(string language = "") => new(
         _repository,
         _tmdbClient,
-        new CineloSettings { MoviesDirectory = _moviesDirectory, OfficialPosters = officialPosters, Language = language },
+        new CineloSettings { MoviesDirectory = _moviesDirectory, Language = language },
         _paths,
         _timeProvider,
         NullLogger<MetadataUpdater>.Instance);
@@ -427,7 +409,7 @@ public sealed class MetadataUpdaterTests : IDisposable
 
             if (FailingIds.Contains(tmdbId))
             {
-                throw new HttpRequestException("TMDb is down.", null, HttpStatusCode.ServiceUnavailable);
+                throw new HttpRequestException("TMDB is down.", null, HttpStatusCode.ServiceUnavailable);
             }
 
             return Task.FromResult(Movies.GetValueOrDefault(tmdbId));

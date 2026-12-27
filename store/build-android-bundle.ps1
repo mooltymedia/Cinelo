@@ -11,6 +11,8 @@ $keyPath = (Resolve-Path $KeyStore).Path
 
 if ($keyPath.StartsWith($root + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'La clé doit rester hors du dépôt.' }
 
+& "$root\installer\get-posters.ps1" -Check
+
 $version = ([xml](Get-Content $project -Raw)).SelectSingleNode('//Version').InnerText
 $output = (New-Item -ItemType Directory -Force $OutputDirectory).FullName
 $target = Join-Path $output "Cinelo-$version-android.aab"

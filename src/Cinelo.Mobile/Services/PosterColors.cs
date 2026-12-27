@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 
 namespace Cinelo.Services;
 
@@ -8,24 +9,23 @@ public static class PosterColors
     private const float MinimumBrightness = 0.55f;
 
     private static readonly Color _default = Color.FromArgb("#6B4E12");
-    private static readonly Lazy<Dictionary<string, Color>> _colors = new(Load);
-    private static readonly ConcurrentDictionary<string, Color> _learned = new(StringComparer.Ordinal);
+    private static readonly ConcurrentDictionary<string, Color> _colors = new(StringComparer.Ordinal);
+    private static readonly ConditionalWeakTable<ImageSource, Color> _sources = [];
 
-    public static Color For(string? catalogId) =>
-        catalogId is null ? _default : _colors.Value.GetValueOrDefault(catalogId, _default);
+    public static Color For(ImageSource? source) =>
+        source is not null && _sources.TryGetValue(source, out var color) ? color : _default;
 
-    public static Color ForFile(string path) => _learned.GetValueOrDefault(path, _default);
-
-    public static void Learn(string path)
+    public static void Learn(ImageSource source, string name, Func<Stream> open)
     {
-        if (_learned.ContainsKey(path))
-        {
-            return;
-        }
+        ArgumentNullException.ThrowIfNull(open);
 
         try
         {
-            _learned[path] = Blend(ReadPixels(path));
+            _sources.AddOrUpdate(source, _colors.GetOrAdd(name, _ =>
+            {
+                using var stream = open();
+                return Blend(ReadPixels(stream));
+            }));
         }
         catch (Exception exception)
         {
@@ -58,10 +58,10 @@ public static class PosterColors
     }
 
 #if ANDROID
-    private static Color[] ReadPixels(string path)
+    private static Color[] ReadPixels(Stream stream)
     {
         using var options = new Android.Graphics.BitmapFactory.Options { InSampleSize = 8 };
-        using var bitmap = Android.Graphics.BitmapFactory.DecodeFile(path, options);
+        using var bitmap = Android.Graphics.BitmapFactory.DecodeStream(stream, null, options);
         if (bitmap is null)
         {
             return [];
@@ -73,9 +73,10 @@ public static class PosterColors
         return [.. pixels.Select(pixel => Color.FromInt(pixel))];
     }
 #elif IOS
-    private static Color[] ReadPixels(string path)
+    private static Color[] ReadPixels(Stream stream)
     {
-        using var image = UIKit.UIImage.FromFile(path);
+        using var data = Foundation.NSData.FromStream(stream);
+        using var image = data is null ? null : UIKit.UIImage.LoadFromData(data);
         if (image?.CGImage is not { } source)
         {
             return [];
@@ -91,16 +92,6 @@ public static class PosterColors
         return [.. Enumerable.Range(0, SampleSize * SampleSize).Select(index => Color.FromRgb(bytes[index * 4], bytes[(index * 4) + 1], bytes[(index * 4) + 2]))];
     }
 #else
-    private static Color[] ReadPixels(string path) => [];
+    private static Color[] ReadPixels(Stream stream) => [];
 #endif
-
-    private static Dictionary<string, Color> Load()
-    {
-        using var stream = typeof(PosterColors).Assembly.GetManifestResourceStream("poster-colors.txt")!;
-        using var reader = new StreamReader(stream);
-        return reader.ReadToEnd()
-            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(line => line.Split('='))
-            .ToDictionary(parts => parts[0], parts => Color.FromArgb($"#{parts[1]}"), StringComparer.Ordinal);
-    }
 }

@@ -64,14 +64,14 @@ public sealed class SharedLibraryTests
 
         await computer.Movies.SaveMetadataAsync(
             1,
-            new TmdbMovieDetails(TmdbId: 999999, Title: "Le film rare", OriginalTitle: null, ReleaseYear: 1950, RuntimeMinutes: 90, Genres: "Familial", Director: "Quelqu'un", Overview: null, PosterPath: null),
+            new TmdbMovieDetails(TmdbId: 999999, Title: "Le film rare", OriginalTitle: null, ReleaseYear: 1950, RuntimeMinutes: 90, Genres: "Familial", Director: "Quelqu'un", Overview: null, PosterPath: "/rare.jpg"),
             computer.Time.GetUtcNow(),
             CancellationToken);
         await computer.SyncAsync();
         await phone.SyncAsync();
 
-        Assert.Equal(["Le film rare|90|Quelqu'un|Familial"], await phone.Database.QueryStringsAsync(
-            "SELECT title || '|' || runtime_minutes || '|' || director || '|' || genres FROM movies"));
+        Assert.Equal(["Le film rare|90|Quelqu'un|Familial|/rare.jpg"], await phone.Database.QueryStringsAsync(
+            "SELECT title || '|' || runtime_minutes || '|' || director || '|' || genres || '|' || tmdb_poster_path FROM movies"));
     }
 
     [Fact]

@@ -20,6 +20,8 @@ function Invoke-Checked([string]$Program, [string[]]$Arguments) {
     if ($LASTEXITCODE -ne 0) { throw "$Program a échoué (code $LASTEXITCODE)." }
 }
 
+& "$PSScriptRoot\get-posters.ps1" -Check
+
 New-Item -ItemType Directory -Force $OutputDirectory, "$work\light", "$work\complete" | Out-Null
 
 try {

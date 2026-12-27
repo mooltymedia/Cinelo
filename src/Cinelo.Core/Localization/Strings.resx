@@ -39,17 +39,17 @@
   <data name="About_Title" xml:space="preserve">
     <value>À propos</value>
   </data>
-  <data name="About_TmdbLabel" xml:space="preserve">
-    <value>Infos et affiches officielles : </value>
-  </data>
   <data name="About_TmdbNotice" xml:space="preserve">
-    <value>Ce produit utilise l'API TMDb mais n'est ni approuvé ni certifié par TMDb.</value>
+    <value>Ce produit utilise TMDB et les API de TMDB, mais n'est ni soutenu, ni certifié, ni approuvé de quelque façon par TMDB.</value>
+  </data>
+  <data name="About_TmdbPosters" xml:space="preserve">
+    <value>Les affiches des films viennent de TMDB (themoviedb.org). Elles appartiennent à leurs ayants droit.</value>
   </data>
   <data name="About_Version" xml:space="preserve">
     <value>Version</value>
   </data>
   <data name="About_WikidataNotice" xml:space="preserve">
-    <value>La liste des films connus s'appuie sur les données libres (CC0) de Wikidata. Ses affiches sont dessinées pour Cinelo.</value>
+    <value>La liste des films connus s'appuie sur les données libres (CC0) de Wikidata.</value>
   </data>
   <data name="Card_Favorite" xml:space="preserve">
     <value>FAVORI</value>
@@ -535,10 +535,10 @@ Pour garder tous les films, choisis plutôt "Les deux". Continuer ?</value>
     <value>Les effets au choix d'un film et la mise en scène des duels importants.</value>
   </data>
   <data name="Settings_ApiKey" xml:space="preserve">
-    <value>Clé TMDb (facultative)</value>
+    <value>Clé TMDB (facultative)</value>
   </data>
   <data name="Settings_ApiKeyHint" xml:space="preserve">
-    <value>Elle sert à télécharger les affiches officielles. Colle le jeton d'accès en lecture (API Read Access Token) de ton compte themoviedb.org, rubrique Paramètres &gt; API. L'ancienne clé d'API marche aussi.</value>
+    <value>Elle sert à télécharger les affiches et les infos des films de ton dossier. Les films connus ont déjà leur affiche. Colle le jeton d'accès en lecture (API Read Access Token) de ton compte themoviedb.org, rubrique Paramètres &gt; API. L'ancienne clé d'API marche aussi.</value>
   </data>
   <data name="Settings_Browse" xml:space="preserve">
     <value>Parcourir...</value>
@@ -559,7 +559,7 @@ Pour garder tous les films, choisis plutôt "Les deux". Continuer ?</value>
     <value>La nouvelle langue s'applique au prochain lancement de Cinelo. Le relancer maintenant ?</value>
   </data>
   <data name="Settings_CreateApiKey" xml:space="preserve">
-    <value>Créer une clé gratuite sur TMDb</value>
+    <value>Créer une clé gratuite sur TMDB</value>
   </data>
   <data name="Settings_Duels" xml:space="preserve">
     <value>Duels</value>
@@ -574,7 +574,7 @@ Pour garder tous les films, choisis plutôt "Les deux". Continuer ?</value>
     <value>Masquer</value>
   </data>
   <data name="Settings_KeyRefused" xml:space="preserve">
-    <value>Clé refusée par TMDb</value>
+    <value>Clé refusée par TMDB</value>
   </data>
   <data name="Settings_KeyValid" xml:space="preserve">
     <value>Clé valide</value>
@@ -587,12 +587,6 @@ Pour garder tous les films, choisis plutôt "Les deux". Continuer ?</value>
   </data>
   <data name="Settings_NoFolder" xml:space="preserve">
     <value>Sans dossier, Cinelo propose sa liste de films connus.</value>
-  </data>
-  <data name="Settings_OfficialPosters" xml:space="preserve">
-    <value>Affiches officielles pour les films connus</value>
-  </data>
-  <data name="Settings_OfficialPostersHint" xml:space="preserve">
-    <value>Avec une clé TMDb. Sans cette option, Cinelo montre ses propres affiches dessinées.</value>
   </data>
   <data name="Settings_PickFolder" xml:space="preserve">
     <value>Dossier des films</value>
@@ -628,7 +622,7 @@ Pour garder tous les films, choisis plutôt "Les deux". Continuer ?</value>
     <value>Paramètres</value>
   </data>
   <data name="Settings_TmdbUnreachable" xml:space="preserve">
-    <value>TMDb injoignable : {0}</value>
+    <value>TMDB injoignable : {0}</value>
   </data>
   <data name="Settings_Updates" xml:space="preserve">
     <value>Mises à jour</value>
@@ -743,13 +737,13 @@ Tu l'as sans doute lancé depuis le zip. Décompresse d'abord le zip : clic droi
     <value>infos et affiches : {0} / {1}</value>
   </data>
   <data name="Status_Metadata_One" xml:space="preserve">
-    <value>{0} fiche TMDb</value>
+    <value>{0} fiche TMDB</value>
   </data>
   <data name="Status_Metadata_Other" xml:space="preserve">
-    <value>{0} fiches TMDb</value>
+    <value>{0} fiches TMDB</value>
   </data>
   <data name="Status_MissingKey" xml:space="preserve">
-    <value>clé TMDb manquante</value>
+    <value>clé TMDB manquante</value>
   </data>
   <data name="Status_Missing_One" xml:space="preserve">
     <value>{0} film disparu</value>
@@ -758,10 +752,10 @@ Tu l'as sans doute lancé depuis le zip. Décompresse d'abord le zip : clic droi
     <value>{0} films disparus</value>
   </data>
   <data name="Status_NotFound_One" xml:space="preserve">
-    <value>{0} film introuvable sur TMDb</value>
+    <value>{0} film introuvable sur TMDB</value>
   </data>
   <data name="Status_NotFound_Other" xml:space="preserve">
-    <value>{0} films introuvables sur TMDb</value>
+    <value>{0} films introuvables sur TMDB</value>
   </data>
   <data name="Status_Posters_One" xml:space="preserve">
     <value>{0} affiche enregistrée</value>
@@ -776,13 +770,13 @@ Tu l'as sans doute lancé depuis le zip. Décompresse d'abord le zip : clic droi
     <value>Lecture du dossier des films...</value>
   </data>
   <data name="Status_RefreshProgress" xml:space="preserve">
-    <value>Mise à jour des infos TMDb : {0} / {1}</value>
+    <value>Mise à jour des infos TMDB : {0} / {1}</value>
   </data>
   <data name="Status_Refreshed_One" xml:space="preserve">
-    <value>{0} fiche TMDb mise à jour</value>
+    <value>{0} fiche TMDB mise à jour</value>
   </data>
   <data name="Status_Refreshed_Other" xml:space="preserve">
-    <value>{0} fiches TMDb mises à jour</value>
+    <value>{0} fiches TMDB mises à jour</value>
   </data>
   <data name="Status_Renamed_One" xml:space="preserve">
     <value>{0} film renommé</value>

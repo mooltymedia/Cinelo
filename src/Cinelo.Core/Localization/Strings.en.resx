@@ -39,17 +39,17 @@
   <data name="About_Title" xml:space="preserve">
     <value>About</value>
   </data>
-  <data name="About_TmdbLabel" xml:space="preserve">
-    <value>Official details and posters: </value>
-  </data>
   <data name="About_TmdbNotice" xml:space="preserve">
-    <value>This product uses the TMDb API but is not endorsed or certified by TMDb.</value>
+    <value>This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</value>
+  </data>
+  <data name="About_TmdbPosters" xml:space="preserve">
+    <value>Movie posters come from TMDB (themoviedb.org). They belong to their respective owners.</value>
   </data>
   <data name="About_Version" xml:space="preserve">
     <value>Version</value>
   </data>
   <data name="About_WikidataNotice" xml:space="preserve">
-    <value>The famous movies list is based on open data (CC0) from Wikidata. Its posters were drawn for Cinelo.</value>
+    <value>The famous movies list is based on open data (CC0) from Wikidata.</value>
   </data>
   <data name="Card_Favorite" xml:space="preserve">
     <value>FAVORITE</value>
@@ -535,10 +535,10 @@ To keep every movie, pick "Both" instead. Continue?</value>
     <value>Effects when you choose a movie, and the staging of big duels.</value>
   </data>
   <data name="Settings_ApiKey" xml:space="preserve">
-    <value>TMDb key (optional)</value>
+    <value>TMDB key (optional)</value>
   </data>
   <data name="Settings_ApiKeyHint" xml:space="preserve">
-    <value>Used to download the official posters. Paste the API Read Access Token from your themoviedb.org account, under Settings &gt; API. The older API key works too.</value>
+    <value>Used to download the posters and details of the movies in your folder. The famous movies already have theirs. Paste the API Read Access Token from your themoviedb.org account, under Settings &gt; API. The older API key works too.</value>
   </data>
   <data name="Settings_Browse" xml:space="preserve">
     <value>Browse...</value>
@@ -559,7 +559,7 @@ To keep every movie, pick "Both" instead. Continue?</value>
     <value>The new language applies the next time Cinelo starts. Restart it now?</value>
   </data>
   <data name="Settings_CreateApiKey" xml:space="preserve">
-    <value>Get a free key on TMDb</value>
+    <value>Get a free key on TMDB</value>
   </data>
   <data name="Settings_Duels" xml:space="preserve">
     <value>Duels</value>
@@ -574,7 +574,7 @@ To keep every movie, pick "Both" instead. Continue?</value>
     <value>Hide</value>
   </data>
   <data name="Settings_KeyRefused" xml:space="preserve">
-    <value>Key rejected by TMDb</value>
+    <value>Key rejected by TMDB</value>
   </data>
   <data name="Settings_KeyValid" xml:space="preserve">
     <value>Valid key</value>
@@ -587,12 +587,6 @@ To keep every movie, pick "Both" instead. Continue?</value>
   </data>
   <data name="Settings_NoFolder" xml:space="preserve">
     <value>Without a folder, Cinelo offers its list of famous movies.</value>
-  </data>
-  <data name="Settings_OfficialPosters" xml:space="preserve">
-    <value>Official posters for the famous movies</value>
-  </data>
-  <data name="Settings_OfficialPostersHint" xml:space="preserve">
-    <value>With a TMDb key. Without this option, Cinelo shows its own drawn posters.</value>
   </data>
   <data name="Settings_PickFolder" xml:space="preserve">
     <value>Movie folder</value>
@@ -628,7 +622,7 @@ To keep every movie, pick "Both" instead. Continue?</value>
     <value>Settings</value>
   </data>
   <data name="Settings_TmdbUnreachable" xml:space="preserve">
-    <value>Can't reach TMDb: {0}</value>
+    <value>Can't reach TMDB: {0}</value>
   </data>
   <data name="Settings_Updates" xml:space="preserve">
     <value>Updates</value>
@@ -743,13 +737,13 @@ You probably started it from inside the zip. Extract the zip first: right-click 
     <value>details and posters: {0} / {1}</value>
   </data>
   <data name="Status_Metadata_One" xml:space="preserve">
-    <value>{0} TMDb entry</value>
+    <value>{0} TMDB entry</value>
   </data>
   <data name="Status_Metadata_Other" xml:space="preserve">
-    <value>{0} TMDb entries</value>
+    <value>{0} TMDB entries</value>
   </data>
   <data name="Status_MissingKey" xml:space="preserve">
-    <value>TMDb key missing</value>
+    <value>TMDB key missing</value>
   </data>
   <data name="Status_Missing_One" xml:space="preserve">
     <value>{0} movie gone</value>
@@ -758,10 +752,10 @@ You probably started it from inside the zip. Extract the zip first: right-click 
     <value>{0} movies gone</value>
   </data>
   <data name="Status_NotFound_One" xml:space="preserve">
-    <value>{0} movie not found on TMDb</value>
+    <value>{0} movie not found on TMDB</value>
   </data>
   <data name="Status_NotFound_Other" xml:space="preserve">
-    <value>{0} movies not found on TMDb</value>
+    <value>{0} movies not found on TMDB</value>
   </data>
   <data name="Status_Posters_One" xml:space="preserve">
     <value>{0} poster saved</value>
@@ -776,13 +770,13 @@ You probably started it from inside the zip. Extract the zip first: right-click 
     <value>Reading the movie folder...</value>
   </data>
   <data name="Status_RefreshProgress" xml:space="preserve">
-    <value>Updating TMDb details: {0} / {1}</value>
+    <value>Updating TMDB details: {0} / {1}</value>
   </data>
   <data name="Status_Refreshed_One" xml:space="preserve">
-    <value>{0} TMDb entry updated</value>
+    <value>{0} TMDB entry updated</value>
   </data>
   <data name="Status_Refreshed_Other" xml:space="preserve">
-    <value>{0} TMDb entries updated</value>
+    <value>{0} TMDB entries updated</value>
   </data>
   <data name="Status_Renamed_One" xml:space="preserve">
     <value>{0} movie renamed</value>

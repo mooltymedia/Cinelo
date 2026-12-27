@@ -107,8 +107,6 @@
         <TextBlock Text="{x:Static text:Strings.Settings_ApiKeyHint}" Style="{StaticResource HintTextStyle}" />
         <Button Content="{x:Static text:Strings.Settings_CreateApiKey}" Style="{StaticResource LinkButtonStyle}" FontSize="12" HorizontalAlignment="Left" Margin="0,4,0,0"
                 Click="OnCreateApiKeyClick" />
-        <CheckBox Content="{x:Static text:Strings.Settings_OfficialPosters}" IsChecked="{Binding OfficialPosters}" Margin="0,14,0,0" />
-        <TextBlock Text="{x:Static text:Strings.Settings_OfficialPostersHint}" Style="{StaticResource HintTextStyle}" Margin="28,2,0,0" />
 
         <TextBlock Text="{x:Static text:Strings.Settings_Duels}" Style="{StaticResource LabelTextStyle}" Margin="0,22,0,8" />
         <CheckBox Content="{x:Static text:Strings.Settings_ShowDuelStats}"

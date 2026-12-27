@@ -11,8 +11,8 @@
 
   <ItemGroup>
     <Resource Include="Assets\cinelo.ico" />
-    <EmbeddedResource Include="Assets\Posters\*.jpg" LogicalName="posters/%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Assets\Posters\en\*.jpg" LogicalName="posters/en/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\TmdbPosters\*.jpg" LogicalName="posters/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\TmdbPosters\en\*.jpg" LogicalName="posters/en/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(CineloSyncServer)' != ''">

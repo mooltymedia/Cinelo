@@ -1,7 +1,6 @@
 using System.IO;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using Cinelo.Core.Localization;
 
 namespace Cinelo.Services;
 
@@ -11,17 +10,7 @@ public static class PosterImages
     {
         ArgumentNullException.ThrowIfNull(poster);
 
-        if (LoadFile(poster.FilePath, decodePixelWidth) is { } official)
-        {
-            return official;
-        }
-
-        if (poster.Artwork is not { } artwork)
-        {
-            return null;
-        }
-
-        return LoadDrawnPoster(artwork.CatalogId, decodePixelWidth) ?? CatalogArtworkRenderer.Render(artwork);
+        return LoadFile(poster.FilePath, decodePixelWidth) ?? LoadEmbedded(poster.EmbeddedName, decodePixelWidth);
     }
 
     private static BitmapImage? LoadFile(string? path, int decodePixelWidth)
@@ -42,12 +31,15 @@ public static class PosterImages
         }
     }
 
-    private static BitmapImage? LoadDrawnPoster(string catalogId, int decodePixelWidth)
+    private static BitmapImage? LoadEmbedded(string? name, int decodePixelWidth)
     {
-        var assembly = typeof(PosterImages).Assembly;
-        using var stream = assembly.GetManifestResourceStream($"posters/{TextFormat.Language.Code}/{catalogId}.jpg")
-            ?? assembly.GetManifestResourceStream($"posters/{catalogId}.jpg");
-        return stream is null ? null : Decode(stream, decodePixelWidth);
+        if (name is null)
+        {
+            return null;
+        }
+
+        using var stream = EmbeddedPosters.Open(name);
+        return Decode(stream, decodePixelWidth);
     }
 
     private static BitmapImage Decode(Stream stream, int decodePixelWidth)

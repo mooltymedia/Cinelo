@@ -38,8 +38,8 @@
     <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" ForegroundScale="$(CineloIconScale)" Color="#0F0F12" />
     <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0F0F12" BaseSize="128,128" />
     <MauiImage Include="Resources\Images\mooltymedia.svg" BaseSize="320,72" />
+    <MauiImage Include="$(CineloSources)..\docs\images\tmdb.svg" BaseSize="274,36" />
     <MauiFont Include="Resources\Fonts\*" />
-    <EmbeddedResource Include="Resources\Raw\poster-colors.txt" LogicalName="poster-colors.txt" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(CineloSyncServer)' != ''">
@@ -57,9 +57,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="$(CineloSources)Cinelo\ViewModels\CardHighlight.cs;$(CineloSources)Cinelo\ViewModels\DuelResultSideViewModel.cs;$(CineloSources)Cinelo\ViewModels\DuelResultViewModel.cs;$(CineloSources)Cinelo\ViewModels\DuelSide.cs;$(CineloSources)Cinelo\ViewModels\DuelViewModel.cs;$(CineloSources)Cinelo\ViewModels\IDuelAnimator.cs;$(CineloSources)Cinelo\ViewModels\MovieStatsViewModel.cs;$(CineloSources)Cinelo\ViewModels\MetadataStatus.cs;$(CineloSources)Cinelo\ViewModels\TmdbKeyViewModel.cs;$(CineloSources)Cinelo\ViewModels\RankTier.cs;$(CineloSources)Cinelo\ViewModels\RankingRowViewModel.cs;$(CineloSources)Cinelo\ViewModels\RankingView.cs;$(CineloSources)Cinelo\ViewModels\RankingViewModel.cs;$(CineloSources)Cinelo\Services\MoviePoster.cs;$(CineloSources)Cinelo\Services\MoviePosterResolver.cs;$(CineloSources)Cinelo\Services\ISoundPlayer.cs" LinkBase="Cinelo" />
-    <EmbeddedResource Include="$(CineloSources)Cinelo\Assets\Posters\*.jpg" LogicalName="posters/%(Filename)%(Extension)" Link="Affiches\%(Filename)%(Extension)" />
-    <EmbeddedResource Include="$(CineloSources)Cinelo\Assets\Posters\en\*.jpg" LogicalName="posters/en/%(Filename)%(Extension)" Link="Affiches\en\%(Filename)%(Extension)" />
+    <Compile Include="$(CineloSources)Cinelo\ViewModels\CardHighlight.cs;$(CineloSources)Cinelo\ViewModels\DuelResultSideViewModel.cs;$(CineloSources)Cinelo\ViewModels\DuelResultViewModel.cs;$(CineloSources)Cinelo\ViewModels\DuelSide.cs;$(CineloSources)Cinelo\ViewModels\DuelViewModel.cs;$(CineloSources)Cinelo\ViewModels\IDuelAnimator.cs;$(CineloSources)Cinelo\ViewModels\MovieStatsViewModel.cs;$(CineloSources)Cinelo\ViewModels\RankTier.cs;$(CineloSources)Cinelo\ViewModels\RankingRowViewModel.cs;$(CineloSources)Cinelo\ViewModels\RankingView.cs;$(CineloSources)Cinelo\ViewModels\RankingViewModel.cs;$(CineloSources)Cinelo\Services\EmbeddedPosters.cs;$(CineloSources)Cinelo\Services\MoviePoster.cs;$(CineloSources)Cinelo\Services\MoviePosterResolver.cs;$(CineloSources)Cinelo\Services\ISoundPlayer.cs" LinkBase="Cinelo" />
+    <EmbeddedResource Include="$(CineloSources)Cinelo\Assets\TmdbPosters\*.jpg" LogicalName="posters/%(Filename)%(Extension)" Link="Affiches\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(CineloSources)Cinelo\Assets\TmdbPosters\en\*.jpg" LogicalName="posters/en/%(Filename)%(Extension)" Link="Affiches\en\%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

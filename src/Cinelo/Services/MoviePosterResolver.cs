@@ -5,23 +5,18 @@ using Cinelo.Core.Movies;
 
 namespace Cinelo.Services;
 
-public sealed class MoviePosterResolver(CineloPaths paths, CineloSettings settings)
+public sealed class MoviePosterResolver(CineloPaths paths)
 {
     public MoviePoster Resolve(Movie movie)
     {
         ArgumentNullException.ThrowIfNull(movie);
 
-        var artwork = movie.CatalogId is null || ImportedMovieIds.IsImported(movie.CatalogId)
-            ? null
-            : new CatalogArtwork(movie.CatalogId, movie.DisplayTitle, movie.ReleaseYear, movie.Director, movie.CatalogThemes);
+        var embeddedName = EmbeddedPosters.Find(movie.CatalogId);
+        var isInFolder = movie.FileName is not null && !ImportedMovieIds.IsImported(movie.FileName);
+        var filePath = movie.PosterFileName is not null && (isInFolder || embeddedName is null)
+            ? Path.Combine(paths.PostersDirectory, movie.PosterFileName)
+            : null;
 
-        var useArtwork = artwork is not null
-            && (!settings.OfficialPosters || (movie.FileName is null && string.IsNullOrWhiteSpace(settings.TmdbApiKey)));
-
-        var filePath = useArtwork || movie.PosterFileName is null
-            ? null
-            : Path.Combine(paths.PostersDirectory, movie.PosterFileName);
-
-        return new MoviePoster(filePath, artwork);
+        return new MoviePoster(filePath, embeddedName);
     }
 }

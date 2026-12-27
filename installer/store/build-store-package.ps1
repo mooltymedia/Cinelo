@@ -41,6 +41,8 @@ function New-Logo([Drawing.Image]$Source, [string]$Name, [int]$Size, [double]$Pa
     $bitmap.Dispose()
 }
 
+if (-not $ProgramDirectory) { & "$repository\installer\get-posters.ps1" -Check }
+
 $makeappx = Find-SdkTool 'makeappx.exe'
 $makepri = Find-SdkTool 'makepri.exe'
 $work = Join-Path ([IO.Path]::GetTempPath()) "cinelo-store-$([guid]::NewGuid().ToString('N'))"

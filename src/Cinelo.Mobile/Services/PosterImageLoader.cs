@@ -1,13 +1,9 @@
-using System.Reflection;
-using Cinelo.Core.Localization;
 using Cinelo.Core.Movies;
 
 namespace Cinelo.Services;
 
 public sealed class PosterImageLoader(MoviePosterResolver posterResolver) : IPosterImageLoader
 {
-    private static readonly Assembly _assembly = typeof(PosterImageLoader).Assembly;
-
     public Task<ImageSource?> LoadAsync(Movie movie, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(movie);
@@ -15,10 +11,15 @@ public sealed class PosterImageLoader(MoviePosterResolver posterResolver) : IPos
         return Task.Run(
             () =>
             {
-                var source = Load(posterResolver.Resolve(movie));
+                var poster = posterResolver.Resolve(movie);
+                var source = Load(poster);
                 if (source is FileImageSource file)
                 {
-                    PosterColors.Learn(file.File);
+                    PosterColors.Learn(source, file.File, () => File.OpenRead(file.File));
+                }
+                else if (source is not null)
+                {
+                    PosterColors.Learn(source, poster.EmbeddedName!, () => EmbeddedPosters.Open(poster.EmbeddedName!));
                 }
 
                 return source;
@@ -30,15 +31,11 @@ public sealed class PosterImageLoader(MoviePosterResolver posterResolver) : IPos
     {
         ArgumentNullException.ThrowIfNull(poster);
 
-        return poster.FilePath is not null && File.Exists(poster.FilePath)
-            ? ImageSource.FromFile(poster.FilePath)
-            : LoadDrawn(poster.Artwork?.CatalogId);
-    }
+        if (poster.FilePath is not null && File.Exists(poster.FilePath))
+        {
+            return ImageSource.FromFile(poster.FilePath);
+        }
 
-    private static ImageSource? LoadDrawn(string? catalogId)
-    {
-        var name = new[] { $"posters/{TextFormat.Language.Code}/{catalogId}.jpg", $"posters/{catalogId}.jpg" }
-            .FirstOrDefault(candidate => _assembly.GetManifestResourceInfo(candidate) is not null);
-        return name is null ? null : ImageSource.FromStream(() => _assembly.GetManifestResourceStream(name)!);
+        return poster.EmbeddedName is { } name ? ImageSource.FromStream(() => EmbeddedPosters.Open(name)) : null;
     }
 }

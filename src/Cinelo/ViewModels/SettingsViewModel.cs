@@ -28,7 +28,6 @@ public partial class SettingsViewModel : ObservableObject
         Language = settings.Language;
         MoviesDirectory = settings.MoviesDirectory;
         TmdbKey = new TmdbKeyViewModel(tmdbClient, settings.TmdbApiKey);
-        OfficialPosters = settings.OfficialPosters;
         QuickKeyboardChoice = settings.QuickKeyboardChoice;
         ShowDuelStats = settings.ShowDuelStats;
         Animations = settings.Animations;
@@ -48,9 +47,6 @@ public partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string MoviesDirectory { get; set; }
-
-    [ObservableProperty]
-    public partial bool OfficialPosters { get; set; }
 
     [ObservableProperty]
     public partial bool QuickKeyboardChoice { get; set; }
@@ -94,7 +90,6 @@ public partial class SettingsViewModel : ObservableObject
         var previousLanguage = _settings.Language;
         var previousMoviesDirectory = _settings.MoviesDirectory;
         var previousApiKey = _settings.TmdbApiKey;
-        var previousOfficialPosters = _settings.OfficialPosters;
         var previousQuickKeyboardChoice = _settings.QuickKeyboardChoice;
         var previousShowDuelStats = _settings.ShowDuelStats;
         var previousAnimations = _settings.Animations;
@@ -104,7 +99,6 @@ public partial class SettingsViewModel : ObservableObject
         _settings.Language = Language;
         _settings.MoviesDirectory = MoviesDirectory.Trim();
         _settings.TmdbApiKey = TmdbKey.Value.Trim();
-        _settings.OfficialPosters = OfficialPosters;
         _settings.QuickKeyboardChoice = QuickKeyboardChoice;
         _settings.ShowDuelStats = ShowDuelStats;
         _settings.Animations = Animations;
@@ -120,7 +114,6 @@ public partial class SettingsViewModel : ObservableObject
             _settings.Language = previousLanguage;
             _settings.MoviesDirectory = previousMoviesDirectory;
             _settings.TmdbApiKey = previousApiKey;
-            _settings.OfficialPosters = previousOfficialPosters;
             _settings.QuickKeyboardChoice = previousQuickKeyboardChoice;
             _settings.ShowDuelStats = previousShowDuelStats;
             _settings.Animations = previousAnimations;

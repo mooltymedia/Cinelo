@@ -9,7 +9,7 @@
 - Injection de dépendances avec `Microsoft.Extensions.Hosting`
 - SQLite pour la base locale
 - [Wikidata](https://www.wikidata.org/) (CC0) pour la liste des films connus
-- [TMDb](https://www.themoviedb.org/), facultatif, pour les affiches officielles et les informations des films du dossier
+- [TMDB](https://www.themoviedb.org/), facultatif, pour les affiches officielles et les informations des films du dossier
 - xUnit v3 pour les tests
 
 ## Structure
@@ -99,7 +99,7 @@ Pour sortir une version :
 .\installer\build-release.ps1 -OutputDirectory D:\Releases -InnoSetupCompiler "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
 ```
 
-Les zips ne contiennent ni `config.json` ni la base, et le `config.json` du setup ne contient que `DataDirectory` : la clé TMDb n'y est jamais.
+Les zips ne contiennent ni `config.json` ni la base, et le `config.json` du setup ne contient que `DataDirectory` : la clé TMDB n'y est jamais.
 
 ### Une seule instance
 
@@ -122,11 +122,11 @@ Les zips ne contiennent ni `config.json` ni la base, et le `config.json` du setu
 - Android est la cible principale. La cible Windows sert seulement à essayer l'application dans une fenêtre, avec ses données dans `data\` à côté de l'exe.
 - L'iPhone se compile seulement sur un Mac. La tâche GitHub `.github/workflows/mobile-ios.yml` le fait à chaque changement poussé dans `src/Cinelo.Mobile` : elle compile Cinelo, l'ouvre dans un iPhone simulé, joue quelques duels et crée un profil enfant avec [Maestro](https://maestro.dev) (`tests/mobile/ios.yaml`) et garde les captures 14 jours. La même tâche refait le parcours avec la version finale (`Release`), réduite comme pour un vrai iPhone, sur une installation neuve, et la compile aussi pour un vrai iPhone, sans signature (captures dans `iphone-release`). Le duel et le classement des README viennent d'un jeu de démonstration, `tests/mobile/demo.sql` et `demo-duel.sql`, le même sur PC, Android et iPhone. Depuis Windows, `-p:CineloIos=true -f net11.0-ios` vérifie au moins le code.
 - La sauvegarde après désinstallation passe par le compte du téléphone. Android s'en charge seul (`allowBackup`). Sur iPhone, `CloudBackup` range une copie compressée de la base dans le stockage clé-valeur d'iCloud (1 Mo au plus, environ 25 octets par duel), une par installation : une installation neuve ne remplace donc jamais l'ancienne copie. Le droit iCloud est dans `Platforms/iOS/Cinelo.entitlements`, utilisé seulement pour un vrai iPhone (`ios-arm64`) signé : un fichier nommé `Entitlements.plist` serait pris aussi pour le simulateur, qui réclamerait alors une signature Apple. En Debug, `Cinelo__CloudDirectory` remplace iCloud par un dossier.
-- La clé TMDb se colle dans les paramètres, comme sur PC (`TmdbKeyViewModel`, partagé). Elle est dans `SecureStorage`, jamais dans la base, et `backup_rules.xml` et `data_extraction_rules.xml` la sortent des sauvegardes d'Android. `PosterUpdater` télécharge les affiches en arrière-plan avec le même `MetadataUpdater` que le PC, au lancement, après un changement de clé et après un import. Elles vont hors des sauvegardes : `no_backup` sur Android, dont la sauvegarde est limitée à 25 Mo, et un dossier exclu d'iCloud sur iPhone. En Debug, `Cinelo__TmdbDirectory` remplace TMDb par un dossier d'images, avec la clé `demo`.
+- Le téléphone n'a pas de clé TMDB. Les films connus ont leur affiche dans l'application. Pour un film du dossier d'un PC relié, le PC partage l'adresse de l'affiche (`movies.tmdb_poster_path`) et `PosterUpdater` la télécharge en arrière-plan avec le même `MetadataUpdater` que le PC, puis de nouveau après 150 jours. Ces fichiers vont hors des sauvegardes : `no_backup` sur Android, dont la sauvegarde est limitée à 25 Mo, et un dossier exclu d'iCloud sur iPhone. En Debug, `Cinelo__TmdbDirectory` remplace TMDB par un dossier d'images.
 - Sa version est dans `Cinelo.Mobile.csproj`, indépendante de celle du PC, et ses nouveautés dans [CHANGELOG-mobile.md](../CHANGELOG-mobile.md).
 - Ses textes propres sont dans `MobileTexts.cs`, les autres viennent de `Strings`.
-- `Resources/Raw/poster-colors.txt` donne la couleur dominante de chaque affiche, pour le halo : ajouter une ligne pour chaque nouveau film connu.
-- La tâche GitHub `.github/workflows/mobile-testflight.yml`, lancée à la main, signe la version iPhone et l'envoie à TestFlight. Ses clés sont des secrets de l'environnement `testflight`, préparés par `store/ios-keys.ps1` ([étapes](../store/app-store.md)).
+- Le halo prend la couleur dominante de l'affiche, calculée à son chargement (`PosterColors`).
+- La tâche GitHub `.github/workflows/mobile-testflight.yml`, lancée à la main, signe la version iPhone et l'envoie à TestFlight. Ses clés sont des secrets de l'environnement `testflight`, préparés par `store/ios-keys.ps1` ([étapes](../store/app-store.md)). Elle télécharge aussi les affiches, avec le secret `TMDB_KEY` du même environnement.
 - Aucune clé de signature ne doit entrer dans le dépôt.
 - Les fiches de l'App Store et de Google Play, leurs images et les réponses aux questionnaires sont dans [store](../store/README.md). Un changement dans ce que Cinelo envoie ou enregistre doit aussi être écrit dans la page de confidentialité du site, en [français](https://cinelo.mooltymedia.com/confidentialite) et en [anglais](https://cinelo.mooltymedia.com/en/privacy), qui est dans le dépôt MooltyMediaWeb. [confidentialite.md](confidentialite.md) et [privacy.md](privacy.md) y renvoient, pour les versions déjà distribuées.
 
@@ -141,7 +141,7 @@ Les textes affichés sont dans `src/Cinelo.Core/Localization/Strings.resx`. La c
 
 L'anglais est dans `Strings.en.resx`. Un test vérifie que les deux fichiers ont les mêmes textes et les mêmes trous. La langue est le réglage `Language` (`fr` ou `en`) de `config.json`, modifiable dans les Paramètres et appliqué au démarrage. Vide, il vaut le français s'il y a déjà une base, sinon la langue de Windows, ou l'anglais si Cinelo ne la connaît pas. Pour ajouter une langue : un fichier `Strings.xx.resx`, une ligne dans `AppLanguages`, et `xx` dans `SatelliteResourceLanguages` des deux profils de publication.
 
-Pour les films connus, la base garde toujours le titre français : `Movie.DisplayTitle` les traduit à l'affichage avec le champ `englishTitle` de `catalog.json`. Un film sans `englishTitle` garde son titre français, comme un film dont le titre a été changé. La recherche du classement trouve les deux titres. Une affiche dont le titre ou un texte du dessin change est dans `Assets/Posters/en`, sous le même nom que l'affiche française, qui sert si elle manque.
+Pour les films connus, la base garde toujours le titre français : `Movie.DisplayTitle` les traduit à l'affichage avec le champ `englishTitle` de `catalog.json`. Un film sans `englishTitle` garde son titre français, comme un film dont le titre a été changé. La recherche du classement trouve les deux titres.
 
 ## Données
 
@@ -162,24 +162,35 @@ Au premier lancement, l'application crée un `config.json` à côté de l'exe :
     "Language": "",
     "MoviesDirectory": "",
     "DataDirectory": "",
-    "TmdbApiKey": "",
-    "OfficialPosters": true
+    "TmdbApiKey": ""
   }
 }
 ```
 
 `MoviesDirectory` vide signifie qu'aucun dossier n'est lu. `DataDirectory` vide signifie le dossier de l'exe : l'application publiée est donc portable. Il accepte les variables d'environnement, comme `%LOCALAPPDATA%`. En développement, le profil de lancement (`src/Cinelo/Properties/launchSettings.json`) le remplace par un dossier `data` placé deux niveaux au-dessus du dépôt, avec la variable d'environnement `Cinelo__DataDirectory`.
 
-### TMDb
+### TMDB
 
-La clé est facultative. Avec un dossier, Cinelo récupère sur TMDb, dans la langue de l'application, le titre, l'année, la durée, les genres, le réalisateur, le résumé et l'affiche de chaque film qui a un `tmdbid` dans son nom de fichier. Une affiche est téléchargée de nouveau si son fichier manque dans `posters\`. Les conditions de TMDb limitent la conservation des données à 6 mois : au lancement, après l'affichage du duel, `MetadataUpdater.RefreshExpiredAsync` relit les infos (`movies.metadata_updated_at`) et les affiches officielles (date du fichier) de plus de 150 jours. La même méthode relit les films dont `movies.tmdb_language` n'est pas la langue actuelle (vide vaut `fr`), ce qui traduit le dossier après un changement de langue. L'ancienne version reste en place tant que la nouvelle n'est pas téléchargée, et la mise à jour s'arrête après 5 échecs pour reprendre au lancement suivant. Le premier téléchargement s'arrête aussi après 5 échecs de suite. Un film sans `tmdbid` prend l'affiche locale `<nom du fichier>-poster.jpg` posée à côté de lui par Emby.
+La clé est facultative. Avec un dossier, Cinelo récupère sur TMDB, dans la langue de l'application, le titre, l'année, la durée, les genres, le réalisateur, le résumé et l'affiche de chaque film qui a un `tmdbid` dans son nom de fichier. Une affiche est téléchargée de nouveau si son fichier manque dans `posters\`. Les conditions de TMDB limitent la conservation des données à 6 mois : au lancement, après l'affichage du duel, `MetadataUpdater.RefreshExpiredAsync` relit les infos (`movies.metadata_updated_at`) et les affiches officielles (date du fichier) de plus de 150 jours. La même méthode relit les films dont `movies.tmdb_language` n'est pas la langue actuelle (vide vaut `fr`), ce qui traduit le dossier après un changement de langue. L'ancienne version reste en place tant que la nouvelle n'est pas téléchargée, et la mise à jour s'arrête après 5 échecs pour reprendre au lancement suivant. Le premier téléchargement s'arrête aussi après 5 échecs de suite. Un film sans `tmdbid` prend l'affiche locale `<nom du fichier>-poster.jpg` posée à côté de lui par Emby.
 
 La clé se crée dans le compte themoviedb.org, rubrique Paramètres > API. Le jeton d'accès en lecture ("API Read Access Token") est recommandé ; l'ancienne clé d'API marche aussi. Elle se renseigne dans la fenêtre Paramètres (roue dentée en haut à droite, ouverte d'office quand un dossier est indiqué sans clé), qui l'enregistre dans `TmdbApiKey` du `config.json` du dossier de données :
 
 - Application publiée : le `config.json` à côté de l'exe.
 - Développement : le `config.json` de ce dossier `data`, hors du dépôt. L'application le crée au premier lancement ; ses valeurs remplacent celles du `config.json` de `bin`.
 
-Cinelo utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.
+Ce produit utilise TMDB et les API de TMDB, mais n'est ni soutenu, ni certifié, ni approuvé de quelque façon par TMDB.
+
+### Affiches des films connus
+
+Les affiches des 302 films de `catalog.json` viennent de TMDB et sont embarquées dans l'application. Elles ne sont pas dans ce dépôt : `installer/get-posters.ps1` les télécharge dans `src/Cinelo/Assets/TmdbPosters`, que git ignore. L'affiche française s'appelle `<identifiant Wikidata>.jpg` et l'anglaise, si elle est différente, est dans `en`.
+
+```powershell
+.\installer\get-posters.ps1 -ConfigFile <dossier de données>\config.json
+```
+
+- La clé TMDB vient du fichier de réglages indiqué, ou de la variable `TMDB_KEY`. Elle n'est jamais affichée.
+- Le script reprend où il s'est arrêté et remplace les images de plus de 150 jours. Il faut le relancer avant une version.
+- Sans ces images, Cinelo se compile et montre le titre de chaque film. Les scripts de publication, eux, refusent de continuer (`get-posters.ps1 -Check`).
 
 ### Schéma
 
@@ -194,10 +205,10 @@ L'application PC et la version mobile s'en servent depuis "Profils > Relier un a
 - Avant de relier un appareil, Cinelo copie la base dans `backups\cinelo-avant-liaison-….db`.
 - `DeviceLinkViewModel` porte l'écran de liaison, dans `Cinelo.Core` pour servir aussi au mobile.
 - L'adresse du serveur vient de la propriété MSBuild `CineloSyncServer`, à mettre dans `Local.props`, ou du réglage `Cinelo:SyncServer` de `config.json`. Sans adresse, "Relier un appareil" n'apparaît pas. Pour TestFlight, elle vient du secret `CINELO_SYNC_SERVER` de l'environnement `testflight`.
-- La liste des films du dossier d'un PC est partagée (`movies.in_library`) : titre, année et numéro TMDb, jamais le nom des fichiers. Un appareil qui a son propre dossier garde sa liste à l'écran ; les autres prennent celle reçue.
+- La liste des films du dossier d'un PC est partagée (`movies.in_library`) : titre, année et numéro TMDB, jamais le nom des fichiers. Un appareil qui a son propre dossier garde sa liste à l'écran ; les autres prennent celle reçue.
 - Sur mobile, `MobileSync` synchronise pendant que Cinelo est ouvert, envoie les derniers changements quand on le quitte et reprend au retour. `QrScannerView` lit le QR code, avec `AVFoundation` sur iPhone et ZXing sur Android.
 - `SyncStore.ReadAllAsync` lit les données à partager (films cités, profils, duels, films écartés) et `MergeAsync` y ajoute celles d'un autre appareil. Les noms de fichiers et les dossiers n'en font jamais partie.
-- Chaque ligne a un `sync_id`. Un film déjà connu sous un autre identifiant est reconnu par son numéro de catalogue, son numéro TMDb, ou son titre et son année, puis noté dans `movie_aliases`.
+- Chaque ligne a un `sync_id`. Un film déjà connu sous un autre identifiant est reconnu par son numéro de catalogue, son numéro TMDB, ou son titre et son année, puis noté dans `movie_aliases`.
 - `duels.position` donne l'ordre des duels : la date en millisecondes, toujours plus grande que celle du duel précédent, même si l'horloge recule.
 - Vote annulé : `cancelled_duels`. Profil supprimé : `deleted_profiles`. Remise à zéro : `profiles.reset_position`, qui efface les duels de position inférieure ou égale.
 - `DuelReplay` reprend les duels dans l'ordre. Tant que les scores de départ sont ceux enregistrés, le duel garde ses scores ; sinon ils sont recalculés, et les scores d'origine restent dans les colonnes `recorded_*`. Tous les appareils arrivent ainsi au même classement, quel que soit l'ordre de réception.

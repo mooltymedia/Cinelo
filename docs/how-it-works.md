@@ -31,23 +31,23 @@ Each profile has its own duels, ranking and movies set aside. The profile button
 
 A child profile only offers animated and family movies. If a movie is sorted wrongly, right-click it in the ranking of another profile and choose "Offer to child profiles" or "Don't offer to child profiles".
 
-A profile moves between devices with a `.cinelo` file (JSON): all its duels, Elo ratings and set-aside movies, without any poster or video file name. On import, each movie is recognized by its Wikidata ID, then its TMDb number, then its title and year. On the phone, a "My folder" or "Both" profile brings every movie present in the folder: those Cinelo knows have their drawn poster, already in the app, the others only show their title. The phone's folder follows the last imported file. On a PC, the movie folder is still the one in the Settings: a movie it does not know is kept in reserve, hidden: its duels leave with the profile on the next export, and it reappears if its file shows up in the folder. Importing a profile with the same name replaces its duels and ranking, after a confirmation and a copy of the old one in `backups`. Two devices are therefore never merged: the last imported file wins.
+A profile moves between devices with a `.cinelo` file (JSON): all its duels, Elo ratings and set-aside movies, without any poster or video file name. On import, each movie is recognized by its Wikidata ID, then its TMDB number, then its title and year. On the phone, a "My folder" or "Both" profile brings every movie present in the folder: those Cinelo knows have their poster, already in the app, the others only show their title. The phone's folder follows the last imported file. On a PC, the movie folder is still the one in the Settings: a movie it does not know is kept in reserve, hidden: its duels leave with the profile on the next export, and it reappears if its file shows up in the folder. Importing a profile with the same name replaces its duels and ranking, after a confirmation and a copy of the old one in `backups`. Two devices are therefore never merged: the last imported file wins.
 
 ## Movies offered
 
 Each profile chooses where its movies come from: "My folder", "Famous movies" or "Both". A new installation starts with "Famous movies". Changing this choice never deletes duels: hidden movies come back with their ranking if you switch back.
 
-The famous movies list comes with Cinelo: 302 movies, including 101 from France. A movie in your folder is recognized by its TMDb number, or by its French or English title and its year.
+The famous movies list comes with Cinelo: 302 movies, including 101 from France. A movie in your folder is recognized by its TMDB number, or by its French or English title and its year.
 
 ## Posters
 
-Official posters can't be distributed with the app, so each famous movie has a poster drawn for Cinelo. With a TMDb key and the option "Official posters for the famous movies", the official poster takes its place. It works the same way on PC and on the phone, where the key goes in the settings. A movie from your folder that isn't in the list keeps its official or local poster.
+The famous movies have their poster in the app, with no key and no internet. It comes from [TMDB](https://www.themoviedb.org/), in English or in French depending on the language. With a TMDB key in the Settings of the PC, Cinelo also downloads the poster of the movies in your folder whose file name contains `tmdbid`. A phone linked to that PC gets the same ones, with no key. A movie without a poster shows its title.
 
 ## Language
 
 Cinelo is available in English and in French. The first time, it follows the language of Windows, and English is used for any other language. The "Language" choice in the Settings applies to all profiles, the next time Cinelo starts.
 
-In English, the famous movies have their English title, on screen and on their poster. French movies keep their French title unless they are well known under an English one. With a TMDb key, the details and official posters are downloaded again after a language change. Duels and rankings don't change.
+In English, the famous movies have their English title, on screen and on their poster. French movies keep their French title unless they are well known under an English one. With a TMDB key, the details and posters of the movies in your folder are downloaded again after a language change. Duels and rankings don't change.
 
 ## Elo ranking
 

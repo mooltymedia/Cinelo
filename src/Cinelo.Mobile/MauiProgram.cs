@@ -99,7 +99,6 @@ public static class MauiProgram
         builder.Services.AddSingleton<IPosterImageLoader, PosterImageLoader>();
         builder.Services.AddSingleton<ISoundPlayer, MobileSoundPlayer>();
         builder.Services.AddSingleton(Preferences.Default);
-        builder.Services.AddSingleton(SecureStorage.Default);
         builder.Services.AddSingleton<MobileSettings>();
         AddTmdb(builder.Services);
         builder.Services.AddSingleton(CreateCloudStore());

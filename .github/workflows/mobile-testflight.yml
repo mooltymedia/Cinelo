@@ -68,6 +68,12 @@ jobs:
           echo "IDENTITY=$identity" >> "$GITHUB_ENV"
           echo "PROFILE=$uuid" >> "$GITHUB_ENV"
 
+      - name: Download the posters
+        shell: pwsh
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+        run: ./installer/get-posters.ps1
+
       - name: Build the signed package
         env:
           CineloSyncServer: ${{ secrets.CINELO_SYNC_SERVER }}

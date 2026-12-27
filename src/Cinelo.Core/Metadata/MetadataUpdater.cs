@@ -1,4 +1,5 @@
 using Cinelo.Core.Configuration;
+using Cinelo.Core.Exchange;
 using Cinelo.Core.Localization;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Tmdb;
@@ -28,10 +29,9 @@ public sealed partial class MetadataUpdater(
         IProgress<MetadataProgress>? progress = null,
         CancellationToken cancellationToken = default)
     {
+        var limit = timeProvider.GetUtcNow() - RefreshAge;
         var movies = (await movieRepository.GetAllAsync(cancellationToken))
-            .Where(movie => movie.IsPresent
-                ? NeedsMetadata(movie) || !PosterExists(movie)
-                : NeedsOfficialPoster(movie))
+            .Where(movie => movie.IsPresent && (NeedsMetadata(movie) || NeedsPoster(movie, limit)))
             .ToList();
 
         var counters = new Counters();
@@ -45,7 +45,7 @@ public sealed partial class MetadataUpdater(
             new ParallelOptions { MaxDegreeOfParallelism = MaxDegreeOfParallelism, CancellationToken = cancellationToken },
             async (movie, token) =>
             {
-                await ProcessMovieAsync(movie, counters, token);
+                await ProcessMovieAsync(movie, limit, counters, token);
                 progress?.Report(new MetadataProgress(Interlocked.Increment(ref processed), movies.Count));
             });
 
@@ -113,17 +113,25 @@ public sealed partial class MetadataUpdater(
 
     private bool IsExpired(Movie movie, DateTimeOffset limit) =>
         movie.TmdbId is not null
+        && movie.MetadataUpdatedAt is not null
         && (movie.MetadataUpdatedAt < limit
-            || IsInAnotherLanguage(movie)
-            || (UsesOfficialPoster(movie) && PosterExists(movie) && File.GetLastWriteTimeUtc(GetPosterPath(movie)) < limit.UtcDateTime));
+            || AppLanguages.FromCode(movie.TmdbLanguage).Code != Language
+            || (!HasLocalPoster(movie) && IsPosterOlderThan(movie, limit)));
 
-    private bool IsInAnotherLanguage(Movie movie) =>
-        AppLanguages.FromCode(movie.TmdbLanguage).Code != Language
-        && (movie.MetadataUpdatedAt is not null || (UsesOfficialPoster(movie) && PosterExists(movie)));
+    private bool NeedsPoster(Movie movie, DateTimeOffset limit) =>
+        !(movie.IsInCatalog && ImportedMovieIds.IsImported(movie.FileName))
+        && (!PosterExists(movie) || IsReceivedPosterExpired(movie, limit));
 
-    private bool UsesOfficialPoster(Movie movie) =>
-        movie.PosterFileName?.StartsWith(LocalPosterPrefix, StringComparison.Ordinal) != true
-        && (movie.MetadataUpdatedAt is not null || (settings.OfficialPosters && movie.IsInCatalog));
+    private bool IsReceivedPosterExpired(Movie movie, DateTimeOffset limit) =>
+        movie is { MetadataUpdatedAt: null, TmdbId: not null, TmdbPosterPath: not null }
+        && !HasLocalPoster(movie)
+        && IsPosterOlderThan(movie, limit);
+
+    private bool IsPosterOlderThan(Movie movie, DateTimeOffset limit) =>
+        PosterExists(movie) && File.GetLastWriteTimeUtc(GetPosterPath(movie)) < limit.UtcDateTime;
+
+    private static bool HasLocalPoster(Movie movie) =>
+        movie.PosterFileName?.StartsWith(LocalPosterPrefix, StringComparison.Ordinal) == true;
 
     private async Task<bool> RefreshMovieAsync(Movie movie, CancellationToken cancellationToken)
     {
@@ -134,7 +142,7 @@ public sealed partial class MetadataUpdater(
             return false;
         }
 
-        if (UsesOfficialPoster(movie))
+        if (!HasLocalPoster(movie))
         {
             if (details.PosterPath is not null)
             {
@@ -150,11 +158,7 @@ public sealed partial class MetadataUpdater(
             }
         }
 
-        if (movie.MetadataUpdatedAt is not null)
-        {
-            await movieRepository.SaveMetadataAsync(movie.Id, details, timeProvider.GetUtcNow(), cancellationToken);
-        }
-
+        await movieRepository.SaveMetadataAsync(movie.Id, details, timeProvider.GetUtcNow(), cancellationToken);
         await movieRepository.SaveTmdbLanguageAsync(movie.Id, Language, cancellationToken);
         return true;
     }
@@ -166,18 +170,15 @@ public sealed partial class MetadataUpdater(
     private bool NeedsMetadata(Movie movie) =>
         tmdbClient.IsConfigured && movie.TmdbId is not null && movie.MetadataUpdatedAt is null;
 
-    private bool NeedsOfficialPoster(Movie movie) =>
-        settings.OfficialPosters && tmdbClient.IsConfigured && movie is { IsInCatalog: true, TmdbId: not null } && !PosterExists(movie);
-
     private bool PosterExists(Movie movie) =>
         movie.PosterFileName is not null && File.Exists(GetPosterPath(movie));
 
     private string GetPosterPath(Movie movie) => Path.Combine(paths.PostersDirectory, movie.PosterFileName!);
 
-    private async Task ProcessMovieAsync(Movie movie, Counters counters, CancellationToken cancellationToken)
+    private async Task ProcessMovieAsync(Movie movie, DateTimeOffset limit, Counters counters, CancellationToken cancellationToken)
     {
         var tmdbPosterPath = movie.TmdbPosterPath;
-        var needsTmdb = !movie.IsPresent || NeedsMetadata(movie) || (tmdbPosterPath is not null && movie.TmdbId is not null);
+        var needsTmdb = NeedsMetadata(movie) || (tmdbPosterPath is not null && movie.TmdbId is not null);
         if (needsTmdb && Volatile.Read(ref counters.ConsecutiveFailures) >= MaxFailures)
         {
             Interlocked.Increment(ref counters.Failed);
@@ -186,21 +187,7 @@ public sealed partial class MetadataUpdater(
 
         try
         {
-            if (!movie.IsPresent)
-            {
-                var details = await tmdbClient.GetMovieAsync(movie.TmdbId!.Value, cancellationToken);
-                if (details is null)
-                {
-                    Volatile.Write(ref counters.ConsecutiveFailures, 0);
-                    Interlocked.Increment(ref counters.NotFound);
-                    LogMovieNotFound(movie.TmdbId.Value, movie.Title);
-                    return;
-                }
-
-                await movieRepository.SaveTmdbLanguageAsync(movie.Id, Language, cancellationToken);
-                tmdbPosterPath = details.PosterPath;
-            }
-            else if (NeedsMetadata(movie))
+            if (NeedsMetadata(movie))
             {
                 var details = await tmdbClient.GetMovieAsync(movie.TmdbId!.Value, cancellationToken);
 
@@ -219,7 +206,7 @@ public sealed partial class MetadataUpdater(
                 }
             }
 
-            if (PosterExists(movie))
+            if (!NeedsPoster(movie, limit))
             {
                 return;
             }
@@ -300,7 +287,7 @@ public sealed partial class MetadataUpdater(
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "TMDb movie {TmdbId} was not found ({Title}).")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "TMDB movie {TmdbId} was not found ({Title}).")]
     private partial void LogMovieNotFound(int tmdbId, string title);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Metadata update failed for {Title}.")]
