@@ -207,7 +207,8 @@ L'application PC s'en sert depuis "Profils > Relier un appareil". La version mob
 
 - Relier un appareil : un code de 8 caractères, valable 15 minutes et une seule fois. La clé du groupe passe chiffrée entre les deux appareils (`InviteExchange`).
 - Attendre un changement : une requête `GET …/changes?wait=25` reste ouverte jusqu'à ce qu'il arrive.
-- Limites par défaut (`ServerOptions`) : 300 requêtes et 20 essais de code par minute, 20 nouveaux groupes par heure et par adresse IP, 32 Mo par groupe.
+- Limites par défaut (`ServerOptions`) : 300 requêtes et 20 essais de code par minute, 20 nouveaux groupes par heure et par adresse IP, 32 Mo par groupe. Une connexion IPv6 est comptée par bloc /64.
+- Derrière Cloudflare, l'adresse de l'appareil vient de `CF-Connecting-IP`, lu seulement si la connexion arrive des plages d'adresses de Cloudflare (`ClientAddress`).
 
 Essai en local, à l'adresse http://localhost:5081 :
 
