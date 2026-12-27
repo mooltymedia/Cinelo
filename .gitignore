@@ -496,3 +496,12 @@ $RECYCLE.BIN/
 *.keystore
 *.aab
 *.apk
+
+# Apple signing
+*.p8
+*.p12
+*.pfx
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.ipa

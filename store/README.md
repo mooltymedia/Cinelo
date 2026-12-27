@@ -7,6 +7,7 @@ Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsof
 | Textes | [listing-fr.md](listing-fr.md) et [listing-en.md](listing-en.md) |
 | Captures, icône et bannière | `images/`, créées par `build-images.ps1` |
 | Google Play, étape par étape | [google-play.md](google-play.md) |
+| iPhone, étape par étape | [app-store.md](app-store.md) |
 | Page de confidentialité | [français](../docs/confidentialite.md), [anglais](../docs/privacy.md) |
 
 ## Réponses aux questionnaires

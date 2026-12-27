@@ -124,6 +124,7 @@ Les zips ne contiennent ni `config.json` ni la base, et le `config.json` du setu
 - Sa version est dans `Cinelo.Mobile.csproj`, indépendante de celle du PC, et ses nouveautés dans [CHANGELOG-mobile.md](../CHANGELOG-mobile.md).
 - Ses textes propres sont dans `MobileTexts.cs`, les autres viennent de `Strings`.
 - `Resources/Raw/poster-colors.txt` donne la couleur dominante de chaque affiche, pour le halo : ajouter une ligne pour chaque nouveau film connu.
+- La tâche GitHub `.github/workflows/mobile-testflight.yml`, lancée à la main, signe la version iPhone et l'envoie à TestFlight. Ses clés sont des secrets de l'environnement `testflight`, préparés par `store/ios-keys.ps1` ([étapes](../store/app-store.md)).
 - Aucune clé de signature ne doit entrer dans le dépôt.
 - Les fiches de l'App Store et de Google Play, leurs images et les réponses aux questionnaires sont dans [store](../store/README.md). Un changement dans ce que Cinelo envoie ou enregistre doit aussi être écrit dans [confidentialite.md](confidentialite.md) et [privacy.md](privacy.md).
 
