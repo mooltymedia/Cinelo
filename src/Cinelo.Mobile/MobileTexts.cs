@@ -83,8 +83,8 @@ public static class MobileTexts
     public static string PrivacyPolicy => IsFrench ? "Lire la page complète" : "Read the full page";
 
     public static string PrivacyAddress => IsFrench
-        ? "https://github.com/mooltymedia/Cinelo/blob/main/docs/confidentialite.md"
-        : "https://github.com/mooltymedia/Cinelo/blob/main/docs/privacy.md";
+        ? "https://cinelo.mooltymedia.com/confidentialite"
+        : "https://cinelo.mooltymedia.com/en/privacy";
 
     public static string PrivacyHint => IsFrench
         ? "Cinelo ne collecte rien : pas de compte, pas de publicité, pas de suivi. Tes profils, tes duels et ton classement restent sur ton téléphone et dans sa sauvegarde, si elle est activée. Une clé TMDb, si tu en ajoutes une, sert seulement à demander les affiches à TMDb."

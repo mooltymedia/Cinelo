@@ -8,7 +8,7 @@ Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsof
 | Captures, icône et bannière | `images/`, créées par `build-images.ps1` |
 | Google Play, étape par étape | [google-play.md](google-play.md) |
 | iPhone, étape par étape | [app-store.md](app-store.md) |
-| Page de confidentialité | [français](../docs/confidentialite.md), [anglais](../docs/privacy.md) |
+| Page de confidentialité | [français](https://cinelo.mooltymedia.com/confidentialite), [anglais](https://cinelo.mooltymedia.com/en/privacy) |
 
 ## Réponses aux questionnaires
 
@@ -23,7 +23,7 @@ Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsof
 | Partage entre utilisateurs, achats, position | Non |
 | Contenu livré (302 affiches et titres) | Violence évoquée et enfantine ("Kill Bill", gants de boxe), alcool en image (coupes de champagne), thème du casino (jetons), titres un peu familiers ("ordure"). Ni sang, ni sexe, ni peur |
 | Contenu en ligne, sur toutes les versions | Oui, avec une clé TMDb : les affiches et les résumés officiels peuvent montrer violence, nudité ou drogue. Ce n'est pas l'objet principal, et rien ne s'affiche sans cette clé |
-| Adresse de confidentialité | `https://github.com/mooltymedia/Cinelo/blob/main/docs/confidentialite.md` et `.../docs/privacy.md` |
+| Adresse de confidentialité | `https://cinelo.mooltymedia.com/confidentialite` et `https://cinelo.mooltymedia.com/en/privacy` |
 
 ## Ce qui manque
 

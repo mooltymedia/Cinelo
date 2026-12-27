@@ -128,7 +128,7 @@ Les zips ne contiennent ni `config.json` ni la base, et le `config.json` du setu
 - `Resources/Raw/poster-colors.txt` donne la couleur dominante de chaque affiche, pour le halo : ajouter une ligne pour chaque nouveau film connu.
 - La tâche GitHub `.github/workflows/mobile-testflight.yml`, lancée à la main, signe la version iPhone et l'envoie à TestFlight. Ses clés sont des secrets de l'environnement `testflight`, préparés par `store/ios-keys.ps1` ([étapes](../store/app-store.md)).
 - Aucune clé de signature ne doit entrer dans le dépôt.
-- Les fiches de l'App Store et de Google Play, leurs images et les réponses aux questionnaires sont dans [store](../store/README.md). Un changement dans ce que Cinelo envoie ou enregistre doit aussi être écrit dans [confidentialite.md](confidentialite.md) et [privacy.md](privacy.md).
+- Les fiches de l'App Store et de Google Play, leurs images et les réponses aux questionnaires sont dans [store](../store/README.md). Un changement dans ce que Cinelo envoie ou enregistre doit aussi être écrit dans la page de confidentialité du site, en [français](https://cinelo.mooltymedia.com/confidentialite) et en [anglais](https://cinelo.mooltymedia.com/en/privacy), qui est dans le dépôt MooltyMediaWeb. [confidentialite.md](confidentialite.md) et [privacy.md](privacy.md) y renvoient, pour les versions déjà distribuées.
 
 ```powershell
 dotnet build src/Cinelo.Mobile -f net11.0-windows10.0.19041.0

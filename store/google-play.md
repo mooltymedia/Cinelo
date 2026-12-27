@@ -45,7 +45,7 @@ Ne pas envoyer les images `android-*-4-child.png`. Google [peut refuser](https:/
 
 | Question | Réponse |
 |---|---|
-| Règles de confidentialité | `https://github.com/mooltymedia/Cinelo/blob/main/docs/privacy.md` |
+| Règles de confidentialité | `https://cinelo.mooltymedia.com/en/privacy` |
 | Annonces | Non |
 | Accès à l'application | Tout est accessible sans identifiant |
 | Âge visé | 13-15, 16-17, 18 et plus. Aucune tranche sous 13 ans, sinon les règles "Familles" s'appliquent |
