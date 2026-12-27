@@ -93,7 +93,9 @@ public sealed partial class ProfileSwitcher(
     public async Task AddAsync(string name, ProfileKind kind)
     {
         await repository.AddAsync(name, kind, ProfileSource.Catalog, timeProvider.GetUtcNow());
+        await Task.Run(() => catalogSynchronizer.SynchronizeAsync());
         await RefreshAsync(Current.Id);
+        posters.Start();
     }
 
     public async Task UpdateAsync(Profile profile, string name, ProfileKind kind)

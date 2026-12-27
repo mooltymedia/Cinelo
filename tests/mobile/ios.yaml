@@ -108,9 +108,12 @@ appId: com.mooltymedia.cinelo
     id: "TmdbKeyEntry"
 - eraseText: 10
 - pressKey: Enter
-- scrollUntilVisible:
-    element: "À propos"
-    direction: DOWN
+- swipe:
+    start: "50%,75%"
+    end: "50%,25%"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 11-settings-bottom
 - tapOn: "À propos"
 - extendedWaitUntil:
     visible: "Confidentialité"
