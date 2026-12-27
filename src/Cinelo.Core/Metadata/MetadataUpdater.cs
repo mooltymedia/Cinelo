@@ -17,7 +17,7 @@ public sealed partial class MetadataUpdater(
     public static readonly TimeSpan RefreshAge = TimeSpan.FromDays(150);
 
     private const int MaxDegreeOfParallelism = 4;
-    private const int MaxRefreshFailures = 5;
+    private const int MaxFailures = 5;
     private const string LocalPosterPrefix = "local-";
 
     private static readonly string[] LocalPosterExtensions = [".jpg", ".jpeg", ".png", ".webp"];
@@ -87,7 +87,7 @@ public sealed partial class MetadataUpdater(
             new ParallelOptions { MaxDegreeOfParallelism = MaxDegreeOfParallelism, CancellationToken = cancellationToken },
             async (movie, token) =>
             {
-                if (Volatile.Read(ref failed) >= MaxRefreshFailures)
+                if (Volatile.Read(ref failed) >= MaxFailures)
                 {
                     return;
                 }
@@ -177,6 +177,12 @@ public sealed partial class MetadataUpdater(
     private async Task ProcessMovieAsync(Movie movie, Counters counters, CancellationToken cancellationToken)
     {
         var tmdbPosterPath = movie.TmdbPosterPath;
+        var needsTmdb = !movie.IsPresent || NeedsMetadata(movie) || (tmdbPosterPath is not null && movie.TmdbId is not null);
+        if (needsTmdb && Volatile.Read(ref counters.ConsecutiveFailures) >= MaxFailures)
+        {
+            Interlocked.Increment(ref counters.Failed);
+            return;
+        }
 
         try
         {
@@ -185,6 +191,7 @@ public sealed partial class MetadataUpdater(
                 var details = await tmdbClient.GetMovieAsync(movie.TmdbId!.Value, cancellationToken);
                 if (details is null)
                 {
+                    Volatile.Write(ref counters.ConsecutiveFailures, 0);
                     Interlocked.Increment(ref counters.NotFound);
                     LogMovieNotFound(movie.TmdbId.Value, movie.Title);
                     return;
@@ -199,6 +206,7 @@ public sealed partial class MetadataUpdater(
 
                 if (details is null)
                 {
+                    Volatile.Write(ref counters.ConsecutiveFailures, 0);
                     Interlocked.Increment(ref counters.NotFound);
                     LogMovieNotFound(movie.TmdbId.Value, movie.Title);
                 }
@@ -226,10 +234,15 @@ public sealed partial class MetadataUpdater(
 
             await movieRepository.SavePosterFileNameAsync(movie.Id, posterFileName, timeProvider.GetUtcNow(), cancellationToken);
             Interlocked.Increment(ref counters.PostersSaved);
+            if (needsTmdb)
+            {
+                Volatile.Write(ref counters.ConsecutiveFailures, 0);
+            }
         }
         catch (Exception exception) when (IsRecoverable(exception, cancellationToken))
         {
             Interlocked.Increment(ref counters.Failed);
+            Interlocked.Increment(ref counters.ConsecutiveFailures);
             LogMovieFailed(exception, movie.Title);
         }
     }
@@ -299,6 +312,7 @@ public sealed partial class MetadataUpdater(
         public int PostersSaved;
         public int NotFound;
         public int Failed;
+        public int ConsecutiveFailures;
         public int WithoutPoster;
     }
 }

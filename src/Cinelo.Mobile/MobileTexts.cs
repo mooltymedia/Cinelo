@@ -87,8 +87,8 @@ public static class MobileTexts
         : "https://github.com/mooltymedia/Cinelo/blob/main/docs/privacy.md";
 
     public static string PrivacyHint => IsFrench
-        ? "Cinelo ne collecte rien : pas de compte, pas de publicité, pas de suivi. Tes profils, tes duels et ton classement restent sur ton téléphone et dans sa sauvegarde, si elle est activée."
-        : "Cinelo collects nothing: no account, no ads, no tracking. Your profiles, duels and ranking stay on your phone and in its backup, if it is turned on.";
+        ? "Cinelo ne collecte rien : pas de compte, pas de publicité, pas de suivi. Tes profils, tes duels et ton classement restent sur ton téléphone et dans sa sauvegarde, si elle est activée. Une clé TMDb, si tu en ajoutes une, sert seulement à demander les affiches à TMDb."
+        : "Cinelo collects nothing: no account, no ads, no tracking. Your profiles, duels and ranking stay on your phone and in its backup, if it is turned on. A TMDb key, if you add one, is only used to ask TMDb for posters.";
 
     public static string RestoreTitle => IsFrench ? "Ton classement est là" : "Your ranking is here";
 

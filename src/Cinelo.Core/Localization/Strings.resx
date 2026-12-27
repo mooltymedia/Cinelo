@@ -452,6 +452,9 @@ Pour garder tous les films, choisis plutôt "Les deux". Continuer ?</value>
   <data name="Settings_ConfirmRestart" xml:space="preserve">
     <value>La nouvelle langue s'applique au prochain lancement de Cinelo. Le relancer maintenant ?</value>
   </data>
+  <data name="Settings_CreateApiKey" xml:space="preserve">
+    <value>Créer une clé gratuite sur TMDb</value>
+  </data>
   <data name="Settings_Duels" xml:space="preserve">
     <value>Duels</value>
   </data>
@@ -483,7 +486,7 @@ Pour garder tous les films, choisis plutôt "Les deux". Continuer ?</value>
     <value>Affiches officielles pour les films connus</value>
   </data>
   <data name="Settings_OfficialPostersHint" xml:space="preserve">
-    <value>Avec une clé TMDb. Décoche pour voir les affiches dessinées pour Cinelo.</value>
+    <value>Avec une clé TMDb. Sans cette option, Cinelo montre ses propres affiches dessinées.</value>
   </data>
   <data name="Settings_PickFolder" xml:space="preserve">
     <value>Dossier des films</value>

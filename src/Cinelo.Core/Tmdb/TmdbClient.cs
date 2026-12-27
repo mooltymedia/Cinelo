@@ -14,6 +14,8 @@ public sealed class TmdbClient : ITmdbClient
 
     public static readonly Uri ImageBaseAddress = new("https://image.tmdb.org/t/p/w500/");
 
+    public const string ApiKeyPageUrl = "https://www.themoviedb.org/settings/api";
+
     public const string HttpClientName = "Tmdb";
 
     private readonly IHttpClientFactory _httpClientFactory;

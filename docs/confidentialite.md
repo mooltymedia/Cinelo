@@ -2,7 +2,7 @@
 
 # Confidentialité de Cinelo
 
-Dernière mise à jour : 26 décembre 2026
+Dernière mise à jour : 27 décembre 2026
 
 **Cinelo ne collecte aucune donnée.** Pas de compte, pas de publicité, pas de statistiques d'utilisation, pas de suivi. MooltyMedia, qui édite Cinelo, ne reçoit rien de ce que tu fais dans l'application et n'a aucun serveur.
 
@@ -17,12 +17,14 @@ Tes profils (le nom que tu leur donnes et la case "Enfant"), tes duels, ton clas
 - **Export d'un profil** : le fichier `.cinelo` contient le nom du profil, ses films et ses duels. Il n'est créé que si tu le demandes, et il va où tu l'envoies.
 - **Liens** : "Signaler un problème" et la page de confidentialité ouvrent GitHub dans ton navigateur. Les [règles de GitHub](https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement) s'y appliquent.
 
+- **Affiches TMDb** : seulement si tu ajoutes ta propre clé TMDb. Cinelo envoie alors à [TMDb](https://www.themoviedb.org/privacy-policy) cette clé et les numéros des films à chercher, et TMDb voit ton adresse IP, comme pour toute page web. La clé reste dans le coffre de ton téléphone (Trousseau sur iPhone, stockage chiffré sur Android). Elle ne part ni dans un export de profil, ni dans la copie iCloud de Cinelo, ni dans la sauvegarde Google. Sans clé, rien n'est envoyé.
+
 L'application n'utilise ni l'appareil photo, ni le micro, ni la position, ni les contacts, ni les photos.
 
 ## Sur Windows
 
 - **Mises à jour** : au lancement, Cinelo demande à GitHub quelle est la dernière version. Rien n'est envoyé sur tes films ni tes profils, mais GitHub voit ton adresse IP, comme pour toute page web. Cela se coupe dans les Paramètres. La version du Microsoft Store ne le fait pas : c'est Windows qui la met à jour.
-- **Affiches TMDb** : seulement si tu ajoutes ta propre clé TMDb. Cinelo envoie alors à [TMDb](https://www.themoviedb.org/privacy-policy) cette clé et les titres ou numéros des films à chercher. Sans clé, rien n'est envoyé.
+- **Affiches TMDb** : seulement si tu ajoutes ta propre clé TMDb. Cinelo envoie alors à [TMDb](https://www.themoviedb.org/privacy-policy) cette clé et les titres ou numéros des films à chercher, et TMDb voit ton adresse IP. Sans clé, rien n'est envoyé.
 
 ## Les enfants
 

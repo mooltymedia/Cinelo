@@ -5,6 +5,8 @@ Les versions marquées "sans release" ont seulement été installées en local :
 ## 4.3.0 - en préparation
 
 - Profils : un bouton remet le classement d'un profil à zéro. Cinelo prévient d'abord de ce qui va être effacé, puis garde une copie dans le dossier `backups`, à reprendre avec "Importer un profil". Les films écartés le restent.
+- Paramètres : un lien ouvre la page de TMDb où créer sa clé gratuite.
+- Si TMDb ne répond pas, Cinelo arrête de le solliciter après 5 échecs de suite et reprend au lancement suivant.
 
 ## 4.2.1 - 2026-12-26
 

@@ -1,5 +1,6 @@
 using Cinelo.Core.Catalog;
 using Cinelo.Core.Data.Migrations;
+using Cinelo.Services;
 using Cinelo.ViewModels;
 
 namespace Cinelo.Mobile;
@@ -8,6 +9,7 @@ public sealed class AppStartup(
     IDatabaseMigrator migrator,
     ProfileSwitcher profiles,
     ICatalogSynchronizer catalogSynchronizer,
+    MobileSettings settings,
     DuelViewModel duel)
 {
     private DatabaseMigrationResult? _migration;
@@ -25,6 +27,7 @@ public sealed class AppStartup(
             _migration ??= await migrator.MigrateAsync();
             await catalogSynchronizer.SynchronizeAsync();
         });
+        await settings.LoadTmdbKeyAsync();
         await profiles.InitializeAsync(_migration!);
         _isStarted = true;
         await duel.LoadNextAsync();

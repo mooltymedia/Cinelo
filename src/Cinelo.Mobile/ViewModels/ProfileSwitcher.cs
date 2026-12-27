@@ -3,6 +3,7 @@ using Cinelo.Core.Data.Migrations;
 using Cinelo.Core.Exchange;
 using Cinelo.Core.Localization;
 using Cinelo.Core.Profiles;
+using Cinelo.Services;
 using Cinelo.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -14,6 +15,7 @@ public sealed partial class ProfileSwitcher(
     DuelViewModel duel,
     IProfileExchange exchange,
     ICatalogSynchronizer catalogSynchronizer,
+    PosterUpdater posters,
     TimeProvider timeProvider) : ObservableObject
 {
     [ObservableProperty]
@@ -72,6 +74,7 @@ public sealed partial class ProfileSwitcher(
     {
         await RefreshAsync();
         await duel.StartOverAsync();
+        posters.Start();
     }
 
     public string? FindError(Profile? edited, string name)

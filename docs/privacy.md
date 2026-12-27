@@ -2,7 +2,7 @@
 
 # Cinelo privacy policy
 
-Last updated: December 26, 2026
+Last updated: December 27, 2026
 
 **Cinelo collects no data.** No account, no ads, no usage statistics, no tracking. MooltyMedia, the publisher of Cinelo, receives nothing about what you do in the app and runs no server.
 
@@ -17,12 +17,14 @@ Your profiles (the name you give them and the "Child" option), your duels, your 
 - **Exporting a profile**: the `.cinelo` file contains the profile's name, films and duels. It is only created when you ask for it, and it goes where you send it.
 - **Links**: "Report a problem" and the privacy page open GitHub in your browser, where [GitHub's own policy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies.
 
+- **TMDb posters**: only if you add your own TMDb key. Cinelo then sends [TMDb](https://www.themoviedb.org/privacy-policy) that key and the numbers of the films to look up, and TMDb sees your IP address, as with any web page. The key stays in your phone's secure storage (Keychain on iPhone, encrypted storage on Android). It is never part of a profile export, Cinelo's iCloud copy or the Google backup. Without a key, nothing is sent.
+
 The app does not use the camera, the microphone, your location, your contacts or your photos.
 
 ## On Windows
 
 - **Updates**: at startup, Cinelo asks GitHub for the latest version number. Nothing about your films or profiles is sent, but GitHub sees your IP address, as with any web page. You can turn this off in Settings. The Microsoft Store version does not do this: Windows keeps it up to date.
-- **TMDb posters**: only if you add your own TMDb key. Cinelo then sends [TMDb](https://www.themoviedb.org/privacy-policy) that key and the titles or numbers of the films to look up. Without a key, nothing is sent.
+- **TMDb posters**: only if you add your own TMDb key. Cinelo then sends [TMDb](https://www.themoviedb.org/privacy-policy) that key and the titles or numbers of the films to look up, and TMDb sees your IP address. Without a key, nothing is sent.
 
 ## Children
 

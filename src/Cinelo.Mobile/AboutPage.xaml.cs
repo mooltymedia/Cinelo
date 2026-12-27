@@ -6,11 +6,15 @@ public partial class AboutPage : ContentPage
 {
     private const string IssuesAddress = "https://github.com/mooltymedia/Cinelo/issues";
 
+    private const string TmdbAddress = "https://www.themoviedb.org";
+
     public AboutPage()
     {
         InitializeComponent();
         VersionLabel.Text = $"{Strings.About_Version} {AppInfo.Current.VersionString}";
     }
+
+    private async void OnTmdbTapped(object? sender, TappedEventArgs e) => await OpenAsync(TmdbAddress);
 
     private async void OnContactClicked(object? sender, EventArgs e) => await OpenAsync(IssuesAddress);
 

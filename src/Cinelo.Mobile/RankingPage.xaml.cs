@@ -120,7 +120,7 @@ public partial class RankingPage : ContentPage
 
         _selected = row;
         await Search.HideSoftInputAsync(CancellationToken.None);
-        SheetPoster.Source = DrawnPosterLoader.Load(row.Entry.Movie.CatalogId);
+        SheetPoster.Source = PosterImageLoader.Load(row.Poster);
         SheetPosterTitle.Text = row.Title;
         SheetPosterTitle.IsVisible = SheetPoster.Source is null;
         SheetRank.IsVisible = row.Entry.IsRanked;

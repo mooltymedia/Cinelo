@@ -325,6 +325,47 @@ public sealed class MetadataUpdaterTests : IDisposable
         Assert.Equal(0, await CreateUpdater(officialPosters, "en").RefreshExpiredAsync(cancellationToken: CancellationToken));
     }
 
+    [Fact]
+    public async Task UpdateAsync_StopsAskingTmdbAfterRepeatedFailuresAndKeepsLocalPosters()
+    {
+        var ids = Enumerable.Range(1, 60).ToList();
+        await AddMoviesAsync([.. ids.Select(id => $"Film {id} (2000) [tmdbid={id}].mkv"), "Local.mkv"]);
+        await File.WriteAllBytesAsync(Path.Combine(_moviesDirectory, "Local-poster.jpg"), [1], CancellationToken);
+        _tmdbClient.FailingIds.UnionWith(ids);
+
+        var result = await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken);
+
+        Assert.InRange(_tmdbClient.Calls.Count, 5, 8);
+        Assert.Equal((60, 1), (result.FailedCount, result.PostersSavedCount));
+    }
+
+    [Fact]
+    public async Task UpdateAsync_ForAnImportedFolderMovie_DownloadsItsPosterWithoutAFolder()
+    {
+        await AddMoviesAsync("Jurassic Park (1993) [tmdbid=329].mkv");
+        await _database.ExecuteAsync("UPDATE movies SET file_name = 'import:1', catalog_id = 'import:2', is_in_catalog = 0, is_present = 1;");
+        var updater = new MetadataUpdater(_repository, _tmdbClient, new CineloSettings(), _paths, _timeProvider, NullLogger<MetadataUpdater>.Instance);
+
+        var result = await updater.UpdateAsync(cancellationToken: CancellationToken);
+
+        Assert.Equal((1, 1), (result.MetadataUpdatedCount, result.PostersSavedCount));
+        Assert.True(File.Exists(Path.Combine(_paths.PostersDirectory, "329.jpg")));
+    }
+
+    [Fact]
+    public async Task UpdateAsync_SavesPostersInTheChosenDirectory()
+    {
+        await AddMoviesAsync("Jurassic Park (1993) [tmdbid=329].mkv");
+        var posters = Path.Combine(_database.Directory, "elsewhere");
+        var paths = new CineloPaths(_database.Directory, posters);
+        var updater = new MetadataUpdater(_repository, _tmdbClient, new CineloSettings(), paths, _timeProvider, NullLogger<MetadataUpdater>.Instance);
+
+        await updater.UpdateAsync(cancellationToken: CancellationToken);
+
+        Assert.True(File.Exists(Path.Combine(posters, "329.jpg")));
+        Assert.False(Directory.Exists(_paths.PostersDirectory));
+    }
+
     private async Task AddMoviesAsync(params string[] fileNames)
     {
         foreach (var fileName in fileNames)

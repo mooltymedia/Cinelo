@@ -41,7 +41,7 @@ UN PROFIL PAR PERSONNE
 Chacun a ses duels et son classement. Un profil enfant ne propose que des films pour les enfants.
 
 DES AFFICHES DESSINÉES POUR CINELO
-Chaque film de la liste a son affiche originale, imaginée pour l'application.
+Chaque film de la liste a son affiche originale, imaginée pour l'application. Tu préfères les affiches officielles ? Ajoute ta clé TMDb gratuite dans les paramètres.
 
 TES DUELS TE SUIVENT
 Exporte un profil dans un fichier pour le retrouver sur un ordinateur ou un autre téléphone. Tes duels sont aussi dans la sauvegarde de ton téléphone, si elle est activée.
@@ -51,7 +51,7 @@ Gratuit, sans publicité, sans achat, sans suivi. Cinelo ne collecte aucune donn
 
 En français et en anglais, selon la langue du téléphone.
 
-Les titres de films appartiennent à leurs ayants droit. Cinelo n'est lié à aucun studio.
+Les titres de films appartiennent à leurs ayants droit. Cinelo n'est lié à aucun studio. Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.
 
 ## Microsoft Store
 

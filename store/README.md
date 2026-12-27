@@ -22,7 +22,7 @@ Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsof
 | Chiffrement (Apple) | Aucun, déclaré dans `Info.plist` (`ITSAppUsesNonExemptEncryption`) |
 | Partage entre utilisateurs, achats, position | Non |
 | Contenu livré (302 affiches et titres) | Violence évoquée et enfantine ("Kill Bill", gants de boxe), alcool en image (coupes de champagne), thème du casino (jetons), titres un peu familiers ("ordure"). Ni sang, ni sexe, ni peur |
-| Contenu en ligne, sur Windows seulement | Oui, avec une clé TMDb : les affiches et les résumés officiels peuvent montrer violence, nudité ou drogue. Ce n'est pas l'objet principal |
+| Contenu en ligne, sur toutes les versions | Oui, avec une clé TMDb : les affiches et les résumés officiels peuvent montrer violence, nudité ou drogue. Ce n'est pas l'objet principal, et rien ne s'affiche sans cette clé |
 | Adresse de confidentialité | `https://github.com/mooltymedia/Cinelo/blob/main/docs/confidentialite.md` et `.../docs/privacy.md` |
 
 ## Ce qui manque

@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using System.Windows;
 using Cinelo.Core.Localization;
+using Cinelo.Core.Tmdb;
 using Cinelo.ViewModels;
 
 namespace Cinelo.Views;
@@ -14,18 +16,21 @@ public partial class SettingsWindow : Window
         InitializeComponent();
         ScreenFit.Apply(this);
         DataContext = viewModel;
-        HiddenApiKey.Password = viewModel.TmdbApiKey;
+        HiddenApiKey.Password = viewModel.TmdbKey.Value;
         viewModel.CloseRequested += (_, result) => DialogResult = result;
     }
 
-    private void OnHiddenApiKeyChanged(object sender, RoutedEventArgs e) => _viewModel.TmdbApiKey = HiddenApiKey.Password;
+    private void OnHiddenApiKeyChanged(object sender, RoutedEventArgs e) => _viewModel.TmdbKey.Value = HiddenApiKey.Password;
+
+    private void OnCreateApiKeyClick(object sender, RoutedEventArgs e) =>
+        Process.Start(new ProcessStartInfo(TmdbClient.ApiKeyPageUrl) { UseShellExecute = true })?.Dispose();
 
     private void OnApiKeyToggleClick(object sender, RoutedEventArgs e)
     {
         var show = HiddenApiKey.IsVisible;
         if (!show)
         {
-            HiddenApiKey.Password = _viewModel.TmdbApiKey;
+            HiddenApiKey.Password = _viewModel.TmdbKey.Value;
         }
 
         HiddenApiKey.Visibility = show ? Visibility.Collapsed : Visibility.Visible;

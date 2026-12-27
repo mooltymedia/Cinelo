@@ -32,7 +32,7 @@ La liste des films connus est embarquée : `src/Cinelo.Core/Catalog/catalog.json
 
 ## Affiches
 
-Les affiches officielles ne peuvent pas être distribuées avec l'application. Les films connus ont donc une affiche propre à Cinelo : une image `src/Cinelo/Assets/Posters/<identifiant Wikidata>.jpg` (600 x 900) si elle existe, sinon une affiche provisoire tracée par `CatalogArtworkRenderer`. Avec une clé TMDb et l'option "Affiches officielles pour les films connus", l'affiche officielle est téléchargée et prend sa place ; celle de Cinelo revient si elle manque ou si l'option est décochée. Un film du dossier qui n'est pas dans la liste garde toujours son affiche officielle ou locale.
+Les affiches officielles ne peuvent pas être distribuées avec l'application. Les films connus ont donc une affiche propre à Cinelo : une image `src/Cinelo/Assets/Posters/<identifiant Wikidata>.jpg` (600 x 900) si elle existe, sinon une affiche provisoire tracée par `CatalogArtworkRenderer`. Avec une clé TMDb et l'option "Affiches officielles pour les films connus", l'affiche officielle est téléchargée et prend sa place ; celle de Cinelo revient si elle manque ou si l'option est décochée. C'est pareil sur PC et sur téléphone, où la clé se colle dans les paramètres. Un film du dossier qui n'est pas dans la liste garde toujours son affiche officielle ou locale.
 
 ## Langue
 

@@ -25,7 +25,7 @@ public sealed partial class MovieCardViewModel(Movie movie, ImageSource? poster,
 
     public bool HasStats => Stats is not null;
 
-    public Color Glow => PosterColors.For(Movie.CatalogId);
+    public Color Glow => Poster is FileImageSource file ? PosterColors.ForFile(file.File) : PosterColors.For(Movie.CatalogId);
 
     public string? YearAndRuntime => string.Join(" · ", new[] { Movie.ReleaseYear?.ToString(CultureInfo.InvariantCulture), FormatRuntime(Movie.RuntimeMinutes) }.Where(part => !string.IsNullOrEmpty(part)));
 

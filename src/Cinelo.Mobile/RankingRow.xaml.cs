@@ -55,7 +55,7 @@ public partial class RankingRow : ContentView
         PosterFrame.WidthRequest = medal is null ? 48 : 64;
         PosterFrame.HeightRequest = medal is null ? 72 : 96;
         PosterFrame.Opacity = row.IsExcluded ? 0.45 : 1;
-        Poster.Source = DrawnPosterLoader.Load(row.Entry.Movie.CatalogId);
+        Poster.Source = PosterImageLoader.Load(row.Poster);
         UpdateSection();
     }
 

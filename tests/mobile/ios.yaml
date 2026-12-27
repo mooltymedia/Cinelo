@@ -95,6 +95,22 @@ appId: com.mooltymedia.cinelo
     visible: "Sons"
     timeout: 15000
 - takeScreenshot: 11-settings
+- tapOn:
+    id: "TmdbKeyEntry"
+- inputText: "essai"
+- takeScreenshot: 11-settings-key
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Clé refusée par TMDb"
+    timeout: 30000
+- takeScreenshot: 11-settings-refused
+- tapOn:
+    id: "TmdbKeyEntry"
+- eraseText: 10
+- pressKey: Enter
+- scrollUntilVisible:
+    element: "À propos"
+    direction: DOWN
 - tapOn: "À propos"
 - extendedWaitUntil:
     visible: "Confidentialité"
@@ -102,7 +118,8 @@ appId: com.mooltymedia.cinelo
 - takeScreenshot: 11-about
 - tapOn: "Fermer"
 - extendedWaitUntil:
-    visible: "Sons"
+    visible:
+      id: "OfficialPostersSwitch"
     timeout: 15000
 - tapOn: "Fermer"
 - extendedWaitUntil:

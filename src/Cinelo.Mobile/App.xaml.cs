@@ -25,6 +25,7 @@ public partial class App : Application
             _services.GetRequiredService<ISoundPlayer>().StopAll();
             _ = _services.GetRequiredService<MobileBackup>().SaveAsync();
         };
+        window.Resumed += (_, _) => _services.GetRequiredService<PosterUpdater>().Resume();
         return window;
     }
 }

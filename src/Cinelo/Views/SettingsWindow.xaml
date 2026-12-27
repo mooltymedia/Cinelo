@@ -93,18 +93,20 @@
             <PasswordBox x:Name="HiddenApiKey" Grid.Column="0"
                          AutomationProperties.Name="{x:Static text:Strings.Settings_ApiKey}"
                          PasswordChanged="OnHiddenApiKeyChanged" />
-            <TextBox x:Name="VisibleApiKey" Grid.Column="0" Text="{Binding TmdbApiKey, UpdateSourceTrigger=PropertyChanged}"
+            <TextBox x:Name="VisibleApiKey" Grid.Column="0" Text="{Binding TmdbKey.Value, UpdateSourceTrigger=PropertyChanged}"
                      AutomationProperties.Name="{x:Static text:Strings.Settings_ApiKey}"
                      FontFamily="Cascadia Mono, Consolas"
                      Visibility="Collapsed" />
             <Button x:Name="ApiKeyToggle" Grid.Column="1" Content="{x:Static text:Strings.Settings_ShowApiKey}" MinWidth="86" Margin="8,0,0,0"
                     Click="OnApiKeyToggleClick" />
             <Button Grid.Column="2" Content="{x:Static text:Strings.Settings_TestApiKey}" Margin="8,0,0,0"
-                    Command="{Binding TestApiKeyCommand}" />
+                    Command="{Binding TmdbKey.TestCommand}" />
         </Grid>
-        <TextBlock Text="{Binding ApiKeyStatus}" Tag="{Binding IsApiKeyValid}"
+        <TextBlock Text="{Binding TmdbKey.Status}" Tag="{Binding TmdbKey.IsValid}"
                    Style="{StaticResource StatusTextStyle}" />
         <TextBlock Text="{x:Static text:Strings.Settings_ApiKeyHint}" Style="{StaticResource HintTextStyle}" />
+        <Button Content="{x:Static text:Strings.Settings_CreateApiKey}" Style="{StaticResource LinkButtonStyle}" FontSize="12" HorizontalAlignment="Left" Margin="0,4,0,0"
+                Click="OnCreateApiKeyClick" />
         <CheckBox Content="{x:Static text:Strings.Settings_OfficialPosters}" IsChecked="{Binding OfficialPosters}" Margin="0,14,0,0" />
         <TextBlock Text="{x:Static text:Strings.Settings_OfficialPostersHint}" Style="{StaticResource HintTextStyle}" Margin="28,2,0,0" />
 

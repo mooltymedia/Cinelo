@@ -452,6 +452,9 @@ To keep every movie, pick "Both" instead. Continue?</value>
   <data name="Settings_ConfirmRestart" xml:space="preserve">
     <value>The new language applies the next time Cinelo starts. Restart it now?</value>
   </data>
+  <data name="Settings_CreateApiKey" xml:space="preserve">
+    <value>Get a free key on TMDb</value>
+  </data>
   <data name="Settings_Duels" xml:space="preserve">
     <value>Duels</value>
   </data>
@@ -483,7 +486,7 @@ To keep every movie, pick "Both" instead. Continue?</value>
     <value>Official posters for the famous movies</value>
   </data>
   <data name="Settings_OfficialPostersHint" xml:space="preserve">
-    <value>With a TMDb key. Untick to see the posters drawn for Cinelo.</value>
+    <value>With a TMDb key. Without this option, Cinelo shows its own drawn posters.</value>
   </data>
   <data name="Settings_PickFolder" xml:space="preserve">
     <value>Movie folder</value>

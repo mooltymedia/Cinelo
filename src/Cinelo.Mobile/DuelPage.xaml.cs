@@ -11,6 +11,7 @@ public partial class DuelPage : ContentPage, IDuelAnimator
     private const double CompactHeight = 700;
 
     private readonly AppStartup _startup;
+    private readonly PosterUpdater _posters;
     private readonly IServiceProvider _services;
     private readonly ProfileSwitcher _profiles;
     private readonly MobileSettings _settings;
@@ -25,13 +26,14 @@ public partial class DuelPage : ContentPage, IDuelAnimator
     private DuelSide _winner;
     private Task _animation = Task.CompletedTask;
 
-    public DuelPage(DuelViewModel duel, AppStartup startup, ProfileSwitcher profiles, MobileSettings settings, MobileBackup backup, IServiceProvider services)
+    public DuelPage(DuelViewModel duel, AppStartup startup, ProfileSwitcher profiles, MobileSettings settings, MobileBackup backup, PosterUpdater posters, IServiceProvider services)
     {
         Duel = duel;
         _startup = startup;
         _profiles = profiles;
         _settings = settings;
         _backup = backup;
+        _posters = posters;
         _services = services;
         InitializeComponent();
 #if IOS
@@ -41,6 +43,7 @@ public partial class DuelPage : ContentPage, IDuelAnimator
         duel.Animator = this;
         duel.PropertyChanged += OnDuelPropertyChanged;
         profiles.PropertyChanged += OnProfilesPropertyChanged;
+        posters.PostersChanged += OnPostersChanged;
         backup.Changed += (_, _) => Dispatcher.Dispatch(async () => await OfferRestoreAsync());
     }
 
@@ -134,6 +137,7 @@ public partial class DuelPage : ContentPage, IDuelAnimator
             }
 
             UpdateEmptyPanel();
+            _posters.StartOnce();
             await OfferRestoreAsync();
             await ShowWelcomeAsync();
         }
@@ -146,6 +150,14 @@ public partial class DuelPage : ContentPage, IDuelAnimator
         finally
         {
             _isStarting = false;
+        }
+    }
+
+    private async void OnPostersChanged(object? sender, EventArgs e)
+    {
+        if (!Duel.IsWorking && !StartupPanel.IsVisible && Navigation.ModalStack.Count == 0)
+        {
+            await Duel.ReloadAsync();
         }
     }
 

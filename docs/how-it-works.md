@@ -41,7 +41,7 @@ The famous movies list comes with Cinelo: 302 movies, including 101 from France.
 
 ## Posters
 
-Official posters can't be distributed with the app, so each famous movie has a poster drawn for Cinelo. With a TMDb key and the option "Official posters for the famous movies", the official poster takes its place. A movie from your folder that isn't in the list keeps its official or local poster.
+Official posters can't be distributed with the app, so each famous movie has a poster drawn for Cinelo. With a TMDb key and the option "Official posters for the famous movies", the official poster takes its place. It works the same way on PC and on the phone, where the key goes in the settings. A movie from your folder that isn't in the list keeps its official or local poster.
 
 ## Language
 

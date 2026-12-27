@@ -39,6 +39,18 @@
                     <VerticalStackLayout Spacing="6">
                         <Label Text="{x:Static text:Strings.About_Sources}" FontFamily="OpenSansSemibold" FontSize="16" />
                         <Label Text="{x:Static text:Strings.About_WikidataNotice}" TextColor="{StaticResource TextSecondaryColor}" FontSize="13" />
+                        <Label FontSize="13" Margin="0,4,0,0">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnTmdbTapped" />
+                            </Label.GestureRecognizers>
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="{x:Static text:Strings.About_TmdbLabel}" TextColor="{StaticResource TextSecondaryColor}" />
+                                    <Span Text="The Movie Database (TMDb)" TextColor="{StaticResource AccentColor}" TextDecorations="Underline" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                        <Label Text="{x:Static text:Strings.About_TmdbNotice}" TextColor="{StaticResource TextSecondaryColor}" FontSize="13" />
                     </VerticalStackLayout>
                 </Border>
                 <Button AutomationId="ProjectPageButton" Text="{x:Static local:MobileTexts.Contact}" Clicked="OnContactClicked" />

@@ -1,5 +1,4 @@
 using System.IO;
-using System.Net.Http;
 using Cinelo.Core.Configuration;
 using Cinelo.Core.Localization;
 using Cinelo.Core.Tmdb;
@@ -13,7 +12,6 @@ public partial class SettingsViewModel : ObservableObject
 {
     private readonly CineloSettings _settings;
     private readonly CineloSettingsLocation _location;
-    private readonly ITmdbClient _tmdbClient;
     private readonly IDialogService _dialogService;
     private int _directoryCheck;
 
@@ -25,12 +23,11 @@ public partial class SettingsViewModel : ObservableObject
     {
         _settings = settings;
         _location = location;
-        _tmdbClient = tmdbClient;
         _dialogService = dialogService;
 
         Language = settings.Language;
         MoviesDirectory = settings.MoviesDirectory;
-        TmdbApiKey = settings.TmdbApiKey;
+        TmdbKey = new TmdbKeyViewModel(tmdbClient, settings.TmdbApiKey);
         OfficialPosters = settings.OfficialPosters;
         QuickKeyboardChoice = settings.QuickKeyboardChoice;
         ShowDuelStats = settings.ShowDuelStats;
@@ -42,6 +39,8 @@ public partial class SettingsViewModel : ObservableObject
 
     public event EventHandler<bool>? CloseRequested;
 
+    public TmdbKeyViewModel TmdbKey { get; }
+
     public bool HasUpdateSettings { get; } = !StorePackage.IsCurrent;
 
     [ObservableProperty]
@@ -49,10 +48,6 @@ public partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string MoviesDirectory { get; set; }
-
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(TestApiKeyCommand))]
-    public partial string TmdbApiKey { get; set; }
 
     [ObservableProperty]
     public partial bool OfficialPosters { get; set; }
@@ -79,21 +74,9 @@ public partial class SettingsViewModel : ObservableObject
     public partial bool? IsMoviesDirectoryValid { get; set; }
 
     [ObservableProperty]
-    public partial string ApiKeyStatus { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial bool? IsApiKeyValid { get; set; }
-
-    [ObservableProperty]
     public partial string ErrorMessage { get; set; } = string.Empty;
 
     partial void OnMoviesDirectoryChanged(string value) => UpdateMoviesDirectoryStatus();
-
-    partial void OnTmdbApiKeyChanged(string value)
-    {
-        IsApiKeyValid = null;
-        ApiKeyStatus = string.Empty;
-    }
 
     [RelayCommand]
     private void BrowseMoviesDirectory()
@@ -102,26 +85,6 @@ public partial class SettingsViewModel : ObservableObject
         if (folder is not null)
         {
             MoviesDirectory = folder;
-        }
-    }
-
-    private bool CanTestApiKey() => !string.IsNullOrWhiteSpace(TmdbApiKey);
-
-    [RelayCommand(CanExecute = nameof(CanTestApiKey))]
-    private async Task TestApiKeyAsync(CancellationToken cancellationToken)
-    {
-        IsApiKeyValid = null;
-        ApiKeyStatus = Strings.Settings_Checking;
-
-        try
-        {
-            IsApiKeyValid = await _tmdbClient.IsApiKeyValidAsync(TmdbApiKey, cancellationToken);
-            ApiKeyStatus = IsApiKeyValid == true ? Strings.Settings_KeyValid : Strings.Settings_KeyRefused;
-        }
-        catch (HttpRequestException exception)
-        {
-            IsApiKeyValid = false;
-            ApiKeyStatus = TextFormat.Fill(Strings.Settings_TmdbUnreachable, exception.Message);
         }
     }
 
@@ -140,7 +103,7 @@ public partial class SettingsViewModel : ObservableObject
 
         _settings.Language = Language;
         _settings.MoviesDirectory = MoviesDirectory.Trim();
-        _settings.TmdbApiKey = TmdbApiKey.Trim();
+        _settings.TmdbApiKey = TmdbKey.Value.Trim();
         _settings.OfficialPosters = OfficialPosters;
         _settings.QuickKeyboardChoice = QuickKeyboardChoice;
         _settings.ShowDuelStats = ShowDuelStats;
