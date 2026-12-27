@@ -85,7 +85,7 @@ Le même duel, dans ta poche : Cinelo arrive sur Android, puis sur iPhone. La ve
 
 Les 302 films de la liste ont tous la leur.
 
-Tu préfères les affiches officielles ? Ajoute ta clé [TMDb](https://www.themoviedb.org/) gratuite dans les Paramètres et Cinelo les télécharge.
+Tu préfères les affiches officielles ? Ajoute ta clé [TMDB](https://www.themoviedb.org/) gratuite dans les Paramètres et Cinelo les télécharge.
 
 ## Tu as déjà une collection de films ?
 
@@ -115,10 +115,14 @@ Cinelo démarre dans la langue de Windows, en français ou en anglais. Elle se c
 ## En savoir plus
 
 - [Comment marche Cinelo](docs/fonctionnement.md) : duels, profils, choix des films, calcul Elo et classement
-- [Développer Cinelo](docs/developpement.md) : technologies, compilation, publication, données et TMDb
+- [Développer Cinelo](docs/developpement.md) : technologies, compilation, publication, données et TMDB
 - [Historique des versions](CHANGELOG.md)
 - [Confidentialité](https://cinelo.mooltymedia.com/confidentialite) : ce que Cinelo garde et quand il utilise internet
 
 ---
 
-<sub>La liste des films s'appuie sur les données libres (CC0) de [Wikidata](https://www.wikidata.org/). Ce produit utilise l'API TMDb mais n'est ni approuvé ni certifié par TMDb. Les titres de films appartiennent à leurs ayants droit.</sub>
+<sub>La liste des films s'appuie sur les données libres (CC0) de [Wikidata](https://www.wikidata.org/). Les titres de films appartiennent à leurs ayants droit.</sub>
+
+<a href="https://www.themoviedb.org"><img src="docs/images/tmdb.svg" width="110" alt="TMDB"></a>
+
+<sub>Ce produit utilise TMDB et les API de TMDB, mais n'est ni soutenu, ni certifié, ni approuvé de quelque façon par TMDB.</sub>

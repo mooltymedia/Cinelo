@@ -85,7 +85,7 @@ The same duel, in your pocket: Cinelo is coming to Android, then to iPhone. The 
 
 All 302 movies in the list have their own.
 
-Prefer the official posters? Add your free [TMDb](https://www.themoviedb.org/) key in the Settings and Cinelo downloads them.
+Prefer the official posters? Add your free [TMDB](https://www.themoviedb.org/) key in the Settings and Cinelo downloads them.
 
 ## Already have a movie collection?
 
@@ -115,10 +115,14 @@ Cinelo starts in the language of Windows, French or English. You can change it i
 ## Learn more
 
 - [How Cinelo works](docs/how-it-works.md): duels, profiles, movie selection, Elo and ranking
-- [Developing Cinelo (in French)](docs/developpement.md): technologies, build, publishing, data and TMDb
+- [Developing Cinelo (in French)](docs/developpement.md): technologies, build, publishing, data and TMDB
 - [Version history (in French)](CHANGELOG.md)
 - [Privacy](https://cinelo.mooltymedia.com/en/privacy): what Cinelo keeps and when it uses the internet
 
 ---
 
-<sub>The movie list is based on free data (CC0) from [Wikidata](https://www.wikidata.org/). This product uses the TMDb API but is not endorsed or certified by TMDb. Movie titles belong to their respective owners.</sub>
+<sub>The movie list is based on free data (CC0) from [Wikidata](https://www.wikidata.org/). Movie titles belong to their respective owners.</sub>
+
+<a href="https://www.themoviedb.org"><img src="docs/images/tmdb.svg" width="110" alt="TMDB"></a>
+
+<sub>This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</sub>
