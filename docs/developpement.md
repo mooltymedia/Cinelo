@@ -19,7 +19,8 @@ Cinelo.slnx
 src/Cinelo/            Application WPF (vues, view models)
 src/Cinelo.Core/       Logique métier (Elo, choix des duels, données)
 src/Cinelo.Mobile/     Application mobile (.NET MAUI), en préparation
-tests/Cinelo.Tests/    Tests unitaires de Cinelo.Core
+src/Cinelo.Server/     Serveur de synchronisation (ASP.NET Core, base SQLite), en préparation
+tests/Cinelo.Tests/    Tests de Cinelo.Core et du serveur
 installer/             Setup (Inno Setup), paquet du Microsoft Store et script de fabrication des fichiers de release
 ```
 
@@ -186,7 +187,7 @@ Le schéma est versionné avec `PRAGMA user_version`. Chaque évolution est un s
 
 ### Fusion entre deux appareils
 
-En préparation : `Cinelo.Core/Sync` est testé, mais aucune application ne s'en sert encore et rien n'est envoyé.
+En préparation : `Cinelo.Core/Sync` est testé, serveur compris, mais aucune application ne s'en sert encore et rien n'est envoyé.
 
 - `SyncStore.ReadAllAsync` lit les données à partager (films cités, profils, duels, films écartés) et `MergeAsync` y ajoute celles d'un autre appareil. Les noms de fichiers et les dossiers n'en font jamais partie.
 - Chaque ligne a un `sync_id`. Un film déjà connu sous un autre identifiant est reconnu par son numéro de catalogue, son numéro TMDb, ou son titre et son année, puis noté dans `movie_aliases`.
@@ -194,3 +195,19 @@ En préparation : `Cinelo.Core/Sync` est testé, mais aucune application ne s'en
 - Vote annulé : `cancelled_duels`. Profil supprimé : `deleted_profiles`. Remise à zéro : `profiles.reset_position`, qui efface les duels de position inférieure ou égale.
 - `DuelReplay` reprend les duels dans l'ordre. Tant que les scores de départ sont ceux enregistrés, le duel garde ses scores ; sinon ils sont recalculés, et les scores d'origine restent dans les colonnes `recorded_*`. Tous les appareils arrivent ainsi au même classement, quel que soit l'ordre de réception.
 - Nom, type et source d'un profil, film écarté, film proposé aux enfants : la modification la plus récente gagne.
+
+### Serveur de synchronisation
+
+`Cinelo.Server` garde et distribue les changements d'un groupe d'appareils. Chaque changement est chiffré sur l'appareil (`SyncCrypto`, AES-GCM) avec une clé que le serveur ne reçoit jamais. Il voit seulement des identifiants au hasard, la taille et l'heure des paquets, et l'adresse IP des appareils.
+
+- Relier un appareil : un code de 8 caractères, valable 15 minutes et une seule fois. La clé du groupe passe chiffrée entre les deux appareils (`InviteExchange`).
+- Attendre un changement : une requête `GET …/changes?wait=25` reste ouverte jusqu'à ce qu'il arrive.
+- Limites par défaut (`ServerOptions`) : 300 requêtes et 20 essais de code par minute, 20 nouveaux groupes par heure et par adresse IP, 32 Mo par groupe.
+
+Essai en local, à l'adresse http://localhost:5081 :
+
+```
+dotnet run --project src/Cinelo.Server --urls http://localhost:5081
+```
+
+Pour un NAS ou un autre serveur : `dotnet publish src/Cinelo.Server -c Release -o <dossier>/app`, copier `docker-compose.yml` à côté de `app`, créer un dossier `data` vide, puis lancer le conteneur. Il n'écoute que sur `127.0.0.1:5081` : un proxy inverse doit ajouter le HTTPS, transmettre l'en-tête `X-Forwarded-For` et accepter des requêtes ouvertes 30 secondes.

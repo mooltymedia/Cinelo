@@ -1,0 +1,20 @@
+services:
+  cinelo:
+    image: mcr.microsoft.com/dotnet/aspnet:11.0
+    container_name: cinelo
+    restart: unless-stopped
+    working_dir: /app
+    command: ["dotnet", "Cinelo.Server.dll"]
+    environment:
+      ASPNETCORE_HTTP_PORTS: "5081"
+      Cinelo__DataDirectory: /data
+      Cinelo__TrustProxy: "true"
+      DOTNET_gcServer: "0"
+    ports:
+      - "127.0.0.1:5081:5081"
+    volumes:
+      - ./app:/app:ro
+      - ./data:/data
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m

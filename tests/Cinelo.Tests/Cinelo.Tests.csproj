@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Cinelo.Core\Cinelo.Core.csproj" />
+    <ProjectReference Include="..\..\src\Cinelo.Server\Cinelo.Server.csproj" />
   </ItemGroup>
 
   <ItemGroup>

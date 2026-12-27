@@ -1,0 +1,89 @@
+using System.Text;
+using Cinelo.Core.Sync;
+using Cinelo.Server;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+
+namespace Cinelo.Tests.Sync;
+
+internal sealed class LocalServer : IAsyncDisposable
+{
+    private readonly string _directory = Path.Combine(Path.GetTempPath(), "cinelo-tests", $"serveur-{Guid.NewGuid():N}");
+    private readonly List<HttpClient> _clients = [];
+    private WebApplication? _app;
+
+    public string Address { get; private set; } = string.Empty;
+
+    public static async Task<LocalServer> StartAsync(params (string Key, string Value)[] settings)
+    {
+        var server = new LocalServer();
+        await server.RestartAsync(settings);
+        return server;
+    }
+
+    public async Task RestartAsync(params (string Key, string Value)[] settings)
+    {
+        var values = new Dictionary<string, string?> { ["Cinelo:DataDirectory"] = _directory };
+        foreach (var (key, value) in settings)
+        {
+            values[$"Cinelo:{key}"] = value;
+        }
+
+        _app = CineloServer.Create([], builder =>
+        {
+            builder.WebHost.UseUrls(Address.Length == 0 ? "http://127.0.0.1:0" : Address);
+            builder.Logging.ClearProviders();
+            builder.Configuration.AddInMemoryCollection(values);
+        });
+
+        await _app.StartAsync(TestContext.Current.CancellationToken);
+        Address = _app.Urls.First();
+    }
+
+    public async Task StopAsync()
+    {
+        if (_app is not null)
+        {
+            await _app.StopAsync(TestContext.Current.CancellationToken);
+            await _app.DisposeAsync();
+            _app = null;
+        }
+    }
+
+    public async Task<string> ReadStoredBytesAsync()
+    {
+        await StopAsync();
+        SqliteConnection.ClearAllPools();
+        var content = new StringBuilder();
+        foreach (var file in Directory.GetFiles(_directory))
+        {
+            content.Append(Encoding.Latin1.GetString(await File.ReadAllBytesAsync(file, TestContext.Current.CancellationToken)));
+        }
+
+        return content.ToString();
+    }
+
+    public HttpClient CreateHttpClient()
+    {
+        var client = new HttpClient { BaseAddress = new Uri(Address), Timeout = TimeSpan.FromSeconds(60) };
+        _clients.Add(client);
+        return client;
+    }
+
+    public HttpSyncServer CreateClient() => new(CreateHttpClient());
+
+    public async ValueTask DisposeAsync()
+    {
+        foreach (var client in _clients)
+        {
+            client.Dispose();
+        }
+
+        await StopAsync();
+        SqliteConnection.ClearAllPools();
+        Directory.Delete(_directory, recursive: true);
+    }
+}

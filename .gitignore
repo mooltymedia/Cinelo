@@ -505,3 +505,6 @@ $RECYCLE.BIN/
 *.certSigningRequest
 *.mobileprovision
 *.ipa
+
+# Local sync server data
+src/Cinelo.Server/data/
