@@ -10,7 +10,7 @@
 
 Titanic or Gladiator? Pick one, then do it again,<br>and Cinelo builds the ranking of your favorite movies, duel after duel.
 
-**[Microsoft Store](https://apps.microsoft.com/detail/9ND0HBPFRFPK)** · **[Download](https://github.com/mooltymedia/Cinelo/releases/latest)** · [How it works](docs/how-it-works.md) · [What's new (in French)](CHANGELOG.md)
+**[Microsoft Store](https://apps.microsoft.com/detail/9ND0HBPFRFPK)** · **[Download](https://github.com/mooltymedia/Cinelo/releases/latest)** · **[Website](https://cinelo.mooltymedia.com/en/)** · [How it works](docs/how-it-works.md) · [What's new (in French)](CHANGELOG.md)
 
 <br>
 
@@ -117,6 +117,7 @@ Cinelo starts in the language of Windows, French or English. You can change it i
 - [How Cinelo works](docs/how-it-works.md): duels, profiles, movie selection, Elo and ranking
 - [Developing Cinelo (in French)](docs/developpement.md): technologies, build, publishing, data and TMDb
 - [Version history (in French)](CHANGELOG.md)
+- [Privacy](https://cinelo.mooltymedia.com/en/privacy): what Cinelo keeps and when it uses the internet
 
 ---
 
