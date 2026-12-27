@@ -9,8 +9,11 @@ Les versions marquées "sans release" ont seulement été installées en local :
 - Si l'appareil relié a déjà des duels, Cinelo demande à quel profil les ajouter, ou les garde à part.
 - "Importer un profil" n'est pas proposé sur un appareil relié.
 - Profils : un bouton remet le classement d'un profil à zéro. Cinelo prévient d'abord de ce qui va être effacé, puis garde une copie dans le dossier `backups`, à reprendre avec "Importer un profil". Les films écartés le restent.
-- Paramètres : un lien ouvre la page de TMDb où créer sa clé gratuite.
-- Si TMDb ne répond pas, Cinelo arrête de le solliciter après 5 échecs de suite et reprend au lancement suivant.
+- Les films connus ont maintenant leur vraie affiche, fournie par TMDB et déjà dans Cinelo : ni clé ni internet. Elle suit la langue. L'option "Affiches officielles pour les films connus" disparaît.
+- La clé TMDB ne sert plus qu'aux films de ton dossier.
+- À propos : le logo de TMDB, d'où viennent les affiches.
+- Paramètres : un lien ouvre la page de TMDB où créer sa clé gratuite.
+- Si TMDB ne répond pas, Cinelo arrête de le solliciter après 5 échecs de suite et reprend au lancement suivant.
 
 ## 4.2.1 - 2026-12-26
 

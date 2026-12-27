@@ -63,33 +63,9 @@ Le même duel, dans ta poche : Cinelo arrive sur Android, puis sur iPhone. La ve
 </table>
 </div>
 
-## Des affiches dessinées pour Cinelo
-
-<div align="center">
-
-<img src="src/Cinelo/Assets/Posters/Q44578.jpg" width="130" alt="Affiche Cinelo de Titanic">
-<img src="src/Cinelo/Assets/Posters/Q487789.jpg" width="130" alt="Affiche Cinelo de La Grande Vadrouille">
-<img src="src/Cinelo/Assets/Posters/Q170035.jpg" width="130" alt="Affiche Cinelo de Ratatouille">
-<img src="src/Cinelo/Assets/Posters/Q186341.jpg" width="130" alt="Affiche Cinelo de Shining">
-<img src="src/Cinelo/Assets/Posters/Q132689.jpg" width="130" alt="Affiche Cinelo de Casablanca">
-<img src="src/Cinelo/Assets/Posters/Q134773.jpg" width="130" alt="Affiche Cinelo de Forrest Gump">
-<br>
-<img src="src/Cinelo/Assets/Posters/Q128518.jpg" width="130" alt="Affiche Cinelo de Gladiator">
-<img src="src/Cinelo/Assets/Posters/Q20856802.jpg" width="130" alt="Affiche Cinelo de La La Land">
-<img src="src/Cinelo/Assets/Posters/Q83495.jpg" width="130" alt="Affiche Cinelo de Matrix">
-<img src="src/Cinelo/Assets/Posters/Q36479.jpg" width="130" alt="Affiche Cinelo de Le Roi lion">
-<img src="src/Cinelo/Assets/Posters/Q484048.jpg" width="130" alt="Affiche Cinelo de Le Fabuleux Destin d'Amélie Poulain">
-<img src="src/Cinelo/Assets/Posters/Q13417189.jpg" width="130" alt="Affiche Cinelo de Interstellar">
-
-</div>
-
-Les 302 films de la liste ont tous la leur.
-
-Tu préfères les affiches officielles ? Ajoute ta clé [TMDB](https://www.themoviedb.org/) gratuite dans les Paramètres et Cinelo les télécharge.
-
 ## Tu as déjà une collection de films ?
 
-Indique ton dossier dans les Paramètres : Cinelo y lit tes films (bibliothèque Emby, par exemple). Chaque profil choisit ensuite "Mon dossier", "Films connus" ou "Les deux".
+Indique ton dossier dans les Paramètres : Cinelo y lit tes films (bibliothèque Emby, par exemple). Chaque profil choisit ensuite "Mon dossier", "Films connus" ou "Les deux". Avec ta clé [TMDB](https://www.themoviedb.org/) gratuite, collée au même endroit, il télécharge aussi leurs affiches.
 
 ## Commencer
 
@@ -125,4 +101,4 @@ Cinelo démarre dans la langue de Windows, en français ou en anglais. Elle se c
 
 <a href="https://www.themoviedb.org"><img src="docs/images/tmdb.svg" width="110" alt="TMDB"></a>
 
-<sub>Ce produit utilise TMDB et les API de TMDB, mais n'est ni soutenu, ni certifié, ni approuvé de quelque façon par TMDB.</sub>
+<sub>Les affiches des films viennent de TMDB et appartiennent à leurs ayants droit. Ce produit utilise TMDB et les API de TMDB, mais n'est ni soutenu, ni certifié, ni approuvé de quelque façon par TMDB.</sub>

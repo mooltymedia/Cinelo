@@ -18,8 +18,7 @@
 - Les films du dossier du PC arrivent aussi sur le téléphone : leur titre et leur année, jamais les fichiers.
 - Sur iPhone, les profils et les duels sont sauvegardés dans iCloud quand on quitte Cinelo. Après une réinstallation, Cinelo propose de reprendre le classement.
 - Page "À propos" dans les paramètres : version, confidentialité, avec la page complète en ligne, et lien pour signaler un problème.
-- Affiches officielles, si tu veux : colle ta clé TMDb gratuite dans les paramètres, comme sur PC, et Cinelo les télécharge. Les films de "Mon dossier" que Cinelo ne connaît pas prennent aussi la leur. Sans clé, rien ne change.
-- La clé TMDb reste dans le coffre du téléphone. Elle ne part ni dans un export de profil, ni dans une sauvegarde de Cinelo.
+- Les films connus ont leur vraie affiche, fournie par TMDB et déjà dans l'application, même sans internet. Les films du dossier d'un PC relié prennent la leur tout seuls, sans clé.
 - Android ne demande aucune donnée du téléphone : seulement internet, la vibration, et l'appareil photo si tu scannes un code pour relier un appareil.
 - Remise à zéro du classement d'un profil, depuis sa fiche, après un avertissement. Les films écartés le restent.
 - La même icône que sur PC, et MooltyMedia dans "À propos".

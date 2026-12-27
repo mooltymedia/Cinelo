@@ -63,33 +63,9 @@ The same duel, in your pocket: Cinelo is coming to Android, then to iPhone. The 
 </table>
 </div>
 
-## Posters drawn for Cinelo
-
-<div align="center">
-
-<img src="src/Cinelo/Assets/Posters/Q44578.jpg" width="130" alt="Cinelo poster for Titanic">
-<img src="src/Cinelo/Assets/Posters/en/Q487789.jpg" width="130" alt="Cinelo poster for La Grande Vadrouille">
-<img src="src/Cinelo/Assets/Posters/Q170035.jpg" width="130" alt="Cinelo poster for Ratatouille">
-<img src="src/Cinelo/Assets/Posters/en/Q186341.jpg" width="130" alt="Cinelo poster for The Shining">
-<img src="src/Cinelo/Assets/Posters/Q132689.jpg" width="130" alt="Cinelo poster for Casablanca">
-<img src="src/Cinelo/Assets/Posters/Q134773.jpg" width="130" alt="Cinelo poster for Forrest Gump">
-<br>
-<img src="src/Cinelo/Assets/Posters/Q128518.jpg" width="130" alt="Cinelo poster for Gladiator">
-<img src="src/Cinelo/Assets/Posters/Q20856802.jpg" width="130" alt="Cinelo poster for La La Land">
-<img src="src/Cinelo/Assets/Posters/en/Q83495.jpg" width="130" alt="Cinelo poster for The Matrix">
-<img src="src/Cinelo/Assets/Posters/en/Q36479.jpg" width="130" alt="Cinelo poster for The Lion King">
-<img src="src/Cinelo/Assets/Posters/en/Q484048.jpg" width="130" alt="Cinelo poster for Amélie">
-<img src="src/Cinelo/Assets/Posters/Q13417189.jpg" width="130" alt="Cinelo poster for Interstellar">
-
-</div>
-
-All 302 movies in the list have their own.
-
-Prefer the official posters? Add your free [TMDB](https://www.themoviedb.org/) key in the Settings and Cinelo downloads them.
-
 ## Already have a movie collection?
 
-Choose your folder in the Settings and Cinelo reads your movies from it (an Emby library, for example). Each profile then picks "My folder", "Famous movies" or "Both".
+Choose your folder in the Settings and Cinelo reads your movies from it (an Emby library, for example). Each profile then picks "My folder", "Famous movies" or "Both". Paste your free [TMDB](https://www.themoviedb.org/) key there too, and it downloads their posters.
 
 ## Get started
 
@@ -125,4 +101,4 @@ Cinelo starts in the language of Windows, French or English. You can change it i
 
 <a href="https://www.themoviedb.org"><img src="docs/images/tmdb.svg" width="110" alt="TMDB"></a>
 
-<sub>This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</sub>
+<sub>Movie posters come from TMDB and belong to their respective owners. This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</sub>

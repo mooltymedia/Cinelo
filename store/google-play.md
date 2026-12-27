@@ -54,11 +54,11 @@ Ne pas envoyer les images `android-*-4-child.png`. Google [peut refuser](https:/
 | Identifiant publicitaire | Non |
 | Actualités, administration, finance, santé | Non |
 
-Sécurité des données : les profils et les duels restent sur le téléphone. Internet ne sert qu'aux affiches officielles, si l'utilisateur ajoute sa propre clé TMDb : la clé et les numéros des films vont alors directement à TMDb, à sa demande, et MooltyMedia ne reçoit rien. L'export d'un profil est lancé par l'utilisateur, et la sauvegarde d'Android va dans son propre compte Google.
+Sécurité des données : les profils et les duels restent sur le téléphone. Les affiches des films du dossier d'un PC relié sont demandées à TMDB, et MooltyMedia ne reçoit rien de cette demande. (La liaison entre appareils est à décrire avant l'envoi.) L'export d'un profil est lancé par l'utilisateur, et la sauvegarde d'Android va dans son propre compte Google.
 
 ### Classification du contenu (IARC)
 
-Catégorie : la plus proche d'une application de divertissement, pas un jeu. Le tableau vaut pour les affiches et les titres livrés. Avec une clé TMDb ajoutée par l'utilisateur, les affiches officielles viennent d'internet : répondre "Oui" si une question porte sur du contenu en ligne qui n'est pas dans l'application.
+Catégorie : la plus proche d'une application de divertissement, pas un jeu. Le tableau vaut pour les affiches et les titres livrés. Avec un PC relié, les affiches des films de son dossier viennent d'internet : répondre "Oui" si une question porte sur du contenu en ligne qui n'est pas dans l'application.
 
 | Thème | Réponse |
 |---|---|

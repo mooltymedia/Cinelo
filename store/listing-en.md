@@ -40,8 +40,8 @@ Each duel moves films up or down, with the same Elo system used in chess. Browse
 ONE PROFILE PER PERSON
 Everyone has their own duels and their own ranking. A child profile only offers films for children.
 
-POSTERS DRAWN FOR CINELO
-Every film in the list has its own original poster, imagined for the app. Prefer the official ones? Add your free TMDb key in the settings.
+REAL POSTERS
+Every film in the list has its poster, already in the app: you can play offline.
 
 YOUR DUELS FOLLOW YOU
 Export a profile to a file to open it on a computer or another phone. Your duels are also in your phone's backup, if it is turned on.
@@ -51,7 +51,7 @@ Free, no ads, no purchases, no tracking. Cinelo collects no data.
 
 In English and French, following your phone's language.
 
-Film titles belong to their respective owners. Cinelo is not affiliated with any studio. This product uses the TMDB API but is not endorsed or certified by TMDB.
+Film titles and posters belong to their respective owners. Cinelo is not affiliated with any studio. This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
 
 ## Microsoft Store
 
