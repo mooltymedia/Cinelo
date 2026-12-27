@@ -20,4 +20,5 @@
 - Remise à zéro du classement d'un profil, depuis sa fiche, après un avertissement. Les films écartés le restent.
 - La même icône que sur PC, et MooltyMedia dans "À propos".
 - L'écran de duel a un vrai bandeau en haut, avec le profil, le dernier vote, le classement et les paramètres. Les affiches et "Passer" ont plus d'air.
+- Sur iPhone, les boutons du bas sont plus près du bord de l'écran.
 - Français et anglais, selon la langue du téléphone.
