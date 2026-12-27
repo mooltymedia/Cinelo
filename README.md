@@ -10,7 +10,7 @@
 
 Titanic or Gladiator? Pick one, then do it again,<br>and Cinelo builds the ranking of your favorite movies, duel after duel.
 
-**[Download](https://github.com/mooltymedia/Cinelo/releases/latest)** · [How it works](docs/how-it-works.md) · [What's new (in French)](CHANGELOG.md)
+**[Microsoft Store](https://apps.microsoft.com/detail/9ND0HBPFRFPK)** · **[Download](https://github.com/mooltymedia/Cinelo/releases/latest)** · [How it works](docs/how-it-works.md) · [What's new (in French)](CHANGELOG.md)
 
 <br>
 
@@ -93,10 +93,12 @@ Choose your folder in the Settings and Cinelo reads your movies from it (an Emby
 
 ## Get started
 
-1. Download the setup of the [latest version](https://github.com/mooltymedia/Cinelo/releases/latest) and run it.
+1. Install Cinelo from the [Microsoft Store](https://apps.microsoft.com/detail/9ND0HBPFRFPK): it's free, with no Windows warning, and it updates itself.
 2. Pick your first movie!
 
-You need Windows 10 or 11, 64-bit. Three files to choose from:
+You need Windows 10 or 11, 64-bit.
+
+Rather skip the Store? The [latest version](https://github.com/mooltymedia/Cinelo/releases/latest) also comes as three files:
 
 | File | Who it's for |
 |---|---|
@@ -106,7 +108,7 @@ You need Windows 10 or 11, 64-bit. Three files to choose from:
 
 Portable versions keep your data in their own folder. The installed version keeps it in `AppData\Local\MooltyMedia\Cinelo`.
 
-Cinelo is not signed: when you run the setup or Cinelo, Windows may say "Windows protected your PC". Click "More info", then "Run anyway".
+These files are not signed: when you run the setup or Cinelo, Windows may say "Windows protected your PC". Click "More info", then "Run anyway".
 
 Cinelo starts in the language of Windows, French or English. You can change it in the Settings.
 
