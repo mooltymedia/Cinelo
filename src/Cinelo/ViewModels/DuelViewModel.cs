@@ -142,6 +142,13 @@ public partial class DuelViewModel(
         return LoadNextAsync(cancellationToken);
     }
 
+    public Task ReloadAfterRemoteChangesAsync(CancellationToken cancellationToken = default)
+    {
+        _lastExclusion = null;
+        CanUndoLastDuel = false;
+        return ReloadAsync(cancellationToken);
+    }
+
     public async Task ReloadAsync(CancellationToken cancellationToken = default)
     {
         OnPropertyChanged(nameof(AnimationsEnabled));

@@ -75,6 +75,13 @@ public partial class RankingViewModel(
             _ => Strings.Ranking_EmptyExcluded,
         };
 
+    public Task RefreshAsync()
+    {
+        OnPropertyChanged(nameof(ProfileName));
+        OnPropertyChanged(nameof(ShowAudienceOptions));
+        return LoadCommand.IsRunning ? Task.CompletedTask : LoadCommand.ExecuteAsync(null);
+    }
+
     [RelayCommand]
     private async Task LoadAsync(CancellationToken cancellationToken)
     {

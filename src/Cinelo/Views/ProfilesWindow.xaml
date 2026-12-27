@@ -112,6 +112,15 @@
             </StackPanel>
         </Button>
         <Button Padding="12,6" Margin="8,0,0,0" AutomationProperties.Name="{x:Static text:Strings.Exchange_Import}" Command="{Binding ImportCommand}">
+            <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Devices.IsLinked}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Button.Style>
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="&#xE8B5;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" />
                 <TextBlock Text="{x:Static text:Strings.Exchange_Import}" Margin="8,0,0,0" VerticalAlignment="Center" />
@@ -119,6 +128,28 @@
         </Button>
         <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource SubtitleTextStyle}" FontSize="12" Margin="14,0,0,0" VerticalAlignment="Center" />
         </StackPanel>
+
+        <Border Margin="0,18,0,0" Padding="16,12" CornerRadius="8" BorderThickness="1"
+                BorderBrush="{StaticResource SurfaceBorderBrush}" Background="{StaticResource SurfaceBrush}"
+                Visibility="{Binding Devices.IsAvailable, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Padding="12,6" Command="{Binding LinkDeviceCommand}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Setter Property="Content" Value="{x:Static text:Strings.Devices_LinkDevice}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Devices.IsLinked}" Value="True">
+                                    <Setter Property="Content" Value="{x:Static text:Strings.Devices_LinkedDevices}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <TextBlock Text="&#xE8EA;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center"
+                           Foreground="{StaticResource AccentBrush}" />
+                <TextBlock Text="{Binding Devices.Status}" Style="{StaticResource SubtitleTextStyle}" Margin="12,0" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
 
         <TextBlock Text="{Binding ErrorMessage}" Foreground="#FFE06C6C" TextWrapping="Wrap" Margin="0,12,0,0" />
 

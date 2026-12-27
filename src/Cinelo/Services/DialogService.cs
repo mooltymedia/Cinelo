@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using Cinelo.Core.Exchange;
 using Cinelo.Core.Localization;
+using Cinelo.Core.Sync;
 using Cinelo.ViewModels;
 using Cinelo.Views;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,6 +12,9 @@ namespace Cinelo.Services;
 
 public sealed class DialogService(IServiceProvider services) : IDialogService
 {
+    private RankingViewModel? _ranking;
+    private ProfilesViewModel? _profiles;
+
     public bool ShowSettings()
     {
         var window = new SettingsWindow(services.GetRequiredService<SettingsViewModel>())
@@ -23,12 +27,14 @@ public sealed class DialogService(IServiceProvider services) : IDialogService
 
     public void ShowRanking()
     {
-        var window = new RankingWindow(services.GetRequiredService<RankingViewModel>())
+        _ranking = services.GetRequiredService<RankingViewModel>();
+        var window = new RankingWindow(_ranking)
         {
             Owner = Application.Current.MainWindow,
         };
 
         window.ShowDialog();
+        _ranking = null;
     }
 
     public void ShowAbout()
@@ -49,8 +55,33 @@ public sealed class DialogService(IServiceProvider services) : IDialogService
             Owner = Application.Current.MainWindow,
         };
 
+        _profiles = viewModel;
         var hasChanges = window.ShowDialog() == true;
+        _profiles = null;
         return new ProfilesDialogResult(hasChanges, viewModel.ImportedProfileId, viewModel.ResetProfileIds);
+    }
+
+    public void ShowDeviceLink()
+    {
+        var window = new DeviceLinkWindow(services.GetRequiredService<DeviceLinkViewModel>())
+        {
+            Owner = Application.Current.Windows.OfType<Window>().FirstOrDefault(window => window.IsActive) ?? Application.Current.MainWindow,
+        };
+
+        window.ShowDialog();
+    }
+
+    public async Task RefreshOpenWindowsAsync()
+    {
+        if (_ranking is { } ranking)
+        {
+            await ranking.RefreshAsync();
+        }
+
+        if (_profiles is { } profiles)
+        {
+            await profiles.RefreshAsync();
+        }
     }
 
     public bool Confirm(string message) =>

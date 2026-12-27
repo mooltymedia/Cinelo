@@ -7,6 +7,7 @@ using System.IO;
 using Cinelo.Core.Localization;
 using Cinelo.Core.Metadata;
 using Cinelo.Core.Profiles;
+using Cinelo.Core.Sync;
 using Cinelo.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -25,10 +26,14 @@ public partial class MainViewModel(
     IProfileRepository profileRepository,
     ProfileContext profileContext,
     TimeProvider timeProvider,
+    SyncService sync,
+    SyncRunner syncRunner,
     DuelViewModel duel,
     UpdateViewModel update) : ObservableObject
 {
+    private readonly HashSet<long> _remotelyChangedProfileIds = [];
     private CancellationToken _lifetimeToken;
+    private bool _isApplyingRemoteChanges;
 
     private bool HasMoviesDirectory => !string.IsNullOrWhiteSpace(settings.MoviesDirectory);
 
@@ -71,8 +76,11 @@ public partial class MainViewModel(
         _lifetimeToken = cancellationToken;
         await NameFirstProfileAsync(migrationResult, cancellationToken);
         await LoadProfilesAsync(null, cancellationToken);
+        var context = SynchronizationContext.Current;
+        sync.RemoteChangesApplied += (_, changes) => context?.Post(_ => ReceiveRemoteChanges(changes.ProfileIds), null);
         _ = Update.CheckAsync(cancellationToken);
         var metadataResult = await RefreshLibraryAsync(migrationResult, cancellationToken);
+        syncRunner.Start();
 
         if (HasMoviesDirectory && metadataResult is { IsTmdbConfigured: false } && !cancellationToken.IsCancellationRequested)
         {
@@ -125,14 +133,69 @@ public partial class MainViewModel(
             return;
         }
 
+        await RefreshProfilesAsync(
+            result.ImportedProfileId ?? profileContext.Current.Id,
+            current => result.ImportedProfileId is not null || result.ResetProfileIds.Contains(current.Id));
+    }
+
+    private void ReceiveRemoteChanges(IReadOnlyList<long> profileIds)
+    {
+        _remotelyChangedProfileIds.UnionWith(profileIds);
+        if (!_isApplyingRemoteChanges)
+        {
+            _ = ApplyRemoteChangesAsync();
+        }
+    }
+
+    private async Task ApplyRemoteChangesAsync()
+    {
+        _isApplyingRemoteChanges = true;
+
+        try
+        {
+            while (_remotelyChangedProfileIds.Count > 0)
+            {
+                while (Duel.IsWorking)
+                {
+                    await Task.Delay(100, _lifetimeToken);
+                }
+
+                var profileIds = _remotelyChangedProfileIds.ToHashSet();
+                _remotelyChangedProfileIds.Clear();
+
+                var hasStartedOver = await RefreshProfilesAsync(profileContext.Current.Id, _ => false);
+                if (!hasStartedOver && profileIds.Contains(profileContext.Current.Id))
+                {
+                    await Duel.ReloadAfterRemoteChangesAsync(_lifetimeToken);
+                }
+
+                await dialogService.RefreshOpenWindowsAsync();
+            }
+        }
+        catch (OperationCanceledException) when (_lifetimeToken.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            StatusMessage = TextFormat.Fill(Strings.Common_Error, exception.Message);
+        }
+        finally
+        {
+            _isApplyingRemoteChanges = false;
+        }
+    }
+
+    private async Task<bool> RefreshProfilesAsync(long preferredProfileId, Func<Profile, bool> mustStartOver)
+    {
         var previousSources = Profiles.Select(choice => (choice.Profile.Id, choice.Profile.Source)).ToHashSet();
         var previous = profileContext.Current;
-        await LoadProfilesAsync(result.ImportedProfileId ?? previous.Id, _lifetimeToken);
+        await LoadProfilesAsync(preferredProfileId, _lifetimeToken);
         var current = profileContext.Current;
 
         var usesCatalog = await catalogSynchronizer.SynchronizeAsync(_lifetimeToken);
 
-        if (result.ImportedProfileId is not null || result.ResetProfileIds.Contains(current.Id) || current.Id != previous.Id || current.Kind != previous.Kind || current.Source != previous.Source)
+        var startsOver = mustStartOver(current) || current.Id != previous.Id || current.Kind != previous.Kind || current.Source != previous.Source;
+        if (startsOver)
         {
             await profileRepository.MarkUsedAsync(current.Id, timeProvider.GetUtcNow(), _lifetimeToken);
             await Duel.StartOverAsync(_lifetimeToken);
@@ -142,6 +205,8 @@ public partial class MainViewModel(
         {
             await RefreshLibraryAsync(null, _lifetimeToken);
         }
+
+        return startsOver;
     }
 
     private async Task LoadProfilesAsync(long? preferredProfileId, CancellationToken cancellationToken)
@@ -248,6 +313,7 @@ public partial class MainViewModel(
                 ? await librarySynchronizer.SynchronizeAsync(settings.MoviesDirectory, cancellationToken)
                 : null;
             var usesCatalog = await catalogSynchronizer.SynchronizeAsync(cancellationToken);
+            syncRunner.Start();
             var libraryStatus = FormatStatus(migrationResult, libraryResult);
             StatusMessage = libraryStatus;
 

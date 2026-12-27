@@ -23,4 +23,6 @@ public sealed class CineloSettings
     public bool Sounds { get; set; } = true;
 
     public bool CheckForUpdates { get; set; } = true;
+
+    public string SyncServer { get; set; } = string.Empty;
 }

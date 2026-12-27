@@ -46,7 +46,7 @@ public sealed class DatabaseMigrator : IDatabaseMigrator
             return new DatabaseMigrationResult(previousVersion, previousVersion, null);
         }
 
-        var backupPath = previousVersion > 0 ? CreateBackup(connection, previousVersion) : null;
+        var backupPath = previousVersion > 0 ? DatabaseBackup.Create(connection, _backupsDirectory, $"v{previousVersion}", _timeProvider) : null;
 
         await ExecuteNonQueryAsync(connection, "PRAGMA journal_mode = WAL;", null, cancellationToken);
         await ExecuteNonQueryAsync(connection, "PRAGMA foreign_keys = OFF;", null, cancellationToken);
@@ -74,21 +74,6 @@ public sealed class DatabaseMigrator : IDatabaseMigrator
         }
 
         return new DatabaseMigrationResult(previousVersion, LatestVersion, backupPath);
-    }
-
-    private string CreateBackup(SqliteConnection connection, int version)
-    {
-        Directory.CreateDirectory(_backupsDirectory);
-
-        var timestamp = _timeProvider.GetLocalNow().ToString("yyyy-MM-dd-HHmmss", CultureInfo.InvariantCulture);
-        var backupPath = Path.Combine(_backupsDirectory, $"cinelo-v{version}-{timestamp}.db");
-
-        using var backupConnection = new SqliteConnection(
-            new SqliteConnectionStringBuilder { DataSource = backupPath, Pooling = false }.ToString());
-        backupConnection.Open();
-        connection.BackupDatabase(backupConnection);
-
-        return backupPath;
     }
 
     private static async Task<int> GetUserVersionAsync(SqliteConnection connection, CancellationToken cancellationToken)

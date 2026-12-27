@@ -117,6 +117,112 @@
   <data name="Count_Wins_Other" xml:space="preserve">
     <value>{0:N0} victoires</value>
   </data>
+  <data name="Devices_AddToProfile" xml:space="preserve">
+    <value>Ajouter à "{0}" ({1})</value>
+  </data>
+  <data name="Devices_Choose" xml:space="preserve">
+    <value>Choisis...</value>
+  </data>
+  <data name="Devices_CodeExpired" xml:space="preserve">
+    <value>Ce code n'est plus valable. Affiches-en un nouveau pour continuer.</value>
+  </data>
+  <data name="Devices_CodeName" xml:space="preserve">
+    <value>Code de liaison</value>
+  </data>
+  <data name="Devices_CodeValidity" xml:space="preserve">
+    <value>Valable jusqu'à {0}, pour un seul appareil.</value>
+  </data>
+  <data name="Devices_EraseServer" xml:space="preserve">
+    <value>Tout effacer du serveur</value>
+  </data>
+  <data name="Devices_Failed" xml:space="preserve">
+    <value>La liaison a échoué. Réessaie avec un nouveau code.</value>
+  </data>
+  <data name="Devices_HaveCode" xml:space="preserve">
+    <value>J'ai déjà un code</value>
+  </data>
+  <data name="Devices_InviteHelp" xml:space="preserve">
+    <value>Sur ton téléphone, choisis "J'ai déjà Cinelo sur un autre appareil", puis scanne ce code ou tape-le. Sur un autre PC, ouvre Profils, "Relier un appareil", puis "J'ai déjà un code".
+
+Ensuite, tes duels et tes classements restent les mêmes partout, tout seuls.</value>
+  </data>
+  <data name="Devices_Join" xml:space="preserve">
+    <value>Relier</value>
+  </data>
+  <data name="Devices_JoinHelp" xml:space="preserve">
+    <value>Tape le code affiché par l'autre appareil. Laisse sa fenêtre ouverte le temps de la liaison.</value>
+  </data>
+  <data name="Devices_Joining" xml:space="preserve">
+    <value>Liaison en cours...</value>
+  </data>
+  <data name="Devices_KeepApart" xml:space="preserve">
+    <value>Garder un profil à part</value>
+  </data>
+  <data name="Devices_LeaveHelp" xml:space="preserve">
+    <value>Cet appareil garde ses profils et ses duels, mais ils ne suivront plus ceux des autres.
+
+"Tout effacer du serveur" délie tous tes appareils et supprime la copie chiffrée qui les relie. Chacun garde ses classements.</value>
+  </data>
+  <data name="Devices_LinkAnother" xml:space="preserve">
+    <value>Relier un autre appareil</value>
+  </data>
+  <data name="Devices_LinkDevice" xml:space="preserve">
+    <value>Relier un appareil</value>
+  </data>
+  <data name="Devices_LinkedDevices" xml:space="preserve">
+    <value>Appareils reliés</value>
+  </data>
+  <data name="Devices_LinkedHelp" xml:space="preserve">
+    <value>Cet appareil est relié. Tes profils, tes duels et tes films écartés suivent sur tous tes appareils. Tout est chiffré avant de partir.</value>
+  </data>
+  <data name="Devices_LinkedNow" xml:space="preserve">
+    <value>C'est relié !</value>
+  </data>
+  <data name="Devices_NewCode" xml:space="preserve">
+    <value>Nouveau code</value>
+  </data>
+  <data name="Devices_NoAnswer" xml:space="preserve">
+    <value>L'autre appareil n'a pas répondu. Vérifie que son code est encore affiché.</value>
+  </data>
+  <data name="Devices_Offline" xml:space="preserve">
+    <value>Impossible de joindre le serveur. Vérifie ta connexion, puis réessaie.</value>
+  </data>
+  <data name="Devices_PlaceHelp" xml:space="preserve">
+    <value>Cet appareil a déjà des duels. Où les mettre ?</value>
+  </data>
+  <data name="Devices_PreparingCode" xml:space="preserve">
+    <value>Préparation du code...</value>
+  </data>
+  <data name="Devices_ProfileWithDuels" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Devices_QrName" xml:space="preserve">
+    <value>QR code à scanner</value>
+  </data>
+  <data name="Devices_ShowCode" xml:space="preserve">
+    <value>Afficher un code ici</value>
+  </data>
+  <data name="Devices_StatusFull" xml:space="preserve">
+    <value>Plus de place sur le serveur : tes duels restent sur cet appareil.</value>
+  </data>
+  <data name="Devices_StatusNotLinked" xml:space="preserve">
+    <value>Joue aussi sur ton téléphone, avec le même classement.</value>
+  </data>
+  <data name="Devices_StatusUpToDate" xml:space="preserve">
+    <value>À jour</value>
+  </data>
+  <data name="Devices_StatusWaiting" xml:space="preserve">
+    <value>En attente du réseau</value>
+  </data>
+  <data name="Devices_Title" xml:space="preserve">
+    <value>Relier un appareil</value>
+  </data>
+  <data name="Devices_UnknownCode" xml:space="preserve">
+    <value>Ce code n'est pas reconnu. Vérifie-le, ou affiche-en un nouveau sur l'autre appareil.</value>
+  </data>
+  <data name="Devices_Unlink" xml:space="preserve">
+    <value>Délier cet appareil</value>
+  </data>
   <data name="Duel_BeginnerHint" xml:space="preserve">
     <value>Clique sur son affiche. Pas vu ? Écarte-le. Trop dur ? Passe.</value>
   </data>

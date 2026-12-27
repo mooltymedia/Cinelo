@@ -30,6 +30,7 @@ public sealed class DuelService(
     {
         ArgumentNullException.ThrowIfNull(pair);
 
+        pair = await RefreshPairAsync(pair, cancellationToken) ?? pair;
         var (leftEloAfter, rightEloAfter) = EloCalculator.Compute(
             pair.Left.EloRating,
             pair.Left.DuelCount,

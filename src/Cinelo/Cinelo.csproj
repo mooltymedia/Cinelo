@@ -15,6 +15,10 @@
     <EmbeddedResource Include="Assets\Posters\en\*.jpg" LogicalName="posters/en/%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <ItemGroup Condition="'$(CineloSyncServer)' != ''">
+    <AssemblyMetadata Include="CineloSyncServer" Value="$(CineloSyncServer)" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Cinelo.Core\Cinelo.Core.csproj" />
   </ItemGroup>

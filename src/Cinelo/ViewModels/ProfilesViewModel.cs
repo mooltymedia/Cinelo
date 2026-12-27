@@ -4,6 +4,7 @@ using Cinelo.Core.Configuration;
 using Cinelo.Core.Exchange;
 using Cinelo.Core.Localization;
 using Cinelo.Core.Profiles;
+using Cinelo.Core.Sync;
 using Cinelo.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -14,6 +15,7 @@ public partial class ProfilesViewModel(
     IProfileRepository profileRepository,
     IProfileExchange profileExchange,
     IDialogService dialogService,
+    DeviceLinkViewModel devices,
     CineloSettings settings,
     TimeProvider timeProvider) : ObservableObject
 {
@@ -23,6 +25,10 @@ public partial class ProfilesViewModel(
     public event EventHandler<bool>? CloseRequested;
 
     public ObservableCollection<ProfileEditViewModel> Profiles { get; } = [];
+
+    public DeviceLinkViewModel Devices { get; } = devices;
+
+    public Task RefreshAsync() => HasPendingChanges || LoadCommand.IsRunning ? Task.CompletedTask : LoadCommand.ExecuteAsync(null);
 
     public long? ImportedProfileId { get; private set; }
 
@@ -136,6 +142,13 @@ public partial class ProfilesViewModel(
 
         ImportedProfileId = await profileExchange.ImportAsync(file, cancellationToken: cancellationToken);
         CloseRequested?.Invoke(this, true);
+    });
+
+    [RelayCommand]
+    private Task LinkDeviceAsync() => TransferAsync(() =>
+    {
+        dialogService.ShowDeviceLink();
+        return Task.CompletedTask;
     });
 
     private static bool CanReset(ProfileEditViewModel? profile) => profile is { IsNew: false, DuelCount: > 0 };

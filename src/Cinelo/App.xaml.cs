@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Windows;
 using Cinelo.Core.Catalog;
@@ -14,6 +15,7 @@ using Cinelo.Core.Localization;
 using Cinelo.Core.Metadata;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Profiles;
+using Cinelo.Core.Sync;
 using Cinelo.Core.Tmdb;
 using Cinelo.Core.Updates;
 using Cinelo.Services;
@@ -74,6 +76,7 @@ public partial class App : Application
             stopping = _host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping;
 
             var migrationResult = await _host.Services.GetRequiredService<IDatabaseMigrator>().MigrateAsync(stopping);
+            await _host.Services.GetRequiredService<SyncService>().InitializeAsync($"{Environment.MachineName}|{paths.DatabasePath}", stopping);
 
             MainWindow = _host.Services.GetRequiredService<MainWindow>();
             MainWindow.Show();
@@ -243,6 +246,7 @@ public partial class App : Application
             services.GetRequiredService<IMovieRepository>(),
             paths.BackupsDirectory,
             services.GetRequiredService<TimeProvider>()));
+        AddSync(builder.Services, settings, paths);
         builder.Services.AddSingleton<ILibrarySynchronizer, LibrarySynchronizer>();
         builder.Services.AddSingleton<ICatalogSynchronizer, CatalogSynchronizer>();
         builder.Services.AddSingleton<ITmdbClient, TmdbClient>();
@@ -270,6 +274,33 @@ public partial class App : Application
         builder.Services.AddSingleton<MainWindow>();
 
         return builder.Build();
+    }
+
+    private static void AddSync(IServiceCollection services, CineloSettings settings, CineloPaths paths)
+    {
+        var address = string.IsNullOrWhiteSpace(settings.SyncServer) ? AppInfo.SyncServer : settings.SyncServer;
+        if (HttpSyncServer.ParseAddress(address) is { } server)
+        {
+            services.AddSingleton<ISyncServer>(_ =>
+            {
+                var client = new HttpClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(15) })
+                {
+                    BaseAddress = server,
+                    Timeout = TimeSpan.FromMinutes(1),
+                };
+                client.DefaultRequestHeaders.UserAgent.ParseAdd(AppInfo.UserAgent);
+                return new HttpSyncServer(client);
+            });
+        }
+
+        services.AddSingleton<ISyncStore, SyncStore>();
+        services.AddSingleton(provider => new SyncService(
+            provider.GetRequiredService<ISyncStore>(),
+            provider.GetService<ISyncServer>(),
+            paths.BackupsDirectory,
+            provider.GetRequiredService<TimeProvider>()));
+        services.AddSingleton<SyncRunner>();
+        services.AddSingleton<DeviceLinkViewModel>();
     }
 
     private static void ApplyLanguage(CineloSettings settings, string settingsFilePath, bool hasExistingData)

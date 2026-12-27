@@ -10,6 +10,10 @@ public interface IDialogService
 
     ProfilesDialogResult ShowProfiles();
 
+    void ShowDeviceLink();
+
+    Task RefreshOpenWindowsAsync();
+
     bool Confirm(string message);
 
     string? PickFolder(string title, string? initialDirectory);

@@ -20,6 +20,10 @@ public static class AppInfo
 
     public static string Title { get; } = $"{Name} {Version}";
 
+    public static string SyncServer { get; } =
+        typeof(AppInfo).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+            .FirstOrDefault(metadata => metadata.Key == "CineloSyncServer")?.Value ?? string.Empty;
+
     public static string UserAgent { get; } = $"{Name}/{Version}";
 
     private static string ReadVersion()

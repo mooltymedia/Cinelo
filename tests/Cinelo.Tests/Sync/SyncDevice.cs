@@ -43,7 +43,48 @@ internal sealed class SyncDevice : IDisposable
 
     private static CancellationToken CancellationToken => TestContext.Current.CancellationToken;
 
-    public void Dispose() => Database.Dispose();
+    public SyncService Service { get; private set; } = null!;
+
+    public async Task ConnectAsync(ISyncServer server)
+    {
+        Service?.Dispose();
+        Service = new SyncService(Store, server, Database.BackupsDirectory, Time) { RetryInterval = TimeSpan.FromSeconds(1) };
+        await Service.InitializeAsync(Database.DatabasePath, CancellationToken);
+    }
+
+    public async Task SyncAsync()
+    {
+        await Service.PushAsync(CancellationToken);
+        await Service.PullAsync(0, CancellationToken);
+        await Service.PushAsync(CancellationToken);
+    }
+
+    public async Task<GroupJoin> RequestLinkAsync(SyncDevice host)
+    {
+        using var invitation = await host.Service.InviteAsync(CancellationToken);
+        var waiting = host.Service.WaitForGuestAsync(invitation, CancellationToken);
+        var result = await Service.RequestJoinAsync(invitation.DisplayCode, CancellationToken);
+        Assert.True(await waiting);
+        Assert.Equal(JoinOutcome.Ready, result.Outcome);
+        return result.Group!;
+    }
+
+    public async Task LinkAsync(SyncDevice host, params (string Local, string Shared)[] choices)
+    {
+        var group = await RequestLinkAsync(host);
+        await Service.JoinAsync(
+            group,
+            choices.ToDictionary(
+                choice => group.ProfilesToPlace.Single(profile => profile.Name == choice.Local).Id,
+                choice => group.AvailableProfiles.Single(profile => profile.Name == choice.Shared).SyncId),
+            CancellationToken);
+    }
+
+    public void Dispose()
+    {
+        Service?.Dispose();
+        Database.Dispose();
+    }
 
     public async Task AddLibraryAsync(params string[] fileNames)
     {

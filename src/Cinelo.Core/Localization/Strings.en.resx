@@ -117,6 +117,112 @@
   <data name="Count_Wins_Other" xml:space="preserve">
     <value>{0:N0} wins</value>
   </data>
+  <data name="Devices_AddToProfile" xml:space="preserve">
+    <value>Add to "{0}" ({1})</value>
+  </data>
+  <data name="Devices_Choose" xml:space="preserve">
+    <value>Choose...</value>
+  </data>
+  <data name="Devices_CodeExpired" xml:space="preserve">
+    <value>This code is no longer valid. Show a new one to continue.</value>
+  </data>
+  <data name="Devices_CodeName" xml:space="preserve">
+    <value>Link code</value>
+  </data>
+  <data name="Devices_CodeValidity" xml:space="preserve">
+    <value>Valid until {0}, for one device only.</value>
+  </data>
+  <data name="Devices_EraseServer" xml:space="preserve">
+    <value>Erase from the server</value>
+  </data>
+  <data name="Devices_Failed" xml:space="preserve">
+    <value>Linking failed. Try again with a new code.</value>
+  </data>
+  <data name="Devices_HaveCode" xml:space="preserve">
+    <value>I already have a code</value>
+  </data>
+  <data name="Devices_InviteHelp" xml:space="preserve">
+    <value>On your phone, choose "I already have Cinelo on another device", then scan this code or type it. On another PC, open Profiles, "Link a device", then "I already have a code".
+
+From then on, your duels and rankings stay the same everywhere, on their own.</value>
+  </data>
+  <data name="Devices_Join" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="Devices_JoinHelp" xml:space="preserve">
+    <value>Type the code shown by the other device. Keep its window open while they link.</value>
+  </data>
+  <data name="Devices_Joining" xml:space="preserve">
+    <value>Linking...</value>
+  </data>
+  <data name="Devices_KeepApart" xml:space="preserve">
+    <value>Keep as a separate profile</value>
+  </data>
+  <data name="Devices_LeaveHelp" xml:space="preserve">
+    <value>This device keeps its profiles and duels, but they will no longer follow the others.
+
+"Erase from the server" unlinks all your devices and deletes the encrypted copy that connects them. Each one keeps its rankings.</value>
+  </data>
+  <data name="Devices_LinkAnother" xml:space="preserve">
+    <value>Link another device</value>
+  </data>
+  <data name="Devices_LinkDevice" xml:space="preserve">
+    <value>Link a device</value>
+  </data>
+  <data name="Devices_LinkedDevices" xml:space="preserve">
+    <value>Linked devices</value>
+  </data>
+  <data name="Devices_LinkedHelp" xml:space="preserve">
+    <value>This device is linked. Your profiles, duels and set-aside films follow you on all your devices. Everything is encrypted before it leaves.</value>
+  </data>
+  <data name="Devices_LinkedNow" xml:space="preserve">
+    <value>Linked!</value>
+  </data>
+  <data name="Devices_NewCode" xml:space="preserve">
+    <value>New code</value>
+  </data>
+  <data name="Devices_NoAnswer" xml:space="preserve">
+    <value>The other device did not answer. Check that its code is still on screen.</value>
+  </data>
+  <data name="Devices_Offline" xml:space="preserve">
+    <value>The server cannot be reached. Check your connection, then try again.</value>
+  </data>
+  <data name="Devices_PlaceHelp" xml:space="preserve">
+    <value>This device already has duels. Where should they go?</value>
+  </data>
+  <data name="Devices_PreparingCode" xml:space="preserve">
+    <value>Preparing the code...</value>
+  </data>
+  <data name="Devices_ProfileWithDuels" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Devices_QrName" xml:space="preserve">
+    <value>QR code to scan</value>
+  </data>
+  <data name="Devices_ShowCode" xml:space="preserve">
+    <value>Show a code here</value>
+  </data>
+  <data name="Devices_StatusFull" xml:space="preserve">
+    <value>No room left on the server: your duels stay on this device.</value>
+  </data>
+  <data name="Devices_StatusNotLinked" xml:space="preserve">
+    <value>Play on your phone too, with the same ranking.</value>
+  </data>
+  <data name="Devices_StatusUpToDate" xml:space="preserve">
+    <value>Up to date</value>
+  </data>
+  <data name="Devices_StatusWaiting" xml:space="preserve">
+    <value>Waiting for the network</value>
+  </data>
+  <data name="Devices_Title" xml:space="preserve">
+    <value>Link a device</value>
+  </data>
+  <data name="Devices_UnknownCode" xml:space="preserve">
+    <value>This code is not recognised. Check it, or show a new one on the other device.</value>
+  </data>
+  <data name="Devices_Unlink" xml:space="preserve">
+    <value>Unlink this device</value>
+  </data>
   <data name="Duel_BeginnerHint" xml:space="preserve">
     <value>Click its poster. Haven't seen it? Set it aside. Too close to call? Skip.</value>
   </data>
