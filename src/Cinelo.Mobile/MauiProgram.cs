@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Reflection;
 using Cinelo.Core.Cloud;
 using Cinelo.Core.Catalog;
 using Cinelo.Core.Configuration;
@@ -10,6 +11,7 @@ using Cinelo.Core.Localization;
 using Cinelo.Core.Metadata;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Profiles;
+using Cinelo.Core.Sync;
 using Cinelo.Core.Tmdb;
 using Cinelo.Services;
 using Cinelo.ViewModels;
@@ -32,6 +34,9 @@ public static class MauiProgram
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
             });
+#if ANDROID || IOS
+        builder.ConfigureMauiHandlers(handlers => handlers.AddHandler<QrScannerView, QrScannerHandler>());
+#endif
 
         Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("Borderless", (handler, _) =>
         {
@@ -113,6 +118,8 @@ public static class MauiProgram
         builder.Services.AddTransient<RankingViewModel>();
         builder.Services.AddTransient<RankingPage>();
         builder.Services.AddSingleton<ProfileSwitcher>();
+        AddSync(builder.Services, paths);
+        builder.Services.AddTransient<DevicesPage>();
         builder.Services.AddTransient<ProfilesPage>();
         builder.Services.AddSingleton<AppStartup>();
         builder.Services.AddSingleton<DuelPage>();
@@ -136,6 +143,34 @@ public static class MauiProgram
         services.AddSingleton<ITmdbClient, TmdbClient>();
         services.AddSingleton<IMetadataUpdater, MetadataUpdater>();
         services.AddSingleton<PosterUpdater>();
+    }
+
+    private static void AddSync(IServiceCollection services, CineloPaths paths)
+    {
+        var address = typeof(MauiProgram).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+            .FirstOrDefault(metadata => metadata.Key == "CineloSyncServer")?.Value;
+#if DEBUG
+        address = Environment.GetEnvironmentVariable("Cinelo__SyncServer") ?? address;
+#endif
+        if (HttpSyncServer.ParseAddress(address) is { } server)
+        {
+            services.AddSingleton<ISyncServer>(_ =>
+            {
+                var client = new HttpClient { BaseAddress = server, Timeout = TimeSpan.FromMinutes(1) };
+                client.DefaultRequestHeaders.UserAgent.ParseAdd($"Cinelo/{AppInfo.Current.VersionString}");
+                return new HttpSyncServer(client);
+            });
+        }
+
+        services.AddSingleton<ISyncStore, SyncStore>();
+        services.AddSingleton(provider => new SyncService(
+            provider.GetRequiredService<ISyncStore>(),
+            provider.GetService<ISyncServer>(),
+            paths.BackupsDirectory,
+            provider.GetRequiredService<TimeProvider>()));
+        services.AddSingleton<SyncRunner>();
+        services.AddSingleton<DeviceLinkViewModel>();
+        services.AddSingleton<MobileSync>();
     }
 
     private static ICloudStore CreateCloudStore()

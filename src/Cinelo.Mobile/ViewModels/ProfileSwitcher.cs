@@ -49,6 +49,21 @@ public sealed partial class ProfileSwitcher(
         Current = current;
     }
 
+    public async Task<bool> RefreshAfterRemoteChangesAsync()
+    {
+        var previous = Current;
+        await Task.Run(() => catalogSynchronizer.SynchronizeAsync());
+        await RefreshAsync(previous.Id);
+        if (Current.Id == previous.Id && Current.Kind == previous.Kind && Current.Source == previous.Source)
+        {
+            return false;
+        }
+
+        await repository.MarkUsedAsync(Current.Id, timeProvider.GetUtcNow());
+        await duel.StartOverAsync();
+        return true;
+    }
+
     public async Task SwitchAsync(Profile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);

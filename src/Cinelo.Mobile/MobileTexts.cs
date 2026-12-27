@@ -44,6 +44,36 @@ public static class MobileTexts
         ? "Un fichier emporte le profil {0}, avec ses films, ses duels et son classement, vers un PC ou un autre téléphone."
         : "A file takes the profile {0}, with its movies, duels and ranking, to a PC or another phone.";
 
+    public static string LinkHint => IsFrench
+        ? "Joue sur tous tes appareils avec les mêmes profils et le même classement."
+        : "Play on all your devices with the same profiles and the same ranking.";
+
+    public static string ScanCode => IsFrench ? "Scanner un code" : "Scan a code";
+
+    public static string ShowCode => IsFrench ? "Afficher un code" : "Show a code";
+
+    public static string HaveCode => IsFrench ? "Scanner ou taper un code" : "Scan or type a code";
+
+    public static string ManageDevices => IsFrench ? "Gérer" : "Manage";
+
+    public static string AlreadyHere => IsFrench ? "J'ai déjà Cinelo sur un autre appareil" : "I already have Cinelo on another device";
+
+    public static string JoinHelp => IsFrench
+        ? "Sur l'autre appareil, ouvre Profils et affiche un code. Vise-le avec l'appareil photo, ou tape-le ici."
+        : "On your other device, open Profiles and show a code. Point the camera at it, or type it here.";
+
+    public static string InviteHelp => IsFrench
+        ? "Sur l'autre téléphone, choisis \"J'ai déjà Cinelo sur un autre appareil\". Sur un PC, ouvre Profils, \"Relier un appareil\", puis \"J'ai déjà un code\"."
+        : "On the other phone, choose \"I already have Cinelo on another device\". On a PC, open Profiles, \"Link a device\", then \"I already have a code\".";
+
+    public static string CameraRefused => IsFrench
+        ? "Cinelo n'a pas accès à l'appareil photo. Tape le code, ou autorise l'accès dans les réglages du téléphone."
+        : "Cinelo can't use the camera. Type the code, or allow access in your phone's settings.";
+
+    public static string OpenSystemSettings => IsFrench ? "Ouvrir les réglages" : "Open settings";
+
+    public static string WhoPlays => IsFrench ? "Qui joue sur ce téléphone ?" : "Who plays on this phone?";
+
     public static string PleaseWait => IsFrench ? "Un instant..." : "One moment...";
 
     public static string Import => IsFrench ? "Importer" : "Import";

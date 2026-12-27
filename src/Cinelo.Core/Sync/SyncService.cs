@@ -43,8 +43,11 @@ public sealed class SyncService(ISyncStore store, ISyncServer? server, string ba
 
     public async Task InitializeAsync(string deviceLocation, CancellationToken cancellationToken = default)
     {
+        Interlocked.Increment(ref _generation);
         await store.IdentifyDeviceAsync(deviceLocation, cancellationToken);
-        _state = await store.GetStateAsync(cancellationToken);
+        _pushFailure = null;
+        _pullFailure = null;
+        await ReloadAsync(cancellationToken);
     }
 
     public async Task<Invitation> InviteAsync(CancellationToken cancellationToken = default)

@@ -10,6 +10,7 @@ public sealed class AppStartup(
     ProfileSwitcher profiles,
     ICatalogSynchronizer catalogSynchronizer,
     MobileSettings settings,
+    MobileSync sync,
     DuelViewModel duel)
 {
     private DatabaseMigrationResult? _migration;
@@ -31,5 +32,6 @@ public sealed class AppStartup(
         await profiles.InitializeAsync(_migration!);
         _isStarted = true;
         await duel.LoadNextAsync();
+        await sync.StartAsync();
     }
 }

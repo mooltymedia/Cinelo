@@ -5,6 +5,7 @@ Les versions marquées "sans release" ont seulement été installées en local :
 ## 4.3.0 - en préparation
 
 - Profils : "Relier un appareil" garde les mêmes profils, duels et classements sur plusieurs appareils. Un code à scanner ou à taper suffit, puis tout se met à jour tout seul, même après avoir joué sans réseau. Tout est chiffré avant de partir, et rien n'est envoyé tant qu'aucun appareil n'est relié.
+- La liste des films du dossier suit aussi sur un téléphone relié : leur titre et leur année, jamais les fichiers.
 - Si l'appareil relié a déjà des duels, Cinelo demande à quel profil les ajouter, ou les garde à part.
 - "Importer un profil" n'est pas proposé sur un appareil relié.
 - Profils : un bouton remet le classement d'un profil à zéro. Cinelo prévient d'abord de ce qui va être effacé, puis garde une copie dans le dossier `backups`, à reprendre avec "Importer un profil". Les films écartés le restent.

@@ -26,7 +26,7 @@
   </PropertyGroup>
   <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
     <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
-    <NoWarn>$(NoWarn);CA1711</NoWarn>
+    <NoWarn>$(NoWarn);CA1010;CA1711</NoWarn>
     <CodesignEntitlements Condition="'$(RuntimeIdentifier)' == 'ios-arm64' And '$(EnableCodeSigning)' != 'false'">Platforms\iOS\Cinelo.entitlements</CodesignEntitlements>
   </PropertyGroup>
   <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
@@ -40,6 +40,14 @@
     <MauiImage Include="Resources\Images\mooltymedia.svg" BaseSize="320,72" />
     <MauiFont Include="Resources\Fonts\*" />
     <EmbeddedResource Include="Resources\Raw\poster-colors.txt" LogicalName="poster-colors.txt" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(CineloSyncServer)' != ''">
+    <AssemblyMetadata Include="CineloSyncServer" Value="$(CineloSyncServer)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <PackageReference Include="ZXing.Net" />
   </ItemGroup>
 
   <ItemGroup>

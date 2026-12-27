@@ -21,6 +21,16 @@ internal sealed class SyncMovieRow
     public bool? ForChildren { get; set; }
 
     public DateTimeOffset? ForChildrenUpdatedAt { get; set; }
+
+    public string? FileName { get; set; }
+
+    public bool IsPresent { get; set; }
+
+    public bool? InLibrary { get; set; }
+
+    public DateTimeOffset? InLibraryUpdatedAt { get; set; }
+
+    public bool IsInFolder => IsPresent && FileName is not null && !ImportedMovieIds.IsImported(FileName);
 }
 
 internal sealed class SyncMovieResolver

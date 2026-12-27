@@ -9,6 +9,7 @@ namespace Cinelo.Mobile;
 public partial class DuelPage : ContentPage, IDuelAnimator
 {
     private const double CompactHeight = 700;
+    private const double WelcomeButtonsHeight = 190;
 
     private readonly AppStartup _startup;
     private readonly PosterUpdater _posters;
@@ -16,23 +17,26 @@ public partial class DuelPage : ContentPage, IDuelAnimator
     private readonly ProfileSwitcher _profiles;
     private readonly MobileSettings _settings;
     private readonly MobileBackup _backup;
+    private readonly MobileSync _sync;
     private CloudBackupEntry? _offered;
     private bool _isOffering;
     private bool _isRankingOpen;
     private bool _isProfilesOpen;
     private bool _isSettingsOpen;
     private bool _isHistoryOpen;
+    private bool _isDevicesOpen;
     private bool _isStarting;
     private DuelSide _winner;
     private Task _animation = Task.CompletedTask;
 
-    public DuelPage(DuelViewModel duel, AppStartup startup, ProfileSwitcher profiles, MobileSettings settings, MobileBackup backup, PosterUpdater posters, IServiceProvider services)
+    public DuelPage(DuelViewModel duel, AppStartup startup, ProfileSwitcher profiles, MobileSettings settings, MobileBackup backup, MobileSync sync, PosterUpdater posters, IServiceProvider services)
     {
         Duel = duel;
         _startup = startup;
         _profiles = profiles;
         _settings = settings;
         _backup = backup;
+        _sync = sync;
         _posters = posters;
         _services = services;
         InitializeComponent();
@@ -129,6 +133,12 @@ public partial class DuelPage : ContentPage, IDuelAnimator
             StartupPanel.IsVisible = false;
             _isProfilesOpen = false;
             _isHistoryOpen = false;
+            _isDevicesOpen = false;
+            if (_settings.IsWelcomeSeen)
+            {
+                WelcomeLayer.IsVisible = false;
+            }
+
             if (_isRankingOpen || _isSettingsOpen)
             {
                 _isRankingOpen = false;
@@ -170,7 +180,8 @@ public partial class DuelPage : ContentPage, IDuelAnimator
             return;
         }
 
-        WelcomeSheet.MaximumHeightRequest = Height * 0.88;
+        WelcomeLinkButton.IsVisible = _sync.IsAvailable && !_sync.IsLinked;
+        WelcomeScroll.MaximumHeightRequest = Math.Max(120, (Height * 0.88) - WelcomeButtonsHeight);
         WelcomeSheet.TranslationY = 480;
         WelcomeLayer.IsVisible = true;
         await Task.WhenAll(WelcomeShade.FadeToAsync(1, 180), WelcomeSheet.TranslateToAsync(0, 0, 240, Easing.CubicOut));
@@ -259,6 +270,19 @@ public partial class DuelPage : ContentPage, IDuelAnimator
     }
 
     private async void OnWelcomeClicked(object? sender, EventArgs e) => await CloseWelcomeAsync();
+
+    private async void OnWelcomeLinkClicked(object? sender, EventArgs e)
+    {
+        if (_isDevicesOpen)
+        {
+            return;
+        }
+
+        _isDevicesOpen = true;
+        var page = _services.GetRequiredService<DevicesPage>();
+        page.StartsWithScan = true;
+        await Navigation.PushModalAsync(page);
+    }
 
     private async void OnWelcomeShadeTapped(object? sender, TappedEventArgs e) => await CloseWelcomeAsync();
 

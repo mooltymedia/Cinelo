@@ -210,8 +210,8 @@
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer />
                 </Border.GestureRecognizers>
-                <Grid RowDefinitions="*,Auto" RowSpacing="16">
-                    <ScrollView>
+                <Grid RowDefinitions="Auto,Auto" RowSpacing="16">
+                    <ScrollView x:Name="WelcomeScroll">
                         <VerticalStackLayout Spacing="16">
                             <Label Text="{x:Static text:Strings.Duel_BeginnerTitle}" TextColor="{StaticResource AccentColor}" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="24" HorizontalTextAlignment="Center" />
                             <Label Text="{x:Static local:MobileTexts.WelcomeChoose}" FontSize="16" HorizontalTextAlignment="Center" />
@@ -229,7 +229,10 @@
                             </VerticalStackLayout>
                         </VerticalStackLayout>
                     </ScrollView>
-                    <Button Grid.Row="1" AutomationId="WelcomeButton" Text="{x:Static local:MobileTexts.WelcomeStart}" Clicked="OnWelcomeClicked" BackgroundColor="{StaticResource AccentColor}" BorderWidth="0" TextColor="#2A1E00" />
+                    <VerticalStackLayout Grid.Row="1" Spacing="10">
+                        <Button AutomationId="WelcomeButton" Text="{x:Static local:MobileTexts.WelcomeStart}" Clicked="OnWelcomeClicked" Style="{StaticResource AccentButton}" />
+                        <Button x:Name="WelcomeLinkButton" AutomationId="WelcomeLinkButton" Text="{x:Static local:MobileTexts.AlreadyHere}" Clicked="OnWelcomeLinkClicked" />
+                    </VerticalStackLayout>
                 </Grid>
             </Border>
         </Grid>

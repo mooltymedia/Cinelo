@@ -7,10 +7,13 @@ namespace Cinelo.Mobile;
 
 public partial class RankingPage : ContentPage
 {
+    private readonly MobileSync _sync;
     private RankingRowViewModel? _selected;
+    private bool _isOutdated;
 
-    public RankingPage(RankingViewModel ranking)
+    public RankingPage(RankingViewModel ranking, MobileSync sync)
     {
+        _sync = sync;
         Ranking = ranking;
         InitializeComponent();
         BindingContext = ranking;
@@ -23,6 +26,7 @@ public partial class RankingPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        _sync.Applied += OnRemoteChangesApplied;
         try
         {
             await Ranking.LoadCommand.ExecuteAsync(null);
@@ -31,6 +35,21 @@ public partial class RankingPage : ContentPage
         catch (Exception exception)
         {
             ShowMessage(TextFormat.Fill(Strings.Common_Error, exception.Message));
+        }
+    }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        _sync.Applied -= OnRemoteChangesApplied;
+    }
+
+    private async void OnRemoteChangesApplied(object? sender, EventArgs e)
+    {
+        _isOutdated = SheetLayer.IsVisible;
+        if (!_isOutdated)
+        {
+            await Ranking.RefreshAsync();
         }
     }
 
@@ -144,6 +163,11 @@ public partial class RankingPage : ContentPage
     {
         await Task.WhenAll(Shade.FadeToAsync(0, 160), Sheet.TranslateToAsync(0, Sheet.Height, 180, Easing.CubicIn));
         SheetLayer.IsVisible = false;
+        if (_isOutdated)
+        {
+            _isOutdated = false;
+            await Ranking.RefreshAsync();
+        }
     }
 
     private async void OnShadeTapped(object? sender, TappedEventArgs e) => await CloseSheetAsync();

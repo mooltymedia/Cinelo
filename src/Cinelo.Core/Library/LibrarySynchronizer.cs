@@ -1,4 +1,5 @@
 using Cinelo.Core.Catalog;
+using Cinelo.Core.Exchange;
 using Cinelo.Core.Movies;
 
 namespace Cinelo.Core.Library;
@@ -26,7 +27,7 @@ public sealed class LibrarySynchronizer(IMovieRepository movieRepository, TimePr
             .Where(movie => movie.FileName is not null)
             .ToDictionary(movie => movie.FileName!, StringComparer.OrdinalIgnoreCase);
         var catalogMovies = existingMovies
-            .Where(movie => movie.FileName is null)
+            .Where(movie => movie.FileName is null || ImportedMovieIds.IsImported(movie.FileName))
             .SelectMany(movie => new[] { movie.Title, CatalogTitles.English(movie.CatalogId) }
                 .OfType<string>()
                 .Select(title => (Key: MovieTitleKey.Create(title, movie.ReleaseYear), Movie: movie)))
@@ -59,7 +60,7 @@ public sealed class LibrarySynchronizer(IMovieRepository movieRepository, TimePr
                 continue;
             }
 
-            if (movie.FileName is null)
+            if (movie.FileName is null || ImportedMovieIds.IsImported(movie.FileName))
             {
                 linkedCount++;
             }

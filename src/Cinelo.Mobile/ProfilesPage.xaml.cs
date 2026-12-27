@@ -1,6 +1,8 @@
+using System.ComponentModel;
 using Cinelo.Core.Exchange;
 using Cinelo.Core.Localization;
 using Cinelo.Core.Profiles;
+using Cinelo.Core.Sync;
 using Cinelo.ViewModels;
 
 namespace Cinelo.Mobile;
@@ -11,12 +13,18 @@ public partial class ProfilesPage : ContentPage
     private readonly DuelViewModel _duel;
     private readonly IProfileExchange _exchange;
     private readonly ProfileFileTransfer _transfer;
+    private readonly DeviceLinkViewModel _link;
+    private readonly MobileSync _sync;
+    private readonly IServiceProvider _services;
     private Profile? _edited;
     private bool _isBusy;
     private TaskCompletionSource<bool>? _confirmation;
 
-    public ProfilesPage(ProfileSwitcher switcher, DuelViewModel duel, IProfileExchange exchange, ProfileFileTransfer transfer)
+    public ProfilesPage(ProfileSwitcher switcher, DuelViewModel duel, IProfileExchange exchange, ProfileFileTransfer transfer, DeviceLinkViewModel link, MobileSync sync, IServiceProvider services)
     {
+        _link = link;
+        _sync = sync;
+        _services = services;
         _exchange = exchange;
         _transfer = transfer;
         _switcher = switcher;
@@ -28,12 +36,49 @@ public partial class ProfilesPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        _link.PropertyChanged += OnLinkChanged;
+        _sync.Applied += OnRemoteChangesApplied;
+        ShowDevices();
         await RunAsync(async () =>
         {
             await _switcher.RefreshAsync(_switcher.Current.Id);
             ShowCards();
         });
     }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        _link.PropertyChanged -= OnLinkChanged;
+        _sync.Applied -= OnRemoteChangesApplied;
+    }
+
+    private void OnLinkChanged(object? sender, PropertyChangedEventArgs e) => ShowDevices();
+
+    private void OnRemoteChangesApplied(object? sender, EventArgs e) => ShowCards();
+
+    private void ShowDevices()
+    {
+        DevicesCard.IsVisible = _link.IsAvailable;
+        DevicesTitle.Text = _link.IsLinked ? Strings.Devices_LinkedDevices : Strings.Devices_Title;
+        DevicesHint.Text = _link.IsLinked ? _link.Status : MobileTexts.LinkHint;
+        LinkButtons.IsVisible = !_link.IsLinked;
+        ManageButton.IsVisible = _link.IsLinked;
+        ImportButton.IsVisible = !_link.IsLinked;
+        TransferButtons.ColumnSpacing = _link.IsLinked ? 0 : 10;
+        TransferButtons.ColumnDefinitions[1].Width = _link.IsLinked ? new GridLength(0) : GridLength.Star;
+    }
+
+    private async void OnScanCodeClicked(object? sender, EventArgs e) => await OpenDevicesAsync(true);
+
+    private async void OnDevicesClicked(object? sender, EventArgs e) => await OpenDevicesAsync(false);
+
+    private Task OpenDevicesAsync(bool startsWithScan) => RunAsync(() =>
+    {
+        var page = _services.GetRequiredService<DevicesPage>();
+        page.StartsWithScan = startsWithScan;
+        return Navigation.PushModalAsync(page);
+    });
 
     protected override bool OnBackButtonPressed()
     {

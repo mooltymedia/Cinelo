@@ -270,7 +270,7 @@ public sealed class ProfileExchange(
             }
 
             await connection.ExecuteAsync(new CommandDefinition(
-                """
+                $"""
                 UPDATE movies
                 SET file_name = COALESCE(file_name, @FileName),
                     is_present = @IsPresent,
@@ -280,6 +280,8 @@ public sealed class ProfileExchange(
                     runtime_minutes = COALESCE(@RuntimeMinutes, runtime_minutes),
                     director = COALESCE(@Director, director),
                     genres = COALESCE(@Genres, genres),
+                    in_library = @IsPresent,
+                    in_library_updated_at = {ChangeDates.Next("in_library_updated_at")},
                     updated_at = @Now
                 WHERE id = @MovieId;
                 """,
@@ -295,6 +297,7 @@ public sealed class ProfileExchange(
                     movie.Director,
                     movie.Genres,
                     Now = now,
+                    Timestamp = now,
                 },
                 transaction,
                 cancellationToken: cancellationToken));

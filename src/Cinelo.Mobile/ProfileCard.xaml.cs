@@ -28,6 +28,12 @@ public partial class ProfileCard : ContentView
 
     public event EventHandler<Profile>? EditRequested;
 
+    public bool CanEdit
+    {
+        get => EditButton.IsVisible;
+        set => EditButton.IsVisible = value;
+    }
+
     private void OnTapped(object? sender, TappedEventArgs e) => Selected?.Invoke(this, _profile);
 
     private void OnEditTapped(object? sender, TappedEventArgs e) => EditRequested?.Invoke(this, _profile);

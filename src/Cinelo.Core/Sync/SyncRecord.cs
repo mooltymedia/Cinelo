@@ -48,6 +48,10 @@ public sealed record SyncRecord
 
     public bool? ForChildren { get; init; }
 
+    public bool? InLibrary { get; init; }
+
+    public DateTimeOffset? LibraryUpdatedAt { get; init; }
+
     public string? ProfileId { get; init; }
 
     public string? MovieId { get; init; }

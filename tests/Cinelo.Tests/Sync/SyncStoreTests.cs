@@ -297,7 +297,7 @@ public sealed class SyncStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task UnknownFolderMoviesAreCreatedHiddenAndRecognisedAfterwards()
+    public async Task UnknownFolderMoviesAreCreatedAndRecognisedAfterwards()
     {
         await _computer.AddLibraryAsync("Titanic (1997) [tmdbid=597].mkv", "Vacances (2011).mp4", "Film rare (1950) [tmdbid=999999].mkv");
         await _phone.UseCatalogAsync();
@@ -312,7 +312,8 @@ public sealed class SyncStoreTests : IDisposable
 
         Assert.Equal(12, await _phone.Duels.CountDecidedAsync(1, CancellationToken));
         Assert.Equal(304, await _phone.Database.ExecuteScalarAsync("SELECT COUNT(*) FROM movies"));
-        Assert.Equal(0, await _phone.Database.ExecuteScalarAsync("SELECT COUNT(*) FROM movies WHERE catalog_id LIKE 'import:%' AND (is_present = 1 OR is_in_catalog = 1)"));
+        Assert.Equal(0, await _phone.Database.ExecuteScalarAsync("SELECT COUNT(*) FROM movies WHERE catalog_id LIKE 'import:%' AND is_in_catalog = 1"));
+        Assert.Equal(1, await _phone.Database.ExecuteScalarAsync("SELECT COUNT(*) FROM movies WHERE title = 'Nos vacances' AND is_present = 1"));
         Assert.Equal(3, await _computer.Database.ExecuteScalarAsync("SELECT COUNT(*) FROM movies"));
     }
 

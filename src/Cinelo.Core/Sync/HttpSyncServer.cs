@@ -184,7 +184,7 @@ public sealed class HttpSyncServer(HttpClient client) : ISyncServer
         {
             return await client.SendAsync(request, cancellationToken);
         }
-        catch (HttpRequestException exception)
+        catch (Exception exception) when (exception is HttpRequestException or IOException)
         {
             throw new SyncServerException(SyncFailure.Offline, exception.Message, exception);
         }

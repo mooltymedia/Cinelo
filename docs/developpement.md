@@ -187,13 +187,15 @@ Le schéma est versionné avec `PRAGMA user_version`. Chaque évolution est un s
 
 ### Fusion entre deux appareils
 
-L'application PC s'en sert depuis "Profils > Relier un appareil". La version mobile n'a pas encore l'écran correspondant. Tant qu'aucun appareil n'est relié, rien n'est envoyé.
+L'application PC et la version mobile s'en servent depuis "Profils > Relier un appareil", et le mobile aussi dès le premier lancement ("J'ai déjà Cinelo sur un autre appareil"). Tant qu'aucun appareil n'est relié, rien n'est envoyé.
 
 - `SyncService` relie les appareils, puis `SyncRunner` envoie et reçoit en arrière-plan. Si le serveur a perdu ses données, les appareils les recréent (`RepairAsync`).
 - `sync_state` garde le groupe, sa clé et la position de lecture. `sync_outbox` liste ce qui reste à envoyer : des déclencheurs SQL la remplissent dès qu'un appareil est relié. `sync_deferred` garde ce qui est arrivé trop tôt, par exemple un duel avant son film.
 - Avant de relier un appareil, Cinelo copie la base dans `backups\cinelo-avant-liaison-….db`.
 - `DeviceLinkViewModel` porte l'écran de liaison, dans `Cinelo.Core` pour servir aussi au mobile.
-- L'adresse du serveur vient de la propriété MSBuild `CineloSyncServer`, à mettre dans `Local.props`, ou du réglage `Cinelo:SyncServer` de `config.json`. Sans adresse, "Relier un appareil" n'apparaît pas.
+- L'adresse du serveur vient de la propriété MSBuild `CineloSyncServer`, à mettre dans `Local.props`, ou du réglage `Cinelo:SyncServer` de `config.json`. Sans adresse, "Relier un appareil" n'apparaît pas. Pour TestFlight, elle vient du secret `CINELO_SYNC_SERVER` de l'environnement `testflight`.
+- La liste des films du dossier d'un PC est partagée (`movies.in_library`) : titre, année et numéro TMDb, jamais le nom des fichiers. Un appareil qui a son propre dossier garde sa liste à l'écran ; les autres prennent celle reçue.
+- Sur mobile, `MobileSync` synchronise pendant que Cinelo est ouvert, envoie les derniers changements quand on le quitte et reprend au retour. `QrScannerView` lit le QR code, avec `AVFoundation` sur iPhone et ZXing sur Android.
 - `SyncStore.ReadAllAsync` lit les données à partager (films cités, profils, duels, films écartés) et `MergeAsync` y ajoute celles d'un autre appareil. Les noms de fichiers et les dossiers n'en font jamais partie.
 - Chaque ligne a un `sync_id`. Un film déjà connu sous un autre identifiant est reconnu par son numéro de catalogue, son numéro TMDb, ou son titre et son année, puis noté dans `movie_aliases`.
 - `duels.position` donne l'ordre des duels : la date en millisecondes, toujours plus grande que celle du duel précédent, même si l'horloge recule.

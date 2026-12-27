@@ -160,6 +160,18 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
             transaction,
             cancellationToken: cancellationToken));
 
+        await connection.ExecuteAsync(new CommandDefinition(
+            $"""
+            UPDATE movies
+            SET in_library = is_present, in_library_updated_at = {ChangeDates.Next("in_library_updated_at")}
+            WHERE file_name IS NOT NULL
+              AND in_library IS NOT is_present
+              AND (is_present = 1 OR (id IN @MissingMovieIds AND file_name NOT LIKE 'import:%'));
+            """,
+            new { changes.MissingMovieIds, changes.Timestamp },
+            transaction,
+            cancellationToken: cancellationToken));
+
         await transaction.CommitAsync(cancellationToken);
     }
 
