@@ -14,7 +14,7 @@ public sealed class DuelRepository(ISqliteConnectionFactory connectionFactory) :
             SELECT left_movie_id AS LeftMovieId, right_movie_id AS RightMovieId, winner_movie_id AS WinnerMovieId
             FROM duels
             WHERE profile_id = @ProfileId
-            ORDER BY id DESC;
+            ORDER BY position DESC, sync_id DESC;
             """,
             new { ProfileId = profileId },
             cancellationToken: cancellationToken));
@@ -79,7 +79,7 @@ public sealed class DuelRepository(ISqliteConnectionFactory connectionFactory) :
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
         var duel = await connection.QuerySingleOrDefaultAsync<DuelRecord>(new CommandDefinition(
-            "SELECT * FROM duels WHERE profile_id = @ProfileId ORDER BY id DESC LIMIT 1;",
+            "SELECT * FROM duels WHERE profile_id = @ProfileId ORDER BY position DESC, sync_id DESC LIMIT 1;",
             new { ProfileId = profileId },
             transaction: transaction,
             cancellationToken: cancellationToken));
@@ -90,7 +90,10 @@ public sealed class DuelRepository(ISqliteConnectionFactory connectionFactory) :
         }
 
         await connection.ExecuteAsync(new CommandDefinition(
-            "DELETE FROM duels WHERE id = @Id;",
+            """
+            INSERT OR IGNORE INTO cancelled_duels (sync_id, profile_id) SELECT sync_id, profile_id FROM duels WHERE id = @Id;
+            DELETE FROM duels WHERE id = @Id;
+            """,
             duel,
             transaction,
             cancellationToken: cancellationToken));

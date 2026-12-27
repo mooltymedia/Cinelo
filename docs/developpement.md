@@ -183,3 +183,14 @@ Cinelo utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.
 ### Schéma
 
 Le schéma est versionné avec `PRAGMA user_version`. Chaque évolution est un script `src/Cinelo.Core/Data/Migrations/NNNN_name.sql`, appliqué au démarrage dans une transaction, après une copie de la base dans `backups\`.
+
+### Fusion entre deux appareils
+
+En préparation : `Cinelo.Core/Sync` est testé, mais aucune application ne s'en sert encore et rien n'est envoyé.
+
+- `SyncStore.ReadAllAsync` lit les données à partager (films cités, profils, duels, films écartés) et `MergeAsync` y ajoute celles d'un autre appareil. Les noms de fichiers et les dossiers n'en font jamais partie.
+- Chaque ligne a un `sync_id`. Un film déjà connu sous un autre identifiant est reconnu par son numéro de catalogue, son numéro TMDb, ou son titre et son année, puis noté dans `movie_aliases`.
+- `duels.position` donne l'ordre des duels : la date en millisecondes, toujours plus grande que celle du duel précédent, même si l'horloge recule.
+- Vote annulé : `cancelled_duels`. Profil supprimé : `deleted_profiles`. Remise à zéro : `profiles.reset_position`, qui efface les duels de position inférieure ou égale.
+- `DuelReplay` reprend les duels dans l'ordre. Tant que les scores de départ sont ceux enregistrés, le duel garde ses scores ; sinon ils sont recalculés, et les scores d'origine restent dans les colonnes `recorded_*`. Tous les appareils arrivent ainsi au même classement, quel que soit l'ordre de réception.
+- Nom, type et source d'un profil, film écarté, film proposé aux enfants : la modification la plus récente gagne.

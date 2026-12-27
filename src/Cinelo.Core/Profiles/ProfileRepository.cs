@@ -47,7 +47,7 @@ public sealed class ProfileRepository(ISqliteConnectionFactory connectionFactory
         await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
 
         await connection.ExecuteAsync(new CommandDefinition(
-            "UPDATE profiles SET name = @Name, kind = @Kind, source = @Source, updated_at = @Timestamp WHERE id = @ProfileId;",
+            $"UPDATE profiles SET name = @Name, kind = @Kind, source = @Source, updated_at = {ChangeDates.Next("updated_at")} WHERE id = @ProfileId;",
             new { ProfileId = profileId, Name = name.Trim(), Kind = ProfileKindCodes.ToCode(kind), Source = ProfileSourceCodes.ToCode(source), Timestamp = timestamp },
             cancellationToken: cancellationToken));
     }
@@ -57,7 +57,10 @@ public sealed class ProfileRepository(ISqliteConnectionFactory connectionFactory
         await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
 
         await connection.ExecuteAsync(new CommandDefinition(
-            "DELETE FROM profiles WHERE id = @ProfileId;",
+            """
+            INSERT OR IGNORE INTO deleted_profiles (sync_id) SELECT sync_id FROM profiles WHERE id = @ProfileId;
+            DELETE FROM profiles WHERE id = @ProfileId;
+            """,
             new { ProfileId = profileId },
             cancellationToken: cancellationToken));
     }
@@ -69,8 +72,14 @@ public sealed class ProfileRepository(ISqliteConnectionFactory connectionFactory
 
         await connection.ExecuteAsync(new CommandDefinition(
             """
+            UPDATE profiles
+            SET reset_position = MAX(
+                reset_position + 1,
+                CAST(strftime('%s', @Timestamp) AS INTEGER) * 1000,
+                COALESCE((SELECT MAX(position) FROM duels WHERE profile_id = @ProfileId), 0))
+            WHERE id = @ProfileId;
             DELETE FROM duels WHERE profile_id = @ProfileId;
-            DELETE FROM profile_movies WHERE profile_id = @ProfileId AND exclusion_reason IS NULL;
+            DELETE FROM profile_movies WHERE profile_id = @ProfileId AND exclusion_reason IS NULL AND exclusion_updated_at IS NULL;
             UPDATE profile_movies
             SET elo_rating = @InitialRating, duel_count = 0, win_count = 0, last_duel_at = NULL, updated_at = @Timestamp
             WHERE profile_id = @ProfileId;

@@ -193,6 +193,34 @@ public sealed class DatabaseMigratorTests : IDisposable
     }
 
     [Fact]
+    public async Task MigrateAsync_FromVersion8_NumbersDuelsInTheirOrderAndKeepsScores()
+    {
+        var upToVersion8 = DatabaseMigration.LoadEmbedded().Where(migration => migration.Version <= 8).ToList();
+        await CreateMigrator(upToVersion8).MigrateAsync(TestContext.Current.CancellationToken);
+        await _database.ExecuteAsync(InsertTwoMoviesSql);
+        await _database.ExecuteAsync("""
+            INSERT INTO profile_movies (profile_id, movie_id, elo_rating, duel_count, win_count, updated_at) VALUES (1, 1, 1520, 3, 2, '2026-12-22'), (1, 2, 1480, 3, 1, '2026-12-22');
+            INSERT INTO duels (profile_id, left_movie_id, right_movie_id, winner_movie_id, left_elo_before, right_elo_before, left_elo_after, right_elo_after, created_at)
+            VALUES (1, 1, 2, 1, 1500, 1500, 1520, 1480, '2026-12-22T10:00:05Z'),
+                   (1, 1, 2, 2, 1520, 1480, 1500, 1500, '2026-12-22T10:00:05Z'),
+                   (1, 1, 2, 1, 1500, 1500, 1520, 1480, '2026-12-22T09:00:00Z'),
+                   (1, 1, 2, NULL, 1520, 1480, 1520, 1480, '2026-12-22T11:00:00Z');
+            """);
+        const string duelsSql = "SELECT id || '|' || left_elo_before || '|' || right_elo_before || '|' || left_elo_after || '|' || right_elo_after || '|' || created_at FROM duels ORDER BY ";
+        const string figuresSql = "SELECT movie_id || '|' || elo_rating || '|' || duel_count || '|' || win_count FROM profile_movies ORDER BY movie_id;";
+        var duels = await _database.QueryStringsAsync(duelsSql + "id;");
+        var figures = await _database.QueryStringsAsync(figuresSql);
+
+        await CreateMigrator().MigrateAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(duels, await _database.QueryStringsAsync(duelsSql + "position;"));
+        Assert.Equal(figures, await _database.QueryStringsAsync(figuresSql));
+        Assert.Equal(4, await _database.ExecuteScalarAsync("SELECT COUNT(DISTINCT position) FROM duels;"));
+        Assert.Equal(4, await _database.ExecuteScalarAsync("SELECT COUNT(DISTINCT sync_id) FROM duels;"));
+        Assert.Equal(0, await _database.ExecuteScalarAsync("SELECT (SELECT COUNT(*) FROM movies WHERE sync_id IS NULL) + (SELECT COUNT(*) FROM profiles WHERE sync_id IS NULL);"));
+    }
+
+    [Fact]
     public async Task MigrateAsync_OnNewDatabase_StartsWithTheCatalog()
     {
         await CreateMigrator().MigrateAsync(TestContext.Current.CancellationToken);

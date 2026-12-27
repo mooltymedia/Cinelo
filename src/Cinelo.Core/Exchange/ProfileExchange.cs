@@ -66,7 +66,7 @@ public sealed class ProfileExchange(
             cancellationToken: cancellationToken))).ToList();
 
         var duels = await connection.QueryAsync<Duels.DuelRecord>(new CommandDefinition(
-            "SELECT * FROM duels WHERE profile_id = @ProfileId ORDER BY id;",
+            "SELECT * FROM duels WHERE profile_id = @ProfileId ORDER BY position, sync_id;",
             new { ProfileId = profileId },
             transaction,
             cancellationToken: cancellationToken));
@@ -152,8 +152,8 @@ public sealed class ProfileExchange(
         if (includeLibrary)
         {
             await connection.ExecuteAsync(new CommandDefinition(
-                "UPDATE profiles SET source = @Source, updated_at = @Now WHERE id = @ProfileId;",
-                new { ProfileId = profileId, file.Source, Now = now },
+                $"UPDATE profiles SET source = @Source, updated_at = {ChangeDates.Next("updated_at")} WHERE id = @ProfileId;",
+                new { ProfileId = profileId, file.Source, Timestamp = now },
                 transaction,
                 cancellationToken: cancellationToken));
         }
@@ -201,7 +201,7 @@ public sealed class ProfileExchange(
         }
 
         await connection.ExecuteAsync(new CommandDefinition(
-            "UPDATE movies SET for_children = @ForChildren, updated_at = @Now WHERE id = @MovieId AND for_children IS NULL;",
+            "UPDATE movies SET for_children = @ForChildren, for_children_updated_at = @Now, updated_at = @Now WHERE id = @MovieId AND for_children IS NULL;",
             fileMovies
                 .Select((movie, index) => new { MovieId = movieIds[index], movie.ForChildren, Now = now })
                 .Where(movie => movie.ForChildren is not null),

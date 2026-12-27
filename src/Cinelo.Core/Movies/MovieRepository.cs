@@ -69,11 +69,12 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
         await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
 
         await connection.ExecuteAsync(new CommandDefinition(
-            """
-            INSERT INTO profile_movies (profile_id, movie_id, exclusion_reason, updated_at)
-            VALUES (@ProfileId, @MovieId, @ExclusionReason, @Timestamp)
+            $"""
+            INSERT INTO profile_movies (profile_id, movie_id, exclusion_reason, exclusion_updated_at, updated_at)
+            VALUES (@ProfileId, @MovieId, @ExclusionReason, @Timestamp, @Timestamp)
             ON CONFLICT (profile_id, movie_id) DO UPDATE
             SET exclusion_reason = excluded.exclusion_reason,
+                exclusion_updated_at = {ChangeDates.Next("exclusion_updated_at")},
                 updated_at = excluded.updated_at;
             """,
             new { ProfileId = profileId, MovieId = movieId, ExclusionReason = MovieExclusionCodes.ToCode(exclusion), Timestamp = timestamp },
@@ -89,7 +90,7 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
         await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
 
         await connection.ExecuteAsync(new CommandDefinition(
-            "UPDATE movies SET for_children = @ForChildren, updated_at = @Timestamp WHERE id = @MovieId;",
+            $"UPDATE movies SET for_children = @ForChildren, for_children_updated_at = {ChangeDates.Next("for_children_updated_at")}, updated_at = @Timestamp WHERE id = @MovieId;",
             new { MovieId = movieId, ForChildren = forChildren, Timestamp = timestamp },
             cancellationToken: cancellationToken));
     }
