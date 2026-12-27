@@ -99,7 +99,7 @@ jobs:
           mkdir "$API_PRIVATE_KEYS_DIR"
           printf '%s' "$APPLE_KEY" | base64 --decode > "$API_PRIVATE_KEYS_DIR/AuthKey_$APPLE_KEY_ID.p8"
           xcrun altool --upload-package "$PACKAGE" -t ios --apple-id "$APPLE_APP_ID" --bundle-id "$APP_ID" --bundle-version "$BUILD_NUMBER" --bundle-short-version-string "$VERSION" --apiKey "$APPLE_KEY_ID" --apiIssuer "$APPLE_ISSUER_ID" 2>&1 | tee "$RUNNER_TEMP/upload.txt"
-          if grep -qiE '(^|[^a-z])error([^a-z]|$)|UPLOAD FAILED' "$RUNNER_TEMP/upload.txt"; then
+          if ! grep -q "UPLOAD SUCCEEDED" "$RUNNER_TEMP/upload.txt"; then
             echo "::error::Apple refused the package"
             exit 1
           fi
