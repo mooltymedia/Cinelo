@@ -8,6 +8,7 @@ Les versions marquées "sans release" ont seulement été installées en local :
 - La liste des films du dossier suit aussi sur un téléphone relié : leur titre et leur année, jamais les fichiers.
 - Si l'appareil relié a déjà des duels, Cinelo demande à quel profil les ajouter, ou les garde à part.
 - L'export et l'import d'un profil par fichier disparaissent : "Relier un appareil" les remplace.
+- Version du Microsoft Store : Cinelo garde tout seul une copie des profils et des duels dans le dossier `Cinelo` des Documents, que la désinstallation n'efface pas. Après une réinstallation, il propose de la reprendre.
 - Profils : un bouton remet le classement d'un profil à zéro. Cinelo prévient d'abord de ce qui va être effacé, et les films écartés le restent. Pendant 30 jours, "Annuler la remise à zéro" fait revenir les duels, sans perdre ceux joués depuis.
 - Les films connus ont maintenant leur vraie affiche, fournie par TMDB et déjà dans Cinelo : ni clé ni internet. Elle suit la langue. L'option "Affiches officielles pour les films connus" disparaît.
 - La clé TMDB ne sert plus qu'aux films de ton dossier.

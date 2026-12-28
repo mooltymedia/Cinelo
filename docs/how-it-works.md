@@ -73,6 +73,12 @@ The "Ranking" button (Ctrl+L) lists the movies by Elo, with their duels and win 
 
 At the top left of the duel screen, a bar shows how far you've come: ranked movies (at least 1 duel), stable (10 duels) and reliable (30 duels).
 
+## Automatic copy
+
+Windows erases the data of the Microsoft Store version when you uninstall it. So this version keeps a copy of your profiles, duels and ranking in the `Cinelo` folder of your Documents, updated every 5 minutes and when you close it. After reinstalling, Cinelo offers to bring it back the first time it starts. The link with your other devices, the movie folder and the TMDB key are not included, so you'll need to set them up again. If OneDrive backs up your Documents, the copy goes there too.
+
+The other versions don't need it: uninstalling them leaves your data in place.
+
 ## One window
 
 Cinelo opens only once on the same data: starting it again brings back the window already open.

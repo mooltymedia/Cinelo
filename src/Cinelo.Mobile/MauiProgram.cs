@@ -167,7 +167,7 @@ public static class MauiProgram
     private static ICloudStore CreateCloudStore()
     {
 #if DEBUG
-        if (Environment.GetEnvironmentVariable(FolderCloudStore.Variable) is { Length: > 0 } directory)
+        if (Environment.GetEnvironmentVariable("Cinelo__CloudDirectory") is { Length: > 0 } directory)
         {
             return new FolderCloudStore(directory);
         }

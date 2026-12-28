@@ -13,6 +13,10 @@ internal static class StorePackage
 
     public static bool IsCurrent => DataDirectory is not null;
 
+    public static string? BackupDirectory => IsCurrent && Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) is { Length: > 0 } documents
+        ? Path.Combine(documents, "Cinelo")
+        : null;
+
     private static string? FindDataDirectory()
     {
         var length = FamilyNameCapacity;

@@ -23,4 +23,6 @@ public sealed class CineloSettings
     public bool CheckForUpdates { get; set; } = true;
 
     public string SyncServer { get; set; } = string.Empty;
+
+    public string BackupDirectory { get; set; } = string.Empty;
 }

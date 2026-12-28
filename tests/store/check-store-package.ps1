@@ -220,7 +220,20 @@ if ($NextPackage) {
 }
 
 if ($Package) {
+    $copies = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Cinelo'
     Remove-AppxPackage (Get-AppxPackage $identity).PackageFullName
     Wait-For 'la désinstallation complète' { -not (Get-AppxPackage $identity) -and -not (Test-Path "$data\cinelo.db") } | Out-Null
-    'OK : désinstallé, sans rien laisser'
+    Assert 'désinstallé, la copie automatique est restée dans les Documents' (@(Get-ChildItem "$copies\*.cinelo-backup").Count -eq 1)
+
+    Add-AppxPackage $(if ($NextPackage) { $NextPackage } else { $Package })
+    $script:folder = (Get-AppxPackage $identity).InstallLocation
+    Start-Cinelo
+    $offer = Wait-For 'la proposition de reprendre la copie' { Get-Cinelo | ForEach-Object { [StoreCheck]::Windows($_.Id, $true) } | Select-Object -First 1 }
+    Save-Capture $offer '5-restore'
+    [StoreCheck]::PostMessage($offer, 0x111, [IntPtr]6, [IntPtr]::Zero) | Out-Null
+    $process = Wait-Window
+    Assert-Duels $process 'après une réinstallation'
+    Save-Capture (Get-MainWindow $process) '6-restored'
+    Close-Cinelo $process
+    Remove-AppxPackage (Get-AppxPackage $identity).PackageFullName
 }

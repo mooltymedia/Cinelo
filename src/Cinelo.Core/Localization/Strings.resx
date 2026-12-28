@@ -69,6 +69,24 @@
   <data name="Common_Save" xml:space="preserve">
     <value>Enregistrer</value>
   </data>
+  <data name="Backup_Failed" xml:space="preserve">
+    <value>La copie de tes données n'a pas pu être reprise. Elle reste dans le dossier Cinelo de tes Documents, et Cinelo te la proposera de nouveau tant que tu n'as pas joué de duel.
+
+{0}</value>
+  </data>
+  <data name="Backup_Offer" xml:space="preserve">
+    <value>Cinelo a gardé une copie de tes données : {0} et {1}, au {2:d}.
+
+Veux-tu la reprendre ?
+
+Avec "Non", tu repars de zéro et Cinelo ne te reposera pas la question.</value>
+  </data>
+  <data name="Count_Profiles_One" xml:space="preserve">
+    <value>{0} profil</value>
+  </data>
+  <data name="Count_Profiles_Other" xml:space="preserve">
+    <value>{0} profils</value>
+  </data>
   <data name="Count_Duels_One" xml:space="preserve">
     <value>{0:N0} duel</value>
   </data>

@@ -65,6 +65,12 @@ Le bouton "Classement" (Ctrl+L) liste les films triés par Elo, avec leur nombre
 
 Un clic droit sur un film, ou le bouton ⋯ en bout de ligne, l'écarte ou le réintègre. Les films écartés n'ont pas de rang ; l'onglet "Écartés" les liste avec un bouton "Réintégrer". En base, `profile_movies.exclusion_reason` vaut `not_seen` pour un film écarté (`not_interested` reste accepté pour ceux écartés en 1.1 et 1.2) et est vide sinon.
 
+## Copie automatique
+
+Windows efface les données de la version du Microsoft Store quand on la désinstalle. Cette version garde donc une copie des profils, des duels et du classement dans le dossier `Cinelo` des Documents, mise à jour toutes les 5 minutes et à la fermeture. Après une réinstallation, Cinelo propose de la reprendre au premier lancement. La liaison avec d'autres appareils, le dossier de films et la clé TMDB n'y sont pas : ils sont à redonner. Si OneDrive sauvegarde les Documents, la copie y est aussi.
+
+Les autres versions n'en ont pas besoin : leurs données restent en place après une désinstallation.
+
 ## Une seule fenêtre
 
 Cinelo ne s'ouvre qu'une fois sur les mêmes données : le relancer ramène la fenêtre déjà ouverte au premier plan.

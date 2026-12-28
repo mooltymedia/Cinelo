@@ -81,6 +81,7 @@ Les deux profils ne doivent pas partager leurs fichiers intermédiaires : publie
 `installer/store/build-store-package.ps1` met la version `Complete` dans un paquet MSIX, avec le manifeste `AppxManifest.xml` et des logos tirés de l'icône. Il faut le SDK Windows. Le Store signe le paquet lui-même. Dans ce paquet :
 
 - `StorePackage` reconnaît la version du Store. Le dossier du programme est en lecture seule : `config.json`, la base et les affiches vont dans `%LOCALAPPDATA%\Packages\<paquet>\LocalState`, que Windows efface à la désinstallation ;
+- `AutomaticBackup` garde donc une copie de la base dans `Documents\Cinelo`, avec le même `CloudBackup` que l'iPhone, sans la clé ni l'état de la liaison (`keepsLink: false`). `installation.txt` identifie l'installation et marque que la reprise a déjà été proposée. `Cinelo__BackupDirectory` active cette copie dans un autre dossier pour l'essayer sans le Store ;
 - Cinelo ne cherche pas de mise à jour sur GitHub et n'affiche pas ce réglage.
 
 Les étapes de publication sont dans [store/README.md](../store/README.md). `tests/store/check-store-package.ps1` vérifie le paquet, ou un exe normal avec `-Program`.

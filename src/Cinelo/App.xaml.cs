@@ -5,6 +5,7 @@ using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Windows;
 using Cinelo.Core.Catalog;
+using Cinelo.Core.Cloud;
 using Cinelo.Core.Configuration;
 using Cinelo.Core.Data;
 using Cinelo.Core.Data.Migrations;
@@ -75,12 +76,18 @@ public partial class App : Application
             stopping = _host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping;
 
             var migrationResult = await _host.Services.GetRequiredService<IDatabaseMigrator>().MigrateAsync(stopping);
+            if (_host.Services.GetService<AutomaticBackup>() is { } backup && await OfferBackupAsync(backup, stopping))
+            {
+                migrationResult = new DatabaseMigrationResult(migrationResult.CurrentVersion, migrationResult.CurrentVersion, null);
+            }
+
             await _host.Services.GetRequiredService<SyncService>().InitializeAsync($"{Environment.MachineName}|{paths.DatabasePath}", stopping);
 
             MainWindow = _host.Services.GetRequiredService<MainWindow>();
             MainWindow.Show();
 
             await _host.Services.GetRequiredService<MainViewModel>().InitializeAsync(migrationResult, stopping);
+            _host.Services.GetService<AutomaticBackup>()?.Start();
         }
         catch (OperationCanceledException) when (stopping.IsCancellationRequested)
         {
@@ -89,6 +96,48 @@ public partial class App : Application
         {
             Fail(StartupFailure.Describe(exception, SettingsDirectory));
         }
+    }
+
+    private static async Task<bool> OfferBackupAsync(AutomaticBackup backup, CancellationToken cancellationToken)
+    {
+        CloudBackupEntry? entry;
+        try
+        {
+            entry = await backup.FindToOfferAsync(cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            Trace.TraceError(exception.ToString());
+            return false;
+        }
+
+        var isAccepted = entry is not null && ConfirmRestore(entry.Info);
+        if (isAccepted)
+        {
+            try
+            {
+                await backup.RestoreAsync(entry!, cancellationToken);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                Trace.TraceError(exception.ToString());
+                MessageBox.Show(TextFormat.Fill(Strings.Backup_Failed, exception.Message), "Cinelo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return false;
+            }
+        }
+
+        backup.Confirm();
+        return isAccepted;
+    }
+
+    private static bool ConfirmRestore(CloudBackupInfo info)
+    {
+        var message = TextFormat.Fill(
+            Strings.Backup_Offer,
+            TextFormat.Count(info.ProfileCount, Strings.Count_Profiles_One, Strings.Count_Profiles_Other),
+            TextFormat.Count(info.DuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other),
+            info.SavedAt.ToLocalTime());
+        return MessageBox.Show(message, "Cinelo", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
     }
 
     private async Task<bool> AcquireInstanceAsync(string dataDirectory)
@@ -146,6 +195,11 @@ public partial class App : Application
         {
             var restarter = _host.Services.GetRequiredService<AppRestarter>();
             _host.StopAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
+            if (_host.Services.GetService<AutomaticBackup>() is { } backup)
+            {
+                Task.Run(backup.StopAsync).Wait(TimeSpan.FromSeconds(5));
+            }
+
             _host.Dispose();
             RunningMutex.Dispose();
             _instanceLock?.Dispose();
@@ -240,6 +294,7 @@ public partial class App : Application
         builder.Services.AddSingleton<IProfileRepository, ProfileRepository>();
         builder.Services.AddSingleton<IMovieRepository, MovieRepository>();
         AddSync(builder.Services, settings, paths);
+        AddBackup(builder.Services, settings, paths);
         builder.Services.AddSingleton<ILibrarySynchronizer, LibrarySynchronizer>();
         builder.Services.AddSingleton<ICatalogSynchronizer, CatalogSynchronizer>();
         builder.Services.AddSingleton<ITmdbClient, TmdbClient>();
@@ -294,6 +349,20 @@ public partial class App : Application
             provider.GetRequiredService<TimeProvider>()));
         services.AddSingleton<SyncRunner>();
         services.AddSingleton<DeviceLinkViewModel>();
+    }
+
+    private static void AddBackup(IServiceCollection services, CineloSettings settings, CineloPaths paths)
+    {
+        var directory = string.IsNullOrWhiteSpace(settings.BackupDirectory) ? StorePackage.BackupDirectory : settings.BackupDirectory;
+        if (directory is not null)
+        {
+            services.AddSingleton(provider => new AutomaticBackup(
+                directory,
+                paths,
+                provider.GetRequiredService<ISqliteConnectionFactory>(),
+                provider.GetRequiredService<IDatabaseMigrator>(),
+                provider.GetRequiredService<TimeProvider>()));
+        }
     }
 
     private static void ApplyLanguage(CineloSettings settings, string settingsFilePath, bool hasExistingData)

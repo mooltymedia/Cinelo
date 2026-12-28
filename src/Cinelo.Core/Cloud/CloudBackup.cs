@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using Cinelo.Core.Data;
 using Cinelo.Core.Data.Migrations;
+using Cinelo.Core.Sync;
 using Dapper;
 using Microsoft.Data.Sqlite;
 
@@ -14,11 +15,15 @@ public sealed class CloudBackup(
     string installationId,
     string workDirectory,
     string backupsDirectory,
-    TimeProvider timeProvider) : IDisposable
+    TimeProvider timeProvider,
+    bool keepsLink = true,
+    int capacity = CloudBackup.Capacity) : IDisposable
 {
     public const int Capacity = 1_000_000;
 
     private const string KeyPrefix = "backup.";
+
+    private const string ForgetLinkSql = $"PRAGMA secure_delete = ON; {SyncStore.ForgetLinkSql} UPDATE sync_state SET device_location = '';";
 
     private readonly SemaphoreSlim _gate = new(1, 1);
 
@@ -65,6 +70,11 @@ public sealed class CloudBackup(
 
                 await using (var snapshot = await OpenFileAsync(path, cancellationToken))
                 {
+                    if (!keepsLink)
+                    {
+                        await snapshot.ExecuteAsync(new CommandDefinition(ForgetLinkSql, cancellationToken: cancellationToken));
+                    }
+
                     profileCount = await CountAsync(snapshot, "SELECT COUNT(*) FROM profiles", cancellationToken);
                     duelCount = await CountAsync(snapshot, "SELECT COUNT(*) FROM duels", cancellationToken);
                     schemaVersion = await CountAsync(snapshot, "PRAGMA user_version", cancellationToken);
@@ -86,7 +96,7 @@ public sealed class CloudBackup(
             var content = CloudBackupFile.Pack(
                 new CloudBackupInfo(timeProvider.GetUtcNow(), schemaVersion, profileCount, duelCount, fingerprint),
                 database);
-            if (content.Length > Capacity)
+            if (content.Length > capacity)
             {
                 return CloudBackupSaveResult.TooLarge;
             }
@@ -159,7 +169,7 @@ public sealed class CloudBackup(
         foreach (var other in FindOthers())
         {
             used += store.Read(other.Key)?.Length ?? 0;
-            if (used > Capacity)
+            if (used > capacity)
             {
                 store.Remove(other.Key);
             }

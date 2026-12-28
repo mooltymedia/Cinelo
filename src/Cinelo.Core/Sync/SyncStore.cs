@@ -9,6 +9,14 @@ public sealed class SyncStore(ISqliteConnectionFactory connectionFactory, TimePr
 {
     public const string BackupLabel = "avant-liaison";
 
+    internal const string ForgetLinkSql =
+        """
+        UPDATE sync_state
+        SET group_id = NULL, group_key = NULL, cursor = 0, cursor_proof = NULL, is_tracking = 0, last_synced_at = NULL;
+        DELETE FROM sync_outbox;
+        DELETE FROM sync_deferred;
+        """;
+
     private const string FollowSharedProfileSql =
         """
         UPDATE profiles
@@ -226,15 +234,7 @@ public sealed class SyncStore(ISqliteConnectionFactory connectionFactory, TimePr
             cancellationToken);
     }
 
-    public Task LeaveAsync(CancellationToken cancellationToken = default) => ExecuteAsync(
-        """
-        UPDATE sync_state
-        SET group_id = NULL, group_key = NULL, cursor = 0, cursor_proof = NULL, is_tracking = 0, last_synced_at = NULL;
-        DELETE FROM sync_outbox;
-        DELETE FROM sync_deferred;
-        """,
-        null,
-        cancellationToken);
+    public Task LeaveAsync(CancellationToken cancellationToken = default) => ExecuteAsync(ForgetLinkSql, null, cancellationToken);
 
     public async Task<OutboxBatch> ReadOutboxAsync(int limit, CancellationToken cancellationToken = default)
     {

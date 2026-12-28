@@ -6,7 +6,7 @@ namespace Cinelo.Tests.Cloud;
 
 public sealed class CloudBackupTests : IDisposable
 {
-    private const string AddDuelSql =
+    internal const string AddDuelSql =
         """
         INSERT INTO duels (profile_id, left_movie_id, right_movie_id, winner_movie_id, left_elo_before, right_elo_before, left_elo_after, right_elo_after, created_at)
         VALUES (1, 1, 2, 1, 1500, 1500, 1520, 1480, '2026-12-26T10:00:00Z')
