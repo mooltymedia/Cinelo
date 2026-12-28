@@ -10,6 +10,8 @@ public sealed class MobileSettings(CineloSettings settings, IPreferences prefere
     private const string BackupAnsweredKey = "backup_answered";
     private const string InstallationKey = "installation_id";
 
+    private string? _installationId;
+
     public bool Sounds
     {
         get => settings.Sounds;
@@ -50,20 +52,7 @@ public sealed class MobileSettings(CineloSettings settings, IPreferences prefere
         set => preferences.Set(BackupAnsweredKey, value);
     }
 
-    public string InstallationId
-    {
-        get
-        {
-            var value = preferences.Get(InstallationKey, string.Empty);
-            if (value.Length == 0)
-            {
-                value = Guid.NewGuid().ToString("N");
-                preferences.Set(InstallationKey, value);
-            }
-
-            return value;
-        }
-    }
+    public string InstallationId => _installationId ??= ReadInstallationId();
 
     public static void Load(CineloSettings settings, IPreferences preferences)
     {
@@ -73,4 +62,32 @@ public sealed class MobileSettings(CineloSettings settings, IPreferences prefere
         settings.Sounds = preferences.Get(SoundsKey, true);
         settings.ShowDuelStats = preferences.Get(DuelStatsKey, true);
     }
+
+#if ANDROID
+    private string ReadInstallationId()
+    {
+        var path = Path.Combine(Platform.AppContext.NoBackupFilesDir!.AbsolutePath, InstallationKey);
+        if (File.Exists(path) && File.ReadAllText(path) is { Length: > 0 } value)
+        {
+            return value;
+        }
+
+        value = Guid.NewGuid().ToString("N");
+        File.WriteAllText(path, value);
+        preferences.Remove(InstallationKey);
+        return value;
+    }
+#else
+    private string ReadInstallationId()
+    {
+        var value = preferences.Get(InstallationKey, string.Empty);
+        if (value.Length == 0)
+        {
+            value = Guid.NewGuid().ToString("N");
+            preferences.Set(InstallationKey, value);
+        }
+
+        return value;
+    }
+#endif
 }
