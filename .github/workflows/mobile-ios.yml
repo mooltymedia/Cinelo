@@ -20,6 +20,7 @@ jobs:
   simulator:
     name: ${{ matrix.configuration }}
     runs-on: xcode-27
+    environment: ${{ github.event_name == 'workflow_dispatch' && matrix.configuration == 'Debug' && 'testflight' || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -55,6 +56,13 @@ jobs:
           echo "Xcode $version"
           sudo xcode-select -s "/Applications/Xcode_$version.app"
           xcodebuild -version
+
+      - name: Download the posters
+        if: github.event_name == 'workflow_dispatch' && matrix.configuration == 'Debug'
+        shell: pwsh
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+        run: ./installer/get-posters.ps1
 
       - name: Build
         run: dotnet build src/Cinelo.Mobile -f net11.0-ios -c ${{ matrix.configuration }} -p:RuntimeIdentifier=iossimulator-arm64 ${{ matrix.options }}
