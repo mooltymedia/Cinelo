@@ -21,7 +21,7 @@ Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsof
 | Publicité | Non |
 | Chiffrement (Apple) | Aucun, déclaré dans `Info.plist` (`ITSAppUsesNonExemptEncryption`) |
 | Partage entre utilisateurs, achats, position | Non |
-| Contenu livré (302 affiches et titres) | Vraies affiches de TMDB, regardées le 28/12/2026 : armes, un peu de sang, images d'horreur, tabac, un couple nu enlacé ("La Piscine"), un membre coupé ("Saw" en anglais). Refaire les questionnaires avant d'envoyer cette version |
+| Contenu livré (302 affiches et titres) | Vraies affiches de TMDB, regardées le 28/12/2026 : armes, un peu de sang, images d'horreur, tabac, un couple en maillot enlacé ("La Piscine"), un membre coupé ("Saw" en anglais). Refaire les questionnaires avant d'envoyer cette version |
 | Contenu en ligne, sur toutes les versions | Oui, avec un PC relié : les affiches des films de son dossier viennent de TMDB et peuvent montrer violence, nudité ou drogue. Ce n'est pas l'objet principal |
 | Adresse de confidentialité | `https://cinelo.mooltymedia.com/confidentialite` et `https://cinelo.mooltymedia.com/en/privacy` |
 

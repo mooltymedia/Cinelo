@@ -1,6 +1,6 @@
 # Google Play, prêt à copier
 
-Tout ce que demande la Play Console, dans l'ordre. Règles lues sur l'aide de Google le 26 décembre 2026. Rien n'est encore créé ni envoyé.
+Tout ce que demande la Play Console, dans l'ordre. Règles lues sur l'aide de Google le 26 décembre 2026. L'application est créée depuis le 28 décembre 2026 : fiche, images et déclarations sont enregistrées. Aucun paquet déposé, rien d'envoyé à Google.
 
 ## 1. Compte
 
@@ -39,7 +39,7 @@ Ne pas envoyer les images `android-*-4-child.png`. Google [peut refuser](https:/
 | Catégorie | Divertissement |
 | E-mail | l'adresse publique de MooltyMedia |
 | Téléphone | vide |
-| Site web | `https://github.com/mooltymedia/Cinelo` |
+| Site web | `https://cinelo.mooltymedia.com` |
 
 ## 5. Contenu de l'application
 
@@ -47,10 +47,9 @@ Ne pas envoyer les images `android-*-4-child.png`. Google [peut refuser](https:/
 |---|---|
 | Règles de confidentialité | `https://cinelo.mooltymedia.com/en/privacy` |
 | Annonces | Non |
-| Accès à l'application | Tout est accessible sans identifiant |
-| Âge visé | 13-15, 16-17, 18 et plus. Aucune tranche sous 13 ans, sinon les règles "Familles" s'appliquent |
-| Peut attirer des enfants sans le vouloir | Répondre selon la question posée, sans cacher le profil "Enfant" |
-| Sécurité des données | "ID utilisateur" et "Appareil ou autres ID", pour le fonctionnement de l'application, facultatifs, chiffrés pendant l'envoi, non partagés |
+| Accès à l'application | "Oui", avec des instructions en anglais : relier un appareil est facultatif et sans compte, un appareil affiche un code ("Show a code"), l'autre le lit ("Scan a code") |
+| Âge visé | 18 ans et plus. Google ajoute les règles des contenus familiaux dès qu'une tranche plus jeune est cochée |
+| Sécurité des données | "ID utilisateur" et "Appareil ou autres ID", pour le fonctionnement de l'application, facultatifs, chiffrés pendant l'envoi, non partagés. Pas de compte. Suppression : la page de confidentialité |
 | Identifiant publicitaire | Non |
 | Actualités, administration, finance, santé | Non |
 
@@ -58,17 +57,22 @@ Sécurité des données : les profils et les duels restent sur le téléphone. L
 
 ### Classification du contenu (IARC)
 
-Catégorie : la plus proche d'une application de divertissement, pas un jeu. Le tableau vaut pour les affiches et les titres livrés. Avec un PC relié, les affiches des films de son dossier viennent d'internet : répondre "Oui" si une question porte sur du contenu en ligne qui n'est pas dans l'application.
+Envoyée le 28 décembre 2026. Catégorie : "Tous les autres types d'applications". Le tableau vaut pour les affiches et les titres livrés, toutes regardées ce jour-là. À refaire si les affiches changent.
 
 | Thème | Réponse |
 |---|---|
-| Violence | Évoquée et enfantine, sans sang ni blessure |
-| Peur | Non |
-| Sexe, nudité | Non |
-| Langage | Rares mots familiers dans des titres |
-| Alcool, tabac, drogue | Alcool en image, rare |
-| Jeux d'argent | Thème du casino en image, aucun jeu ni pari |
+| Violence contre des humains | Réaliste, évoquée ou montrée rarement, de loin et de près. Sang limité, contexte de guerre. Pas d'innocent gravement blessé ou tué à l'image |
+| Violence contre d'autres êtres | Fantastique, rare, de loin, sans sang ni animaux réels |
+| Images dérangeantes, sang sans violence | Oui, détails modérés ("Saw" en anglais), sang rare |
+| Peur | Éléments effrayants et horrifiants, rares |
+| Sexe, nudité | Couple en maillot enlacé ("La Piscine") : situation suggestive, tenues légères, poitrine cachée, rares |
+| Langage | Jurons légers et modérés dans des titres, rares |
+| Alcool, tabac, drogue | Alcool en référence, tabac fumé à l'image, rares. Pas de drogue |
+| Jeux d'argent | Thème du casino en image, peu visible, aucun jeu ni pari |
+| Contenu en ligne (affiches et titres des films d'un PC relié) | Peut contenir violence, sang, sexe, nudité, jurons et drogue. Pas l'objet principal. Pas de pornographie ni de propos discriminatoires |
 | Échanges entre utilisateurs, position, achats | Non |
+
+Âges obtenus : accord parental en Europe (PEGI), 17 ans en Amérique du Nord (ESRB), 16 ans en Allemagne et au Brésil, 12 ans ailleurs.
 
 ## 6. Fichier à envoyer
 
