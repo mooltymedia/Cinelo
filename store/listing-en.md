@@ -44,10 +44,10 @@ REAL POSTERS
 Every film in the list has its poster, already in the app: you can play offline.
 
 YOUR DUELS FOLLOW YOU
-Export a profile to a file to open it on a computer or another phone. Your duels are also in your phone's backup, if it is turned on.
+Link your devices with a code: same profiles, same duels, same ranking everywhere. Everything is encrypted before it leaves. Your duels are also in your phone's backup, if it is turned on.
 
 NOTHING TO HIDE
-Free, no ads, no purchases, no tracking. Cinelo collects no data.
+Free, no ads, no purchases, no tracking. MooltyMedia cannot read your data.
 
 In English and French, following your phone's language.
 
@@ -58,7 +58,7 @@ Film titles and posters belong to their respective owners. Cinelo is not affilia
 Same description, with these changes:
 
 - "tap" becomes "click", and "ONE TAP IS ENOUGH" becomes "ONE CLICK IS ENOUGH";
-- the paragraph "YOUR DUELS FOLLOW YOU" becomes: "Export a profile to a file to open it on another PC. Uninstalling Cinelo erases its data: export your profiles first.";
+- the paragraph "YOUR DUELS FOLLOW YOU" becomes: "Link your devices with a code: same profiles, same duels, same ranking everywhere. Everything is encrypted before it leaves. Cinelo also keeps a copy in your Documents: after reinstalling, it offers to bring it back.";
 - add: "YOUR COLLECTION TOO. Choose your movie folder and Cinelo adds its films to the duels.";
 - "following your phone's language" becomes "following the language of Windows".
 

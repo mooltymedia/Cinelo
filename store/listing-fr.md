@@ -44,10 +44,10 @@ DE VRAIES AFFICHES
 Chaque film de la liste a son affiche, déjà dans l'application : tu peux jouer sans internet.
 
 TES DUELS TE SUIVENT
-Exporte un profil dans un fichier pour le retrouver sur un ordinateur ou un autre téléphone. Tes duels sont aussi dans la sauvegarde de ton téléphone, si elle est activée.
+Relie tes appareils avec un code : mêmes profils, mêmes duels, même classement partout. Tout est chiffré avant de partir. Tes duels sont aussi dans la sauvegarde de ton téléphone, si elle est activée.
 
 RIEN À CACHER
-Gratuit, sans publicité, sans achat, sans suivi. Cinelo ne collecte aucune donnée.
+Gratuit, sans publicité, sans achat, sans suivi. MooltyMedia ne peut pas lire tes données.
 
 En français et en anglais, selon la langue du téléphone.
 
@@ -58,7 +58,7 @@ Les titres et les affiches de films appartiennent à leurs ayants droit. Cinelo 
 Même description, avec ces changements :
 
 - "touche" devient "clique sur", et "UN GESTE SUFFIT" devient "UN CLIC SUFFIT" ;
-- le paragraphe "TES DUELS TE SUIVENT" devient : "Exporte un profil dans un fichier pour le retrouver sur un autre PC. Désinstaller Cinelo efface ses données : exporte d'abord tes profils." ;
+- le paragraphe "TES DUELS TE SUIVENT" devient : "Relie tes appareils avec un code : mêmes profils, mêmes duels, même classement partout. Tout est chiffré avant de partir. Cinelo garde aussi une copie dans tes Documents : après une réinstallation, il te propose de la reprendre." ;
 - ajouter : "TA COLLECTION AUSSI. Choisis ton dossier de films et Cinelo les ajoute aux duels." ;
 - "selon la langue du téléphone" devient "selon la langue de Windows".
 
