@@ -153,15 +153,19 @@ jobs:
           app=src/Cinelo.Mobile/bin/Debug/net11.0-ios/iossimulator-arm64/Cinelo.Mobile.app
           [ -d "$app" ] && [ -n "$DEVICE" ]
           export SIMCTL_CHILD_Cinelo__CloudDirectory="$RUNNER_TEMP/cloud"
+          export SIMCTL_CHILD_DOTNET_DebugWriteToStdErr=1
           xcrun simctl terminate "$DEVICE" "$APP_ID" || true
-          xcrun simctl launch "$DEVICE" "$APP_ID"
+          xcrun simctl launch --stderr="$RESULTS/backup-1.txt" "$DEVICE" "$APP_ID"
           sleep 12
           xcrun simctl launch "$DEVICE" com.apple.Preferences
-          sleep 8
-          ls -l "$RUNNER_TEMP/cloud"
+          for attempt in $(seq 60); do
+            compgen -G "$RUNNER_TEMP/cloud/*.cinelo-backup" > /dev/null && break
+            sleep 2
+          done
+          ls -l "$RUNNER_TEMP"/cloud/*.cinelo-backup
           xcrun simctl uninstall "$DEVICE" "$APP_ID"
           xcrun simctl install "$DEVICE" "$app"
-          xcrun simctl launch "$DEVICE" "$APP_ID"
+          xcrun simctl launch --stderr="$RESULTS/backup-2.txt" "$DEVICE" "$APP_ID"
           sleep 15
           xcrun simctl io "$DEVICE" screenshot "$RESULTS/restore-1-offer.png"
           maestro --device "$DEVICE" test tests/mobile/ios-restore.yaml

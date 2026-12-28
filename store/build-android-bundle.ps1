@@ -13,6 +13,9 @@ if ($keyPath.StartsWith($root + '\', [StringComparison]::OrdinalIgnoreCase)) { t
 
 & "$root\installer\get-posters.ps1" -Check
 
+$server = dotnet msbuild $project -getProperty:CineloSyncServer -p:TargetFramework=net11.0-android
+if ($LASTEXITCODE -ne 0 -or -not "$server".Trim()) { throw "L'adresse du serveur manque dans Local.props : la liaison des appareils serait absente." }
+
 $version = ([xml](Get-Content $project -Raw)).SelectSingleNode('//Version').InnerText
 $output = (New-Item -ItemType Directory -Force $OutputDirectory).FullName
 $target = Join-Path $output "Cinelo-$version-android.aab"
