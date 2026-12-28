@@ -1,6 +1,6 @@
 # Google Play, prêt à copier
 
-Tout ce que demande la Play Console, dans l'ordre. Règles lues sur l'aide de Google le 26 décembre 2026. L'application est créée depuis le 28 décembre 2026 : fiche, images et déclarations sont enregistrées. Aucun paquet déposé, rien d'envoyé à Google.
+Tout ce que demande la Play Console, dans l'ordre. Règles lues sur l'aide de Google le 26 décembre 2026. L'application est créée depuis le 28 décembre 2026 : fiche, images et déclarations sont enregistrées. Le test interne de la 1.0.0 (code 1) est ouvert depuis le 29 décembre 2026. Rien d'envoyé à l'examen de Google. Le prochain paquet doit porter le code 2.
 
 ## 1. Compte
 
