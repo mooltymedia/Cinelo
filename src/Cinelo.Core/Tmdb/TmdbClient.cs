@@ -116,7 +116,8 @@ public sealed class TmdbClient : ITmdbClient
             genres,
             directors is { Count: > 0 } ? string.Join(", ", directors) : null,
             NullIfEmpty(movie.Overview),
-            NullIfEmpty(movie.PosterPath));
+            movie.Adult == false ? NullIfEmpty(movie.PosterPath) : null,
+            movie.Adult);
     }
 
     private static HttpRequestMessage CreateApiRequest(string pathAndQuery, string apiKey)

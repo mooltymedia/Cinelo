@@ -38,6 +38,8 @@ public sealed class Movie
 
     public string? PosterFileName { get; init; }
 
+    public bool? IsAdult { get; init; }
+
     public string? TmdbLanguage { get; init; }
 
     public DateTimeOffset? MetadataUpdatedAt { get; init; }

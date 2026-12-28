@@ -9,4 +9,5 @@ public sealed record TmdbMovieDetails(
     string? Genres,
     string? Director,
     string? Overview,
-    string? PosterPath);
+    string? PosterPath,
+    bool? IsAdult);

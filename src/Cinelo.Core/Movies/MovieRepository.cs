@@ -35,7 +35,7 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
         var movies = await connection.QueryAsync<Movie>(new CommandDefinition(
             $"""
             SELECT m.id, m.tmdb_id, m.file_name, m.catalog_id, m.catalog_themes, m.is_in_catalog, m.title, m.original_title,
-                   m.release_year, m.runtime_minutes, m.genres, m.director, m.overview, m.tmdb_poster_path, m.poster_file_name,
+                   m.release_year, m.runtime_minutes, m.genres, m.director, m.overview, m.tmdb_poster_path, m.poster_file_name, m.is_adult,
                    m.metadata_updated_at, m.tmdb_language, m.for_children, m.created_at, m.updated_at,
                    {availability} AS is_present,
                    CAST(COALESCE(p.elo_rating, {Movie.InitialEloRating.ToString(System.Globalization.CultureInfo.InvariantCulture)}) AS REAL) AS elo_rating,
@@ -263,6 +263,7 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
                 director = @Director,
                 overview = @Overview,
                 tmdb_poster_path = @PosterPath,
+                is_adult = @IsAdult,
                 metadata_updated_at = @Timestamp,
                 updated_at = @Timestamp
             WHERE id = @MovieId;
@@ -278,6 +279,7 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
                 details.Director,
                 details.Overview,
                 details.PosterPath,
+                details.IsAdult,
                 Timestamp = timestamp,
             },
             cancellationToken: cancellationToken));
@@ -295,7 +297,7 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
 
     public async Task SavePosterFileNameAsync(
         long movieId,
-        string posterFileName,
+        string? posterFileName,
         DateTimeOffset timestamp,
         CancellationToken cancellationToken = default)
     {

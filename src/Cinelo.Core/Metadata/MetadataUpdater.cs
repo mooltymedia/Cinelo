@@ -115,6 +115,7 @@ public sealed partial class MetadataUpdater(
         && movie.MetadataUpdatedAt is not null
         && (movie.MetadataUpdatedAt < limit
             || AppLanguages.FromCode(movie.TmdbLanguage).Code != Language
+            || movie.IsAdult is null
             || (!HasLocalPoster(movie) && IsPosterOlderThan(movie, limit)));
 
     private bool NeedsPoster(Movie movie, DateTimeOffset limit) =>
@@ -122,7 +123,7 @@ public sealed partial class MetadataUpdater(
         && (!PosterExists(movie) || IsReceivedPosterExpired(movie, limit));
 
     private bool IsReceivedPosterExpired(Movie movie, DateTimeOffset limit) =>
-        movie is { MetadataUpdatedAt: null, TmdbId: not null, TmdbPosterPath: not null }
+        movie is { MetadataUpdatedAt: null, TmdbId: not null, TmdbPosterPath: not null, IsAdult: false }
         && !HasLocalPoster(movie)
         && IsPosterOlderThan(movie, limit);
 
@@ -141,7 +142,11 @@ public sealed partial class MetadataUpdater(
             return false;
         }
 
-        if (!HasLocalPoster(movie))
+        if (details.IsAdult == true)
+        {
+            await RemoveTmdbPosterAsync(movie, cancellationToken);
+        }
+        else if (!HasLocalPoster(movie))
         {
             if (details.PosterPath is not null)
             {
@@ -162,6 +167,17 @@ public sealed partial class MetadataUpdater(
         return true;
     }
 
+    private async Task RemoveTmdbPosterAsync(Movie movie, CancellationToken cancellationToken)
+    {
+        if (movie.PosterFileName is null || HasLocalPoster(movie))
+        {
+            return;
+        }
+
+        await movieRepository.SavePosterFileNameAsync(movie.Id, null, timeProvider.GetUtcNow(), cancellationToken);
+        File.Delete(GetPosterPath(movie));
+    }
+
     private static bool IsRecoverable(Exception exception, CancellationToken cancellationToken) =>
         exception is HttpRequestException or IOException or UnauthorizedAccessException or InvalidDataException or TaskCanceledException
         && !cancellationToken.IsCancellationRequested;
@@ -176,7 +192,7 @@ public sealed partial class MetadataUpdater(
 
     private async Task ProcessMovieAsync(Movie movie, DateTimeOffset limit, Counters counters, CancellationToken cancellationToken)
     {
-        var tmdbPosterPath = movie.TmdbPosterPath;
+        var tmdbPosterPath = movie.IsAdult == false ? movie.TmdbPosterPath : null;
         var needsTmdb = NeedsMetadata(movie) || (tmdbPosterPath is not null && movie.TmdbId is not null);
         if (needsTmdb && Volatile.Read(ref counters.ConsecutiveFailures) >= MaxFailures)
         {
@@ -202,6 +218,10 @@ public sealed partial class MetadataUpdater(
                     await movieRepository.SaveTmdbLanguageAsync(movie.Id, Language, cancellationToken);
                     Interlocked.Increment(ref counters.MetadataUpdated);
                     tmdbPosterPath = details.PosterPath;
+                    if (details.IsAdult == true)
+                    {
+                        await RemoveTmdbPosterAsync(movie, cancellationToken);
+                    }
                 }
             }
 

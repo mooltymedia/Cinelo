@@ -24,5 +24,5 @@ public interface IMovieRepository
 
     Task SaveTmdbLanguageAsync(long movieId, string language, CancellationToken cancellationToken = default);
 
-    Task SavePosterFileNameAsync(long movieId, string posterFileName, DateTimeOffset timestamp, CancellationToken cancellationToken = default);
+    Task SavePosterFileNameAsync(long movieId, string? posterFileName, DateTimeOffset timestamp, CancellationToken cancellationToken = default);
 }

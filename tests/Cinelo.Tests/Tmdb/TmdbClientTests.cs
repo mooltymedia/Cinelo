@@ -10,6 +10,7 @@ public sealed class TmdbClientTests
 
     private const string JurassicParkJson = """
         {
+          "adult": false,
           "id": 329,
           "title": "Jurassic Park",
           "original_title": "Jurassic Park",
@@ -47,8 +48,24 @@ public sealed class TmdbClientTests
                 "Aventure, Science-Fiction",
                 "Steven Spielberg",
                 "Un milliardaire ouvre un parc peuplé de dinosaures.",
-                "/jurassic.jpg"),
+                "/jurassic.jpg",
+                false),
             movie);
+    }
+
+    [Theory]
+    [InlineData("\"adult\": false,", "/jurassic.jpg", false)]
+    [InlineData("\"adult\": true,", null, true)]
+    [InlineData("\"adult\": null,", null, null)]
+    [InlineData("", null, null)]
+    public async Task GetMovieAsync_KeepsThePosterOnlyWhenTmdbSaysTheMovieIsNotForAdults(string adult, string? posterPath, bool? isAdult)
+    {
+        var json = JurassicParkJson.Replace("\"adult\": false,", adult, StringComparison.Ordinal);
+        var handler = new FakeHttpMessageHandler(_ => FakeHttpMessageHandler.Json(json));
+
+        var movie = await CreateClient(handler, ReadAccessToken).GetMovieAsync(329, CancellationToken);
+
+        Assert.Equal(("Jurassic Park", posterPath, isAdult), (movie!.Title, movie.PosterPath, movie.IsAdult));
     }
 
     [Fact]
@@ -122,7 +139,7 @@ public sealed class TmdbClientTests
 
         var movie = await CreateClient(handler, ReadAccessToken).GetMovieAsync(7, CancellationToken);
 
-        Assert.Equal(new TmdbMovieDetails(7, "Original", "Original", null, null, null, null, null, null), movie);
+        Assert.Equal(new TmdbMovieDetails(7, "Original", "Original", null, null, null, null, null, null, null), movie);
     }
 
     [Fact]

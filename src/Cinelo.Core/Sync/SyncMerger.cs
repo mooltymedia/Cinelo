@@ -142,12 +142,15 @@ internal sealed class SyncMerger(
             """
             UPDATE movies
             SET file_name = @FileName, is_present = @IsPresent, genres = COALESCE(@Genres, genres),
-                tmdb_poster_path = COALESCE(@TmdbPosterPath, tmdb_poster_path), updated_at = @Now
+                tmdb_poster_path = CASE @IsAdult WHEN 0 THEN COALESCE(@TmdbPosterPath, tmdb_poster_path) WHEN 1 THEN NULL ELSE tmdb_poster_path END,
+                poster_file_name = CASE WHEN @IsAdult = 1 AND poster_file_name NOT LIKE 'local-%' THEN NULL ELSE poster_file_name END,
+                is_adult = COALESCE(@IsAdult, is_adult), updated_at = @Now
             WHERE id = @Id
               AND (file_name IS NOT @FileName
                 OR is_present <> @IsPresent
                 OR genres IS NOT COALESCE(@Genres, genres)
-                OR tmdb_poster_path IS NOT COALESCE(@TmdbPosterPath, tmdb_poster_path));
+                OR is_adult IS NOT COALESCE(@IsAdult, is_adult)
+                OR (@IsAdult = 0 AND tmdb_poster_path IS NOT COALESCE(@TmdbPosterPath, tmdb_poster_path)));
             UPDATE movies
             SET title = @Title,
                 original_title = COALESCE(@OriginalTitle, original_title),
@@ -176,6 +179,7 @@ internal sealed class SyncMerger(
                 record.Director,
                 record.Genres,
                 record.TmdbPosterPath,
+                record.IsAdult,
                 Now = now,
             }) > 0;
 

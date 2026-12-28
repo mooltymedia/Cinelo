@@ -167,6 +167,24 @@ public sealed class DatabaseMigratorTests : IDisposable
     }
 
     [Fact]
+    public async Task MigrateAsync_ToTheAdultFlag_KeepsFolderPostersAndForgetsTheReceivedOnes()
+    {
+        var upToVersion12 = DatabaseMigration.LoadEmbedded().Where(migration => migration.Version <= 12).ToList();
+        await CreateMigrator(upToVersion12).MigrateAsync(TestContext.Current.CancellationToken);
+        await _database.ExecuteAsync("""
+            INSERT INTO movies (file_name, title, tmdb_poster_path, poster_file_name, created_at, updated_at) VALUES
+                ('a.mkv', 'A', '/a.jpg', '1.jpg', '2026-12-20', '2026-12-20'),
+                ('import:b', 'B', '/b.jpg', '2.jpg', '2026-12-20', '2026-12-20'),
+                ('import:c', 'C', '/c.jpg', 'local-3.jpg', '2026-12-20', '2026-12-20');
+            """);
+
+        await CreateMigrator().MigrateAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(["A|/a.jpg|1.jpg|?", "B|-|-|?", "C|/c.jpg|local-3.jpg|?"], await _database.QueryStringsAsync(
+            "SELECT title || '|' || COALESCE(tmdb_poster_path, '-') || '|' || COALESCE(poster_file_name, '-') || '|' || COALESCE(is_adult, '?') FROM movies ORDER BY id;"));
+    }
+
+    [Fact]
     public async Task MigrateAsync_FromVersion6_TurnsArthouseProfilesIntoGeneralOnesAndKeepsTheirRankings()
     {
         var upToVersion6 = DatabaseMigration.LoadEmbedded().Where(migration => migration.Version <= 6).ToList();

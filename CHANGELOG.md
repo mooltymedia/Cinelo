@@ -12,6 +12,7 @@ Les versions marquées "sans release" ont seulement été installées en local :
 - Profils : un bouton remet le classement d'un profil à zéro. Cinelo prévient d'abord de ce qui va être effacé, et les films écartés le restent. Pendant 30 jours, "Annuler la remise à zéro" fait revenir les duels, sans perdre ceux joués depuis.
 - Les films connus ont maintenant leur vraie affiche, fournie par TMDB et déjà dans Cinelo : ni clé ni internet. Elle suit la langue. L'option "Affiches officielles pour les films connus" disparaît.
 - La clé TMDB ne sert plus qu'aux films de ton dossier.
+- Un film que TMDB classe "pour adultes" garde son titre, sans affiche de TMDB, sur le PC comme sur le téléphone.
 - À propos : le logo de TMDB, d'où viennent les affiches.
 - Paramètres : un lien ouvre la page de TMDB où créer sa clé gratuite.
 - Si TMDB ne répond pas, Cinelo arrête de le solliciter après 5 échecs de suite et reprend au lancement suivant.

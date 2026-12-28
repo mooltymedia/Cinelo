@@ -48,6 +48,8 @@ public sealed record SyncRecord
 
     public string? TmdbPosterPath { get; init; }
 
+    public bool? IsAdult { get; init; }
+
     public bool? ForChildren { get; init; }
 
     public bool? InLibrary { get; init; }

@@ -33,7 +33,7 @@ public sealed class MetadataUpdaterTests : IDisposable
         _repository = new MovieRepository(_database.ConnectionFactory);
 
         _tmdbClient.Movies[329] = new TmdbMovieDetails(
-            329, "Jurassic Park", "Jurassic Park", 1993, 127, "Aventure, Science-Fiction", "Steven Spielberg", "Résumé", "/jurassic.jpg");
+            329, "Jurassic Park", "Jurassic Park", 1993, 127, "Aventure, Science-Fiction", "Steven Spielberg", "Résumé", "/jurassic.jpg", false);
     }
 
     public void Dispose() => _database.Dispose();
@@ -284,7 +284,7 @@ public sealed class MetadataUpdaterTests : IDisposable
     public async Task UpdateAsync_ForAReceivedMovie_NeedsNoKeyAndRenewsItsPosterBeforeSixMonths()
     {
         await AddMoviesAsync("Jurassic Park (1993) [tmdbid=329].mkv");
-        await _database.ExecuteAsync("UPDATE movies SET file_name = 'import:1', catalog_id = 'import:2', tmdb_poster_path = '/jurassic.jpg';");
+        await _database.ExecuteAsync("UPDATE movies SET file_name = 'import:1', catalog_id = 'import:2', tmdb_poster_path = '/jurassic.jpg', is_adult = 0;");
         _tmdbClient.IsConfigured = false;
 
         Assert.Equal(1, (await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken)).PostersSavedCount);
@@ -295,11 +295,73 @@ public sealed class MetadataUpdaterTests : IDisposable
         Assert.Equal(["poster:/jurassic.jpg", "poster:/jurassic.jpg"], _tmdbClient.Calls);
     }
 
+    [Theory]
+    [InlineData("1")]
+    [InlineData("NULL")]
+    public async Task UpdateAsync_ForAReceivedMovieNotKnownAsSafe_DownloadsNothing(string isAdult)
+    {
+        await AddMoviesAsync("Jurassic Park (1993) [tmdbid=329].mkv");
+        await _database.ExecuteAsync($"UPDATE movies SET file_name = 'import:1', catalog_id = 'import:2', tmdb_poster_path = '/jurassic.jpg', is_adult = {isAdult};");
+        _tmdbClient.IsConfigured = false;
+
+        Assert.Equal(0, (await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken)).PostersSavedCount);
+        Assert.Empty(_tmdbClient.Calls);
+    }
+
+    [Fact]
+    public async Task UpdateAsync_ForAnAdultMovie_KeepsTheTitleWithoutPoster()
+    {
+        MarkAsAdult();
+        await AddMoviesAsync("Jurassic Park (1993) [tmdbid=329].mkv");
+
+        await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken);
+
+        var movie = Assert.Single(await _repository.GetAllAsync(CancellationToken));
+        Assert.Equal(("Jurassic Park", true, null, null), (movie.Title, movie.IsAdult, movie.TmdbPosterPath, movie.PosterFileName));
+        Assert.Equal(["movie:329"], _tmdbClient.Calls);
+        Assert.Empty(Directory.GetFiles(_paths.PostersDirectory));
+        Assert.Equal(0, await CreateUpdater().RefreshExpiredAsync(cancellationToken: CancellationToken));
+    }
+
+    [Fact]
+    public async Task RefreshExpiredAsync_ChecksMoviesDownloadedBeforeTheFlagOnceAndRemovesAdultPosters()
+    {
+        _tmdbClient.Movies[330] = _tmdbClient.Movies[329] with { TmdbId = 330, Title = "Le Monde perdu" };
+        await AddMoviesAsync("Jurassic Park (1993) [tmdbid=329].mkv", "Le Monde perdu (1997) [tmdbid=330].mkv");
+        await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken);
+        await _database.ExecuteAsync("UPDATE movies SET is_adult = NULL;");
+        MarkAsAdult();
+
+        Assert.Equal(2, await CreateUpdater().RefreshExpiredAsync(cancellationToken: CancellationToken));
+
+        var movies = (await _repository.GetAllAsync(CancellationToken)).OrderBy(movie => movie.TmdbId).Select(movie => (movie.IsAdult, movie.PosterFileName));
+        Assert.Equal([(true, null), (false, "330.jpg")], movies);
+        Assert.Equal(["330.jpg"], Directory.GetFiles(_paths.PostersDirectory).Select(Path.GetFileName));
+        Assert.Equal(0, await CreateUpdater().RefreshExpiredAsync(cancellationToken: CancellationToken));
+    }
+
+    [Fact]
+    public async Task AnAdultMovieKeepsThePosterPutBesideItsFile()
+    {
+        MarkAsAdult();
+        await AddMoviesAsync("Jurassic Park (1993) [tmdbid=329].mkv");
+        await File.WriteAllBytesAsync(Path.Combine(_moviesDirectory, "Jurassic Park (1993) [tmdbid=329]-poster.jpg"), [9, 8, 7], CancellationToken);
+
+        await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken);
+        await _database.ExecuteAsync("UPDATE movies SET is_adult = NULL;");
+        await CreateUpdater().RefreshExpiredAsync(cancellationToken: CancellationToken);
+
+        Assert.StartsWith("local-", Assert.Single(await _repository.GetAllAsync(CancellationToken)).PosterFileName, StringComparison.Ordinal);
+        Assert.Single(Directory.GetFiles(_paths.PostersDirectory));
+    }
+
+    private void MarkAsAdult() => _tmdbClient.Movies[329] = _tmdbClient.Movies[329] with { IsAdult = true, PosterPath = null };
+
     [Fact]
     public async Task UpdateAsync_ForAReceivedMovieOfTheCatalog_KeepsTheEmbeddedPoster()
     {
         await AddMoviesAsync("Jurassic Park (1993) [tmdbid=329].mkv");
-        await _database.ExecuteAsync($"UPDATE movies SET file_name = '{ImportedMovieIds.Create()}', catalog_id = 'Q167726', is_in_catalog = 1, tmdb_poster_path = '/jurassic.jpg';");
+        await _database.ExecuteAsync($"UPDATE movies SET file_name = '{ImportedMovieIds.Create()}', catalog_id = 'Q167726', is_in_catalog = 1, tmdb_poster_path = '/jurassic.jpg', is_adult = 0;");
         _tmdbClient.IsConfigured = false;
 
         Assert.Equal(0, (await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken)).PostersSavedCount);

@@ -17,6 +17,7 @@
 - Sur iPhone, si iCloud est activé, les profils et les duels sont sauvegardés dans iCloud quand on quitte Cinelo, dans une copie chiffrée dont la clé est dans le trousseau iCloud. Après une réinstallation, Cinelo propose de reprendre le classement. "Effacer la copie iCloud", dans les paramètres, supprime les copies et arrête la sauvegarde ; un bouton la réactive.
 - Page "À propos" dans les paramètres : version, confidentialité, avec la page complète en ligne, et lien pour signaler un problème.
 - Les films connus ont leur vraie affiche, fournie par TMDB et déjà dans l'application, même sans internet. Les films du dossier d'un PC relié prennent la leur tout seuls, sans clé.
+- Un film que TMDB classe "pour adultes" garde son titre, sans affiche de TMDB, sur le PC comme sur le téléphone.
 - Android ne demande aucune donnée du téléphone : seulement internet, la vibration, et l'appareil photo si tu scannes un code pour relier un appareil.
 - Remise à zéro du classement d'un profil, depuis sa fiche, après un avertissement. Les films écartés le restent. Pendant 30 jours, "Annuler la remise à zéro" fait revenir les duels, sans perdre ceux joués depuis.
 - La même icône que sur PC, et MooltyMedia dans "À propos".

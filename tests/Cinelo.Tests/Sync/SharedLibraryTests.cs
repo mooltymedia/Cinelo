@@ -1,5 +1,6 @@
 using Cinelo.Core.Library;
 using Cinelo.Core.Movies;
+using Cinelo.Core.Sync;
 using Cinelo.Core.Tmdb;
 
 namespace Cinelo.Tests.Sync;
@@ -64,7 +65,7 @@ public sealed class SharedLibraryTests
 
         await computer.Movies.SaveMetadataAsync(
             1,
-            new TmdbMovieDetails(TmdbId: 999999, Title: "Le film rare", OriginalTitle: null, ReleaseYear: 1950, RuntimeMinutes: 90, Genres: "Familial", Director: "Quelqu'un", Overview: null, PosterPath: "/rare.jpg"),
+            new TmdbMovieDetails(TmdbId: 999999, Title: "Le film rare", OriginalTitle: null, ReleaseYear: 1950, RuntimeMinutes: 90, Genres: "Familial", Director: "Quelqu'un", Overview: null, PosterPath: "/rare.jpg", IsAdult: false),
             computer.Time.GetUtcNow(),
             CancellationToken);
         await computer.SyncAsync();
@@ -73,6 +74,62 @@ public sealed class SharedLibraryTests
         Assert.Equal(["Le film rare|90|Quelqu'un|Familial|/rare.jpg"], await phone.Database.QueryStringsAsync(
             "SELECT title || '|' || runtime_minutes || '|' || director || '|' || genres || '|' || tmdb_poster_path FROM movies"));
     }
+
+    [Fact]
+    public async Task ThePosterOfAMovieFollowsOnlyWhenItIsKnownNotForAdults()
+    {
+        await using var server = await LocalServer.StartAsync();
+        using var computer = await CreateAsync(server, 1, Rare);
+        using var phone = await CreateAsync(server, 2);
+        await computer.Database.ExecuteAsync("UPDATE movies SET tmdb_poster_path = '/rare.jpg', poster_file_name = '999999.jpg';");
+        await phone.LinkAsync(computer);
+        Assert.Equal(["Film rare|?|-|-"], await ReadPosterAsync(phone));
+
+        await SaveAsync(false, "/rare.jpg");
+        Assert.Equal(["Film rare|0|/rare.jpg|-"], await ReadPosterAsync(phone));
+
+        await phone.Database.ExecuteAsync("UPDATE movies SET poster_file_name = '999999.jpg';");
+        await SaveAsync(true, null);
+        Assert.Equal(["Film rare|1|-|-"], await ReadPosterAsync(phone));
+
+        async Task SaveAsync(bool isAdult, string? posterPath)
+        {
+            computer.Time.Advance(TimeSpan.FromMinutes(1));
+            await computer.Movies.SaveMetadataAsync(
+                1,
+                new TmdbMovieDetails(999999, "Film rare", null, 1950, 90, null, null, null, posterPath, isAdult),
+                computer.Time.GetUtcNow(),
+                CancellationToken);
+            await computer.SyncAsync();
+            await phone.SyncAsync();
+        }
+    }
+
+    [Fact]
+    public async Task APosterSentByAnOlderVersionIsIgnored()
+    {
+        using var phone = new SyncDevice(1);
+
+        await phone.Store.MergeAsync(
+            [
+                new SyncRecord
+                {
+                    Entity = SyncRecord.Movie,
+                    Id = "movie-1",
+                    Title = "Film rare",
+                    TmdbId = 999999,
+                    TmdbPosterPath = "/rare.jpg",
+                    InLibrary = true,
+                    LibraryUpdatedAt = phone.Time.GetUtcNow(),
+                },
+            ],
+            CancellationToken);
+
+        Assert.Equal(["Film rare|?|-|-"], await ReadPosterAsync(phone));
+    }
+
+    private static Task<List<string>> ReadPosterAsync(SyncDevice device) => device.Database.QueryStringsAsync(
+        "SELECT title || '|' || COALESCE(is_adult, '?') || '|' || COALESCE(tmdb_poster_path, '-') || '|' || COALESCE(poster_file_name, '-') FROM movies");
 
     [Fact]
     public async Task AComputerWithItsOwnFolderKeepsIt()

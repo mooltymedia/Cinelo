@@ -14,6 +14,7 @@ internal sealed record TmdbMovieResponse(
     int? Runtime,
     string? Overview,
     string? PosterPath,
+    bool? Adult,
     IReadOnlyList<TmdbGenreResponse>? Genres,
     TmdbCreditsResponse? Credits);
 
