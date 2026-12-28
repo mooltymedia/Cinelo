@@ -40,6 +40,22 @@ Add-Type -AssemblyName System.Net.Http
 $client = New-Object Net.Http.HttpClient
 $client.Timeout = [TimeSpan]::FromSeconds(60)
 
+function Test-Jpeg([byte[]]$Bytes) {
+    $Bytes.Length -ge 3 -and $Bytes[0] -eq 0xFF -and $Bytes[1] -eq 0xD8
+}
+
+function Convert-WebP([byte[]]$Bytes, [string]$File) {
+    $source = "$File.webp"
+    $target = "$File.converted.jpg"
+    try {
+        [IO.File]::WriteAllBytes($source, $Bytes)
+        sips -s format jpeg -s formatOptions 90 $source --out $target | Out-Null
+        if ($LASTEXITCODE -ne 0 -or -not (Test-Path $target)) { throw 'conversion impossible' }
+        , [IO.File]::ReadAllBytes($target)
+    }
+    finally { Remove-Item $source, $target -ErrorAction SilentlyContinue }
+}
+
 function Send-All([object[]]$Items, [scriptblock]$CreateRequest, [scriptblock]$Receive) {
     $remaining = $Items
     for ($attempt = 1; $attempt -le 4 -and $remaining.Count -gt 0; $attempt++) {
@@ -106,12 +122,16 @@ $downloads = @($downloads)
 if ($downloads.Count -gt 0) {
     $failures += Send-All $downloads {
         param($item)
-        $request = New-Object Net.Http.HttpRequestMessage ([Net.Http.HttpMethod]::Get), $item.Address
+        $request = New-Object Net.Http.HttpRequestMessage ([Net.Http.HttpMethod]::Get), "$($item.Address)$(if ($attempt -gt 1) { "?essai=$attempt" })"
         $request.Headers.Accept.ParseAdd('image/jpeg')
         $request
     } {
         param($item, [byte[]]$bytes)
-        if ($bytes.Length -lt 3 -or $bytes[0] -ne 0xFF -or $bytes[1] -ne 0xD8) { throw 'image illisible' }
+        if (-not (Test-Jpeg $bytes) -and $bytes.Length -gt 12 -and [Text.Encoding]::ASCII.GetString($bytes, 8, 4) -eq 'WEBP' -and (Get-Command sips -ErrorAction SilentlyContinue)) {
+            $bytes = Convert-WebP $bytes $item.File
+        }
+
+        if (-not (Test-Jpeg $bytes)) { throw 'image illisible' }
         [IO.File]::WriteAllBytes("$($item.File).tmp", $bytes)
         Move-Item "$($item.File).tmp" $item.File -Force
     }
