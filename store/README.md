@@ -1,6 +1,6 @@
 # Magasins
 
-Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsoft Store. La version Windows est en ligne dans le [Microsoft Store](https://apps.microsoft.com/detail/9ND0HBPFRFPK) depuis le 27 décembre 2026. Rien n'est envoyé à Apple ni à Google.
+Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsoft Store. La version Windows est en ligne dans le [Microsoft Store](https://apps.microsoft.com/detail/9ND0HBPFRFPK) depuis le 27 décembre 2026. La version iPhone est en test interne sur TestFlight, rien n'est soumis à l'App Store ni à Google Play.
 
 | Élément | Où |
 |---|---|
@@ -16,8 +16,8 @@ Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsof
 |---|---|
 | Prix | Gratuit, sans achat |
 | Catégorie | Divertissement |
-| Données collectées (Apple) | Aucune |
-| Sécurité des données (Google) | Aucune donnée collectée ni partagée |
+| Données collectées (Apple) | "Identifiant de l'utilisateur" et "Identifiant de l'appareil", voir [app-store.md](app-store.md) |
+| Sécurité des données (Google) | "ID utilisateur" et "Appareil ou autres ID", voir [google-play.md](google-play.md) |
 | Publicité | Non |
 | Chiffrement (Apple) | Aucun, déclaré dans `Info.plist` (`ITSAppUsesNonExemptEncryption`) |
 | Partage entre utilisateurs, achats, position | Non |

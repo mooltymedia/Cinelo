@@ -20,7 +20,7 @@ Titanic ou Gladiator ? Touche ton film préféré, recommence, et ton vrai class
 
 ## Mots-clés, Apple (100 octets)
 
-film,cinéma,classement,duel,top,versus,elo,affiche,culte,famille,enfant,quiz,jeu,choix,préféré
+film,cinéma,classement,duel,top,versus,elo,affiche,culte,famille,quiz,jeu,choix,préféré
 
 ## Description (4 000 caractères)
 
@@ -38,7 +38,7 @@ UN CLASSEMENT QUI TE RESSEMBLE
 Chaque duel fait monter ou descendre les films, avec le même calcul Elo qu'aux échecs. Consulte ton palmarès, cherche un film, regarde ses victoires et ses défaites.
 
 UN PROFIL PAR PERSONNE
-Chacun a ses duels et son classement. Un profil enfant ne propose que des films pour les enfants.
+Chacun a ses duels et son classement.
 
 DE VRAIES AFFICHES
 Chaque film de la liste a son affiche, déjà dans l'application : tu peux jouer sans internet.

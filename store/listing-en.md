@@ -20,7 +20,7 @@ Titanic or Gladiator? Tap the film you prefer, repeat, and your true ranking app
 
 ## Keywords, Apple (100 bytes)
 
-movie,cinema,ranking,duel,versus,elo,top,poster,classic,family,kids,quiz,game,choice,picker,list
+movie,cinema,ranking,duel,versus,elo,top,poster,classic,family,quiz,game,choice,picker,list
 
 ## Description (4,000 characters)
 
@@ -38,7 +38,7 @@ A RANKING THAT IS TRULY YOURS
 Each duel moves films up or down, with the same Elo system used in chess. Browse your ranking, search for a film, check its wins and losses.
 
 ONE PROFILE PER PERSON
-Everyone has their own duels and their own ranking. A child profile only offers films for children.
+Everyone has their own duels and their own ranking.
 
 REAL POSTERS
 Every film in the list has its poster, already in the app: you can play offline.

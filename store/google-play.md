@@ -50,11 +50,11 @@ Ne pas envoyer les images `android-*-4-child.png`. Google [peut refuser](https:/
 | Accès à l'application | Tout est accessible sans identifiant |
 | Âge visé | 13-15, 16-17, 18 et plus. Aucune tranche sous 13 ans, sinon les règles "Familles" s'appliquent |
 | Peut attirer des enfants sans le vouloir | Répondre selon la question posée, sans cacher le profil "Enfant" |
-| Sécurité des données | Aucune donnée collectée, aucune partagée |
+| Sécurité des données | "ID utilisateur" et "Appareil ou autres ID", pour le fonctionnement de l'application, facultatifs, chiffrés pendant l'envoi, non partagés |
 | Identifiant publicitaire | Non |
 | Actualités, administration, finance, santé | Non |
 
-Sécurité des données : les profils et les duels restent sur le téléphone. Les affiches des films du dossier d'un PC relié sont demandées à TMDB, et MooltyMedia ne reçoit rien de cette demande. (La liaison entre appareils est à décrire avant l'envoi.) La sauvegarde d'Android va dans son propre compte Google.
+Sécurité des données : les profils et les duels restent sur le téléphone. Les affiches des films du dossier d'un PC relié sont demandées à TMDB, et MooltyMedia ne reçoit rien de cette demande. Si on relie des appareils, le serveur garde en clair les identifiants de groupe et d'appareil, tirés au hasard. Le reste est chiffré de bout en bout et illisible pour MooltyMedia. La sauvegarde d'Android va dans son propre compte Google.
 
 ### Classification du contenu (IARC)
 

@@ -32,3 +32,18 @@ Le script vérifie que les fichiers vont ensemble, puis les range dans l'environ
 3. L'installer avec l'application TestFlight de l'iPhone.
 
 La publication sur l'App Store se fait ensuite à la main dans App Store Connect, avec les textes et les captures de ce dossier.
+
+## Fiche
+
+| Champ | Réponse |
+|---|---|
+| Nom | Cinelo ; en anglais (États-Unis), Cinelo: Movie Duels, car "Cinelo" y est déjà pris |
+| Textes | [français](listing-fr.md), [anglais](listing-en.md) |
+| Catégorie | Divertissement |
+| Captures | `iphone-*` 1, 2, 3 et 5. Pas la 4 : Apple [réserve](https://developer.apple.com/app-store/review/guidelines/) les mentions du type "pour les enfants" à sa catégorie Enfants (règle 2.3.8) |
+| Âge | 13+, d'après les affiches livrées. "Fréquent" : armes. "Peu fréquent" : horreur, alcool ou tabac, thèmes suggestifs, nudité, violence animée, violence réaliste. Tout le reste à "Non" ou "Aucun" |
+| Prix et pays | Gratuit, partout sauf en Chine continentale |
+| Sortie | Manuelle, après la validation d'Apple |
+| Confidentialité et assistance | `https://cinelo.mooltymedia.com/confidentialite` et `https://cinelo.mooltymedia.com/en/privacy` |
+| Données collectées | "Identifiant de l'utilisateur" et "Identifiant de l'appareil", pour le fonctionnement de l'application, sans lien avec l'identité et sans suivi : le serveur garde en clair les identifiants de groupe et d'appareil, tirés au hasard. Le reste est chiffré et illisible pour MooltyMedia |
+| Droits sur le contenu | L'application contient du contenu tiers : les affiches. Apple demande d'en avoir les droits, à régler avant l'envoi |
