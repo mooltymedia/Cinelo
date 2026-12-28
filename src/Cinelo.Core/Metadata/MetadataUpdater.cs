@@ -1,5 +1,4 @@
 using Cinelo.Core.Configuration;
-using Cinelo.Core.Exchange;
 using Cinelo.Core.Localization;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Tmdb;

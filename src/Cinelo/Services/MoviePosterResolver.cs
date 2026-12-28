@@ -1,6 +1,5 @@
 using System.IO;
 using Cinelo.Core.Configuration;
-using Cinelo.Core.Exchange;
 using Cinelo.Core.Movies;
 
 namespace Cinelo.Services;

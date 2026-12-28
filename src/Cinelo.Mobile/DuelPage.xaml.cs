@@ -40,9 +40,6 @@ public partial class DuelPage : ContentPage, IDuelAnimator
         _posters = posters;
         _services = services;
         InitializeComponent();
-#if IOS
-        Body.SafeAreaEdges = new SafeAreaEdges(SafeAreaRegions.Container, SafeAreaRegions.None, SafeAreaRegions.Container, SafeAreaRegions.None);
-#endif
         BindingContext = duel;
         duel.Animator = this;
         duel.PropertyChanged += OnDuelPropertyChanged;
@@ -89,12 +86,6 @@ public partial class DuelPage : ContentPage, IDuelAnimator
 
         var isCompact = height < CompactHeight;
         var bottom = isCompact ? 8d : 14d;
-#if IOS
-        if ((Handler?.PlatformView as UIKit.UIView)?.Window is { } window)
-        {
-            bottom = Math.Max(bottom, window.SafeAreaInsets.Bottom - 14);
-        }
-#endif
         Body.Padding = new Thickness(16, isCompact ? 10 : 18, 16, bottom);
         VersusRow.Height = isCompact ? 40 : 56;
         SkipButton.Margin = new Thickness(0, isCompact ? 12 : 20, 0, 0);

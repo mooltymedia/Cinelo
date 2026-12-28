@@ -52,7 +52,7 @@ public sealed class MobileBackup(
         }));
         settings.IsBackupAnswered = true;
         settings.IsWelcomeSeen = true;
-        await profiles.CompleteImportAsync();
+        await profiles.ReloadAsync();
     }
 
     public async Task SaveAsync()

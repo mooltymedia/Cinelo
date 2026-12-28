@@ -1,7 +1,5 @@
 using System.Collections.ObjectModel;
-using System.IO;
 using Cinelo.Core.Configuration;
-using Cinelo.Core.Exchange;
 using Cinelo.Core.Localization;
 using Cinelo.Core.Profiles;
 using Cinelo.Core.Sync;
@@ -13,14 +11,13 @@ namespace Cinelo.ViewModels;
 
 public partial class ProfilesViewModel(
     IProfileRepository profileRepository,
-    IProfileExchange profileExchange,
     IDialogService dialogService,
     DeviceLinkViewModel devices,
     CineloSettings settings,
     TimeProvider timeProvider) : ObservableObject
 {
     private readonly List<ProfileEditViewModel> _deleted = [];
-    private readonly HashSet<long> _reset = [];
+    private readonly HashSet<long> _changedRankingIds = [];
 
     public event EventHandler<bool>? CloseRequested;
 
@@ -30,9 +27,7 @@ public partial class ProfilesViewModel(
 
     public Task RefreshAsync() => HasPendingChanges || LoadCommand.IsRunning ? Task.CompletedTask : LoadCommand.ExecuteAsync(null);
 
-    public long? ImportedProfileId { get; private set; }
-
-    public IReadOnlySet<long> ResetProfileIds => _reset;
+    public IReadOnlySet<long> ChangedRankingIds => _changedRankingIds;
 
     [ObservableProperty]
     public partial string StatusMessage { get; private set; } = string.Empty;
@@ -46,9 +41,10 @@ public partial class ProfilesViewModel(
         Profiles.Clear();
         _deleted.Clear();
 
+        var erased = await profileRepository.CountErasedDuelsAsync(timeProvider.GetUtcNow(), cancellationToken);
         foreach (var profile in await profileRepository.GetAllAsync(cancellationToken))
         {
-            Profiles.Add(new ProfileEditViewModel(profile.Id, profile.Name, profile.Kind, profile.Source, profile.DuelCount));
+            Profiles.Add(new ProfileEditViewModel(profile.Id, profile.Name, profile.Kind, profile.Source, profile.DuelCount, erased.GetValueOrDefault(profile.Id)));
         }
 
         DeleteCommand.NotifyCanExecuteChanged();
@@ -91,61 +87,7 @@ public partial class ProfilesViewModel(
     private bool HasPendingChanges => _deleted.Count > 0 || Profiles.Any(profile => profile.IsNew || profile.HasChanges);
 
     [RelayCommand]
-    private Task ExportAsync(ProfileEditViewModel? profile, CancellationToken cancellationToken) => TransferAsync(async () =>
-    {
-        if (profile is null || dialogService.PickProfileDestination(profileExchange.GetFileName(profile.OriginalName)) is not { } path)
-        {
-            return;
-        }
-
-        var temporaryPath = path + ".tmp";
-        try
-        {
-            await using (var stream = File.Create(temporaryPath))
-            {
-                await profileExchange.ExportAsync(profile.Id, stream, cancellationToken);
-            }
-
-            File.Move(temporaryPath, path, overwrite: true);
-        }
-        finally
-        {
-            File.Delete(temporaryPath);
-        }
-
-        StatusMessage = TextFormat.Fill(Strings.Exchange_Exported, profile.OriginalName);
-    });
-
-    [RelayCommand]
-    private Task ImportAsync(CancellationToken cancellationToken) => TransferAsync(async () =>
-    {
-        if (dialogService.PickProfileFile() is not { } path)
-        {
-            return;
-        }
-
-        ProfileFile file;
-        await using (var stream = File.OpenRead(path))
-        {
-            file = await profileExchange.ReadAsync(stream, cancellationToken);
-        }
-
-        if (await profileExchange.FindExistingAsync(file, cancellationToken) is { } existing
-            && !dialogService.Confirm(TextFormat.Fill(
-                Strings.Exchange_ConfirmReplace,
-                existing.Name,
-                TextFormat.Count(existing.DuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other),
-                TextFormat.Count(file.DecidedDuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other))))
-        {
-            return;
-        }
-
-        ImportedProfileId = await profileExchange.ImportAsync(file, cancellationToken: cancellationToken);
-        CloseRequested?.Invoke(this, true);
-    });
-
-    [RelayCommand]
-    private Task LinkDeviceAsync() => TransferAsync(() =>
+    private Task LinkDeviceAsync() => RunAsync(() =>
     {
         dialogService.ShowDeviceLink();
         return Task.CompletedTask;
@@ -154,7 +96,7 @@ public partial class ProfilesViewModel(
     private static bool CanReset(ProfileEditViewModel? profile) => profile is { IsNew: false, DuelCount: > 0 };
 
     [RelayCommand(CanExecute = nameof(CanReset))]
-    private Task ResetAsync(ProfileEditViewModel? profile, CancellationToken cancellationToken) => TransferAsync(async () =>
+    private Task ResetAsync(ProfileEditViewModel? profile, CancellationToken cancellationToken) => RunAsync(async () =>
     {
         if (profile is null
             || !dialogService.Confirm(TextFormat.Fill(
@@ -165,31 +107,40 @@ public partial class ProfilesViewModel(
             return;
         }
 
-        await profileExchange.SaveBackupAsync(profile.Id, profile.OriginalName, cancellationToken);
         await profileRepository.ResetRankingAsync(profile.Id, timeProvider.GetUtcNow(), cancellationToken);
-        _reset.Add(profile.Id);
+        _changedRankingIds.Add(profile.Id);
         await LoadAsync(cancellationToken);
         StatusMessage = TextFormat.Fill(Strings.Profiles_ResetDone, profile.OriginalName);
     });
 
-    private async Task TransferAsync(Func<Task> transfer)
+    [RelayCommand]
+    private Task UndoResetAsync(ProfileEditViewModel? profile, CancellationToken cancellationToken) => RunAsync(async () =>
+    {
+        if (profile is not { CanUndoReset: true })
+        {
+            return;
+        }
+
+        await profileRepository.UndoResetAsync(profile.Id, timeProvider.GetUtcNow(), cancellationToken);
+        _changedRankingIds.Add(profile.Id);
+        await LoadAsync(cancellationToken);
+        StatusMessage = TextFormat.Fill(Strings.Profiles_UndoResetDone, profile.OriginalName);
+    });
+
+    private async Task RunAsync(Func<Task> action)
     {
         ErrorMessage = string.Empty;
         StatusMessage = string.Empty;
 
         if (HasPendingChanges)
         {
-            ErrorMessage = Strings.Exchange_PendingChanges;
+            ErrorMessage = Strings.Profiles_PendingChanges;
             return;
         }
 
         try
         {
-            await transfer();
-        }
-        catch (ProfileFileException exception)
-        {
-            ErrorMessage = exception.Message;
+            await action();
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {

@@ -8,7 +8,7 @@
              x:DataType="vm:DuelViewModel"
              BackgroundColor="{StaticResource BackgroundColor}"
              SafeAreaEdges="None">
-    <Grid SafeAreaEdges="Container" local:BottomEdge.Spacing="20" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="12" Padding="20,16,20,20">
+    <Grid SafeAreaEdges="Container" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="12" Padding="20,16,20,20">
         <Label Text="{x:Static local:MobileTexts.LastVote}" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="24" />
         <VerticalStackLayout Grid.Row="1" Spacing="12" VerticalOptions="Center">
             <Label Text="{Binding LastResultMessage}" FontSize="17" HorizontalTextAlignment="Center" />

@@ -1,6 +1,5 @@
 using System.IO;
 using System.Windows;
-using Cinelo.Core.Exchange;
 using Cinelo.Core.Localization;
 using Cinelo.Core.Sync;
 using Cinelo.ViewModels;
@@ -58,7 +57,7 @@ public sealed class DialogService(IServiceProvider services) : IDialogService
         _profiles = viewModel;
         var hasChanges = window.ShowDialog() == true;
         _profiles = null;
-        return new ProfilesDialogResult(hasChanges, viewModel.ImportedProfileId, viewModel.ResetProfileIds);
+        return new ProfilesDialogResult(hasChanges, viewModel.ChangedRankingIds);
     }
 
     public void ShowDeviceLink()
@@ -108,30 +107,4 @@ public sealed class DialogService(IServiceProvider services) : IDialogService
 
         return dialog.ShowDialog(Application.Current.MainWindow) == true ? dialog.FolderName : null;
     }
-
-    public string? PickProfileFile()
-    {
-        var dialog = new OpenFileDialog
-        {
-            Title = Strings.Exchange_Import,
-            Filter = ProfileFileFilter,
-        };
-
-        return dialog.ShowDialog(Application.Current.MainWindow) == true ? dialog.FileName : null;
-    }
-
-    public string? PickProfileDestination(string fileName)
-    {
-        var dialog = new SaveFileDialog
-        {
-            Title = Strings.Exchange_Export,
-            Filter = ProfileFileFilter,
-            DefaultExt = ProfileFile.Extension,
-            FileName = fileName,
-        };
-
-        return dialog.ShowDialog(Application.Current.MainWindow) == true ? dialog.FileName : null;
-    }
-
-    private static string ProfileFileFilter => $"{Strings.Exchange_FileType} (*{ProfileFile.Extension})|*{ProfileFile.Extension}";
 }

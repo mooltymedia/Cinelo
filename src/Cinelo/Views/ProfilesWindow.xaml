@@ -37,8 +37,11 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
                         <TextBox Grid.Column="0"
                                  Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
                                  MaxLength="40"
@@ -70,17 +73,6 @@
                                 Height="36"
                                 Padding="0"
                                 Margin="12,0,0,0"
-                                ToolTip="{x:Static text:Strings.Exchange_ExportToolTip}"
-                                AutomationProperties.Name="{x:Static text:Strings.Exchange_ExportToolTip}"
-                                Command="{Binding DataContext.ExportCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                CommandParameter="{Binding}">
-                            <TextBlock Text="&#xEDE1;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" />
-                        </Button>
-                        <Button Grid.Column="5"
-                                Width="36"
-                                Height="36"
-                                Padding="0"
-                                Margin="12,0,0,0"
                                 ToolTip="{x:Static text:Strings.Profiles_Reset}"
                                 ToolTipService.ShowOnDisabled="True"
                                 AutomationProperties.Name="{x:Static text:Strings.Profiles_Reset}"
@@ -88,7 +80,7 @@
                                 CommandParameter="{Binding}">
                             <TextBlock Text="&#xE777;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" />
                         </Button>
-                        <Button Grid.Column="6"
+                        <Button Grid.Column="5"
                                 Width="36"
                                 Height="36"
                                 Padding="0"
@@ -99,6 +91,15 @@
                                 CommandParameter="{Binding}">
                             <TextBlock Text="&#xE74D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" />
                         </Button>
+                        <Button Grid.Row="1"
+                                Grid.ColumnSpan="6"
+                                Margin="2,6,0,0"
+                                FontSize="12"
+                                Style="{StaticResource LinkButtonStyle}"
+                                Content="{Binding UndoResetText}"
+                                Visibility="{Binding CanUndoReset, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                Command="{Binding DataContext.UndoResetCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                CommandParameter="{Binding}" />
                     </Grid>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -109,21 +110,6 @@
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="&#xE710;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" />
                 <TextBlock Text="{x:Static text:Strings.Profiles_Add}" Margin="8,0,0,0" VerticalAlignment="Center" />
-            </StackPanel>
-        </Button>
-        <Button Padding="12,6" Margin="8,0,0,0" AutomationProperties.Name="{x:Static text:Strings.Exchange_Import}" Command="{Binding ImportCommand}">
-            <Button.Style>
-                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding Devices.IsLinked}" Value="True">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Button.Style>
-            <StackPanel Orientation="Horizontal">
-                <TextBlock Text="&#xE8B5;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" />
-                <TextBlock Text="{x:Static text:Strings.Exchange_Import}" Margin="8,0,0,0" VerticalAlignment="Center" />
             </StackPanel>
         </Button>
         <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource SubtitleTextStyle}" FontSize="12" Margin="14,0,0,0" VerticalAlignment="Center" />

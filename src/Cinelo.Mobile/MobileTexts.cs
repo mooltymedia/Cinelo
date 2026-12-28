@@ -27,8 +27,8 @@ public static class MobileTexts
     public static string ResetTitle => IsFrench ? "Remettre le classement à zéro ?" : "Reset the ranking?";
 
     public static string ResetWarning => IsFrench
-        ? "Tous les duels du profil {0} ({1}) vont être effacés, avec le score et le rang de chaque film. Les films écartés restent écartés.\n\nCe n'est pas réversible. Pour garder une copie, annule et exporte d'abord le profil."
-        : "Every duel of the profile {0} ({1}) will be erased, along with each movie's score and rank. Movies set aside stay set aside.\n\nThis can't be undone. To keep a copy, cancel and export the profile first.";
+        ? "Tous les duels du profil {0} ({1}) vont être effacés, avec le score et le rang de chaque film. Les films écartés restent écartés.\n\nPendant 30 jours, sa fiche permet d'annuler la remise à zéro."
+        : "Every duel of the profile {0} ({1}) will be erased, along with each movie's score and rank. Movies set aside stay set aside.\n\nFor 30 days, you can undo the reset from the profile's sheet.";
 
     public static string ResetAccept => IsFrench ? "Tout effacer" : "Erase all";
 
@@ -37,12 +37,6 @@ public static class MobileTexts
         : "During duels, at your phone's volume.";
 
     public static string Progress => IsFrench ? "Progression · {0}" : "Progress · {0}";
-
-    public static string Transfer => IsFrench ? "D'un appareil à l'autre" : "Between devices";
-
-    public static string TransferHint => IsFrench
-        ? "Un fichier emporte le profil {0}, avec ses films, ses duels et son classement, vers un PC ou un autre téléphone."
-        : "A file takes the profile {0}, with its movies, duels and ranking, to a PC or another phone.";
 
     public static string LinkHint => IsFrench
         ? "Joue sur tous tes appareils avec les mêmes profils et le même classement."
@@ -73,12 +67,6 @@ public static class MobileTexts
     public static string OpenSystemSettings => IsFrench ? "Ouvrir les réglages" : "Open settings";
 
     public static string WhoPlays => IsFrench ? "Qui joue sur ce téléphone ?" : "Who plays on this phone?";
-
-    public static string PleaseWait => IsFrench ? "Un instant..." : "One moment...";
-
-    public static string Import => IsFrench ? "Importer" : "Import";
-
-    public static string Replace => IsFrench ? "Remplacer" : "Replace";
 
     public static string WelcomeStart => IsFrench ? "C'est parti" : "Let's go";
 
@@ -149,8 +137,8 @@ public static class MobileTexts
     public static string BackupDate => IsFrench ? "Dernière sauvegarde : {0}" : "Last backup: {0}";
 
     public static string BackupFull => IsFrench
-        ? "Il n'y a plus de place pour la sauvegarde. Exporte tes profils depuis l'écran Profils."
-        : "There is no room left for the backup. Export your profiles from the Profiles screen.";
+        ? "Il n'y a plus de place pour la sauvegarde. Pour ne rien perdre, relie un autre appareil depuis l'écran Profils."
+        : "There is no room left for the backup. To keep everything safe, link another device from the Profiles screen.";
 
     public static string BackupOther => IsFrench ? "Reprendre la sauvegarde du {0}" : "Bring back the backup from {0}";
 

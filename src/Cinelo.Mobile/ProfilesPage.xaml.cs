@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using Cinelo.Core.Exchange;
 using Cinelo.Core.Localization;
 using Cinelo.Core.Profiles;
 using Cinelo.Core.Sync;
@@ -11,8 +10,6 @@ public partial class ProfilesPage : ContentPage
 {
     private readonly ProfileSwitcher _switcher;
     private readonly DuelViewModel _duel;
-    private readonly IProfileExchange _exchange;
-    private readonly ProfileFileTransfer _transfer;
     private readonly DeviceLinkViewModel _link;
     private readonly MobileSync _sync;
     private readonly IServiceProvider _services;
@@ -20,13 +17,11 @@ public partial class ProfilesPage : ContentPage
     private bool _isBusy;
     private TaskCompletionSource<bool>? _confirmation;
 
-    public ProfilesPage(ProfileSwitcher switcher, DuelViewModel duel, IProfileExchange exchange, ProfileFileTransfer transfer, DeviceLinkViewModel link, MobileSync sync, IServiceProvider services)
+    public ProfilesPage(ProfileSwitcher switcher, DuelViewModel duel, DeviceLinkViewModel link, MobileSync sync, IServiceProvider services)
     {
         _link = link;
         _sync = sync;
         _services = services;
-        _exchange = exchange;
-        _transfer = transfer;
         _switcher = switcher;
         _duel = duel;
         InitializeComponent();
@@ -64,9 +59,6 @@ public partial class ProfilesPage : ContentPage
         DevicesHint.Text = _link.IsLinked ? _link.Status : MobileTexts.LinkHint;
         LinkButtons.IsVisible = !_link.IsLinked;
         ManageButton.IsVisible = _link.IsLinked;
-        ImportButton.IsVisible = !_link.IsLinked;
-        TransferButtons.ColumnSpacing = _link.IsLinked ? 0 : 10;
-        TransferButtons.ColumnDefinitions[1].Width = _link.IsLinked ? new GridLength(0) : GridLength.Star;
     }
 
     private async void OnScanCodeClicked(object? sender, EventArgs e) => await OpenDevicesAsync(true);
@@ -109,7 +101,6 @@ public partial class ProfilesPage : ContentPage
         }
 
         ProgressTitle.Text = TextFormat.Fill(MobileTexts.Progress, _switcher.Current.Name);
-        TransferHint.Text = TextFormat.Fill(MobileTexts.TransferHint, $"\"{_switcher.Current.Name}\"");
         UpdateProgress();
     }
 
@@ -137,10 +128,6 @@ public partial class ProfilesPage : ContentPage
         {
             await action();
         }
-        catch (ProfileFileException exception)
-        {
-            await DisplayAlertAsync(Strings.Exchange_Import, exception.Message, Strings.Common_Close);
-        }
         catch (Exception exception)
         {
             await DisplayAlertAsync(Strings.Profiles_Title, TextFormat.Fill(Strings.Common_Error, exception.Message), Strings.Common_Close);
@@ -161,48 +148,6 @@ public partial class ProfilesPage : ContentPage
 
     private async void OnAddClicked(object? sender, EventArgs e) => await RunAsync(() => OpenSheetAsync(null));
 
-    private async void OnExportClicked(object? sender, EventArgs e) =>
-        await RunAsync(() => WaitForAsync(_transfer.ShareAsync(_switcher.Current, new Rect(Width / 2, Height / 2, 1, 1))));
-
-    private async void OnImportClicked(object? sender, EventArgs e) => await RunAsync(async () =>
-    {
-        if (await _transfer.PickAsync() is not { } file)
-        {
-            return;
-        }
-
-        if (await _exchange.FindExistingAsync(file) is { } existing
-            && !await ConfirmAsync(
-                TextFormat.Fill(
-                    Strings.Exchange_ConfirmReplace,
-                    existing.Name,
-                    CountDuels(existing),
-                    TextFormat.Count(file.DecidedDuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other)),
-                MobileTexts.Replace,
-                existing.DuelCount > 0))
-        {
-            return;
-        }
-
-        await WaitForAsync(Task.Run(() => _switcher.PrepareImportAsync(file)));
-        await _switcher.CompleteImportAsync();
-        ShowCards();
-    });
-
-    private async Task WaitForAsync(Task work)
-    {
-        var hint = TransferHint.Text;
-        TransferHint.Text = MobileTexts.PleaseWait;
-        try
-        {
-            await work;
-        }
-        finally
-        {
-            TransferHint.Text = hint;
-        }
-    }
-
     private async void OnBackTapped(object? sender, TappedEventArgs e) => await RunAsync(() => Navigation.PopModalAsync());
 
     private async Task OpenSheetAsync(Profile? profile)
@@ -211,6 +156,10 @@ public partial class ProfilesPage : ContentPage
         SheetTitle.Text = profile?.Name ?? Strings.Profiles_New;
         NameEntry.Text = profile?.Name ?? string.Empty;
         ChildSwitch.IsToggled = profile?.Kind == ProfileKind.Child;
+        var erasedDuelCount = profile is null ? 0 : await _switcher.CountErasedDuelsAsync(profile);
+        UndoResetButton.IsVisible = erasedDuelCount > 0;
+        UndoResetButton.Text = TextFormat.Fill(
+            Strings.Profiles_UndoReset, TextFormat.Count(erasedDuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other));
         ResetButton.IsVisible = profile?.DuelCount > 0;
         DeleteButton.IsVisible = profile is not null && _switcher.Profiles.Count > 1;
         ShowError(null);
@@ -289,6 +238,18 @@ public partial class ProfilesPage : ContentPage
         }
 
         await _switcher.ResetAsync(profile);
+        ShowCards();
+        await CloseSheetAsync();
+    });
+
+    private async void OnUndoResetClicked(object? sender, EventArgs e) => await RunAsync(async () =>
+    {
+        if (_edited is not { } profile)
+        {
+            return;
+        }
+
+        await _switcher.UndoResetAsync(profile);
         ShowCards();
         await CloseSheetAsync();
     });

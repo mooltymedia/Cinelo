@@ -12,5 +12,9 @@ public interface IProfileRepository
 
     Task ResetRankingAsync(long profileId, DateTimeOffset timestamp, CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyDictionary<long, int>> CountErasedDuelsAsync(DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    Task UndoResetAsync(long profileId, DateTimeOffset timestamp, CancellationToken cancellationToken = default);
+
     Task MarkUsedAsync(long profileId, DateTimeOffset timestamp, CancellationToken cancellationToken = default);
 }

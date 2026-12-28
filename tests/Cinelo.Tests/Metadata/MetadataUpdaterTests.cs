@@ -2,7 +2,6 @@ using System.Net;
 using Cinelo.Core.Catalog;
 using Cinelo.Core.Configuration;
 using Cinelo.Core.Data.Migrations;
-using Cinelo.Core.Exchange;
 using Cinelo.Core.Library;
 using Cinelo.Core.Metadata;
 using Cinelo.Core.Movies;

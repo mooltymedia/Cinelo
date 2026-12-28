@@ -265,33 +265,6 @@ Ensuite, tes duels et tes classements restent les mêmes partout, tout seuls.</v
   <data name="Duel_QuickKeyboardHint" xml:space="preserve">
     <value>Clic ou ← → pour choisir  ·  ↓ pour passer  ·  Ctrl+Z pour annuler  ·  Ctrl+L pour le classement  ·  F1 à propos</value>
   </data>
-  <data name="Exchange_ConfirmReplace" xml:space="preserve">
-    <value>Le profil "{0}" existe déjà ici ({1}). Ses duels et son classement seront remplacés par ceux du fichier ({2}). Continuer ?</value>
-  </data>
-  <data name="Exchange_Export" xml:space="preserve">
-    <value>Exporter</value>
-  </data>
-  <data name="Exchange_ExportToolTip" xml:space="preserve">
-    <value>Exporter ce profil dans un fichier, pour le téléphone ou un autre PC</value>
-  </data>
-  <data name="Exchange_Exported" xml:space="preserve">
-    <value>Profil "{0}" exporté.</value>
-  </data>
-  <data name="Exchange_FileType" xml:space="preserve">
-    <value>Profil Cinelo</value>
-  </data>
-  <data name="Exchange_Import" xml:space="preserve">
-    <value>Importer un profil</value>
-  </data>
-  <data name="Exchange_InvalidFile" xml:space="preserve">
-    <value>Ce fichier n'est pas un profil Cinelo, ou il est abîmé.</value>
-  </data>
-  <data name="Exchange_NewerFile" xml:space="preserve">
-    <value>Ce fichier vient d'une version plus récente de Cinelo. Mets d'abord Cinelo à jour ici.</value>
-  </data>
-  <data name="Exchange_PendingChanges" xml:space="preserve">
-    <value>Enregistre d'abord tes modifications, puis reviens ici.</value>
-  </data>
   <data name="Format_Gain" xml:space="preserve">
     <value>+{0:0}</value>
   </data>
@@ -381,7 +354,7 @@ Pour une autre personne, utilise plutôt "Ajouter un profil". Le passer quand m�
   <data name="Profiles_ConfirmReset" xml:space="preserve">
     <value>Tous les duels du profil "{0}" ({1}) vont être effacés, avec le score et le rang de chaque film. Son classement repart de zéro. Les films écartés restent écartés.
 
-Avant d'effacer, Cinelo garde une copie du profil dans son dossier "backups" : "Importer un profil" peut la reprendre.
+Pendant 30 jours, "Annuler la remise à zéro" le fait revenir.
 
 Remettre ce classement à zéro ?</value>
   </data>
@@ -417,11 +390,20 @@ Pour garder tous les films, choisis plutôt "Les deux". Continuer ?</value>
   <data name="Profiles_NoDuel" xml:space="preserve">
     <value>Aucun duel</value>
   </data>
+  <data name="Profiles_PendingChanges" xml:space="preserve">
+    <value>Enregistre d'abord tes modifications, puis reviens ici.</value>
+  </data>
   <data name="Profiles_Reset" xml:space="preserve">
     <value>Remettre le classement à zéro</value>
   </data>
   <data name="Profiles_ResetDone" xml:space="preserve">
     <value>Classement de "{0}" remis à zéro.</value>
+  </data>
+  <data name="Profiles_UndoReset" xml:space="preserve">
+    <value>Annuler la remise à zéro ({0})</value>
+  </data>
+  <data name="Profiles_UndoResetDone" xml:space="preserve">
+    <value>Classement de "{0}" retrouvé.</value>
   </data>
   <data name="Profiles_Source" xml:space="preserve">
     <value>Films proposés</value>

@@ -9,7 +9,6 @@ using Cinelo.Core.Configuration;
 using Cinelo.Core.Data;
 using Cinelo.Core.Data.Migrations;
 using Cinelo.Core.Duels;
-using Cinelo.Core.Exchange;
 using Cinelo.Core.Library;
 using Cinelo.Core.Localization;
 using Cinelo.Core.Metadata;
@@ -240,12 +239,6 @@ public partial class App : Application
         builder.Services.AddSingleton<ProfileContext>();
         builder.Services.AddSingleton<IProfileRepository, ProfileRepository>();
         builder.Services.AddSingleton<IMovieRepository, MovieRepository>();
-        builder.Services.AddSingleton<IProfileExchange>(services => new ProfileExchange(
-            services.GetRequiredService<ISqliteConnectionFactory>(),
-            services.GetRequiredService<IProfileRepository>(),
-            services.GetRequiredService<IMovieRepository>(),
-            paths.BackupsDirectory,
-            services.GetRequiredService<TimeProvider>()));
         AddSync(builder.Services, settings, paths);
         builder.Services.AddSingleton<ILibrarySynchronizer, LibrarySynchronizer>();
         builder.Services.AddSingleton<ICatalogSynchronizer, CatalogSynchronizer>();

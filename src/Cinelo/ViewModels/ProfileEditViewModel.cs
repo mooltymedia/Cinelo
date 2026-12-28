@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Cinelo.ViewModels;
 
-public partial class ProfileEditViewModel(long id, string name, ProfileKind kind, ProfileSource source, int duelCount = 0) : ObservableObject
+public partial class ProfileEditViewModel(long id, string name, ProfileKind kind, ProfileSource source, int duelCount = 0, int erasedDuelCount = 0) : ObservableObject
 {
     public long Id { get; } = id;
 
@@ -17,6 +17,11 @@ public partial class ProfileEditViewModel(long id, string name, ProfileKind kind
     public ProfileSource OriginalSource { get; } = source;
 
     public int DuelCount { get; } = duelCount;
+
+    public bool CanUndoReset { get; } = erasedDuelCount > 0;
+
+    public string UndoResetText { get; } = TextFormat.Fill(
+        Strings.Profiles_UndoReset, TextFormat.Count(erasedDuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other));
 
     public string DuelCountText => IsNew
         ? Strings.Profiles_New

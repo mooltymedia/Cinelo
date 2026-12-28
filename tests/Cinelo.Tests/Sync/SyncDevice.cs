@@ -1,7 +1,6 @@
 using Cinelo.Core.Catalog;
 using Cinelo.Core.Data.Migrations;
 using Cinelo.Core.Duels;
-using Cinelo.Core.Exchange;
 using Cinelo.Core.Library;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Profiles;
@@ -24,7 +23,6 @@ internal sealed class SyncDevice : IDisposable
         Profiles = new ProfileRepository(Database.ConnectionFactory);
         Duels = new DuelRepository(Database.ConnectionFactory);
         Store = new SyncStore(Database.ConnectionFactory, Time);
-        Exchange = new ProfileExchange(Database.ConnectionFactory, Profiles, Movies, Database.BackupsDirectory, Time);
     }
 
     public TemporaryDatabase Database { get; } = new();
@@ -38,8 +36,6 @@ internal sealed class SyncDevice : IDisposable
     public DuelRepository Duels { get; }
 
     public SyncStore Store { get; }
-
-    public ProfileExchange Exchange { get; }
 
     private static CancellationToken CancellationToken => TestContext.Current.CancellationToken;
 
@@ -123,6 +119,12 @@ internal sealed class SyncDevice : IDisposable
 
     public async Task ResetAsync(string name = "Moi") =>
         await Profiles.ResetRankingAsync((await GetProfileAsync(name)).Id, Time.GetUtcNow(), CancellationToken);
+
+    public async Task UndoResetAsync(string name = "Moi") =>
+        await Profiles.UndoResetAsync((await GetProfileAsync(name)).Id, Time.GetUtcNow(), CancellationToken);
+
+    public async Task<int> CountErasedDuelsAsync(string name = "Moi") =>
+        (await Profiles.CountErasedDuelsAsync(Time.GetUtcNow(), CancellationToken)).GetValueOrDefault((await GetProfileAsync(name)).Id);
 
     public async Task ExcludeAsync(string catalogId, MovieExclusion? exclusion, string name = "Moi") =>
         await Movies.SetExclusionAsync(

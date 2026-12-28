@@ -188,7 +188,7 @@
                     <TapGestureRecognizer />
                 </BoxView.GestureRecognizers>
             </BoxView>
-            <Border x:Name="RestoreSheet" VerticalOptions="End" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 24,24,0,0" BackgroundColor="#17171C" Padding="20,24,20,8" SafeAreaEdges="Container" local:BottomEdge.Spacing="16">
+            <Border x:Name="RestoreSheet" VerticalOptions="End" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 24,24,0,0" BackgroundColor="#17171C" Padding="20,24,20,8" SafeAreaEdges="Container">
                 <VerticalStackLayout Spacing="16">
                     <Label Text="{x:Static local:MobileTexts.RestoreTitle}" TextColor="{StaticResource AccentColor}" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="24" HorizontalTextAlignment="Center" />
                     <Label x:Name="RestoreMessage" FontSize="16" HorizontalTextAlignment="Center" />
@@ -206,7 +206,7 @@
                     <TapGestureRecognizer Tapped="OnWelcomeShadeTapped" />
                 </BoxView.GestureRecognizers>
             </BoxView>
-            <Border x:Name="WelcomeSheet" VerticalOptions="End" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 24,24,0,0" BackgroundColor="#17171C" Padding="20,24,20,8" SafeAreaEdges="Container" local:BottomEdge.Spacing="16">
+            <Border x:Name="WelcomeSheet" VerticalOptions="End" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 24,24,0,0" BackgroundColor="#17171C" Padding="20,24,20,8" SafeAreaEdges="Container">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer />
                 </Border.GestureRecognizers>

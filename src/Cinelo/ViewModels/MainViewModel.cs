@@ -128,14 +128,14 @@ public partial class MainViewModel(
     private async Task ManageProfilesAsync()
     {
         var result = dialogService.ShowProfiles();
-        if (!result.HasChanges && result.ResetProfileIds.Count == 0)
+        if (!result.HasChanges && result.ChangedRankingIds.Count == 0)
         {
             return;
         }
 
         await RefreshProfilesAsync(
-            result.ImportedProfileId ?? profileContext.Current.Id,
-            current => result.ImportedProfileId is not null || result.ResetProfileIds.Contains(current.Id));
+            profileContext.Current.Id,
+            current => result.ChangedRankingIds.Contains(current.Id));
     }
 
     private void ReceiveRemoteChanges(IReadOnlyList<long> profileIds)

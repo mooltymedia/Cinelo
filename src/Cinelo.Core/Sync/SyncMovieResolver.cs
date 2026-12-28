@@ -1,5 +1,4 @@
 using Cinelo.Core.Catalog;
-using Cinelo.Core.Exchange;
 using Cinelo.Core.Movies;
 
 namespace Cinelo.Core.Sync;

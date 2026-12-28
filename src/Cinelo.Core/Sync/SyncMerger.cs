@@ -1,6 +1,6 @@
 using System.Data.Common;
 using System.Globalization;
-using Cinelo.Core.Exchange;
+using Cinelo.Core.Movies;
 using Cinelo.Core.Profiles;
 using Dapper;
 using Microsoft.Data.Sqlite;
@@ -541,72 +541,11 @@ internal sealed class SyncMerger(
     {
         _changedProfileIds.Add(profileId);
 
-        var duels = await QueryAsync<DuelRow>("SELECT * FROM duels WHERE profile_id = @ProfileId;", new { ProfileId = profileId });
-        var result = DuelReplay.Run(duels.Select(duel => duel.ToReplayDuel()));
-
-        foreach (var duplicate in result.Duplicates)
+        foreach (var duplicate in await RankingReplay.RunAsync(connection, transaction, profileId, now, cancellationToken))
         {
             await CancelAsync(duplicate.SyncId, profileId);
             _cancelledDuelsToSend.Add(duplicate.SyncId);
         }
-
-        await ExecuteAsync(
-            """
-            UPDATE duels
-            SET left_elo_before = @LeftBefore, right_elo_before = @RightBefore, left_elo_after = @LeftAfter, right_elo_after = @RightAfter,
-                recorded_left_elo_before = @RecordedLeftBefore, recorded_right_elo_before = @RecordedRightBefore,
-                recorded_left_elo_after = @RecordedLeftAfter, recorded_right_elo_after = @RecordedRightAfter
-            WHERE sync_id = @SyncId;
-            """,
-            result.Changed.Select(duel =>
-            {
-                var isRecorded = duel.Current == duel.Recorded;
-                return new
-                {
-                    duel.SyncId,
-                    duel.Current.LeftBefore,
-                    duel.Current.RightBefore,
-                    duel.Current.LeftAfter,
-                    duel.Current.RightAfter,
-                    RecordedLeftBefore = isRecorded ? (double?)null : duel.Recorded.LeftBefore,
-                    RecordedRightBefore = isRecorded ? (double?)null : duel.Recorded.RightBefore,
-                    RecordedLeftAfter = isRecorded ? (double?)null : duel.Recorded.LeftAfter,
-                    RecordedRightAfter = isRecorded ? (double?)null : duel.Recorded.RightAfter,
-                };
-            }));
-
-        var rankedMovieIds = await QueryAsync<long>(
-            "SELECT movie_id FROM profile_movies WHERE profile_id = @ProfileId;", new { ProfileId = profileId });
-
-        await ExecuteAsync(
-            """
-            INSERT INTO profile_movies (profile_id, movie_id, elo_rating, duel_count, win_count, last_duel_at, updated_at)
-            VALUES (@ProfileId, @MovieId, @EloRating, @DuelCount, @WinCount, @LastDuelAt, @Now)
-            ON CONFLICT (profile_id, movie_id) DO UPDATE
-            SET elo_rating = excluded.elo_rating,
-                duel_count = excluded.duel_count,
-                win_count = excluded.win_count,
-                last_duel_at = excluded.last_duel_at,
-                updated_at = excluded.updated_at
-            WHERE elo_rating <> excluded.elo_rating
-               OR duel_count <> excluded.duel_count
-               OR win_count <> excluded.win_count
-               OR last_duel_at IS NOT excluded.last_duel_at;
-            """,
-            result.Figures.Keys.Union(rankedMovieIds).Select(movieId =>
-            {
-                var figures = result.Figures.GetValueOrDefault(movieId, MovieFigures.Initial);
-                return new
-                {
-                    ProfileId = profileId,
-                    MovieId = movieId,
-                    figures.EloRating,
-                    figures.DuelCount,
-                    figures.WinCount,
-                    figures.LastDuelAt,
-                    Now = now,
-                };
-            }));
     }
 
     private Task<int> CancelAsync(string syncId, long profileId) => ExecuteAsync(
@@ -682,50 +621,5 @@ internal sealed class SyncMerger(
         public string? ExclusionReason { get; init; }
 
         public DateTimeOffset? ExclusionUpdatedAt { get; init; }
-    }
-
-    private sealed class DuelRow
-    {
-        public required string SyncId { get; init; }
-
-        public long Position { get; init; }
-
-        public long LeftMovieId { get; init; }
-
-        public long RightMovieId { get; init; }
-
-        public long? WinnerMovieId { get; init; }
-
-        public DateTimeOffset CreatedAt { get; init; }
-
-        public double LeftEloBefore { get; init; }
-
-        public double RightEloBefore { get; init; }
-
-        public double LeftEloAfter { get; init; }
-
-        public double RightEloAfter { get; init; }
-
-        public double? RecordedLeftEloBefore { get; init; }
-
-        public double? RecordedRightEloBefore { get; init; }
-
-        public double? RecordedLeftEloAfter { get; init; }
-
-        public double? RecordedRightEloAfter { get; init; }
-
-        public ReplayDuel ToReplayDuel() => new(
-            SyncId,
-            Position,
-            LeftMovieId,
-            RightMovieId,
-            WinnerMovieId,
-            CreatedAt,
-            new DuelScores(
-                RecordedLeftEloBefore ?? LeftEloBefore,
-                RecordedRightEloBefore ?? RightEloBefore,
-                RecordedLeftEloAfter ?? LeftEloAfter,
-                RecordedRightEloAfter ?? RightEloAfter),
-            new DuelScores(LeftEloBefore, RightEloBefore, LeftEloAfter, RightEloAfter));
     }
 }

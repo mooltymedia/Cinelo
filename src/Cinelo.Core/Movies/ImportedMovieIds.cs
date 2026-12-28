@@ -1,4 +1,4 @@
-namespace Cinelo.Core.Exchange;
+namespace Cinelo.Core.Movies;
 
 public static class ImportedMovieIds
 {

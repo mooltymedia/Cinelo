@@ -7,8 +7,8 @@ Les versions marquées "sans release" ont seulement été installées en local :
 - Profils : "Relier un appareil" garde les mêmes profils, duels et classements sur plusieurs appareils. Un code à scanner ou à taper suffit, puis tout se met à jour tout seul, même après avoir joué sans réseau. Tout est chiffré avant de partir, et rien n'est envoyé tant qu'aucun appareil n'est relié.
 - La liste des films du dossier suit aussi sur un téléphone relié : leur titre et leur année, jamais les fichiers.
 - Si l'appareil relié a déjà des duels, Cinelo demande à quel profil les ajouter, ou les garde à part.
-- "Importer un profil" n'est pas proposé sur un appareil relié.
-- Profils : un bouton remet le classement d'un profil à zéro. Cinelo prévient d'abord de ce qui va être effacé, puis garde une copie dans le dossier `backups`, à reprendre avec "Importer un profil". Les films écartés le restent.
+- L'export et l'import d'un profil par fichier disparaissent : "Relier un appareil" les remplace.
+- Profils : un bouton remet le classement d'un profil à zéro. Cinelo prévient d'abord de ce qui va être effacé, et les films écartés le restent. Pendant 30 jours, "Annuler la remise à zéro" fait revenir les duels, sans perdre ceux joués depuis.
 - Les films connus ont maintenant leur vraie affiche, fournie par TMDB et déjà dans Cinelo : ni clé ni internet. Elle suit la langue. L'option "Affiches officielles pour les films connus" disparaît.
 - La clé TMDB ne sert plus qu'aux films de ton dossier.
 - À propos : le logo de TMDB, d'où viennent les affiches.

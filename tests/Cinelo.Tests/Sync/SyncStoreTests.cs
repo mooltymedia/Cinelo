@@ -275,16 +275,18 @@ public sealed class SyncStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task ProfileAlreadyImportedOnThePhoneIsNotCountedTwice()
+    public async Task DuelsAlreadyCopiedOnThePhoneAreNotCountedTwice()
     {
         await _computer.UseCatalogAsync();
         await _phone.UseCatalogAsync();
         await _computer.PlayAsync(40);
         var before = await _computer.ReadFiguresAsync();
-        using var file = new MemoryStream();
-        await _computer.Exchange.ExportAsync(1, file, CancellationToken);
-        file.Position = 0;
-        await _phone.Exchange.ImportAsync(await _phone.Exchange.ReadAsync(file, CancellationToken), false, CancellationToken);
+        await _phone.ReceiveAsync(_computer);
+        await _phone.Database.ExecuteAsync("""
+            DELETE FROM profiles WHERE id = 1;
+            UPDATE duels SET sync_id = lower(hex(randomblob(16)));
+            UPDATE profiles SET sync_id = lower(hex(randomblob(16))), name = 'Moi';
+            """);
 
         await _phone.JoinAsync(_computer);
         await _phone.ReceiveAsync(_computer);
@@ -293,7 +295,7 @@ public sealed class SyncStoreTests : IDisposable
 
         Assert.Equal(before, await _computer.ReadFiguresAsync());
         Assert.Equal(before, await _phone.ReadFiguresAsync());
-        Assert.Equal(40, await _phone.Duels.CountDecidedAsync(1, CancellationToken));
+        Assert.Equal(40, (await _phone.GetProfileAsync("Moi")).DuelCount);
     }
 
     [Fact]

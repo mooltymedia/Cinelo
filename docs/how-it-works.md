@@ -27,11 +27,11 @@ Animations and sounds can be turned off separately in the Settings. The speaker 
 
 ## Profiles
 
-Each profile has its own duels, ranking and movies set aside. The profile button, at the top right, switches profiles, and "Manage profiles..." adds, renames or deletes them, and can reset a ranking: duels, scores and ranks are erased after a warning and a copy in `backups`, movies set aside stay set aside. Renaming a profile keeps its ranking: for someone else, use "Add a profile".
+Each profile has its own duels, ranking and movies set aside. The profile button, at the top right, switches profiles, and "Manage profiles..." adds, renames or deletes them, and can reset a ranking: duels, scores and ranks are erased after a warning, movies set aside stay set aside, and "Undo the reset" brings the duels back for 30 days, along with those played since. Renaming a profile keeps its ranking: for someone else, use "Add a profile".
 
 A child profile only offers animated and family movies. If a movie is sorted wrongly, right-click it in the ranking of another profile and choose "Offer to child profiles" or "Don't offer to child profiles".
 
-A profile moves between devices with a `.cinelo` file (JSON): all its duels, Elo ratings and set-aside movies, without any poster or video file name. On import, each movie is recognized by its Wikidata ID, then its TMDB number, then its title and year. On the phone, a "My folder" or "Both" profile brings every movie present in the folder: those Cinelo knows have their poster, already in the app, the others only show their title. The phone's folder follows the last imported file. On a PC, the movie folder is still the one in the Settings: a movie it does not know is kept in reserve, hidden: its duels leave with the profile on the next export, and it reappears if its file shows up in the folder. Importing a profile with the same name replaces its duels and ranking, after a confirmation and a copy of the old one in `backups`. Two devices are therefore never merged: the last imported file wins.
+A profile moves between devices with "Link a device", in the profiles window: duels, movies set aside and the list of movies in the folder stay up to date on both sides, without replacing what was played on either. No poster or video file name is sent. Exporting and importing `.cinelo` files was removed in 4.3.0.
 
 ## Movies offered
 

@@ -6,7 +6,7 @@
              x:Class="Cinelo.Mobile.SettingsPage"
              BackgroundColor="{StaticResource BackgroundColor}"
              SafeAreaEdges="None">
-    <Grid SafeAreaEdges="Container" local:BottomEdge.Spacing="16" RowDefinitions="Auto,*,Auto" RowSpacing="18" Padding="16,6,16,16">
+    <Grid SafeAreaEdges="Container" RowDefinitions="Auto,*,Auto" RowSpacing="18" Padding="16,6,16,16">
         <Label Text="{x:Static text:Strings.Settings_Title}" HeightRequest="48" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="24" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Spacing="10">

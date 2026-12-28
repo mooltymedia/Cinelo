@@ -1,6 +1,5 @@
 using Cinelo.Core.Catalog;
 using Cinelo.Core.Data.Migrations;
-using Cinelo.Core.Exchange;
 using Cinelo.Core.Localization;
 using Cinelo.Core.Profiles;
 using Cinelo.Services;
@@ -13,7 +12,6 @@ public sealed partial class ProfileSwitcher(
     IProfileRepository repository,
     ProfileContext context,
     DuelViewModel duel,
-    IProfileExchange exchange,
     ICatalogSynchronizer catalogSynchronizer,
     PosterUpdater posters,
     TimeProvider timeProvider) : ObservableObject
@@ -78,14 +76,7 @@ public sealed partial class ProfileSwitcher(
         await duel.StartOverAsync();
     }
 
-    public async Task PrepareImportAsync(ProfileFile file)
-    {
-        var profileId = await exchange.ImportAsync(file, includeLibrary: true);
-        await catalogSynchronizer.SynchronizeAsync();
-        await repository.MarkUsedAsync(profileId, timeProvider.GetUtcNow());
-    }
-
-    public async Task CompleteImportAsync()
+    public async Task ReloadAsync()
     {
         await RefreshAsync();
         await duel.StartOverAsync();
@@ -130,6 +121,25 @@ public sealed partial class ProfileSwitcher(
         ArgumentNullException.ThrowIfNull(profile);
 
         await repository.ResetRankingAsync(profile.Id, timeProvider.GetUtcNow());
+        await RefreshAsync(Current.Id);
+        if (profile.Id == Current.Id)
+        {
+            await duel.StartOverAsync();
+        }
+    }
+
+    public async Task<int> CountErasedDuelsAsync(Profile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+
+        return (await repository.CountErasedDuelsAsync(timeProvider.GetUtcNow())).GetValueOrDefault(profile.Id);
+    }
+
+    public async Task UndoResetAsync(Profile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+
+        await Task.Run(() => repository.UndoResetAsync(profile.Id, timeProvider.GetUtcNow()));
         await RefreshAsync(Current.Id);
         if (profile.Id == Current.Id)
         {
