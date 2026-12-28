@@ -190,7 +190,7 @@
             </BoxView>
             <Border x:Name="RestoreSheet" VerticalOptions="End" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 24,24,0,0" BackgroundColor="#17171C" Padding="20,24,20,8" SafeAreaEdges="Container">
                 <VerticalStackLayout Spacing="16">
-                    <Label Text="{x:Static local:MobileTexts.RestoreTitle}" TextColor="{StaticResource AccentColor}" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="24" HorizontalTextAlignment="Center" />
+                    <Label x:Name="RestoreTitle" TextColor="{StaticResource AccentColor}" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="24" HorizontalTextAlignment="Center" />
                     <Label x:Name="RestoreMessage" FontSize="16" HorizontalTextAlignment="Center" />
                     <Label x:Name="RestoreWarning" TextColor="{StaticResource TextSecondaryColor}" HorizontalTextAlignment="Center" />
                     <ActivityIndicator x:Name="RestoreIndicator" IsVisible="False" Color="{StaticResource AccentColor}" />

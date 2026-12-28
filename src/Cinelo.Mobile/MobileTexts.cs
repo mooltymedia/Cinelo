@@ -110,6 +110,12 @@ public static class MobileTexts
 
     public static string RestoreTitle => IsFrench ? "Ton classement est là" : "Your ranking is here";
 
+    public static string LockedTitle => IsFrench ? "Une copie de ton classement existe" : "There is a copy of your ranking";
+
+    public static string LockedMessage => IsFrench
+        ? "Cet appareil n'a pas encore la clé pour la lire. Vérifie que le trousseau iCloud est activé avec le même compte Apple, patiente un peu, puis réessaie. Sinon, tu peux repartir de zéro."
+        : "This device doesn't have the key to read it yet. Check that iCloud Keychain is turned on with the same Apple account, wait a little, then try again. Otherwise, you can start from scratch.";
+
     public static string RestoreMessage => IsFrench
         ? "iCloud a gardé {0} et {1}, sauvegardés le {2}."
         : "iCloud kept {0} and {1}, saved on {2}.";
@@ -129,18 +135,30 @@ public static class MobileTexts
     public static string Backup => IsFrench ? "Sauvegarde iCloud" : "iCloud backup";
 
     public static string BackupHint => IsFrench
-        ? "Tes profils et tes duels sont confiés à iCloud quand tu quittes Cinelo. Si iCloud est activé, tu les retrouves après une réinstallation."
-        : "Your profiles and duels go to iCloud when you leave Cinelo. If iCloud is turned on, you get them back after reinstalling.";
+        ? "Si iCloud est activé pour Cinelo, une copie chiffrée de tes profils et de tes duels est gardée dans ton compte iCloud, pour les retrouver après une réinstallation. Pour la reprendre sur un autre appareil, active aussi le trousseau iCloud. Sans iCloud, Cinelo marche pareil, mais sans cette copie."
+        : "If iCloud is turned on for Cinelo, an encrypted copy of your profiles and duels is kept in your iCloud account, so you get them back after reinstalling. To bring it back on another device, turn on iCloud Keychain too. Without iCloud, Cinelo works the same, just without this copy.";
 
-    public static string BackupNever => IsFrench ? "Pas encore de sauvegarde." : "No backup yet.";
+    public static string BackupNever => IsFrench ? "Pas encore de copie." : "No copy yet.";
 
-    public static string BackupDate => IsFrench ? "Dernière sauvegarde : {0}" : "Last backup: {0}";
+    public static string BackupDate => IsFrench ? "Dernière copie préparée pour iCloud : {0}" : "Last copy prepared for iCloud: {0}";
 
     public static string BackupFull => IsFrench
         ? "Il n'y a plus de place pour la sauvegarde. Pour ne rien perdre, relie un autre appareil depuis l'écran Profils."
         : "There is no room left for the backup. To keep everything safe, link another device from the Profiles screen.";
 
     public static string BackupOther => IsFrench ? "Reprendre la sauvegarde du {0}" : "Bring back the backup from {0}";
+
+    public static string BackupErase => IsFrench ? "Effacer la copie iCloud" : "Erase the iCloud copy";
+
+    public static string BackupEraseMessage => IsFrench
+        ? "Toutes les copies de Cinelo dans ton compte iCloud sont effacées, à condition qu'iCloud soit activé pour Cinelo, et la sauvegarde s'arrête sur cet appareil. Tes profils et tes duels restent ici, mais tu ne pourras plus les retrouver si tu désinstalles Cinelo. Un autre iPhone avec Cinelo peut refaire sa propre copie."
+        : "Every Cinelo copy in your iCloud account is erased, as long as iCloud is turned on for Cinelo, and the backup stops on this device. Your profiles and duels stay here, but you can't get them back if you uninstall Cinelo. Another iPhone with Cinelo can make its own copy again.";
+
+    public static string BackupEraseAccept => IsFrench ? "Effacer" : "Erase";
+
+    public static string BackupPaused => IsFrench ? "Sauvegarde arrêtée sur cet appareil." : "Backup turned off on this device.";
+
+    public static string BackupResume => IsFrench ? "Réactiver la sauvegarde" : "Turn the backup back on";
 
     public static string Contact => IsFrench ? "Signaler un problème" : "Report a problem";
 

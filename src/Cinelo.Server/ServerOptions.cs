@@ -10,6 +10,8 @@ public sealed class ServerOptions
 
     public int InviteMinutes { get; set; } = 15;
 
+    public int InviteCleanupSeconds { get; set; } = 60;
+
     public int MaxWaitSeconds { get; set; } = 30;
 
     public int RequestsPerMinute { get; set; } = 300;

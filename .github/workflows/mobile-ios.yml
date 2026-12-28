@@ -166,6 +166,12 @@ jobs:
           xcrun simctl io "$DEVICE" screenshot "$RESULTS/restore-1-offer.png"
           maestro --device "$DEVICE" test tests/mobile/ios-restore.yaml
           xcrun simctl io "$DEVICE" screenshot "$RESULTS/restore-2-done.png"
+          [ -n "$(ls -A "$RUNNER_TEMP/cloud")" ]
+          maestro --device "$DEVICE" test tests/mobile/ios-erase-backup.yaml
+          xcrun simctl io "$DEVICE" screenshot "$RESULTS/restore-3-erased.png"
+          xcrun simctl launch "$DEVICE" com.apple.Preferences
+          sleep 8
+          [ -z "$(ls -A "$RUNNER_TEMP/cloud")" ]
 
       - name: Collect logs
         if: always()

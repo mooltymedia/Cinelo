@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Security.Cryptography;
 using Cinelo.Core.Data;
@@ -8,16 +9,7 @@ using Microsoft.Data.Sqlite;
 
 namespace Cinelo.Core.Cloud;
 
-public sealed class CloudBackup(
-    ICloudStore store,
-    ISqliteConnectionFactory connectionFactory,
-    IDatabaseMigrator migrator,
-    string installationId,
-    string workDirectory,
-    string backupsDirectory,
-    TimeProvider timeProvider,
-    bool keepsLink = true,
-    int capacity = CloudBackup.Capacity) : IDisposable
+public sealed class CloudBackup : IDisposable
 {
     public const int Capacity = 1_000_000;
 
@@ -25,23 +17,78 @@ public sealed class CloudBackup(
 
     private const string ForgetLinkSql = $"PRAGMA secure_delete = ON; {SyncStore.ForgetLinkSql} UPDATE sync_state SET device_location = '';";
 
+    private readonly ICloudStore _store;
+    private readonly ISqliteConnectionFactory _connectionFactory;
+    private readonly IDatabaseMigrator _migrator;
+    private readonly string _installationId;
+    private readonly string _workDirectory;
+    private readonly string _backupsDirectory;
+    private readonly TimeProvider _timeProvider;
+    private readonly bool _keepsLink;
+    private readonly int _capacity;
+    private readonly ICloudBackupState _state;
+    private readonly IBackupKeyring? _keyring;
     private readonly SemaphoreSlim _gate = new(1, 1);
 
-    private string OwnKey => KeyPrefix + installationId;
+    public CloudBackup(
+        ICloudStore store,
+        ISqliteConnectionFactory connectionFactory,
+        IDatabaseMigrator migrator,
+        string installationId,
+        string workDirectory,
+        string backupsDirectory,
+        TimeProvider timeProvider,
+        bool keepsLink = true,
+        int capacity = Capacity,
+        ICloudBackupState? state = null,
+        IBackupKeyring? keyring = null)
+    {
+        ArgumentNullException.ThrowIfNull(store);
 
-    public CloudBackupInfo? FindOwn() => store.IsSupported ? CloudBackupFile.ReadInfo(store.Read(OwnKey)) : null;
+        _store = store;
+        _connectionFactory = connectionFactory;
+        _migrator = migrator;
+        _installationId = installationId;
+        _workDirectory = workDirectory;
+        _backupsDirectory = backupsDirectory;
+        _timeProvider = timeProvider;
+        _keepsLink = keepsLink;
+        _capacity = capacity;
+        _state = state ?? new CloudBackupState();
+        _keyring = keyring;
+        store.Changed += OnStoreChanged;
+    }
 
-    public CloudBackupEntry? FindOther() => FindOthers().FirstOrDefault(entry => entry.Info.SchemaVersion <= migrator.LatestVersion);
+    private string OwnKey => KeyPrefix + _installationId;
+
+    public bool IsPaused => _state.IsBackupPaused;
+
+    public bool IsFull => _state.IsBackupRefused;
+
+    public bool HasCopies => _store.IsSupported && FindKeys().Count > 0;
+
+    public CloudBackupInfo? FindOwn() => _store.IsSupported ? CloudBackupFile.ReadInfo(Open(_store.Read(OwnKey))) : null;
+
+    public CloudBackupEntry? FindOther() => FindOthers().FirstOrDefault(entry => entry.Info.SchemaVersion <= _migrator.LatestVersion);
+
+    public bool HasLockedCopy() => _store.IsSupported && FindOtherKeys().Exists(key => IsLocked(_store.Read(key)));
+
+    public bool Contains(CloudBackupEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+
+        return _store.IsSupported && _store.Read(entry.Key) is not null;
+    }
 
     public async Task<int> CountDuelsAsync(CancellationToken cancellationToken = default)
     {
-        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using var connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);
         return await CountAsync(connection, "SELECT COUNT(*) FROM duels", cancellationToken);
     }
 
     public async Task<CloudBackupSaveResult> SaveAsync(CancellationToken cancellationToken = default)
     {
-        if (!store.IsSupported)
+        if (!_store.IsSupported)
         {
             return CloudBackupSaveResult.Unsupported;
         }
@@ -49,6 +96,11 @@ public sealed class CloudBackup(
         await _gate.WaitAsync(cancellationToken);
         try
         {
+            if (IsPaused)
+            {
+                return CloudBackupSaveResult.Paused;
+            }
+
             int profileCount;
             int duelCount;
             int schemaVersion;
@@ -56,7 +108,7 @@ public sealed class CloudBackup(
             byte[] database;
             try
             {
-                await using (var connection = await connectionFactory.OpenConnectionAsync(cancellationToken))
+                await using (var connection = await _connectionFactory.OpenConnectionAsync(cancellationToken))
                 {
                     if (await CountAsync(connection, "SELECT COUNT(*) FROM duels", cancellationToken) == 0
                         && await CountAsync(connection, "SELECT COUNT(*) FROM profile_movies WHERE exclusion_reason IS NOT NULL", cancellationToken) == 0
@@ -70,7 +122,7 @@ public sealed class CloudBackup(
 
                 await using (var snapshot = await OpenFileAsync(path, cancellationToken))
                 {
-                    if (!keepsLink)
+                    if (!_keepsLink)
                     {
                         await snapshot.ExecuteAsync(new CommandDefinition(ForgetLinkSql, cancellationToken: cancellationToken));
                     }
@@ -88,21 +140,28 @@ public sealed class CloudBackup(
             }
 
             var fingerprint = Convert.ToHexString(SHA256.HashData(database));
-            if (FindOwn()?.Fingerprint == fingerprint)
+            if (!_state.IsBackupRefused
+                && CloudBackupSeal.IsSealed(_store.Read(OwnKey)) == _keyring is not null
+                && FindOwn()?.Fingerprint == fingerprint)
             {
+                ProtectOldCopies();
                 return CloudBackupSaveResult.Unchanged;
             }
 
-            var content = CloudBackupFile.Pack(
-                new CloudBackupInfo(timeProvider.GetUtcNow(), schemaVersion, profileCount, duelCount, fingerprint),
+            var packed = CloudBackupFile.Pack(
+                new CloudBackupInfo(_timeProvider.GetUtcNow(), schemaVersion, profileCount, duelCount, fingerprint),
                 database);
-            if (content.Length > capacity)
+            if (packed.Length + (_keyring is null ? 0 : CloudBackupSeal.Overhead) > _capacity)
             {
+                _state.IsBackupRefused = true;
                 return CloudBackupSaveResult.TooLarge;
             }
 
+            var content = Protect(packed);
             MakeRoom(content.Length);
-            store.Write(OwnKey, content);
+            _state.IsBackupRefused = false;
+            _store.Write(OwnKey, content);
+            ProtectOldCopies();
             return CloudBackupSaveResult.Saved;
         }
         finally
@@ -118,7 +177,7 @@ public sealed class CloudBackup(
         await _gate.WaitAsync(cancellationToken);
         try
         {
-            var content = store.Read(entry.Key) ?? throw new InvalidDataException("The backup is no longer available.");
+            var content = Open(_store.Read(entry.Key)) ?? throw new InvalidDataException("The backup is no longer available.");
             var path = GetWorkPath();
             try
             {
@@ -130,7 +189,7 @@ public sealed class CloudBackup(
                 await using var source = await OpenFileAsync(path, cancellationToken);
                 await EnsureIsUsableAsync(source, cancellationToken);
 
-                await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
+                await using var connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);
                 await KeepCurrentAsync(connection, cancellationToken);
                 source.BackupDatabase(connection);
             }
@@ -139,25 +198,153 @@ public sealed class CloudBackup(
                 File.Delete(path);
             }
 
-            await migrator.MigrateAsync(cancellationToken);
+            await _migrator.MigrateAsync(cancellationToken);
         }
         finally
         {
             _gate.Release();
         }
 
-        if (await SaveAsync(cancellationToken) is CloudBackupSaveResult.Saved or CloudBackupSaveResult.Unchanged)
+        try
         {
-            store.Remove(entry.Key);
+            if (await SaveAsync(cancellationToken) is CloudBackupSaveResult.Saved or CloudBackupSaveResult.Unchanged)
+            {
+                _store.Remove(entry.Key);
+            }
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            Trace.TraceError(exception.ToString());
         }
     }
 
-    public void Dispose() => _gate.Dispose();
+    public async Task EraseAsync(CancellationToken cancellationToken = default)
+    {
+        _state.IsBackupPaused = true;
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            foreach (var key in _store.IsSupported ? FindKeys() : [])
+            {
+                _store.Remove(key);
+            }
 
-    private List<CloudBackupEntry> FindOthers() => store.IsSupported
-        ? [.. store.Keys
-            .Where(key => key.StartsWith(KeyPrefix, StringComparison.Ordinal) && key != OwnKey)
-            .Select(key => (Key: key, Info: CloudBackupFile.ReadInfo(store.Read(key))))
+            _state.IsBackupRefused = false;
+            _keyring?.Clear();
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    public Task<CloudBackupSaveResult> ResumeAsync(CancellationToken cancellationToken = default)
+    {
+        _state.IsBackupPaused = false;
+        return SaveAsync(cancellationToken);
+    }
+
+    public void Dispose()
+    {
+        _store.Changed -= OnStoreChanged;
+        _gate.Dispose();
+    }
+
+    private void OnStoreChanged(object? sender, EventArgs e)
+    {
+        try
+        {
+            if (_store.IsFull)
+            {
+                _state.IsBackupRefused = true;
+            }
+        }
+        catch (Exception exception)
+        {
+            Trace.TraceError(exception.ToString());
+        }
+    }
+
+    private List<string> FindKeys() => [.. _store.Keys.Where(key => key.StartsWith(KeyPrefix, StringComparison.Ordinal))];
+
+    private List<string> FindOtherKeys() => FindKeys().FindAll(key => key != OwnKey);
+
+    private byte[]? Open(byte[]? content)
+    {
+        if (content is null || !CloudBackupSeal.IsSealed(content))
+        {
+            return content;
+        }
+
+        return _keyring?.Read(CloudBackupSeal.ReadKeyId(content)) is { } key ? CloudBackupSeal.Open(content, key) : null;
+    }
+
+    private bool IsLocked(byte[]? content)
+    {
+        if (content is null || !CloudBackupSeal.IsSealed(content))
+        {
+            return false;
+        }
+
+        try
+        {
+            return _keyring?.Read(CloudBackupSeal.ReadKeyId(content)) is null;
+        }
+        catch (Exception exception)
+        {
+            Trace.TraceError(exception.ToString());
+            return true;
+        }
+    }
+
+    private byte[] Protect(byte[] content)
+    {
+        if (_keyring is null)
+        {
+            return content;
+        }
+
+        var own = _store.Read(OwnKey);
+        if (own is not null && CloudBackupSeal.IsSealed(own))
+        {
+            var ownId = CloudBackupSeal.ReadKeyId(own);
+            if (_keyring.Read(ownId) is { } ownKey && CloudBackupSeal.Open(own, ownKey) is not null)
+            {
+                return CloudBackupSeal.Seal(content, ownId, ownKey);
+            }
+        }
+
+        var id = CloudBackupSeal.CreateKeyId();
+        var key = CloudBackupSeal.CreateKey();
+        _keyring.Write(id, key);
+        if (_keyring.Read(id) is not { } saved || !saved.AsSpan().SequenceEqual(key))
+        {
+            throw new InvalidOperationException("The backup key was not kept.");
+        }
+
+        return CloudBackupSeal.Seal(content, id, key);
+    }
+
+    private void ProtectOldCopies()
+    {
+        if (_keyring is null || _store.Read(OwnKey) is not { } own || !CloudBackupSeal.IsSealed(own))
+        {
+            return;
+        }
+
+        var id = CloudBackupSeal.ReadKeyId(own);
+        foreach (var key in FindOtherKeys())
+        {
+            if (_store.Read(key) is { } content && CloudBackupFile.ReadInfo(content) is not null && _keyring.Read(id) is { } secret)
+            {
+                _store.Write(key, CloudBackupSeal.Seal(content, id, secret));
+            }
+        }
+    }
+
+    private List<CloudBackupEntry> FindOthers() => _store.IsSupported
+        ? [.. FindOtherKeys()
+            .Select(key => (Key: key, Info: CloudBackupFile.ReadInfo(Open(_store.Read(key)))))
             .Where(entry => entry.Info is not null)
             .Select(entry => new CloudBackupEntry(entry.Key, entry.Info!))
             .OrderByDescending(entry => entry.Info.SavedAt)]
@@ -166,12 +353,13 @@ public sealed class CloudBackup(
     private void MakeRoom(int length)
     {
         var used = length;
-        foreach (var other in FindOthers())
+        List<string> readable = [.. FindOthers().Select(entry => entry.Key)];
+        foreach (var key in FindOtherKeys().Except(readable).Concat(readable))
         {
-            used += store.Read(other.Key)?.Length ?? 0;
-            if (used > capacity)
+            used += _store.Read(key)?.Length ?? 0;
+            if (used > _capacity)
             {
-                store.Remove(other.Key);
+                _store.Remove(key);
             }
         }
     }
@@ -183,9 +371,9 @@ public sealed class CloudBackup(
             return;
         }
 
-        Directory.CreateDirectory(backupsDirectory);
-        var timestamp = timeProvider.GetLocalNow().ToString("yyyy-MM-dd-HHmmss", CultureInfo.InvariantCulture);
-        var path = Path.Combine(backupsDirectory, $"cinelo-before-restore-{timestamp}.db");
+        Directory.CreateDirectory(_backupsDirectory);
+        var timestamp = _timeProvider.GetLocalNow().ToString("yyyy-MM-dd-HHmmss", CultureInfo.InvariantCulture);
+        var path = Path.Combine(_backupsDirectory, $"cinelo-before-restore-{timestamp}.db");
         File.Delete(path);
         await connection.ExecuteAsync(new CommandDefinition("VACUUM INTO @path", new { path }, cancellationToken: cancellationToken));
     }
@@ -199,7 +387,7 @@ public sealed class CloudBackup(
         }
 
         var version = await CountAsync(source, "PRAGMA user_version", cancellationToken);
-        if (version == 0 || version > migrator.LatestVersion)
+        if (version == 0 || version > _migrator.LatestVersion)
         {
             throw new InvalidDataException("The backup comes from another version of Cinelo.");
         }
@@ -207,8 +395,8 @@ public sealed class CloudBackup(
 
     private string GetWorkPath()
     {
-        Directory.CreateDirectory(workDirectory);
-        return Path.Combine(workDirectory, $"cloud-{Guid.NewGuid():N}.db");
+        Directory.CreateDirectory(_workDirectory);
+        return Path.Combine(_workDirectory, $"cloud-{Guid.NewGuid():N}.db");
     }
 
     private static async Task<SqliteConnection> OpenFileAsync(string path, CancellationToken cancellationToken)

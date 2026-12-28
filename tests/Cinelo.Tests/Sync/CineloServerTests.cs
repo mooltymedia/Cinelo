@@ -312,6 +312,31 @@ public sealed class CineloServerTests
     }
 
     [Fact]
+    public async Task Invite_OnceExpired_LeavesTheServerByItself()
+    {
+        await using var server = await LocalServer.StartAsync();
+        var client = server.CreateClient();
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var group = await TestAccount.CreateAsync(client);
+        var valid = InviteCode.Hash("K7PM2XQ9");
+        var expired = InviteCode.Hash("AAAAAAAA");
+        await client.CreateInviteAsync(group.Id, group.Token, valid, [1, 2, 3], cancellationToken);
+        await server.StopAsync();
+        await server.RestartAsync(("InviteMinutes", "0"), ("InviteCleanupSeconds", "2"));
+        await Assert.ThrowsAsync<SyncServerException>(
+            () => client.CreateInviteAsync(group.Id, group.Token, expired, [1, 2, 3], cancellationToken));
+        Assert.Equal(2, (await server.ReadInvitesAsync()).Count);
+
+        var watch = Stopwatch.StartNew();
+        while ((await server.ReadInvitesAsync()).Count > 1 && watch.Elapsed < TimeSpan.FromSeconds(15))
+        {
+            await Task.Delay(100, cancellationToken);
+        }
+
+        Assert.Equal([valid], await server.ReadInvitesAsync());
+    }
+
+    [Fact]
     public async Task Invite_AnswerBeforeAGuest_IsRefused()
     {
         await using var server = await LocalServer.StartAsync();

@@ -101,7 +101,9 @@ public static class MauiProgram
             services.GetRequiredService<MobileSettings>().InstallationId,
             Path.Combine(FileSystem.CacheDirectory, "backup"),
             paths.BackupsDirectory,
-            services.GetRequiredService<TimeProvider>()));
+            services.GetRequiredService<TimeProvider>(),
+            state: services.GetRequiredService<MobileSettings>(),
+            keyring: CreateBackupKeyring()));
         builder.Services.AddSingleton<MobileBackup>();
         builder.Services.AddTransient<SettingsPage>();
         builder.Services.AddSingleton<DuelViewModel>();
@@ -176,6 +178,21 @@ public static class MauiProgram
         return new ICloudKeyValueStore();
 #else
         return new NoCloudStore();
+#endif
+    }
+
+    private static IBackupKeyring? CreateBackupKeyring()
+    {
+#if DEBUG
+        if (Environment.GetEnvironmentVariable("Cinelo__CloudDirectory") is { Length: > 0 } directory)
+        {
+            return new FolderKeyring(Path.Combine(directory, "Clés"));
+        }
+#endif
+#if IOS
+        return new ICloudKeychain();
+#else
+        return null;
 #endif
     }
 

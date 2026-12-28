@@ -45,7 +45,7 @@ public partial class DuelPage : ContentPage, IDuelAnimator
         duel.PropertyChanged += OnDuelPropertyChanged;
         profiles.PropertyChanged += OnProfilesPropertyChanged;
         posters.PostersChanged += OnPostersChanged;
-        backup.Changed += (_, _) => Dispatcher.Dispatch(async () => await OfferRestoreAsync());
+        backup.Changed += (_, _) => Dispatcher.Dispatch(async () => await RefreshOfferAsync());
     }
 
     public DuelViewModel Duel { get; }
@@ -178,6 +178,49 @@ public partial class DuelPage : ContentPage, IDuelAnimator
         await Task.WhenAll(WelcomeShade.FadeToAsync(1, 180), WelcomeSheet.TranslateToAsync(0, 0, 240, Easing.CubicOut));
     }
 
+    private async Task RefreshOfferAsync()
+    {
+        var isWithdrawn = RestoreLayer.IsVisible && !RestoreIndicator.IsVisible
+            && (_offered is { } entry ? !_backup.Contains(entry) : !_backup.IsLocked);
+        if (isWithdrawn)
+        {
+            _offered = null;
+            RestoreLayer.IsVisible = false;
+        }
+        else if (await HasPlayedAsync())
+        {
+            return;
+        }
+
+        await OfferRestoreAsync();
+        if (isWithdrawn)
+        {
+            await ShowWelcomeAsync();
+        }
+    }
+
+    private async Task<bool> HasPlayedAsync()
+    {
+        try
+        {
+            return await _backup.CountDuelsAsync() > 0;
+        }
+        catch (Exception exception)
+        {
+            System.Diagnostics.Trace.TraceError(exception.ToString());
+            return true;
+        }
+    }
+
+    private async Task ShowRestoreAsync()
+    {
+        WelcomeLayer.IsVisible = false;
+        RestoreSheet.InputTransparent = true;
+        RestoreLayer.IsVisible = true;
+        await Task.Delay(700);
+        RestoreSheet.InputTransparent = false;
+    }
+
     private async Task OfferRestoreAsync()
     {
         if (_isOffering || RestoreLayer.IsVisible || StartupPanel.IsVisible || Duel.IsWorking || Navigation.ModalStack.Count > 0)
@@ -190,9 +233,16 @@ public partial class DuelPage : ContentPage, IDuelAnimator
         {
             if (await _backup.FindToOfferAsync() is not { } entry)
             {
+                if (await _backup.IsLockedToShowAsync())
+                {
+                    await ShowLockedBackupAsync();
+                }
+
                 return;
             }
 
+            RestoreTitle.Text = MobileTexts.RestoreTitle;
+            RestoreButton.Text = MobileTexts.RestoreAccept;
             var duelCount = await _backup.CountDuelsAsync();
             _offered = entry;
             RestoreMessage.Text = TextFormat.Fill(
@@ -203,8 +253,7 @@ public partial class DuelPage : ContentPage, IDuelAnimator
             RestoreWarning.IsVisible = duelCount > 0;
             RestoreWarning.Text = TextFormat.Fill(MobileTexts.RestoreReplaces, TextFormat.Count(duelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other));
             RestoreDeclineButton.Text = duelCount > 0 ? MobileTexts.RestoreKeep : MobileTexts.RestoreDecline;
-            WelcomeLayer.IsVisible = false;
-            RestoreLayer.IsVisible = true;
+            await ShowRestoreAsync();
         }
         catch (Exception exception)
         {
@@ -216,10 +265,35 @@ public partial class DuelPage : ContentPage, IDuelAnimator
         }
     }
 
+    private async Task ShowLockedBackupAsync()
+    {
+        _offered = null;
+        RestoreTitle.Text = MobileTexts.LockedTitle;
+        RestoreMessage.Text = MobileTexts.LockedMessage;
+        RestoreWarning.IsVisible = false;
+        RestoreButton.Text = MobileTexts.Retry;
+        RestoreDeclineButton.Text = MobileTexts.RestoreDecline;
+        await ShowRestoreAsync();
+    }
+
+    private async Task RetryLockedBackupAsync()
+    {
+        SetRestoring(true);
+        await Task.Delay(600);
+        SetRestoring(false);
+        await RefreshOfferAsync();
+    }
+
     private async void OnRestoreClicked(object? sender, EventArgs e)
     {
-        if (_offered is not { } entry || RestoreIndicator.IsVisible)
+        if (RestoreIndicator.IsVisible)
         {
+            return;
+        }
+
+        if (_offered is not { } entry)
+        {
+            await RetryLockedBackupAsync();
             return;
         }
 
@@ -248,7 +322,15 @@ public partial class DuelPage : ContentPage, IDuelAnimator
 
     private async void OnRestoreDeclined(object? sender, EventArgs e)
     {
-        _backup.Decline();
+        if (_offered is null)
+        {
+            _backup.DeclineLocked();
+        }
+        else
+        {
+            _backup.Decline();
+        }
+
         RestoreLayer.IsVisible = false;
         await ShowWelcomeAsync();
     }

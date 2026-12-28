@@ -22,11 +22,19 @@ public sealed class MobileBackup(
 
     public bool IsSupported => TryRead(() => store.IsSupported);
 
-    public bool IsFull { get; private set; }
+    public bool IsFull => backup.IsFull;
+
+    public bool IsPaused => backup.IsPaused;
+
+    public bool HasCopies => TryRead(() => backup.HasCopies);
 
     public CloudBackupInfo? Own => TryRead(backup.FindOwn);
 
     public CloudBackupEntry? Other => sync.IsLinked ? null : TryRead(backup.FindOther);
+
+    public bool IsLocked => !sync.IsLinked && Other is null && TryRead(backup.HasLockedCopy);
+
+    public bool Contains(CloudBackupEntry entry) => TryRead(() => backup.Contains(entry));
 
     public Task<int> CountDuelsAsync() => backup.CountDuelsAsync();
 
@@ -41,7 +49,12 @@ public sealed class MobileBackup(
         return duelCount < NewInstallationDuelCount && entry.Info.DuelCount > duelCount ? entry : null;
     }
 
+    public async Task<bool> IsLockedToShowAsync() =>
+        !settings.IsBackupAnswered && !settings.IsLockedBackupSeen && IsLocked && await backup.CountDuelsAsync() == 0;
+
     public void Decline() => settings.IsBackupAnswered = true;
+
+    public void DeclineLocked() => settings.IsLockedBackupSeen = true;
 
     public async Task RestoreAsync(CloudBackupEntry entry)
     {
@@ -62,9 +75,12 @@ public sealed class MobileBackup(
             return;
         }
 
-        await BackgroundWork.RunAsync(async () =>
-            IsFull = await Task.Run(() => backup.SaveAsync()) == CloudBackupSaveResult.TooLarge || store.IsFull);
+        await BackgroundWork.RunAsync(() => Task.Run(() => backup.SaveAsync()));
     }
+
+    public Task EraseAsync() => Task.Run(() => backup.EraseAsync());
+
+    public Task ResumeAsync() => BackgroundWork.RunAsync(() => Task.Run(() => backup.ResumeAsync()));
 
     private static T? TryRead<T>(Func<T?> read)
     {

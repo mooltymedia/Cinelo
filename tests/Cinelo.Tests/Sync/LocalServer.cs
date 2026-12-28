@@ -1,6 +1,7 @@
 using System.Text;
 using Cinelo.Core.Sync;
 using Cinelo.Server;
+using Dapper;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Data.Sqlite;
@@ -52,6 +53,12 @@ internal sealed class LocalServer : IAsyncDisposable
             await _app.DisposeAsync();
             _app = null;
         }
+    }
+
+    public async Task<IReadOnlyList<string>> ReadInvitesAsync()
+    {
+        await using var connection = new SqliteConnection($"Data Source={Path.Combine(_directory, ServerStore.DatabaseFileName)}");
+        return [.. await connection.QueryAsync<string>("SELECT code_hash FROM invites ORDER BY code_hash;")];
     }
 
     public async Task<string> ReadStoredBytesAsync()

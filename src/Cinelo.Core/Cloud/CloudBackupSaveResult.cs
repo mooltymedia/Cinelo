@@ -7,4 +7,5 @@ public enum CloudBackupSaveResult
     NothingToSave,
     TooLarge,
     Unsupported,
+    Paused,
 }

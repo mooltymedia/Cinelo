@@ -26,10 +26,20 @@ public partial class SettingsPage : ContentPage
     {
         base.OnAppearing();
         _isAboutOpen = false;
+        _backup.Changed -= OnBackupChanged;
+        _backup.Changed += OnBackupChanged;
         ShowBackup();
         await _backup.SaveAsync();
         ShowBackup();
     }
+
+    protected override void OnDisappearing()
+    {
+        _backup.Changed -= OnBackupChanged;
+        base.OnDisappearing();
+    }
+
+    private void OnBackupChanged(object? sender, EventArgs e) => Dispatcher.Dispatch(ShowBackup);
 
     private void ShowBackup()
     {
@@ -39,9 +49,14 @@ public partial class SettingsPage : ContentPage
             return;
         }
 
-        BackupStatus.Text = _backup.IsFull
+        BackupHintLabel.IsVisible = !_backup.IsPaused;
+        BackupStatus.Text = _backup.IsPaused
+            ? MobileTexts.BackupPaused
+            : _backup.IsFull
             ? MobileTexts.BackupFull
             : _backup.Own is { } own ? TextFormat.Fill(MobileTexts.BackupDate, MobileTexts.Date(own.SavedAt)) : MobileTexts.BackupNever;
+        BackupEraseButton.IsVisible = _backup.HasCopies;
+        BackupResumeButton.IsVisible = _backup.IsPaused;
         _otherBackup = _backup.Other;
         BackupRestoreButton.IsVisible = _otherBackup is not null;
         if (_otherBackup is { } other)
@@ -81,6 +96,41 @@ public partial class SettingsPage : ContentPage
         {
             BackupRestoreButton.IsEnabled = true;
         }
+    }
+
+    private async void OnBackupEraseClicked(object? sender, EventArgs e)
+    {
+        if (!BackupEraseButton.IsEnabled)
+        {
+            return;
+        }
+
+        BackupEraseButton.IsEnabled = false;
+        try
+        {
+            if (await DisplayAlertAsync(MobileTexts.BackupErase, MobileTexts.BackupEraseMessage, MobileTexts.BackupEraseAccept, Strings.Common_Cancel)
+                && _backup.IsSupported)
+            {
+                await _backup.EraseAsync();
+            }
+        }
+        catch (Exception exception)
+        {
+            await DisplayAlertAsync(MobileTexts.SomethingWrong, TextFormat.Fill(Strings.Common_Error, exception.Message), Strings.Common_Close);
+        }
+        finally
+        {
+            BackupEraseButton.IsEnabled = true;
+            ShowBackup();
+        }
+    }
+
+    private async void OnBackupResumeClicked(object? sender, EventArgs e)
+    {
+        BackupResumeButton.IsEnabled = false;
+        await _backup.ResumeAsync();
+        BackupResumeButton.IsEnabled = true;
+        ShowBackup();
     }
 
     private async void OnAboutClicked(object? sender, EventArgs e)

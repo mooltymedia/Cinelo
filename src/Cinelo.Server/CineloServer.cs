@@ -31,6 +31,7 @@ public static class CineloServer
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddSingleton<ServerStore>();
         builder.Services.AddSingleton<ChangeSignal>();
+        builder.Services.AddHostedService<InviteCleaner>();
         builder.Services.AddRateLimiter(limiter =>
         {
             limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;

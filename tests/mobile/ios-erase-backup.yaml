@@ -1,0 +1,16 @@
+appId: com.mooltymedia.cinelo
+---
+- tapOn:
+    id: "SettingsButton"
+- extendedWaitUntil:
+    visible: "Effacer la copie iCloud"
+    timeout: 15000
+- tapOn:
+    id: "BackupEraseButton"
+- extendedWaitUntil:
+    visible: "Effacer"
+    timeout: 10000
+- tapOn: "Effacer"
+- extendedWaitUntil:
+    visible: "Réactiver la sauvegarde"
+    timeout: 15000

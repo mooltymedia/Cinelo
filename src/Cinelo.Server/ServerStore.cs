@@ -189,6 +189,14 @@ public sealed class ServerStore
         return await FindInviteAsync(codeHash, groupId, now, cancellationToken) is not null;
     }
 
+    public async Task DeleteExpiredInvitesAsync(DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+
+        await connection.ExecuteAsync(new CommandDefinition(
+            "DELETE FROM invites WHERE expires_at <= @Now;", new { Now = now.ToUnixTimeSeconds() }, cancellationToken: cancellationToken));
+    }
+
     public async Task<InviteState?> FindInviteAsync(string codeHash, string groupId, DateTimeOffset now, CancellationToken cancellationToken)
     {
         await using var connection = await OpenAsync(cancellationToken);

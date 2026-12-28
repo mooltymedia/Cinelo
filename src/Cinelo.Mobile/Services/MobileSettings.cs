@@ -1,13 +1,17 @@
+using Cinelo.Core.Cloud;
 using Cinelo.Core.Configuration;
 
 namespace Cinelo.Services;
 
-public sealed class MobileSettings(CineloSettings settings, IPreferences preferences, ISoundPlayer soundPlayer)
+public sealed class MobileSettings(CineloSettings settings, IPreferences preferences, ISoundPlayer soundPlayer) : ICloudBackupState
 {
     private const string SoundsKey = "sounds";
     private const string DuelStatsKey = "duel_stats";
     private const string WelcomeKey = "welcome_seen";
     private const string BackupAnsweredKey = "backup_answered";
+    private const string LockedBackupKey = "backup_locked_seen";
+    private const string BackupPausedKey = "backup_paused";
+    private const string BackupRefusedKey = "backup_refused";
     private const string InstallationKey = "installation_id";
 
     private string? _installationId;
@@ -50,6 +54,24 @@ public sealed class MobileSettings(CineloSettings settings, IPreferences prefere
     {
         get => preferences.Get(BackupAnsweredKey, false);
         set => preferences.Set(BackupAnsweredKey, value);
+    }
+
+    public bool IsLockedBackupSeen
+    {
+        get => preferences.Get(LockedBackupKey, false);
+        set => preferences.Set(LockedBackupKey, value);
+    }
+
+    public bool IsBackupPaused
+    {
+        get => preferences.Get(BackupPausedKey, false);
+        set => preferences.Set(BackupPausedKey, value);
+    }
+
+    public bool IsBackupRefused
+    {
+        get => preferences.Get(BackupRefusedKey, false);
+        set => preferences.Set(BackupRefusedKey, value);
     }
 
     public string InstallationId => _installationId ??= ReadInstallationId();
