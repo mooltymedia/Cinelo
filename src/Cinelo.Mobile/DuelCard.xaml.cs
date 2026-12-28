@@ -15,6 +15,7 @@ public partial class DuelCard : ContentView
     private const double PosterWidthStep = 8;
 
     private long? _movieId;
+    private double _posterWidth;
     private bool _isMirrored;
 
     public DuelCard()
@@ -151,6 +152,19 @@ public partial class DuelCard : ContentView
             WinnerFrame.HeightRequest = (posterWidth * 1.5) + 8;
             SpreadAround(Halo, posterWidth, 1.32);
             SpreadAround(WinnerGlow, posterWidth, 1.22);
+            if (posterWidth != _posterWidth)
+            {
+                _posterWidth = posterWidth;
+                Dispatcher.Dispatch(MeasurePosterAgain);
+            }
+        }
+    }
+
+    private void MeasurePosterAgain()
+    {
+        foreach (var view in new IView[] { Halo, WinnerGlow, WinnerFrame, PosterFrame })
+        {
+            view.InvalidateMeasure();
         }
     }
 }
