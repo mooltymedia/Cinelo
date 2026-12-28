@@ -41,9 +41,18 @@ $client = New-Object Net.Http.HttpClient
 $client.Timeout = [TimeSpan]::FromSeconds(60)
 
 function Send-All([object[]]$Items, [scriptblock]$CreateRequest, [scriptblock]$Receive) {
-    $failures = 0
+    $remaining = $Items
+    for ($attempt = 1; $attempt -le 4 -and $remaining.Count -gt 0; $attempt++) {
+        if ($attempt -gt 1) { Start-Sleep -Seconds (5 * ($attempt - 1)) }
+        $remaining = @(Send-Batches $remaining $CreateRequest $Receive)
+    }
+
+    $remaining.Count
+}
+
+function Send-Batches([object[]]$Items, [scriptblock]$CreateRequest, [scriptblock]$Receive) {
     for ($start = 0; $start -lt $Items.Count; $start += 10) {
-        $batch = $Items[$start..([Math]::Min($start + 9, $Items.Count - 1))]
+        $batch = @($Items[$start..([Math]::Min($start + 9, $Items.Count - 1))])
         $tasks = @($batch | ForEach-Object { , $client.SendAsync((& $CreateRequest $_)) })
         for ($index = 0; $index -lt $tasks.Count; $index++) {
             $item = $batch[$index]
@@ -51,17 +60,17 @@ function Send-All([object[]]$Items, [scriptblock]$CreateRequest, [scriptblock]$R
                 $response = $tasks[$index].GetAwaiter().GetResult()
                 if ([int]$response.StatusCode -eq 401) { throw 'TMDB refuse la clé.' }
                 if (-not $response.IsSuccessStatusCode) { throw "erreur $([int]$response.StatusCode)" }
-                & $Receive $item $response.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult()
+                $bytes = $response.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult()
+                try { & $Receive $item $bytes }
+                catch { throw "$($_.Exception.Message) ($($response.Content.Headers.ContentType), $($bytes.Length) octets)" }
             }
             catch {
                 if ($_.Exception.Message -like '*refuse*') { throw 'TMDB refuse la clé.' }
                 Write-Warning "$($item.Movie.title) : $($_.Exception.Message)"
-                $failures++
+                $item
             }
         }
     }
-
-    $failures
 }
 
 New-Item -ItemType Directory -Force $posters, (Join-Path $posters 'en') | Out-Null
@@ -97,7 +106,9 @@ $downloads = @($downloads)
 if ($downloads.Count -gt 0) {
     $failures += Send-All $downloads {
         param($item)
-        New-Object Net.Http.HttpRequestMessage ([Net.Http.HttpMethod]::Get), $item.Address
+        $request = New-Object Net.Http.HttpRequestMessage ([Net.Http.HttpMethod]::Get), $item.Address
+        $request.Headers.Accept.ParseAdd('image/jpeg')
+        $request
     } {
         param($item, [byte[]]$bytes)
         if ($bytes.Length -lt 3 -or $bytes[0] -ne 0xFF -or $bytes[1] -ne 0xD8) { throw 'image illisible' }
