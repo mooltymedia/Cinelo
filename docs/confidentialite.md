@@ -1,5 +1,5 @@
 [English](privacy.md) · **Français**
 
-# Confidentialité de Cinelo
+# Confidentialité de MooltyMovie
 
-Cette page est maintenant sur le site de Cinelo : [cinelo.mooltymedia.com/confidentialite](https://cinelo.mooltymedia.com/confidentialite).
+Cette page est maintenant sur le site de MooltyMovie : [mooltymovie.mooltymedia.com/confidentialite](https://mooltymovie.mooltymedia.com/confidentialite).

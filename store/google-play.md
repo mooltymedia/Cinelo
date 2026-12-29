@@ -13,7 +13,7 @@ Tout ce que demande la Play Console, dans l'ordre. Règles lues sur l'aide de Go
 
 | Champ | Réponse |
 |---|---|
-| Nom | Cinelo |
+| Nom | MooltyMovie |
 | Langue par défaut | Français (France) |
 | Application ou jeu | Application |
 | Gratuite ou payante | Gratuite (une application gratuite ne peut plus devenir payante) |
@@ -35,13 +35,13 @@ Tout ce que demande la Play Console, dans l'ordre. Règles lues sur l'aide de Go
 | Catégorie | Divertissement |
 | E-mail | l'adresse publique de MooltyMedia |
 | Téléphone | vide |
-| Site web | `https://cinelo.mooltymedia.com` |
+| Site web | `https://mooltymovie.mooltymedia.com` |
 
 ## 5. Contenu de l'application
 
 | Question | Réponse |
 |---|---|
-| Règles de confidentialité | `https://cinelo.mooltymedia.com/en/privacy` |
+| Règles de confidentialité | `https://mooltymovie.mooltymedia.com/en/privacy` |
 | Annonces | Non |
 | Accès à l'application | "Oui", avec des instructions en anglais : relier un appareil est facultatif et sans compte, un appareil affiche un code ("Show a code"), l'autre le lit ("Scan a code") |
 | Âge visé | 18 ans et plus. Google ajoute les règles des contenus familiaux dès qu'une tranche plus jeune est cochée |
@@ -99,8 +99,8 @@ Google garde la clé finale (Play App Signing). La clé créée ici sert seuleme
 
 | Français | Anglais |
 |---|---|
-| Première version de Cinelo sur téléphone. | First version of Cinelo on phones. |
+| Première version de MooltyMovie sur téléphone. | First version of MooltyMovie on phones. |
 
 ### Message aux testeurs
 
-> Je teste Cinelo, une application Android gratuite qui classe tes films préférés par duels. Il me faut 12 personnes inscrites pendant 14 jours d'affilée. Ouvre le lien avec ton compte Google, accepte le test, installe Cinelo et joue quelques duels. Reste inscrit jusqu'au bout et dis-moi ce qui te gêne.
+> Je teste MooltyMovie, une application Android gratuite qui classe tes films préférés par duels. Il me faut 12 personnes inscrites pendant 14 jours d'affilée. Ouvre le lien avec ton compte Google, accepte le test, installe MooltyMovie et joue quelques duels. Reste inscrit jusqu'au bout et dis-moi ce qui te gêne.

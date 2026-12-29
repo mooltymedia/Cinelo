@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>MooltyMovie</RootNamespace>
+    <ApplicationTitle>MooltyMovie</ApplicationTitle>
+    <ApplicationIcon>Assets\mooltymovie.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\mooltymovie.ico" />
+    <EmbeddedResource Include="Assets\TmdbPosters\*.jpg" LogicalName="posters/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\TmdbPosters\en\*.jpg" LogicalName="posters/en/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(MooltyMovieSyncServer)' != ''">
+    <AssemblyMetadata Include="MooltyMovieSyncServer" Value="$(MooltyMovieSyncServer)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MooltyMovie.Core\MooltyMovie.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="NAudio.WinMM" />
+  </ItemGroup>
+
+</Project>

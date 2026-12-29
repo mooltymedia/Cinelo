@@ -1,5 +1,5 @@
 {
-  "Cinelo": {
-    "DataDirectory": "%LOCALAPPDATA%\\MooltyMedia\\Cinelo"
+  "MooltyMovie": {
+    "DataDirectory": "%LOCALAPPDATA%\\MooltyMedia\\MooltyMovie"
   }
 }

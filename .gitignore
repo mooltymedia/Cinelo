@@ -507,7 +507,7 @@ $RECYCLE.BIN/
 *.ipa
 
 # Local sync server data
-src/Cinelo.Server/data/
+src/MooltyMovie.Server/data/
 
 # TMDB posters, downloaded by installer/get-posters.ps1
-src/Cinelo/Assets/TmdbPosters/
+src/MooltyMovie/Assets/TmdbPosters/

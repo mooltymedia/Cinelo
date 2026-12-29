@@ -7,8 +7,8 @@
 
 $ErrorActionPreference = 'Stop'
 $repository = Split-Path $PSScriptRoot -Parent
-$catalogFile = Join-Path $repository 'src/Cinelo.Core/Catalog/catalog.json'
-$posters = Join-Path $repository 'src/Cinelo/Assets/TmdbPosters'
+$catalogFile = Join-Path $repository 'src/MooltyMovie.Core/Catalog/catalog.json'
+$posters = Join-Path $repository 'src/MooltyMovie/Assets/TmdbPosters'
 $complete = Join-Path $posters 'complete.txt'
 $limit = (Get-Date).AddDays(-150)
 
@@ -36,8 +36,8 @@ if ($Check) {
 }
 
 $key = $env:TMDB_KEY
-if (-not $key -and $ConfigFile) { $key = ([IO.File]::ReadAllText((Resolve-Path $ConfigFile)) | ConvertFrom-Json).Cinelo.TmdbApiKey }
-if (-not $key) { throw 'Il faut une clé TMDB : -ConfigFile <config.json de Cinelo>, ou la variable TMDB_KEY.' }
+if (-not $key -and $ConfigFile) { $key = ([IO.File]::ReadAllText((Resolve-Path $ConfigFile)) | ConvertFrom-Json).MooltyMovie.TmdbApiKey }
+if (-not $key) { throw 'Il faut une clé TMDB : -ConfigFile <config.json de MooltyMovie>, ou la variable TMDB_KEY.' }
 $key = $key.Trim()
 $isToken = $key.StartsWith('eyJ') -and $key.Contains('.')
 

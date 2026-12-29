@@ -10,8 +10,8 @@ Add-Type -AssemblyName System.Drawing
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $PSScriptRoot 'images' }
 
 $source = (Resolve-Path $SourceDirectory).Path
-$resources = Join-Path (Split-Path $PSScriptRoot) 'src\Cinelo.Mobile\Resources'
-$work = Join-Path ([IO.Path]::GetTempPath()) ('cinelo-store-' + [Guid]::NewGuid().ToString('N'))
+$resources = Join-Path (Split-Path $PSScriptRoot) 'src\MooltyMovie.Mobile\Resources'
+$work = Join-Path ([IO.Path]::GetTempPath()) ('mooltymovie-store-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force $work, $OutputDirectory | Out-Null
 
 $titles = [ordered]@{
@@ -28,7 +28,7 @@ function New-StoreImage([string]$name, [int]$width, [int]$height, [string]$style
     $page = Join-Path $work "$name.html"
     $raw = Join-Path $work "$name.png"
     $font = Get-FileUrl (Join-Path $resources 'Fonts\OpenSans-Semibold.ttf')
-    $html = "<!DOCTYPE html><html><head><meta charset='utf-8'><style>@font-face{font-family:Cinelo;src:url('$font')}*{margin:0;box-sizing:border-box}html,body{width:${width}px;height:${height}px;overflow:hidden}body{font-family:Cinelo;color:#fff;position:relative;background:#0F0F12;text-align:center}b{color:#E5A00D}$style</style></head><body>$body</body></html>"
+    $html = "<!DOCTYPE html><html><head><meta charset='utf-8'><style>@font-face{font-family:MooltyMovie;src:url('$font')}*{margin:0;box-sizing:border-box}html,body{width:${width}px;height:${height}px;overflow:hidden}body{font-family:MooltyMovie;color:#fff;position:relative;background:#0A121D;text-align:center}b{color:#F5A623}$style</style></head><body>$body</body></html>"
     [IO.File]::WriteAllText($page, $html, (New-Object Text.UTF8Encoding $false))
     $arguments = @('--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--allow-file-access-from-files', "--user-data-dir=`"$work\edge`"", "--window-size=$width,$($height + 200)", '--virtual-time-budget=3000', "--screenshot=`"$raw`"", (Get-FileUrl $page))
     Start-Process $Edge -ArgumentList $arguments -Wait -WindowStyle Hidden
@@ -52,7 +52,7 @@ foreach ($scene in $titles.Keys) {
             if (-not (Test-Path $capture)) { Write-Warning "Capture absente : $phone-$language-$scene"; continue }
             $width, $height = $sizes[$phone]
             $lines = $titles[$scene][$language].Split('|')
-            $style = "body{background:radial-gradient(ellipse at 50% 0%,#4a3508 0%,#0F0F12 55%)}h1{font-size:$([int]($width * 0.078))px;line-height:1.18;padding-top:$([int]($height * 0.045))px}img{width:$([int]($width * 0.8))px;margin-top:$([int]($height * 0.035))px;border-radius:$([int]($width * 0.075))px;border:$([int]($width * 0.008))px solid #34343d;box-shadow:0 30px 90px #000}"
+            $style = "body{background:radial-gradient(ellipse at 50% 0%,#5C3D10 0%,#0A121D 55%)}h1{font-size:$([int]($width * 0.078))px;line-height:1.18;padding-top:$([int]($height * 0.045))px}img{width:$([int]($width * 0.8))px;margin-top:$([int]($height * 0.035))px;border-radius:$([int]($width * 0.075))px;border:$([int]($width * 0.008))px solid #263A52;box-shadow:0 30px 90px #000}"
             New-StoreImage "$phone-$language-$position-$scene" $width $height $style "<h1>$($lines[0])<br><b>$($lines[1])</b></h1><img src='$(Get-FileUrl $capture)'>"
         }
     }
@@ -70,13 +70,13 @@ foreach ($scene in $windows.Keys) {
     $position++
     foreach ($language in 'fr', 'en') {
         $lines = $titles[$scene][$language].Split('|')
-        $style = 'body{background:radial-gradient(ellipse at 50% 0%,#4a3508 0%,#0F0F12 60%)}h1{font-size:62px;line-height:1.1;padding-top:44px}img{height:850px;margin-top:36px;border-radius:18px;border:3px solid #34343d;box-shadow:0 20px 70px #000}'
+        $style = 'body{background:radial-gradient(ellipse at 50% 0%,#5C3D10 0%,#0A121D 60%)}h1{font-size:62px;line-height:1.1;padding-top:44px}img{height:850px;margin-top:36px;border-radius:18px;border:3px solid #263A52;box-shadow:0 20px 70px #000}'
         New-StoreImage "windows-$language-$position-$scene" 1920 1080 $style "<h1>$($lines[0]) <b>$($lines[1])</b></h1><img src='$(Get-FileUrl (Join-Path $documentation $windows[$scene][$language]))'>"
     }
 }
 
 $taglines = @{ fr = 'Deux films. Un seul choix.'; en = 'Two films. One choice.' }
 foreach ($language in 'fr', 'en') {
-    $style = 'body{background:radial-gradient(ellipse at 50% 50%,#4a3508 0%,#0F0F12 65%)}.card{position:absolute;top:70px;width:240px;height:360px;line-height:360px;font-size:150px;color:#E5A00D;border:3px solid #E5A00D;border-radius:18px;background:linear-gradient(160deg,#34343d,#15151a);box-shadow:0 15px 45px #000}h1{font-size:104px;line-height:1;padding-top:165px}p{font-size:28px;margin-top:26px;color:#d5d5dc}'
-    New-StoreImage "google-banner-$language" 1024 500 $style "<div class='card' style='left:46px;transform:rotate(-5deg)'>&#9733;</div><div class='card' style='right:46px;transform:rotate(5deg)'>&#9733;</div><h1>Cin<b>elo</b></h1><p>$($taglines[$language])</p>"
+    $style = 'body{background:radial-gradient(ellipse at 50% 50%,#5C3D10 0%,#0A121D 65%)}.card{position:absolute;top:70px;width:240px;height:360px;line-height:360px;font-size:150px;color:#F5A623;border:3px solid #F5A623;border-radius:18px;background:linear-gradient(160deg,#263A52,#0C1A2B);box-shadow:0 15px 45px #000}.name{width:400px;margin-top:180px}p{font-size:28px;margin-top:26px;color:#d5d5dc}'
+    New-StoreImage "google-banner-$language" 1024 500 $style "<div class='card' style='left:46px;transform:rotate(-5deg)'>&#9733;</div><div class='card' style='right:46px;transform:rotate(5deg)'>&#9733;</div><img class='name' src='$(Get-FileUrl (Join-Path $resources 'Images\mooltymovie.svg'))'><p>$($taglines[$language])</p>"
 }

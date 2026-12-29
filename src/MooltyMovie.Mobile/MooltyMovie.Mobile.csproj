@@ -1,0 +1,66 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net11.0-android;net11.0-windows10.0.19041.0</TargetFrameworks>
+    <MooltyMovieIos Condition="'$(MooltyMovieIos)' == ''">$([MSBuild]::IsOSPlatform('osx'))</MooltyMovieIos>
+    <TargetFrameworks Condition="'$(MooltyMovieIos)' == 'true'">net11.0-ios</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>MooltyMovie.Mobile</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <NeutralLanguage>fr</NeutralLanguage>
+    <ApplicationTitle>MooltyMovie</ApplicationTitle>
+    <ApplicationId>com.mooltymedia.mooltymovie</ApplicationId>
+    <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
+    <ApplicationVersion>$([MSBuild]::Add($([MSBuild]::Add($([MSBuild]::Multiply($(Version.Split('.')[0]), 10000)), $([MSBuild]::Multiply($(Version.Split('.')[1]), 100)))), $(Version.Split('.')[2])))</ApplicationVersion>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <MooltyMovieSources>..\</MooltyMovieSources>
+    <MooltyMovieIconScale>1.5</MooltyMovieIconScale>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
+    <MooltyMovieIconScale>1</MooltyMovieIconScale>
+  </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <ApplicationId>com.mooltymedia.cinelo</ApplicationId>
+    <NoWarn>$(NoWarn);CA1010;CA1711</NoWarn>
+    <CodesignEntitlements Condition="'$(RuntimeIdentifier)' == 'ios-arm64' And '$(EnableCodeSigning)' != 'false'">Platforms\iOS\MooltyMovie.entitlements</CodesignEntitlements>
+  </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" ForegroundScale="$(MooltyMovieIconScale)" Color="#0A121D" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0A121D" BaseSize="128,128" />
+    <MauiImage Include="Resources\Images\mooltymedia.svg" BaseSize="320,72" />
+    <MauiImage Include="Resources\Images\mooltymovie.svg" BaseSize="301,60" />
+    <MauiImage Include="$(MooltyMovieSources)..\docs\images\tmdb.svg" BaseSize="274,36" />
+    <MauiFont Include="Resources\Fonts\*" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(MooltyMovieSyncServer)' != ''">
+    <AssemblyMetadata Include="MooltyMovieSyncServer" Value="$(MooltyMovieSyncServer)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <PackageReference Include="ZXing.Net" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(MooltyMovieSources)MooltyMovie.Core\MooltyMovie.Core.csproj" />
+    <PackageReference Include="Microsoft.Maui.Controls" VersionOverride="$(MauiVersion)" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="$(MooltyMovieSources)MooltyMovie\ViewModels\CardHighlight.cs;$(MooltyMovieSources)MooltyMovie\ViewModels\DuelResultSideViewModel.cs;$(MooltyMovieSources)MooltyMovie\ViewModels\DuelResultViewModel.cs;$(MooltyMovieSources)MooltyMovie\ViewModels\DuelSide.cs;$(MooltyMovieSources)MooltyMovie\ViewModels\DuelViewModel.cs;$(MooltyMovieSources)MooltyMovie\ViewModels\IDuelAnimator.cs;$(MooltyMovieSources)MooltyMovie\ViewModels\MovieStatsViewModel.cs;$(MooltyMovieSources)MooltyMovie\ViewModels\RankTier.cs;$(MooltyMovieSources)MooltyMovie\ViewModels\RankingRowViewModel.cs;$(MooltyMovieSources)MooltyMovie\ViewModels\RankingView.cs;$(MooltyMovieSources)MooltyMovie\ViewModels\RankingViewModel.cs;$(MooltyMovieSources)MooltyMovie\Services\EmbeddedPosters.cs;$(MooltyMovieSources)MooltyMovie\Services\ISoundPlayer.cs" LinkBase="MooltyMovie" />
+    <EmbeddedResource Include="$(MooltyMovieSources)MooltyMovie\Assets\TmdbPosters\*.jpg" LogicalName="posters/%(Filename)%(Extension)" Link="Affiches\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(MooltyMovieSources)MooltyMovie\Assets\TmdbPosters\en\*.jpg" LogicalName="posters/en/%(Filename)%(Extension)" Link="Affiches\en\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

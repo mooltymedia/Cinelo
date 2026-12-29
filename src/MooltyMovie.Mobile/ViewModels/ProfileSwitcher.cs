@@ -1,0 +1,156 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using MooltyMovie.Core.Data.Migrations;
+using MooltyMovie.Core.Localization;
+using MooltyMovie.Core.Profiles;
+using MooltyMovie.ViewModels;
+
+namespace MooltyMovie.Mobile;
+
+public sealed partial class ProfileSwitcher(
+    IProfileRepository repository,
+    ProfileContext context,
+    DuelViewModel duel,
+    TimeProvider timeProvider) : ObservableObject
+{
+    [ObservableProperty]
+    public partial IReadOnlyList<Profile> Profiles { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial Profile Current { get; private set; } = Profile.Default;
+
+    public async Task InitializeAsync(DatabaseMigrationResult migration)
+    {
+        ArgumentNullException.ThrowIfNull(migration);
+
+        if (migration.WasCreated && Strings.Profiles_FirstName != Profile.Default.Name)
+        {
+            foreach (var profile in await repository.GetAllAsync())
+            {
+                await repository.UpdateAsync(profile.Id, Strings.Profiles_FirstName, timeProvider.GetUtcNow());
+            }
+        }
+
+        await RefreshAsync();
+    }
+
+    public async Task RefreshAsync(long? preferredId = null)
+    {
+        var profiles = await repository.GetAllAsync();
+        var current = profiles.FirstOrDefault(profile => profile.Id == preferredId)
+            ?? profiles.OrderByDescending(profile => profile.LastUsedAt).ThenBy(profile => profile.Id).First();
+        context.Set(current);
+        Profiles = profiles;
+        Current = current;
+    }
+
+    public async Task<bool> RefreshAfterRemoteChangesAsync()
+    {
+        var previous = Current;
+        await RefreshAsync(previous.Id);
+        if (Current.Id == previous.Id)
+        {
+            return false;
+        }
+
+        await repository.MarkUsedAsync(Current.Id, timeProvider.GetUtcNow());
+        await duel.StartOverAsync();
+        return true;
+    }
+
+    public async Task SwitchAsync(Profile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+
+        if (profile.Id == Current.Id)
+        {
+            return;
+        }
+
+        await repository.MarkUsedAsync(profile.Id, timeProvider.GetUtcNow());
+        await RefreshAsync(profile.Id);
+        await duel.StartOverAsync();
+    }
+
+    public async Task ReloadAsync()
+    {
+        await RefreshAsync();
+        await duel.StartOverAsync();
+    }
+
+    public string? FindError(Profile? edited, string name)
+    {
+        var trimmed = name.Trim();
+        if (trimmed.Length == 0)
+        {
+            return Strings.Profiles_NameRequired;
+        }
+
+        return Profiles.Any(profile => profile.Id != edited?.Id && string.Equals(profile.Name, trimmed, StringComparison.OrdinalIgnoreCase))
+            ? TextFormat.Fill(Strings.Profiles_DuplicateName, trimmed)
+            : null;
+    }
+
+    public async Task AddAsync(string name)
+    {
+        await repository.AddAsync(name, timeProvider.GetUtcNow());
+        await RefreshAsync(Current.Id);
+    }
+
+    public async Task UpdateAsync(Profile profile, string name)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+
+        await repository.UpdateAsync(profile.Id, name, timeProvider.GetUtcNow());
+        await RefreshAsync(Current.Id);
+    }
+
+    public async Task ResetAsync(Profile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+
+        await repository.ResetRankingAsync(profile.Id, timeProvider.GetUtcNow());
+        await RefreshAsync(Current.Id);
+        if (profile.Id == Current.Id)
+        {
+            await duel.StartOverAsync();
+        }
+    }
+
+    public async Task<int> CountErasedDuelsAsync(Profile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+
+        return (await repository.CountErasedDuelsAsync(timeProvider.GetUtcNow())).GetValueOrDefault(profile.Id);
+    }
+
+    public async Task UndoResetAsync(Profile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+
+        await Task.Run(() => repository.UndoResetAsync(profile.Id, timeProvider.GetUtcNow()));
+        await RefreshAsync(Current.Id);
+        if (profile.Id == Current.Id)
+        {
+            await duel.StartOverAsync();
+        }
+    }
+
+    public async Task DeleteAsync(Profile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+
+        if (Profiles.Count < 2)
+        {
+            return;
+        }
+
+        var previousId = Current.Id;
+        await repository.DeleteAsync(profile.Id);
+        await RefreshAsync(previousId);
+        if (Current.Id != previousId)
+        {
+            await repository.MarkUsedAsync(Current.Id, timeProvider.GetUtcNow());
+            await duel.StartOverAsync();
+        }
+    }
+}

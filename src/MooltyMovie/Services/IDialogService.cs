@@ -1,0 +1,18 @@
+namespace MooltyMovie.Services;
+
+public interface IDialogService
+{
+    bool ShowSettings();
+
+    void ShowRanking();
+
+    void ShowAbout();
+
+    ProfilesDialogResult ShowProfiles();
+
+    void ShowDeviceLink();
+
+    Task RefreshOpenWindowsAsync();
+
+    bool Confirm(string message);
+}

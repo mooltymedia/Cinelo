@@ -51,7 +51,7 @@ $automation = [Windows.Automation.AutomationElement]
 $settingsNames = 'Settings', 'Paramètres'
 $saveNames = 'Save', 'Enregistrer'
 $updateNames = 'Tell me when a new version is available', 'Prévenir quand une nouvelle version existe'
-$identity = 'MooltyMedia.Cinelo.Test'
+$identity = 'MooltyMedia.MooltyMovie.Test'
 $Captures = (New-Item -ItemType Directory -Force $Captures).FullName
 $script:throughExplorer = $true
 
@@ -67,7 +67,7 @@ trap {
         "Capture d'écran impossible : $_"
     }
 
-    Get-Process Cinelo -ErrorAction SilentlyContinue | Select-Object Id, SessionId, MainWindowTitle, Path | Format-List
+    Get-Process MooltyMovie -ErrorAction SilentlyContinue | Select-Object Id, SessionId, MainWindowTitle, Path | Format-List
     break
 }
 
@@ -86,12 +86,12 @@ function Assert([string]$What, $Condition) {
     "OK : $What"
 }
 
-function Get-Cinelo { @(Get-Process Cinelo -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$script:folder\*" }) }
+function Get-MooltyMovie { @(Get-Process MooltyMovie -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$script:folder\*" }) }
 
-function Start-Cinelo {
+function Start-MooltyMovie {
     if (-not $Package) { Start-Process $Program; return }
-    if ($script:throughExplorer) { Start-Process explorer.exe "shell:AppsFolder\$($script:family)!Cinelo"; return }
-    Invoke-CommandInDesktopPackage -PackageFamilyName $script:family -AppId Cinelo -Command "$script:folder\Cinelo.exe"
+    if ($script:throughExplorer) { Start-Process explorer.exe "shell:AppsFolder\$($script:family)!MooltyMovie"; return }
+    Invoke-CommandInDesktopPackage -PackageFamilyName $script:family -AppId MooltyMovie -Command "$script:folder\MooltyMovie.exe"
 }
 
 function Get-Elements($Root, [string]$Type) {
@@ -100,8 +100,8 @@ function Get-Elements($Root, [string]$Type) {
 }
 
 function Wait-Window([int]$Not = 0) {
-    $process = Wait-For 'la fenêtre de Cinelo' {
-        Get-Cinelo | Where-Object { $_.Id -ne $Not -and [StoreCheck]::Windows($_.Id, $false).Count -gt 0 } | Select-Object -First 1
+    $process = Wait-For 'la fenêtre de MooltyMovie' {
+        Get-MooltyMovie | Where-Object { $_.Id -ne $Not -and [StoreCheck]::Windows($_.Id, $false).Count -gt 0 } | Select-Object -First 1
     }
     $root = $automation::FromHandle([StoreCheck]::Windows($process.Id, $false)[0])
     Wait-For 'un duel' { Get-Elements $root 'Button' | Where-Object { $_.Current.Name -in $settingsNames -and $_.Current.IsEnabled } } | Out-Null
@@ -139,9 +139,9 @@ function Assert-Duels($Process, [string]$When) {
     Assert "le duel joué est là, $When" (@($texts | Where-Object { $_ -match '^1 duel\b' }).Count -gt 0)
 }
 
-function Close-Cinelo($Process) {
+function Close-MooltyMovie($Process) {
     [StoreCheck]::PostMessage((Get-MainWindow $Process), 0x10, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
-    if (-not $Process.WaitForExit(15000)) { throw 'Cinelo ne se ferme pas.' }
+    if (-not $Process.WaitForExit(15000)) { throw 'MooltyMovie ne se ferme pas.' }
 }
 
 if ($Package) {
@@ -157,22 +157,22 @@ else {
     $data = $folder
 }
 
-Start-Cinelo
+Start-MooltyMovie
 if ($Package) {
     try {
-        Wait-For 'le lancement par le menu Démarrer' { (Get-Cinelo).Count -gt 0 } 30 | Out-Null
+        Wait-For 'le lancement par le menu Démarrer' { (Get-MooltyMovie).Count -gt 0 } 30 | Out-Null
     }
     catch {
         "ATTENTION : lancement par le menu Démarrer impossible ici, lancement direct dans le paquet."
         $script:throughExplorer = $false
-        Start-Cinelo
+        Start-MooltyMovie
     }
 }
 
 $process = Wait-Window
-Assert 'la base est dans le dossier prévu' (Test-Path "$data\cinelo.db")
+Assert 'la base est dans le dossier prévu' (Test-Path "$data\mooltymovie.db")
 Assert 'les réglages sont dans le dossier prévu' (Test-Path "$data\config.json")
-if ($Package) { Assert 'rien dans AppData\Local\MooltyMedia' (-not (Test-Path "$env:LOCALAPPDATA\MooltyMedia\Cinelo")) }
+if ($Package) { Assert 'rien dans AppData\Local\MooltyMedia' (-not (Test-Path "$env:LOCALAPPDATA\MooltyMedia\MooltyMovie")) }
 Save-Capture (Get-MainWindow $process) '1-start'
 
 $root = Get-Root $process
@@ -182,9 +182,9 @@ Start-Sleep 6
 Assert-Duels $process 'après le choix'
 Save-Capture (Get-MainWindow $process) '2-duel'
 
-Start-Cinelo
+Start-MooltyMovie
 Start-Sleep 5
-Assert 'une seule fenêtre après un deuxième lancement' (@(Get-Cinelo).Count -eq 1)
+Assert 'une seule fenêtre après un deuxième lancement' (@(Get-MooltyMovie).Count -eq 1)
 
 if ($OtherProgram) {
     $window = Get-MainWindow $process
@@ -192,8 +192,8 @@ if ($OtherProgram) {
     Start-Sleep 1
     Assert 'la fenêtre est réduite' ([StoreCheck]::IsIconic($window))
     $other = Start-Process $OtherProgram -PassThru
-    Assert "une autre installation de Cinelo ne s'ouvre pas en plus" ($other.WaitForExit(15000))
-    Assert 'elle ramène la fenêtre réduite' (@(Get-Cinelo).Count -eq 1 -and -not [StoreCheck]::IsIconic($window))
+    Assert "une autre installation de MooltyMovie ne s'ouvre pas en plus" ($other.WaitForExit(15000))
+    Assert 'elle ramène la fenêtre réduite' (@(Get-MooltyMovie).Count -eq 1 -and -not [StoreCheck]::IsIconic($window))
 }
 
 Invoke-Button (Get-Root $process) $settingsNames
@@ -216,47 +216,47 @@ $question = Wait-For 'la question de relance' { [StoreCheck]::Windows($process.I
 [StoreCheck]::PostMessage($question, 0x111, [IntPtr]6, [IntPtr]::Zero) | Out-Null
 $previous = $process.Id
 $process = Wait-Window $previous
-Assert 'Cinelo a redémarré, une seule fois' (@(Get-Cinelo).Count -eq 1 -and $process.Id -ne $previous)
+Assert 'MooltyMovie a redémarré, une seule fois' (@(Get-MooltyMovie).Count -eq 1 -and $process.Id -ne $previous)
 Assert-Duels $process "après le changement de langue"
 Save-Capture (Get-MainWindow $process) '4-other-language'
-Close-Cinelo $process
+Close-MooltyMovie $process
 
 if ($OtherProgram) {
     $other = Start-Process $OtherProgram -PassThru
     Wait-For "la fenêtre de l'autre installation" { [StoreCheck]::Windows($other.Id, $false).Count -gt 0 } | Out-Null
     Start-Sleep 3
-    Start-Cinelo
+    Start-MooltyMovie
     Start-Sleep 5
-    Assert "Cinelo ne s'ouvre pas en plus d'une autre installation" (@(Get-Cinelo).Count -eq 0 -and -not $other.HasExited)
-    Close-Cinelo $other
+    Assert "MooltyMovie ne s'ouvre pas en plus d'une autre installation" (@(Get-MooltyMovie).Count -eq 0 -and -not $other.HasExited)
+    Close-MooltyMovie $other
 }
 
 if ($NextPackage) {
     Add-AppxPackage $NextPackage
     $installed = Get-AppxPackage $identity
     $script:folder = $installed.InstallLocation
-    Start-Cinelo
+    Start-MooltyMovie
     $process = Wait-Window
     Assert "mis à jour en version $($installed.Version)" $installed
     Assert-Duels $process 'après la mise à jour'
-    Close-Cinelo $process
+    Close-MooltyMovie $process
 }
 
 if ($Package) {
-    $copies = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Cinelo'
+    $copies = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'MooltyMovie'
     Remove-AppxPackage (Get-AppxPackage $identity).PackageFullName
-    Wait-For 'la désinstallation complète' { -not (Get-AppxPackage $identity) -and -not (Test-Path "$data\cinelo.db") } | Out-Null
-    Assert 'désinstallé, la copie automatique est restée dans les Documents' (@(Get-ChildItem "$copies\*.cinelo-backup").Count -eq 1)
+    Wait-For 'la désinstallation complète' { -not (Get-AppxPackage $identity) -and -not (Test-Path "$data\mooltymovie.db") } | Out-Null
+    Assert 'désinstallé, la copie automatique est restée dans les Documents' (@(Get-ChildItem "$copies\*.mooltymovie-backup").Count -eq 1)
 
     Add-AppxPackage $(if ($NextPackage) { $NextPackage } else { $Package })
     $script:folder = (Get-AppxPackage $identity).InstallLocation
-    Start-Cinelo
-    $offer = Wait-For 'la proposition de reprendre la copie' { Get-Cinelo | ForEach-Object { [StoreCheck]::Windows($_.Id, $true) } | Select-Object -First 1 }
+    Start-MooltyMovie
+    $offer = Wait-For 'la proposition de reprendre la copie' { Get-MooltyMovie | ForEach-Object { [StoreCheck]::Windows($_.Id, $true) } | Select-Object -First 1 }
     Save-Capture $offer '5-restore'
     [StoreCheck]::PostMessage($offer, 0x111, [IntPtr]6, [IntPtr]::Zero) | Out-Null
     $process = Wait-Window
     Assert-Duels $process 'après une réinstallation'
     Save-Capture (Get-MainWindow $process) '6-restored'
-    Close-Cinelo $process
+    Close-MooltyMovie $process
     Remove-AppxPackage (Get-AppxPackage $identity).PackageFullName
 }

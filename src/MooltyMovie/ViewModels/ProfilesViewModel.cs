@@ -1,0 +1,210 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using MooltyMovie.Core.Localization;
+using MooltyMovie.Core.Profiles;
+using MooltyMovie.Core.Sync;
+using MooltyMovie.Services;
+
+namespace MooltyMovie.ViewModels;
+
+public partial class ProfilesViewModel(
+    IProfileRepository profileRepository,
+    IDialogService dialogService,
+    DeviceLinkViewModel devices,
+    TimeProvider timeProvider) : ObservableObject
+{
+    private readonly List<ProfileEditViewModel> _deleted = [];
+    private readonly HashSet<long> _changedRankingIds = [];
+
+    public event EventHandler<bool>? CloseRequested;
+
+    public ObservableCollection<ProfileEditViewModel> Profiles { get; } = [];
+
+    public DeviceLinkViewModel Devices { get; } = devices;
+
+    public Task RefreshAsync() => HasPendingChanges || LoadCommand.IsRunning ? Task.CompletedTask : LoadCommand.ExecuteAsync(null);
+
+    public IReadOnlySet<long> ChangedRankingIds => _changedRankingIds;
+
+    [ObservableProperty]
+    public partial string StatusMessage { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string ErrorMessage { get; private set; } = string.Empty;
+
+    [RelayCommand]
+    private async Task LoadAsync(CancellationToken cancellationToken)
+    {
+        Profiles.Clear();
+        _deleted.Clear();
+
+        var erased = await profileRepository.CountErasedDuelsAsync(timeProvider.GetUtcNow(), cancellationToken);
+        foreach (var profile in await profileRepository.GetAllAsync(cancellationToken))
+        {
+            Profiles.Add(new ProfileEditViewModel(profile.Id, profile.Name, profile.DuelCount, erased.GetValueOrDefault(profile.Id)));
+        }
+
+        DeleteCommand.NotifyCanExecuteChanged();
+    }
+
+    [RelayCommand]
+    private void Add()
+    {
+        var number = Profiles.Count + 1;
+        var name = TextFormat.Fill(Strings.Profiles_DefaultName, number);
+        while (Profiles.Any(profile => string.Equals(profile.Name.Trim(), name, StringComparison.OrdinalIgnoreCase)))
+        {
+            name = TextFormat.Fill(Strings.Profiles_DefaultName, ++number);
+        }
+
+        Profiles.Add(new ProfileEditViewModel(0, name));
+        DeleteCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool CanDelete(ProfileEditViewModel? profile) => profile is not null && Profiles.Count > 1;
+
+    [RelayCommand(CanExecute = nameof(CanDelete))]
+    private void Delete(ProfileEditViewModel? profile)
+    {
+        if (profile is null || Profiles.Count <= 1)
+        {
+            return;
+        }
+
+        Profiles.Remove(profile);
+        if (!profile.IsNew)
+        {
+            _deleted.Add(profile);
+        }
+
+        DeleteCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool HasPendingChanges => _deleted.Count > 0 || Profiles.Any(profile => profile.IsNew || profile.HasChanges);
+
+    [RelayCommand]
+    private Task LinkDeviceAsync() => RunAsync(() =>
+    {
+        dialogService.ShowDeviceLink();
+        return Task.CompletedTask;
+    });
+
+    private static bool CanReset(ProfileEditViewModel? profile) => profile is { IsNew: false, DuelCount: > 0 };
+
+    [RelayCommand(CanExecute = nameof(CanReset))]
+    private Task ResetAsync(ProfileEditViewModel? profile, CancellationToken cancellationToken) => RunAsync(async () =>
+    {
+        if (profile is null
+            || !dialogService.Confirm(TextFormat.Fill(
+                Strings.Profiles_ConfirmReset,
+                profile.OriginalName,
+                TextFormat.Count(profile.DuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other))))
+        {
+            return;
+        }
+
+        await profileRepository.ResetRankingAsync(profile.Id, timeProvider.GetUtcNow(), cancellationToken);
+        _changedRankingIds.Add(profile.Id);
+        await LoadAsync(cancellationToken);
+        StatusMessage = TextFormat.Fill(Strings.Profiles_ResetDone, profile.OriginalName);
+    });
+
+    [RelayCommand]
+    private Task UndoResetAsync(ProfileEditViewModel? profile, CancellationToken cancellationToken) => RunAsync(async () =>
+    {
+        if (profile is not { CanUndoReset: true })
+        {
+            return;
+        }
+
+        await profileRepository.UndoResetAsync(profile.Id, timeProvider.GetUtcNow(), cancellationToken);
+        _changedRankingIds.Add(profile.Id);
+        await LoadAsync(cancellationToken);
+        StatusMessage = TextFormat.Fill(Strings.Profiles_UndoResetDone, profile.OriginalName);
+    });
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        ErrorMessage = string.Empty;
+        StatusMessage = string.Empty;
+
+        if (HasPendingChanges)
+        {
+            ErrorMessage = Strings.Profiles_PendingChanges;
+            return;
+        }
+
+        try
+        {
+            await action();
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            ErrorMessage = TextFormat.Fill(Strings.Common_Error, exception.Message);
+        }
+    }
+
+    [RelayCommand]
+    private void Cancel() => CloseRequested?.Invoke(this, false);
+
+    [RelayCommand]
+    private async Task SaveAsync(CancellationToken cancellationToken)
+    {
+        ErrorMessage = string.Empty;
+
+        if (Profiles.Any(profile => string.IsNullOrWhiteSpace(profile.Name)))
+        {
+            ErrorMessage = Strings.Profiles_NameRequired;
+            return;
+        }
+
+        var duplicate = Profiles
+            .GroupBy(profile => profile.Name.Trim(), StringComparer.OrdinalIgnoreCase)
+            .FirstOrDefault(group => group.Count() > 1);
+        if (duplicate is not null)
+        {
+            ErrorMessage = TextFormat.Fill(Strings.Profiles_DuplicateName, duplicate.Key);
+            return;
+        }
+
+        if (_deleted.Count > 0)
+        {
+            var names = string.Join(", ", _deleted.Select(profile => $"\"{profile.OriginalName}\" ({TextFormat.Count(profile.DuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other)})"));
+            var message = _deleted.Count == 1
+                ? TextFormat.Fill(Strings.Profiles_ConfirmDelete_One, names)
+                : TextFormat.Fill(Strings.Profiles_ConfirmDelete_Other, names);
+
+            if (!dialogService.Confirm(message))
+            {
+                return;
+            }
+        }
+
+        try
+        {
+            var now = timeProvider.GetUtcNow();
+
+            foreach (var profile in _deleted)
+            {
+                await profileRepository.DeleteAsync(profile.Id, cancellationToken);
+            }
+
+            foreach (var profile in Profiles.Where(profile => !profile.IsNew && profile.HasChanges))
+            {
+                await profileRepository.UpdateAsync(profile.Id, profile.Name, now, cancellationToken);
+            }
+
+            foreach (var profile in Profiles.Where(profile => profile.IsNew))
+            {
+                await profileRepository.AddAsync(profile.Name, now, cancellationToken);
+            }
+
+            CloseRequested?.Invoke(this, true);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            ErrorMessage = TextFormat.Fill(Strings.Common_Error, exception.Message);
+        }
+    }
+}

@@ -1,4 +1,4 @@
-# How Cinelo works
+# How MooltyMovie works
 
 [Back to the main page](../README.md) · [Version française](fonctionnement.md)
 
@@ -23,7 +23,7 @@ A duel is a big one when both movies are in the top 10, 20, 50 or 100. The scree
 | Top 50 | 200 |
 | Top 100 | 400 |
 
-Animations and sounds can be turned off separately in the Settings. The speaker button or the M key also turns the sounds off. Cinelo contains no audio files: it computes its sounds when it starts.
+Animations and sounds can be turned off separately in the Settings. The speaker button or the M key also turns the sounds off. MooltyMovie contains no audio files: it computes its sounds when it starts.
 
 ## Profiles
 
@@ -33,7 +33,7 @@ A profile moves between devices with "Link a device", in the profiles window: du
 
 ## Movies offered
 
-All profiles play with the same list, which comes with Cinelo: 292 movies, including 100 from France.
+All profiles play with the same list, which comes with MooltyMovie: 292 movies, including 100 from France.
 
 Movies that are too adult (sex, gore, extreme violence) are not offered. Ten movies were removed for this reason: Saw, Friday the 13th, A Clockwork Orange, The Exorcist, Kill Bill: Volume 1, The Fly, The Thing, A Nightmare on Elm Street, Going Places and Scarface. They no longer appear in duels or in the ranking, even if you had already ranked them; their duels stay in the database.
 
@@ -43,7 +43,7 @@ The posters are in the app, so it doesn't need the internet to show them. They c
 
 ## Language
 
-Cinelo is available in English and in French. The first time, it follows the language of Windows, and English is used for any other language. The "Language" choice in the Settings applies to all profiles, the next time Cinelo starts.
+MooltyMovie is available in English and in French. The first time, it follows the language of Windows, and English is used for any other language. The "Language" choice in the Settings applies to all profiles, the next time MooltyMovie starts.
 
 In English, movies have their English title, on screen and on their poster. French movies keep their French title unless they are well known under an English one. Changing the language doesn't touch duels or rankings.
 
@@ -73,16 +73,16 @@ At the top left of the duel screen, a bar shows how far you've come: ranked movi
 
 ## Automatic copy
 
-Windows erases the data of the Microsoft Store version when you uninstall it. So this version keeps a copy of your profiles, duels and ranking in the `Cinelo` folder of your Documents, updated every 5 minutes and when you close it. After reinstalling, Cinelo offers to bring it back the first time it starts. The link with your other devices is not included, so you'll need to set it up again. If OneDrive backs up your Documents, the copy goes there too.
+Windows erases the data of the Microsoft Store version when you uninstall it. So this version keeps a copy of your profiles, duels and ranking in the `MooltyMovie` folder of your Documents, updated every 5 minutes and when you close it. After reinstalling, MooltyMovie offers to bring it back the first time it starts. The link with your other devices is not included, so you'll need to set it up again. If OneDrive backs up your Documents, the copy goes there too.
 
 The other versions don't need it: uninstalling them leaves your data in place.
 
 ## One window
 
-Cinelo opens only once on your PC, even if you have both the Microsoft Store version and another one: starting it again brings back the window already open. Another user of the PC can open their own.
+MooltyMovie opens only once on your PC, even if you have both the Microsoft Store version and another one: starting it again brings back the window already open. Another user of the PC can open their own.
 
 ## Updates
 
-When it starts, Cinelo asks GitHub for the latest version. If there is a newer one, a message appears at the bottom of the window. "Update" downloads it while you keep playing, then "Restart" installs it and opens Cinelo again. "What's new" opens the page of that version and "Later" hides the message until the next start. Your duels and settings are not touched.
+When it starts, MooltyMovie asks GitHub for the latest version. If there is a newer one, a message appears at the bottom of the window. "Update" downloads it while you keep playing, then "Restart" installs it and opens MooltyMovie again. "What's new" opens the page of that version and "Later" hides the message until the next start. Your duels and settings are not touched.
 
 Nothing about your movies or profiles is sent. You can turn this off in the Settings, with "Tell me when a new version is available". Without internet, nothing is shown.

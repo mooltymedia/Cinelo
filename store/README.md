@@ -8,7 +8,7 @@ Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsof
 | Captures, icône et bannière | `images/`, créées par `build-images.ps1` |
 | Google Play, étape par étape | [google-play.md](google-play.md) |
 | iPhone, étape par étape | [app-store.md](app-store.md) |
-| Page de confidentialité | [français](https://cinelo.mooltymedia.com/confidentialite), [anglais](https://cinelo.mooltymedia.com/en/privacy) |
+| Page de confidentialité | [français](https://mooltymovie.mooltymedia.com/confidentialite), [anglais](https://mooltymovie.mooltymedia.com/en/privacy) |
 
 ## Réponses aux questionnaires
 
@@ -23,20 +23,20 @@ Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsof
 | Partage entre utilisateurs, achats, position | Non |
 | Contenu livré (292 affiches et titres) | Vraies affiches de TMDB, regardées le 28/12/2026 : armes, un peu de sang, images d'horreur, tabac, un couple en maillot enlacé ("La Piscine"). Dix films trop adultes ont été retirés le 29/12/2026, dont "Saw" et son membre coupé. Refaire les questionnaires avant d'envoyer cette version |
 | Contenu en ligne, sur toutes les versions | Aucun : les affiches sont dans l'application |
-| Adresse de confidentialité | `https://cinelo.mooltymedia.com/confidentialite` et `https://cinelo.mooltymedia.com/en/privacy` |
+| Adresse de confidentialité | `https://mooltymovie.mooltymedia.com/confidentialite` et `https://mooltymovie.mooltymedia.com/en/privacy` |
 
 ## Ce qui manque
 
 - Les comptes Apple et Google, et la signature.
 - Une adresse e-mail de contact publique : Google l'affiche, et la page d'assistance d'Apple doit mener à un vrai contact.
-- La disponibilité du nom "Cinelo" dans l'App Store, visible seulement avec un compte.
+- La disponibilité du nom "MooltyMovie" dans l'App Store, visible seulement avec un compte.
 - Google : un vrai téléphone Android sous Android 10 ou plus pour valider un compte personnel, puis 12 testeurs pendant 14 jours d'affilée.
 
 ## Microsoft Store
 
 La version du Store est le même programme que le setup, dans un paquet MSIX. Microsoft la signe et la met à jour. Les fichiers de GitHub ne changent pas et restent non signés.
 
-Le compte Particulier existe, le nom "Cinelo" est réservé et l'éditeur affiché est MooltyMedia. L'identité donnée par Microsoft est dans le script. La 4.2.1 est en ligne.
+Le compte Particulier existe, le nom "MooltyMovie" est réservé et l'éditeur affiché est MooltyMedia. L'identité donnée par Microsoft est dans le script. La 4.2.1 est en ligne.
 
 1. Fabriquer le paquet :
 
@@ -48,7 +48,7 @@ Le compte Particulier existe, le nom "Cinelo" est réservé et l'éditeur affich
 
 | Question | Réponse |
 |---|---|
-| Pourquoi `runFullTrust` ? | Cinelo est une application de bureau WPF classique. Elle enregistre ses données sur le PC et en garde une copie dans les Documents. |
+| Pourquoi `runFullTrust` ? | MooltyMovie est une application de bureau WPF classique. Elle enregistre ses données sur le PC et en garde une copie dans les Documents. |
 | Données personnelles | Aucune collectée. Répondre "Oui" pour pouvoir donner l'adresse de confidentialité. |
 | Âge obtenu | 12 ans et plus dans le Store, "accord parental recommandé" en Europe (PEGI) |
 

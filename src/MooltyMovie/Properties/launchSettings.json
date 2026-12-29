@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "MooltyMovie": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development",
+        "MooltyMovie__DataDirectory": "..\\..\\..\\..\\..\\..\\..\\data"
+      }
+    }
+  }
+}

@@ -13,7 +13,7 @@ if (-not $Version) {
     $Version = ([xml](Get-Content "$repository\Directory.Build.props" -Raw)).SelectSingleNode('//Version').InnerText
 }
 
-$package = Join-Path $OutputDirectory "Cinelo-$Version-store.msix"
+$package = Join-Path $OutputDirectory "MooltyMovie-$Version-store.msix"
 if (Test-Path $package) { throw "Le fichier existe déjà : $package" }
 
 function Invoke-Checked([string]$Program, [string[]]$Arguments) {
@@ -45,7 +45,7 @@ if (-not $ProgramDirectory) { & "$repository\installer\get-posters.ps1" -Check }
 
 $makeappx = Find-SdkTool 'makeappx.exe'
 $makepri = Find-SdkTool 'makepri.exe'
-$work = Join-Path ([IO.Path]::GetTempPath()) "cinelo-store-$([guid]::NewGuid().ToString('N'))"
+$work = Join-Path ([IO.Path]::GetTempPath()) "mooltymovie-store-$([guid]::NewGuid().ToString('N'))"
 $layout = "$work\layout"
 New-Item -ItemType Directory -Force $OutputDirectory, "$layout\Assets", "$work\program" | Out-Null
 
@@ -59,7 +59,7 @@ try {
     $manifest.Save("$layout\AppxManifest.xml")
 
     Add-Type -AssemblyName System.Drawing
-    $icon = New-Object Drawing.Icon "$repository\src\Cinelo\Assets\cinelo.ico", 256, 256
+    $icon = New-Object Drawing.Icon "$repository\src\MooltyMovie\Assets\mooltymovie.ico", 256, 256
     $logo = $icon.ToBitmap()
     try {
         foreach ($scale in 100, 125, 150, 200, 400) {
@@ -89,11 +89,11 @@ try {
 
     if (-not $ProgramDirectory) {
         $ProgramDirectory = "$work\program"
-        Invoke-Checked 'dotnet' @('publish', "$repository\src\Cinelo", '-p:PublishProfile=Complete', "-p:CineloCompletePublishDir=$ProgramDirectory/", '--artifacts-path', "$work\artifacts", '-nologo', '-v', 'q')
+        Invoke-Checked 'dotnet' @('publish', "$repository\src\MooltyMovie", '-p:PublishProfile=Complete', "-p:MooltyMovieCompletePublishDir=$ProgramDirectory/", '--artifacts-path', "$work\artifacts", '-nologo', '-v', 'q')
     }
 
     Copy-Item "$ProgramDirectory\*" $layout -Recurse
-    foreach ($name in 'config.json', 'cinelo.db') {
+    foreach ($name in 'config.json', 'mooltymovie.db') {
         if (Test-Path "$layout\$name") { throw "$name ne doit pas être dans le paquet." }
     }
 

@@ -2,15 +2,15 @@
 
 [English](README.md) · **Français**
 
-<img src="docs/images/logo.png" width="96" alt="Logo de Cinelo">
+<img src="docs/images/logo.png" width="96" alt="Logo de MooltyMovie">
 
-# Cinelo
+# MooltyMovie
 
 ### Deux films. Un seul choix. Ton vrai classement.
 
-Tu préfères Titanic ou Gladiator ? Réponds, recommence,<br>et Cinelo construit duel après duel le classement de tes films préférés.
+Tu préfères Titanic ou Gladiator ? Réponds, recommence,<br>et MooltyMovie construit duel après duel le classement de tes films préférés.
 
-**[Microsoft Store](https://apps.microsoft.com/detail/9ND0HBPFRFPK)** · **[Télécharger](https://github.com/mooltymedia/Cinelo/releases/latest)** · **[Site](https://cinelo.mooltymedia.com/)** · [Comment ça marche](docs/fonctionnement.md) · [Nouveautés](CHANGELOG.md)
+**Bientôt sur Windows, Android et iPhone** · **[Site](https://mooltymovie.mooltymedia.com/)** · [Comment ça marche](docs/fonctionnement.md) · [Nouveautés](CHANGELOG.md)
 
 <br>
 
@@ -26,7 +26,7 @@ Tu préfères Titanic ou Gladiator ? Réponds, recommence,<br>et Cinelo construi
 - 👨‍👩‍👧 **Un profil par personne** : chacun ses duels et son classement.
 - 🎵 **Une ambiance de cinéma** : projecteurs, étincelles et musique. Tout se coupe si tu préfères le calme.
 - 🌍 **En français et en anglais** : l'appli, les titres des films et les affiches.
-- 💾 **Installé ou portable** : un setup classique, ou un simple dossier à décompresser. Tes données restent chez toi.
+- 💾 **Chez toi** : tes profils et tes duels restent sur ton appareil, sans compte à créer.
 
 ## Simple, duel après duel
 
@@ -46,40 +46,25 @@ Médailles, Elo, victoires et défaites : ton classement se consulte à tout mom
 
 ## Bientôt sur téléphone
 
-Le même duel, dans ta poche : Cinelo arrive sur Android, puis sur iPhone. La version mobile est en préparation, elle n'est pas encore à télécharger.
+Le même duel, dans ta poche : MooltyMovie arrive aussi sur Android et iPhone.
 
 <div align="center">
 <img src="docs/images/mobile/android-duel.png" width="240" alt="Titanic contre Gladiator sur Android">
 <img src="docs/images/mobile/android-classement.png" width="240" alt="Le classement sur Android">
 </div>
 
-## Commencer
+## Bientôt disponible
 
-1. Installe Cinelo depuis le [Microsoft Store](https://apps.microsoft.com/detail/9ND0HBPFRFPK) : c'est gratuit, sans avertissement de Windows, et les mises à jour se font toutes seules.
-2. Choisis ton premier film !
+Cinelo change de nom et devient MooltyMovie. La nouvelle version est en préparation : elle n'est pas encore à télécharger.
 
-Il faut Windows 10 ou 11, en 64 bits.
-
-Tu préfères te passer du Store ? La [dernière version](https://github.com/mooltymedia/Cinelo/releases/latest) existe aussi en trois fichiers :
-
-| Fichier | Pour qui |
-|---|---|
-| `Cinelo-X.Y.Z-setup.exe` | La plupart des gens : installation, raccourci et désinstallation, rien d'autre à prévoir. |
-| `Cinelo-X.Y.Z-portable.zip` | Sans installation : décompresse le zip (clic droit, "Extraire tout...") dans un dossier à toi, puis lance `Cinelo.exe`. |
-| `Cinelo-X.Y.Z-portable-no-dotnet.zip` | La même version, plus légère, si tu as déjà le [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0). |
-
-Les versions portables gardent tes données dans leur dossier, la version installée dans `AppData\Local\MooltyMedia\Cinelo`.
-
-Ces fichiers ne sont pas signés : au lancement du setup ou de Cinelo, Windows peut afficher "Windows a protégé votre ordinateur". Clique sur "Informations complémentaires", puis sur "Exécuter quand même".
-
-Cinelo démarre dans la langue de Windows, en français ou en anglais. Elle se change dans les Paramètres.
+Sur PC, il faudra Windows 10 ou 11, en 64 bits.
 
 ## En savoir plus
 
-- [Comment marche Cinelo](docs/fonctionnement.md) : duels, profils, choix des films, calcul Elo et classement
-- [Développer Cinelo](docs/developpement.md) : technologies, compilation, publication, données et affiches
+- [Comment marche MooltyMovie](docs/fonctionnement.md) : duels, profils, choix des films, calcul Elo et classement
+- [Développer MooltyMovie](docs/developpement.md) : technologies, compilation, publication, données et affiches
 - [Historique des versions](CHANGELOG.md)
-- [Confidentialité](https://cinelo.mooltymedia.com/confidentialite) : ce que Cinelo garde et quand il utilise internet
+- [Confidentialité](https://mooltymovie.mooltymedia.com/confidentialite) : ce que MooltyMovie garde et quand il utilise internet
 
 ---
 

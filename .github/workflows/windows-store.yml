@@ -1,4 +1,4 @@
-name: Cinelo Microsoft Store
+name: MooltyMovie Microsoft Store
 
 on:
   workflow_dispatch:
@@ -36,15 +36,15 @@ jobs:
       - name: Build two versions
         run: |
           $program = "$env:RUNNER_TEMP\program"
-          $identity = @{ IdentityName = 'MooltyMedia.Cinelo.Test'; Publisher = 'CN=Cinelo Test' }
-          dotnet publish src\Cinelo -p:PublishProfile=Complete "-p:CineloCompletePublishDir=$program/" --nologo -v q
+          $identity = @{ IdentityName = 'MooltyMedia.MooltyMovie.Test'; Publisher = 'CN=MooltyMovie Test' }
+          dotnet publish src\MooltyMovie -p:PublishProfile=Complete "-p:MooltyMovieCompletePublishDir=$program/" --nologo -v q
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\installer\store\build-store-package.ps1 -OutputDirectory packages -ProgramDirectory $program @identity
           .\installer\store\build-store-package.ps1 -OutputDirectory packages -ProgramDirectory $program -Version 99.0.0 @identity
 
       - name: Sign for this machine only
         run: |
-          $certificate = New-SelfSignedCertificate -Type Custom -Subject 'CN=Cinelo Test' -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'
+          $certificate = New-SelfSignedCertificate -Type Custom -Subject 'CN=MooltyMovie Test' -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'
           Export-Certificate -Cert $certificate -FilePath "$env:RUNNER_TEMP\test.cer" | Out-Null
           Import-Certificate -FilePath "$env:RUNNER_TEMP\test.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
           $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Select-Object -Last 1
@@ -55,9 +55,9 @@ jobs:
 
       - name: Install, play, update, uninstall
         run: |
-          $packages = Get-ChildItem packages\*.msix | Sort-Object { [version]($_.Name -replace '^Cinelo-|-store\.msix$') }
+          $packages = Get-ChildItem packages\*.msix | Sort-Object { [version]($_.Name -replace '^MooltyMovie-|-store\.msix$') }
           Copy-Item "$env:RUNNER_TEMP\program" "$env:RUNNER_TEMP\portable" -Recurse
-          .\tests\store\check-store-package.ps1 -Package $packages[0].FullName -NextPackage $packages[1].FullName -OtherProgram "$env:RUNNER_TEMP\portable\Cinelo.exe" -Captures results
+          .\tests\store\check-store-package.ps1 -Package $packages[0].FullName -NextPackage $packages[1].FullName -OtherProgram "$env:RUNNER_TEMP\portable\MooltyMovie.exe" -Captures results
 
       - name: Windows App Certification Kit
         if: success() || failure()

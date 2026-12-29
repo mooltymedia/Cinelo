@@ -1,4 +1,4 @@
-name: Cinelo Mobile iOS
+name: MooltyMovie Mobile iOS
 
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths:
       - .github/workflows/mobile-ios.yml
-      - src/Cinelo.Mobile/**
+      - src/MooltyMovie.Mobile/**
       - tests/mobile/**
 
 permissions:
@@ -65,13 +65,13 @@ jobs:
         run: ./installer/get-posters.ps1
 
       - name: Build
-        run: dotnet build src/Cinelo.Mobile -f net11.0-ios -c ${{ matrix.configuration }} -p:RuntimeIdentifier=iossimulator-arm64 ${{ matrix.options }}
+        run: dotnet build src/MooltyMovie.Mobile -f net11.0-ios -c ${{ matrix.configuration }} -p:RuntimeIdentifier=iossimulator-arm64 ${{ matrix.options }}
 
       - name: Build for a real iPhone
         if: matrix.configuration == 'Release'
         run: |
-          dotnet build src/Cinelo.Mobile -f net11.0-ios -c Release -p:RuntimeIdentifier=ios-arm64 -p:EnableCodeSigning=false
-          du -sh src/Cinelo.Mobile/bin/Release/net11.0-ios/ios-arm64/Cinelo.Mobile.app | tee "$RESULTS/size.txt"
+          dotnet build src/MooltyMovie.Mobile -f net11.0-ios -c Release -p:RuntimeIdentifier=ios-arm64 -p:EnableCodeSigning=false
+          du -sh src/MooltyMovie.Mobile/bin/Release/net11.0-ios/ios-arm64/MooltyMovie.Mobile.app | tee "$RESULTS/size.txt"
 
       - name: Start the simulator
         run: |
@@ -87,9 +87,9 @@ jobs:
         if: matrix.configuration == 'Release'
         run: xcrun simctl spawn "$DEVICE" launchctl setenv DOTNET_InterpMode 1
 
-      - name: Start Cinelo
+      - name: Start MooltyMovie
         run: |
-          xcrun simctl install "$DEVICE" src/Cinelo.Mobile/bin/${{ matrix.configuration }}/net11.0-ios/iossimulator-arm64/Cinelo.Mobile.app
+          xcrun simctl install "$DEVICE" src/MooltyMovie.Mobile/bin/${{ matrix.configuration }}/net11.0-ios/iossimulator-arm64/MooltyMovie.Mobile.app
           xcrun simctl launch --stdout="$RESULTS/stdout.txt" --stderr="$RESULTS/stderr.txt" "$DEVICE" "$APP_ID"
           sleep 25
           xcrun simctl io "$DEVICE" screenshot "$RESULTS/start.png"
@@ -107,7 +107,7 @@ jobs:
         if: matrix.configuration == 'Debug'
         run: |
           xcrun simctl terminate "$DEVICE" "$APP_ID"
-          database=$(find "$(xcrun simctl get_app_container "$DEVICE" "$APP_ID" data)" -name cinelo.db)
+          database=$(find "$(xcrun simctl get_app_container "$DEVICE" "$APP_ID" data)" -name mooltymovie.db)
           sqlite3 "$database" ".backup '$RUNNER_TEMP/ranking.db'"
           sqlite3 -bail "$RUNNER_TEMP/ranking.db" ".read tests/mobile/demo.sql" ".read tests/mobile/demo-profiles.sql"
           cp "$RUNNER_TEMP/ranking.db" "$RUNNER_TEMP/duel.db"
@@ -146,19 +146,19 @@ jobs:
       - name: Reinstall and get the ranking back
         if: ${{ !cancelled() && matrix.configuration == 'Debug' }}
         run: |
-          app=src/Cinelo.Mobile/bin/Debug/net11.0-ios/iossimulator-arm64/Cinelo.Mobile.app
+          app=src/MooltyMovie.Mobile/bin/Debug/net11.0-ios/iossimulator-arm64/MooltyMovie.Mobile.app
           [ -d "$app" ] && [ -n "$DEVICE" ]
-          export SIMCTL_CHILD_Cinelo__CloudDirectory="$RUNNER_TEMP/cloud"
+          export SIMCTL_CHILD_MooltyMovie__CloudDirectory="$RUNNER_TEMP/cloud"
           export SIMCTL_CHILD_DOTNET_DebugWriteToStdErr=1
           xcrun simctl terminate "$DEVICE" "$APP_ID" || true
           xcrun simctl launch --stderr="$RESULTS/backup-1.txt" "$DEVICE" "$APP_ID"
           sleep 12
           xcrun simctl launch "$DEVICE" com.apple.Preferences
           for attempt in $(seq 60); do
-            compgen -G "$RUNNER_TEMP/cloud/*.cinelo-backup" > /dev/null && break
+            compgen -G "$RUNNER_TEMP/cloud/*.mooltymovie-backup" > /dev/null && break
             sleep 2
           done
-          ls -l "$RUNNER_TEMP"/cloud/*.cinelo-backup
+          ls -l "$RUNNER_TEMP"/cloud/*.mooltymovie-backup
           xcrun simctl uninstall "$DEVICE" "$APP_ID"
           xcrun simctl install "$DEVICE" "$app"
           xcrun simctl launch --stderr="$RESULTS/backup-2.txt" "$DEVICE" "$APP_ID"
@@ -177,7 +177,7 @@ jobs:
         if: always()
         run: |
           [ -n "$DEVICE" ] && xcrun simctl io "$DEVICE" screenshot "$RESULTS/9-end.png" || true
-          cp ~/Library/Logs/DiagnosticReports/Cinelo* "$RESULTS" 2>/dev/null || true
+          cp ~/Library/Logs/DiagnosticReports/MooltyMovie* "$RESULTS" 2>/dev/null || true
 
       - uses: actions/upload-artifact@v7
         if: always()

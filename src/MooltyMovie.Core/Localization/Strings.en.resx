@@ -1,0 +1,671 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="About_Author" xml:space="preserve">
+    <value>Author</value>
+  </data>
+  <data name="About_Brand" xml:space="preserve">
+    <value>MooltyMovie is a MooltyMedia app, the label Mathieu Colin publishes under.</value>
+  </data>
+  <data name="About_Credits" xml:space="preserve">
+    <value>Built with the help of Claude, Anthropic's AI assistant.</value>
+  </data>
+  <data name="About_Description" xml:space="preserve">
+    <value>Your movies ranked through duels: two posters, one choice, and an Elo ranking that builds up as you play.</value>
+  </data>
+  <data name="About_Library" xml:space="preserve">
+    <value>Your movies</value>
+  </data>
+  <data name="About_LibrarySummary" xml:space="preserve">
+    <value>{0} in this profile · {1} · {2}</value>
+  </data>
+  <data name="About_OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="About_Sources" xml:space="preserve">
+    <value>Sources</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="About_TmdbNotice" xml:space="preserve">
+    <value>This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</value>
+  </data>
+  <data name="About_TmdbPosters" xml:space="preserve">
+    <value>Movie posters come from TMDB (themoviedb.org). They belong to their respective owners.</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="About_WikidataNotice" xml:space="preserve">
+    <value>The movie list is based on open data (CC0) from Wikidata.</value>
+  </data>
+  <data name="Card_Favorite" xml:space="preserve">
+    <value>FAVORITE</value>
+  </data>
+  <data name="Card_Undefeated" xml:space="preserve">
+    <value>UNBEATEN</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Common_Error" xml:space="preserve">
+    <value>Error: {0}</value>
+  </data>
+  <data name="Common_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Backup_Failed" xml:space="preserve">
+    <value>Your data could not be brought back. The copy is still in the MooltyMovie folder of your Documents, and MooltyMovie will offer it again until you play a duel.
+
+{0}</value>
+  </data>
+  <data name="Backup_Offer" xml:space="preserve">
+    <value>MooltyMovie kept a copy of your data: {0} and {1}, as of {2:d}.
+
+Do you want it back?
+
+If you choose "No", you start from scratch and MooltyMovie won't ask again.</value>
+  </data>
+  <data name="Count_Profiles_One" xml:space="preserve">
+    <value>{0} profile</value>
+  </data>
+  <data name="Count_Profiles_Other" xml:space="preserve">
+    <value>{0} profiles</value>
+  </data>
+  <data name="Count_Duels_One" xml:space="preserve">
+    <value>{0:N0} duel</value>
+  </data>
+  <data name="Count_Duels_Other" xml:space="preserve">
+    <value>{0:N0} duels</value>
+  </data>
+  <data name="Count_Excluded_One" xml:space="preserve">
+    <value>{0:N0} set aside</value>
+  </data>
+  <data name="Count_Excluded_Other" xml:space="preserve">
+    <value>{0:N0} set aside</value>
+  </data>
+  <data name="Count_Movies_One" xml:space="preserve">
+    <value>{0:N0} movie</value>
+  </data>
+  <data name="Count_Movies_Other" xml:space="preserve">
+    <value>{0:N0} movies</value>
+  </data>
+  <data name="Count_Places_One" xml:space="preserve">
+    <value>{0} place</value>
+  </data>
+  <data name="Count_Places_Other" xml:space="preserve">
+    <value>{0} places</value>
+  </data>
+  <data name="Count_Ranked_One" xml:space="preserve">
+    <value>{0:N0} ranked</value>
+  </data>
+  <data name="Count_Ranked_Other" xml:space="preserve">
+    <value>{0:N0} ranked</value>
+  </data>
+  <data name="Count_Reliable_One" xml:space="preserve">
+    <value>{0:N0} reliable</value>
+  </data>
+  <data name="Count_Reliable_Other" xml:space="preserve">
+    <value>{0:N0} reliable</value>
+  </data>
+  <data name="Count_Stable_One" xml:space="preserve">
+    <value>{0:N0} stable</value>
+  </data>
+  <data name="Count_Stable_Other" xml:space="preserve">
+    <value>{0:N0} stable</value>
+  </data>
+  <data name="Count_Wins_One" xml:space="preserve">
+    <value>{0:N0} win</value>
+  </data>
+  <data name="Count_Wins_Other" xml:space="preserve">
+    <value>{0:N0} wins</value>
+  </data>
+  <data name="Devices_AddToProfile" xml:space="preserve">
+    <value>Add to "{0}" ({1})</value>
+  </data>
+  <data name="Devices_Choose" xml:space="preserve">
+    <value>Choose...</value>
+  </data>
+  <data name="Devices_CodeExpired" xml:space="preserve">
+    <value>This code is no longer valid. Show a new one to continue.</value>
+  </data>
+  <data name="Devices_CodeName" xml:space="preserve">
+    <value>Link code</value>
+  </data>
+  <data name="Devices_CodeValidity" xml:space="preserve">
+    <value>Valid until {0}, for one device only.</value>
+  </data>
+  <data name="Devices_EraseServer" xml:space="preserve">
+    <value>Erase from the server</value>
+  </data>
+  <data name="Devices_Failed" xml:space="preserve">
+    <value>Linking failed. Try again with a new code.</value>
+  </data>
+  <data name="Devices_HaveCode" xml:space="preserve">
+    <value>I already have a code</value>
+  </data>
+  <data name="Devices_InviteHelp" xml:space="preserve">
+    <value>On your phone, choose "I already have MooltyMovie on another device", then scan this code or type it. On another PC, open Profiles, "Link a device", then "I already have a code".
+
+From then on, your duels and rankings stay the same everywhere, on their own.</value>
+  </data>
+  <data name="Devices_Join" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="Devices_JoinHelp" xml:space="preserve">
+    <value>Type the code shown by the other device. Keep its window open while they link.</value>
+  </data>
+  <data name="Devices_Joining" xml:space="preserve">
+    <value>Linking...</value>
+  </data>
+  <data name="Devices_KeepApart" xml:space="preserve">
+    <value>Keep as a separate profile</value>
+  </data>
+  <data name="Devices_LeaveHelp" xml:space="preserve">
+    <value>This device keeps its profiles and duels, but they will no longer follow the others.
+
+"Erase from the server" unlinks all your devices and deletes the encrypted copy that connects them. Each one keeps its rankings.</value>
+  </data>
+  <data name="Devices_LinkAnother" xml:space="preserve">
+    <value>Link another device</value>
+  </data>
+  <data name="Devices_LinkDevice" xml:space="preserve">
+    <value>Link a device</value>
+  </data>
+  <data name="Devices_LinkedDevices" xml:space="preserve">
+    <value>Linked devices</value>
+  </data>
+  <data name="Devices_LinkedHelp" xml:space="preserve">
+    <value>This device is linked. Your profiles, duels and set-aside films follow you on all your devices. Everything is encrypted before it leaves.</value>
+  </data>
+  <data name="Devices_LinkedNow" xml:space="preserve">
+    <value>Linked!</value>
+  </data>
+  <data name="Devices_NewCode" xml:space="preserve">
+    <value>New code</value>
+  </data>
+  <data name="Devices_NoAnswer" xml:space="preserve">
+    <value>The other device did not answer. Check that its code is still on screen.</value>
+  </data>
+  <data name="Devices_Offline" xml:space="preserve">
+    <value>The server cannot be reached. Check your connection, then try again.</value>
+  </data>
+  <data name="Devices_PlaceHelp" xml:space="preserve">
+    <value>This device already has duels. Where should they go?</value>
+  </data>
+  <data name="Devices_PreparingCode" xml:space="preserve">
+    <value>Preparing the code...</value>
+  </data>
+  <data name="Devices_ProfileWithDuels" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Devices_QrName" xml:space="preserve">
+    <value>QR code to scan</value>
+  </data>
+  <data name="Devices_ShowCode" xml:space="preserve">
+    <value>Show a code here</value>
+  </data>
+  <data name="Devices_StatusFull" xml:space="preserve">
+    <value>No room left on the server: your duels stay on this device.</value>
+  </data>
+  <data name="Devices_StatusNotLinked" xml:space="preserve">
+    <value>Play on your phone too, with the same ranking.</value>
+  </data>
+  <data name="Devices_StatusUpToDate" xml:space="preserve">
+    <value>Up to date</value>
+  </data>
+  <data name="Devices_StatusWaiting" xml:space="preserve">
+    <value>Waiting for the network</value>
+  </data>
+  <data name="Devices_Title" xml:space="preserve">
+    <value>Link a device</value>
+  </data>
+  <data name="Devices_UnknownCode" xml:space="preserve">
+    <value>This code is not recognised. Check it, or show a new one on the other device.</value>
+  </data>
+  <data name="Devices_Unlink" xml:space="preserve">
+    <value>Unlink this device</value>
+  </data>
+  <data name="Duel_BeginnerHint" xml:space="preserve">
+    <value>Click its poster. Haven't seen it? Set it aside. Too close to call? Skip.</value>
+  </data>
+  <data name="Duel_BeginnerTitle" xml:space="preserve">
+    <value>Which one do you prefer?</value>
+  </data>
+  <data name="Duel_ChoiceUndone" xml:space="preserve">
+    <value>Last choice undone</value>
+  </data>
+  <data name="Duel_Exclude" xml:space="preserve">
+    <value>Set aside</value>
+  </data>
+  <data name="Duel_ExcludeToolTip" xml:space="preserve">
+    <value>Not seen or not interested</value>
+  </data>
+  <data name="Duel_KeyboardHint" xml:space="preserve">
+    <value>Click to choose  ·  ← → then Enter  ·  Esc to deselect  ·  ↓ to skip  ·  Ctrl+Z to undo  ·  Ctrl+L for the ranking  ·  F1 about</value>
+  </data>
+  <data name="Duel_LibraryTotal" xml:space="preserve">
+    <value>of {0} in play · {1}</value>
+  </data>
+  <data name="Duel_MovieExcluded" xml:space="preserve">
+    <value>{0} set aside from duels and ranking</value>
+  </data>
+  <data name="Duel_MovieRestored" xml:space="preserve">
+    <value>{0} is back in</value>
+  </data>
+  <data name="Duel_NoDuelYet" xml:space="preserve">
+    <value>No duels yet</value>
+  </data>
+  <data name="Duel_Pass" xml:space="preserve">
+    <value>Skip</value>
+  </data>
+  <data name="Duel_PassToolTip" xml:space="preserve">
+    <value>Skip this duel (↓)</value>
+  </data>
+  <data name="Duel_Passed" xml:space="preserve">
+    <value>Duel skipped</value>
+  </data>
+  <data name="Duel_QuickKeyboardHint" xml:space="preserve">
+    <value>Click or ← → to choose  ·  ↓ to skip  ·  Ctrl+Z to undo  ·  Ctrl+L for the ranking  ·  F1 about</value>
+  </data>
+  <data name="Format_Gain" xml:space="preserve">
+    <value>+{0:0}</value>
+  </data>
+  <data name="Format_HoursMinutes" xml:space="preserve">
+    <value>{0}h {1:00}m</value>
+  </data>
+  <data name="Format_Loss" xml:space="preserve">
+    <value>−{0:0}</value>
+  </data>
+  <data name="Format_Minutes" xml:space="preserve">
+    <value>{0}m</value>
+  </data>
+  <data name="Format_Ordinal_First" xml:space="preserve">
+    <value>{0}st</value>
+  </data>
+  <data name="Format_Ordinal_Other" xml:space="preserve">
+    <value>{0}th</value>
+  </data>
+  <data name="Format_Ordinal_Second" xml:space="preserve">
+    <value>{0}nd</value>
+  </data>
+  <data name="Format_Ordinal_Third" xml:space="preserve">
+    <value>{0}rd</value>
+  </data>
+  <data name="Format_Percent" xml:space="preserve">
+    <value>{0:0%}</value>
+  </data>
+  <data name="Main_AboutToolTip" xml:space="preserve">
+    <value>About (F1)</value>
+  </data>
+  <data name="Main_ChangeProfile" xml:space="preserve">
+    <value>Switch profile</value>
+  </data>
+  <data name="Main_LevelsToolTip" xml:space="preserve">
+    <value>Ranked: at least 1 duel · Stable: 10 duels · Reliable: 30 duels</value>
+  </data>
+  <data name="Main_ManageProfiles" xml:space="preserve">
+    <value>Manage profiles...</value>
+  </data>
+  <data name="Main_NoMovies" xml:space="preserve">
+    <value>There aren't enough movies left for a duel. Open the ranking and bring back a movie you set aside.</value>
+  </data>
+  <data name="Main_Profile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="Main_RankingToolTip" xml:space="preserve">
+    <value>Ranking (Ctrl+L)</value>
+  </data>
+  <data name="Main_SoundNotSaved" xml:space="preserve">
+    <value>Sound setting not saved: {0}</value>
+  </data>
+  <data name="Main_SoundsOff" xml:space="preserve">
+    <value>Turn sounds off (M)</value>
+  </data>
+  <data name="Main_SoundsOn" xml:space="preserve">
+    <value>Turn sounds on (M)</value>
+  </data>
+  <data name="Profiles_Add" xml:space="preserve">
+    <value>Add a profile</value>
+  </data>
+  <data name="Profiles_ConfirmDelete_One" xml:space="preserve">
+    <value>The {0} profile will be deleted along with its duels and ranking. This can't be undone. Continue?</value>
+  </data>
+  <data name="Profiles_ConfirmDelete_Other" xml:space="preserve">
+    <value>The {0} profiles will be deleted along with their duels and rankings. This can't be undone. Continue?</value>
+  </data>
+  <data name="Profiles_ConfirmReset" xml:space="preserve">
+    <value>Every duel of the "{0}" profile ({1}) will be erased, along with each movie's score and rank. Its ranking starts over from scratch. Movies set aside stay set aside.
+
+For 30 days, "Undo the reset" brings it back.
+
+Reset this ranking?</value>
+  </data>
+  <data name="Profiles_DefaultName" xml:space="preserve">
+    <value>Profile {0}</value>
+  </data>
+  <data name="Profiles_Delete" xml:space="preserve">
+    <value>Delete this profile</value>
+  </data>
+  <data name="Profiles_Description" xml:space="preserve">
+    <value>Each profile has its own duels, ranking and movies set aside. Renaming a profile keeps its ranking: for someone else, use "Add a profile".</value>
+  </data>
+  <data name="Profiles_DuplicateName" xml:space="preserve">
+    <value>Two profiles are named "{0}".</value>
+  </data>
+  <data name="Profiles_FirstName" xml:space="preserve">
+    <value>Me</value>
+  </data>
+  <data name="Profiles_Name" xml:space="preserve">
+    <value>Profile name</value>
+  </data>
+  <data name="Profiles_NameRequired" xml:space="preserve">
+    <value>Every profile needs a name.</value>
+  </data>
+  <data name="Profiles_New" xml:space="preserve">
+    <value>New profile</value>
+  </data>
+  <data name="Profiles_NoDuel" xml:space="preserve">
+    <value>No duels</value>
+  </data>
+  <data name="Profiles_PendingChanges" xml:space="preserve">
+    <value>Save your changes first, then come back here.</value>
+  </data>
+  <data name="Profiles_Reset" xml:space="preserve">
+    <value>Reset the ranking</value>
+  </data>
+  <data name="Profiles_ResetDone" xml:space="preserve">
+    <value>Ranking of "{0}" reset.</value>
+  </data>
+  <data name="Profiles_UndoReset" xml:space="preserve">
+    <value>Undo the reset ({0})</value>
+  </data>
+  <data name="Profiles_UndoResetDone" xml:space="preserve">
+    <value>Ranking of "{0}" is back.</value>
+  </data>
+  <data name="Profiles_Title" xml:space="preserve">
+    <value>Profiles</value>
+  </data>
+  <data name="Ranking_Actions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="Ranking_ActionsToolTip" xml:space="preserve">
+    <value>Actions for this movie</value>
+  </data>
+  <data name="Ranking_DuelsColumn" xml:space="preserve">
+    <value>Duels</value>
+  </data>
+  <data name="Ranking_EmptyExcluded" xml:space="preserve">
+    <value>No movies set aside. Right-click a movie or use ⋯ to set it aside.</value>
+  </data>
+  <data name="Ranking_EmptyRanked" xml:space="preserve">
+    <value>No ranked movies yet: play a few duels.</value>
+  </data>
+  <data name="Ranking_EmptyUnranked" xml:space="preserve">
+    <value>Every movie has had at least one duel.</value>
+  </data>
+  <data name="Ranking_Exclude" xml:space="preserve">
+    <value>Set aside (not seen or not interested)</value>
+  </data>
+  <data name="Ranking_ExcludedTab" xml:space="preserve">
+    <value>Set aside</value>
+  </data>
+  <data name="Ranking_Hint" xml:space="preserve">
+    <value>Right-click a movie or use ⋯ to set it aside (not seen, not interested) or bring it back.</value>
+  </data>
+  <data name="Ranking_MovieColumn" xml:space="preserve">
+    <value>Movie</value>
+  </data>
+  <data name="Ranking_NoMatch" xml:space="preserve">
+    <value>No movies match your search.</value>
+  </data>
+  <data name="Ranking_RankedTab" xml:space="preserve">
+    <value>Ranked</value>
+  </data>
+  <data name="Ranking_Restore" xml:space="preserve">
+    <value>Bring back</value>
+  </data>
+  <data name="Ranking_RestoreToDuels" xml:space="preserve">
+    <value>Bring back into duels</value>
+  </data>
+  <data name="Ranking_SearchHint" xml:space="preserve">
+    <value>Search for a title or director</value>
+  </data>
+  <data name="Ranking_SearchName" xml:space="preserve">
+    <value>Search for a movie</value>
+  </data>
+  <data name="Ranking_Summary" xml:space="preserve">
+    <value>{0:N0} movies · {1:N0} ranked · {2:N0} without duels</value>
+  </data>
+  <data name="Ranking_TabCount" xml:space="preserve">
+    <value>{0} ({1:N0})</value>
+  </data>
+  <data name="Ranking_Title" xml:space="preserve">
+    <value>Ranking</value>
+  </data>
+  <data name="Ranking_UnrankedTab" xml:space="preserve">
+    <value>No duels</value>
+  </data>
+  <data name="Ranking_WinsColumn" xml:space="preserve">
+    <value>Wins</value>
+  </data>
+  <data name="Result_Loser" xml:space="preserve">
+    <value>Loser</value>
+  </data>
+  <data name="Result_NewChip" xml:space="preserve">
+    <value>✦ New</value>
+  </data>
+  <data name="Result_NewEntry" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Result_RankUnchanged" xml:space="preserve">
+    <value>same rank</value>
+  </data>
+  <data name="Result_Title" xml:space="preserve">
+    <value>Last duel</value>
+  </data>
+  <data name="Result_Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Result_UndoToolTip" xml:space="preserve">
+    <value>Undo (Ctrl+Z)</value>
+  </data>
+  <data name="Result_Winner" xml:space="preserve">
+    <value>Winner</value>
+  </data>
+  <data name="Settings_Ambience" xml:space="preserve">
+    <value>Atmosphere</value>
+  </data>
+  <data name="Settings_Animations" xml:space="preserve">
+    <value>Animations</value>
+  </data>
+  <data name="Settings_AnimationsHint" xml:space="preserve">
+    <value>Effects when you choose a movie, and the staging of big duels.</value>
+  </data>
+  <data name="Settings_CheckForUpdates" xml:space="preserve">
+    <value>Tell me when a new version is available</value>
+  </data>
+  <data name="Settings_CheckForUpdatesHint" xml:space="preserve">
+    <value>When it starts, MooltyMovie asks GitHub for the latest version. Nothing about your movies or profiles is sent.</value>
+  </data>
+  <data name="Settings_ConfirmRestart" xml:space="preserve">
+    <value>The new language applies the next time MooltyMovie starts. Restart it now?</value>
+  </data>
+  <data name="Settings_Duels" xml:space="preserve">
+    <value>Duels</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Settings_QuickChoice" xml:space="preserve">
+    <value>Quick choice: the ← → arrows choose right away, without pressing Enter</value>
+  </data>
+  <data name="Settings_QuickChoiceHint" xml:space="preserve">
+    <value>Without quick choice, the arrows highlight a movie, Enter confirms and Esc cancels.</value>
+  </data>
+  <data name="Settings_SaveFailed" xml:space="preserve">
+    <value>Couldn't save {0}: {1}</value>
+  </data>
+  <data name="Settings_ShowDuelStats" xml:space="preserve">
+    <value>Show each movie's rank and stats during duels</value>
+  </data>
+  <data name="Settings_ShowDuelStatsHint" xml:space="preserve">
+    <value>Stats can sway your choice: without them, you vote blind.</value>
+  </data>
+  <data name="Settings_Sounds" xml:space="preserve">
+    <value>Sounds</value>
+  </data>
+  <data name="Settings_SoundsHint" xml:space="preserve">
+    <value>During duels, the speaker button or the M key turns them off and on.</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings_Updates" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Showdown_Ranks" xml:space="preserve">
+    <value>{0}  ·  {1} vs {2}</value>
+  </data>
+  <data name="Showdown_Top100_Subtitle" xml:space="preserve">
+    <value>Two top 100 movies</value>
+  </data>
+  <data name="Showdown_Top100_Title" xml:space="preserve">
+    <value>TOP 100 CLASH</value>
+  </data>
+  <data name="Showdown_Top10_Subtitle" xml:space="preserve">
+    <value>Two top 10 movies</value>
+  </data>
+  <data name="Showdown_Top10_Title" xml:space="preserve">
+    <value>TOP 10 SHOWDOWN</value>
+  </data>
+  <data name="Showdown_Top20_Subtitle" xml:space="preserve">
+    <value>Two top 20 movies</value>
+  </data>
+  <data name="Showdown_Top20_Title" xml:space="preserve">
+    <value>TOP 20 CLASH</value>
+  </data>
+  <data name="Showdown_Top50_Subtitle" xml:space="preserve">
+    <value>Two top 50 movies</value>
+  </data>
+  <data name="Showdown_Top50_Title" xml:space="preserve">
+    <value>TOP 50 CLASH</value>
+  </data>
+  <data name="Startup_AlreadyOpen" xml:space="preserve">
+    <value>MooltyMovie is already open but not responding. Close it, then start it again.</value>
+  </data>
+  <data name="Startup_CannotWrite" xml:space="preserve">
+    <value>MooltyMovie isn't allowed to write to its folder:
+{0}
+
+Move the MooltyMovie folder somewhere else, such as your Documents, then start it again.</value>
+  </data>
+  <data name="Startup_Failed" xml:space="preserve">
+    <value>MooltyMovie couldn't start.
+
+{0}</value>
+  </data>
+  <data name="Startup_MissingFiles" xml:space="preserve">
+    <value>Some of MooltyMovie's files are missing.
+
+You probably started it from inside the zip. Extract the zip first: right-click it, then "Extract All...". Then run MooltyMovie.exe from the extracted folder.</value>
+  </data>
+  <data name="Stats_Elo" xml:space="preserve">
+    <value>Elo</value>
+  </data>
+  <data name="Stats_Rank" xml:space="preserve">
+    <value>Rank</value>
+  </data>
+  <data name="Stats_Record" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="Stats_Record_Format" xml:space="preserve">
+    <value>{0} W · {1} L</value>
+  </data>
+  <data name="Stats_Undefeated" xml:space="preserve">
+    <value>Unbeaten</value>
+  </data>
+  <data name="Stats_WinsShort" xml:space="preserve">
+    <value>{0} W</value>
+  </data>
+  <data name="Status_DatabaseUpgraded" xml:space="preserve">
+    <value>database upgraded to version {0}</value>
+  </data>
+  <data name="Status_PreparingMovies" xml:space="preserve">
+    <value>Preparing movies...</value>
+  </data>
+  <data name="Tier_Bronze" xml:space="preserve">
+    <value>Bronze medal</value>
+  </data>
+  <data name="Tier_Gold" xml:space="preserve">
+    <value>Gold medal</value>
+  </data>
+  <data name="Tier_Other" xml:space="preserve">
+    <value>Beyond the top 50</value>
+  </data>
+  <data name="Tier_Silver" xml:space="preserve">
+    <value>Silver medal</value>
+  </data>
+  <data name="Tier_Top10" xml:space="preserve">
+    <value>Top 10</value>
+  </data>
+  <data name="Tier_Top20" xml:space="preserve">
+    <value>Top 20</value>
+  </data>
+  <data name="Tier_Top50" xml:space="preserve">
+    <value>Top 50</value>
+  </data>
+  <data name="Update_Available" xml:space="preserve">
+    <value>MooltyMovie {0} is available</value>
+  </data>
+  <data name="Update_Corrupted" xml:space="preserve">
+    <value>the downloaded file is incomplete or was changed</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>Downloading MooltyMovie {0}: {1}%</value>
+  </data>
+  <data name="Update_Failed" xml:space="preserve">
+    <value>Update failed: {0}</value>
+  </data>
+  <data name="Update_Install" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Update_InstallFailed" xml:space="preserve">
+    <value>The update could not be installed: {0}
+
+MooltyMovie keeps the current version.</value>
+  </data>
+  <data name="Update_Later" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="Update_News" xml:space="preserve">
+    <value>What's new</value>
+  </data>
+  <data name="Update_Ready" xml:space="preserve">
+    <value>MooltyMovie {0} is ready</value>
+  </data>
+  <data name="Update_Restart" xml:space="preserve">
+    <value>Restart</value>
+  </data>
+  <data name="Update_Retry" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="Update_StillRunning" xml:space="preserve">
+    <value>the previous version of MooltyMovie is still open</value>
+  </data>
+</root>

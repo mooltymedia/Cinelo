@@ -2,7 +2,7 @@
     [Parameter(Mandatory)][string]$Directory,
     [string]$IssuerId,
     [string]$AppleAppId,
-    [string]$Repository = 'mooltymedia/Cinelo'
+    [string]$Repository = 'mooltymedia/MooltyMovie'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -15,7 +15,7 @@ if (($folder + '\').StartsWith($root + '\', [StringComparison]::OrdinalIgnoreCas
 $null = New-Item -ItemType Directory -Force $folder
 $keyPath = Join-Path $folder 'cle-privee.pfx'
 $passwordPath = Join-Path $folder 'mot-de-passe.txt'
-$requestPath = Join-Path $folder 'Cinelo.certSigningRequest'
+$requestPath = Join-Path $folder 'MooltyMovie.certSigningRequest'
 $exportable = [Security.Cryptography.X509Certificates.X509KeyStorageFlags]::Exportable
 $pfx = [Security.Cryptography.X509Certificates.X509ContentType]::Pfx
 
@@ -30,7 +30,7 @@ if (-not (Test-Path $keyPath)) {
     [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
     $password = [BitConverter]::ToString($bytes).Replace('-', '')
     $rsa = New-Object Security.Cryptography.RSACng 2048
-    $request = New-Object Security.Cryptography.X509Certificates.CertificateRequest 'CN=Cinelo', $rsa, ([Security.Cryptography.HashAlgorithmName]::SHA256), ([Security.Cryptography.RSASignaturePadding]::Pkcs1)
+    $request = New-Object Security.Cryptography.X509Certificates.CertificateRequest 'CN=MooltyMovie', $rsa, ([Security.Cryptography.HashAlgorithmName]::SHA256), ([Security.Cryptography.RSASignaturePadding]::Pkcs1)
     $own = $request.CreateSelfSigned([DateTimeOffset]::Now.AddDays(-1), [DateTimeOffset]::Now.AddYears(5))
     $content = [Convert]::ToBase64String($request.CreateSigningRequest(), 'InsertLineBreaks')
     ConvertTo-SecureString $password -AsPlainText -Force | ConvertFrom-SecureString | Set-Content $passwordPath -Encoding ascii

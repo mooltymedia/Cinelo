@@ -1,4 +1,4 @@
-appId: com.mooltymedia.cinelo
+appId: com.mooltymedia.mooltymovie
 ---
 - tapOn: "Le reprendre"
 - extendedWaitUntil:

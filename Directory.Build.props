@@ -7,15 +7,15 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
 
-    <Product>Cinelo</Product>
+    <Product>MooltyMovie</Product>
     <Authors>Mathieu Colin</Authors>
     <Copyright>© 2026 Mathieu Colin</Copyright>
-    <Version>1.1.1</Version>
+    <Version>1.2.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-    <PathMap>$(MSBuildThisFileDirectory)=/cinelo/</PathMap>
+    <PathMap>$(MSBuildThisFileDirectory)=/mooltymovie/</PathMap>
     <PathMap Condition="'$(ArtifactsPath)' != ''">$(PathMap),$(ArtifactsPath)=/build</PathMap>
   </PropertyGroup>
 

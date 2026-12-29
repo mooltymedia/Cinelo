@@ -1,4 +1,4 @@
-# Comment marche Cinelo
+# Comment marche MooltyMovie
 
 [Retour à la présentation](../README.fr.md) · [English version](how-it-works.md)
 
@@ -8,7 +8,7 @@ Un clic sur une affiche désigne le film préféré ; au survol, l'autre affiche
 
 Par défaut, l'interface est animée. Le film mis en avant grandit légèrement avec un halo doré qui respire, l'autre recule. Au choix, le gagnant explose en lumière (flash, gerbe d'étincelles, reflet sur l'affiche) et, dans le coin de chaque affiche, une flèche verte s'envole ou une flèche rouge chute avec le nombre de places gagnées ou perdues. Le perdant bascule et s'efface, puis le duel suivant entre en scène et le "VS" rebondit. Dans la bande "Dernier duel", les rangs et l'Elo défilent jusqu'à leur nouvelle valeur, et les places gagnées ou perdues s'illuminent en vert ou en rouge. Un duel est important quand les deux films sont dans le même haut de classement : top 10, 20, 50 ou 100. Pour que cela reste rare, un palier ne compte que s'il représente au plus un quart des films classés du profil : top 10 à partir de 40 films classés, top 20 à partir de 80, top 50 à partir de 200, top 100 à partir de 400. Le duel s'ouvre alors comme une avant-première : l'écran s'assombrit, des projecteurs fouillent la salle et se rejoignent sur un grand titre doré "Choc du top 100", avec le rang des deux films en dessous ("5e contre 88e"). Le titre file ensuite se ranger dans le bandeau au-dessus du "VS" et une aura dorée s'allume derrière le "VS". Les projecteurs se posent alors sur les deux affiches et y restent jusqu'au vote : la lumière du perdant s'éteint, celle du gagnant s'intensifie. Plus le niveau est haut, plus la scène est riche et longue : bandes noires de cinéma et quelques flashs de photographes à partir du top 50, deux projecteurs de plus à partir du top 20, et le "Duel au sommet" pour le top 10. Choisir un film pendant la scène l'interrompt. Le bandeau reste affiché pendant tout le duel, même sans animation. Pour revenir à une interface sans animation, décoche "Animations" dans la section Ambiance des Paramètres.
 
-Les sons accompagnent le choix d'un film, "Passer", "Écarter", "Annuler" et l'ouverture des duels importants, avec une musique de bande-annonce propre à chaque niveau (motif de piano qui monte, orchestre sur le titre, tension en attendant le vote, résolution au choix). Ils sont activés par défaut et se coupent pendant les duels avec le bouton haut-parleur ou la touche M, ou avec la case "Sons" de la même section, indépendamment des animations. Aucun fichier audio n'est embarqué : `src/Cinelo.Core/Sounds` les calcule au démarrage et [NAudio](https://github.com/naudio/NAudio) les joue.
+Les sons accompagnent le choix d'un film, "Passer", "Écarter", "Annuler" et l'ouverture des duels importants, avec une musique de bande-annonce propre à chaque niveau (motif de piano qui monte, orchestre sur le titre, tension en attendant le vote, résolution au choix). Ils sont activés par défaut et se coupent pendant les duels avec le bouton haut-parleur ou la touche M, ou avec la case "Sons" de la même section, indépendamment des animations. Aucun fichier audio n'est embarqué : `src/MooltyMovie.Core/Sounds` les calcule au démarrage et [NAudio](https://github.com/naudio/NAudio) les joue.
 
 Tant qu'un profil n'a aucun duel, la question "Lequel préfères-tu ?" et une ligne d'explication occupent la place de la bande "Dernier duel".
 
@@ -18,13 +18,13 @@ Sous chaque fiche, "Écarter ce film" retire un film pas vu ou sans intérêt : 
 
 ## Profils
 
-Chaque profil a ses propres duels, son classement Elo, sa barre de progression et ses films écartés : les films et leurs affiches sont communs, le reste ne se mélange pas. Le bouton du profil, en haut à droite à côté de "Classement", affiche l'avatar et le nom du profil en cours et ouvre la liste des profils ; Cinelo rouvre le dernier utilisé. "Gérer les profils..." ajoute, renomme ou supprime un profil (la suppression efface ses duels, après confirmation) et remet son classement à zéro (duels, scores et rangs effacés après un avertissement ; les films écartés le restent ; pendant 30 jours, "Annuler la remise à zéro" fait revenir les duels, gardés dans la table erased_duels, et les ajoute à ceux joués depuis). Chaque ligne affiche le nombre de duels du profil. Renommer un profil garde son classement : pour une autre personne, il faut "Ajouter un profil".
+Chaque profil a ses propres duels, son classement Elo, sa barre de progression et ses films écartés : les films et leurs affiches sont communs, le reste ne se mélange pas. Le bouton du profil, en haut à droite à côté de "Classement", affiche l'avatar et le nom du profil en cours et ouvre la liste des profils ; MooltyMovie rouvre le dernier utilisé. "Gérer les profils..." ajoute, renomme ou supprime un profil (la suppression efface ses duels, après confirmation) et remet son classement à zéro (duels, scores et rangs effacés après un avertissement ; les films écartés le restent ; pendant 30 jours, "Annuler la remise à zéro" fait revenir les duels, gardés dans la table erased_duels, et les ajoute à ceux joués depuis). Chaque ligne affiche le nombre de duels du profil. Renommer un profil garde son classement : pour une autre personne, il faut "Ajouter un profil".
 
 Un profil passe d'un appareil à l'autre avec "Relier un appareil", dans la fenêtre des profils : les duels et les films écartés se mettent à jour des deux côtés, sans remplacer ce qui a été joué sur chacun. Aucune affiche n'est envoyée.
 
 ## Films proposés
 
-Tous les profils jouent avec la même liste, embarquée dans l'application : `src/Cinelo.Core/Catalog/catalog.json`, 292 films dont 100 pour la France, chacun avec son identifiant Wikidata.
+Tous les profils jouent avec la même liste, embarquée dans l'application : `src/MooltyMovie.Core/Catalog/catalog.json`, 292 films dont 100 pour la France, chacun avec son identifiant Wikidata.
 
 Les films trop adultes (sexe, gore, ultra violence) ne sont pas proposés. Dix films ont été retirés pour cette raison : Saw, Vendredi 13, Orange mécanique, L'Exorciste, Kill Bill : Volume 1, La Mouche, The Thing, Les Griffes de la nuit, Les Valseuses et Scarface. Ils ne sont montrés ni en duel ni dans le classement, même s'ils y étaient déjà ou s'ils arrivent d'un appareil relié plus ancien ; leurs duels restent dans la base.
 
@@ -34,7 +34,7 @@ Les affiches sont dans l'application : elle n'a pas besoin d'internet pour les m
 
 ## Langue
 
-Cinelo existe en français et en anglais. Au premier lancement, il prend la langue de Windows, ou l'anglais pour toute autre langue ; une installation qui a déjà des données reste en français. Le choix "Langue" des Paramètres vaut pour tous les profils et s'applique au démarrage suivant.
+MooltyMovie existe en français et en anglais. Au premier lancement, il prend la langue de Windows, ou l'anglais pour toute autre langue ; une installation qui a déjà des données reste en français. Le choix "Langue" des Paramètres vaut pour tous les profils et s'applique au démarrage suivant.
 
 En anglais, les films portent leur titre anglais, à l'écran et sur leur affiche. Les films français gardent leur titre, sauf s'ils sont connus sous un titre anglais. Changer de langue ne touche ni aux duels ni aux classements.
 
@@ -65,17 +65,17 @@ Un clic droit sur un film, ou le bouton ⋯ en bout de ligne, l'écarte ou le r�
 
 ## Copie automatique
 
-Windows efface les données de la version du Microsoft Store quand on la désinstalle. Cette version garde donc une copie des profils, des duels et du classement dans le dossier `Cinelo` des Documents, mise à jour toutes les 5 minutes et à la fermeture. Après une réinstallation, Cinelo propose de la reprendre au premier lancement. La liaison avec d'autres appareils n'y est pas : elle est à refaire. Si OneDrive sauvegarde les Documents, la copie y est aussi.
+Windows efface les données de la version du Microsoft Store quand on la désinstalle. Cette version garde donc une copie des profils, des duels et du classement dans le dossier `MooltyMovie` des Documents, mise à jour toutes les 5 minutes et à la fermeture. Après une réinstallation, MooltyMovie propose de la reprendre au premier lancement. La liaison avec d'autres appareils n'y est pas : elle est à refaire. Si OneDrive sauvegarde les Documents, la copie y est aussi.
 
 Les autres versions n'en ont pas besoin : leurs données restent en place après une désinstallation.
 
 ## Une seule fenêtre
 
-Cinelo ne s'ouvre qu'une fois sur ton PC, même si tu as à la fois la version du Microsoft Store et une autre : le relancer ramène la fenêtre déjà ouverte au premier plan. Un autre utilisateur du PC peut ouvrir le sien.
+MooltyMovie ne s'ouvre qu'une fois sur ton PC, même si tu as à la fois la version du Microsoft Store et une autre : le relancer ramène la fenêtre déjà ouverte au premier plan. Un autre utilisateur du PC peut ouvrir le sien.
 
 ## Mises à jour
 
-Au lancement, Cinelo demande à GitHub quelle est la dernière version publiée. S'il y en a une plus récente, un message s'affiche en bas de la fenêtre. "Mettre à jour" la télécharge pendant que les duels continuent, puis "Redémarrer" l'installe et relance Cinelo. "Nouveautés" ouvre la page de la version et "Plus tard" cache le message jusqu'au prochain lancement. Les duels et les réglages ne sont pas touchés.
+Au lancement, MooltyMovie demande à GitHub quelle est la dernière version publiée. S'il y en a une plus récente, un message s'affiche en bas de la fenêtre. "Mettre à jour" la télécharge pendant que les duels continuent, puis "Redémarrer" l'installe et relance MooltyMovie. "Nouveautés" ouvre la page de la version et "Plus tard" cache le message jusqu'au prochain lancement. Les duels et les réglages ne sont pas touchés.
 
 La demande n'envoie rien sur les films ni les profils. Elle se coupe dans les Paramètres, avec la case "Prévenir quand une nouvelle version existe". Sans internet, rien ne s'affiche.
 

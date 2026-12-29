@@ -4,7 +4,7 @@ Les limites sont celles d'Apple et de Google au 26 décembre 2026.
 
 ## Nom (30 caractères)
 
-Cinelo
+MooltyMovie
 
 ## Sous-titre, Apple (30 caractères)
 
@@ -26,7 +26,7 @@ film,cinéma,classement,duel,top,versus,elo,affiche,culte,famille,quiz,jeu,choix
 
 Deux films. Un seul choix. Ton vrai classement.
 
-Noter un film sur 10 est difficile. Choisir entre deux, c'est un jeu. Cinelo te montre deux affiches : touche celle que tu préfères, et recommence. Duel après duel, le classement de tes films préférés se construit tout seul.
+Noter un film sur 10 est difficile. Choisir entre deux, c'est un jeu. MooltyMovie te montre deux affiches : touche celle que tu préfères, et recommence. Duel après duel, le classement de tes films préférés se construit tout seul.
 
 PRÊT TOUT DE SUITE
 292 films connus, du monde entier et de France, sont déjà là. Pas de compte, rien à régler, pas besoin d'internet.
@@ -51,18 +51,18 @@ Gratuit, sans publicité, sans achat, sans suivi. MooltyMedia ne peut pas lire t
 
 En français et en anglais, selon la langue du téléphone.
 
-Les titres et les affiches de films appartiennent à leurs ayants droit. Cinelo n'est lié à aucun studio. Ce produit utilise TMDB et les API de TMDB, mais n'est ni soutenu, ni certifié, ni approuvé de quelque façon par TMDB.
+Les titres et les affiches de films appartiennent à leurs ayants droit. MooltyMovie n'est lié à aucun studio. Ce produit utilise TMDB et les API de TMDB, mais n'est ni soutenu, ni certifié, ni approuvé de quelque façon par TMDB.
 
 ## Microsoft Store
 
 Même description, avec ces changements :
 
 - "touche" devient "clique sur", et "UN GESTE SUFFIT" devient "UN CLIC SUFFIT" ;
-- le paragraphe "TES DUELS TE SUIVENT" devient : "Relie tes appareils avec un code : mêmes profils, mêmes duels, même classement partout. Tout est chiffré avant de partir. Cinelo garde aussi une copie dans tes Documents : après une réinstallation, il te propose de la reprendre." ;
+- le paragraphe "TES DUELS TE SUIVENT" devient : "Relie tes appareils avec un code : mêmes profils, mêmes duels, même classement partout. Tout est chiffré avant de partir. MooltyMovie garde aussi une copie dans tes Documents : après une réinstallation, il te propose de la reprendre." ;
 - "selon la langue du téléphone" devient "selon la langue de Windows".
 
 Mots-clés (7 au plus) : film, cinéma, classement, duel, top, elo, famille
 
 ## Nouveautés de la version 1.1.1 (mobile)
 
-Première version de Cinelo sur téléphone.
+Première version de MooltyMovie sur téléphone.

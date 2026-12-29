@@ -4,7 +4,7 @@ Limits are those of Apple and Google as of December 26, 2026.
 
 ## Name (30 characters)
 
-Cinelo
+MooltyMovie
 
 ## Subtitle, Apple (30 characters)
 
@@ -26,7 +26,7 @@ movie,cinema,ranking,duel,versus,elo,top,poster,classic,family,quiz,game,choice,
 
 Two films. One choice. Your true ranking.
 
-Rating a film out of 10 is hard. Choosing between two is a game. Cinelo shows you two posters: tap the one you prefer, and repeat. Duel after duel, the ranking of your favorite films builds itself.
+Rating a film out of 10 is hard. Choosing between two is a game. MooltyMovie shows you two posters: tap the one you prefer, and repeat. Duel after duel, the ranking of your favorite films builds itself.
 
 READY RIGHT AWAY
 292 well-known films, from around the world and from France, are already there. No account, nothing to set up, no internet needed.
@@ -51,18 +51,18 @@ Free, no ads, no purchases, no tracking. MooltyMedia cannot read your data.
 
 In English and French, following your phone's language.
 
-Film titles and posters belong to their respective owners. Cinelo is not affiliated with any studio. This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
+Film titles and posters belong to their respective owners. MooltyMovie is not affiliated with any studio. This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
 
 ## Microsoft Store
 
 Same description, with these changes:
 
 - "tap" becomes "click", and "ONE TAP IS ENOUGH" becomes "ONE CLICK IS ENOUGH";
-- the paragraph "YOUR DUELS FOLLOW YOU" becomes: "Link your devices with a code: same profiles, same duels, same ranking everywhere. Everything is encrypted before it leaves. Cinelo also keeps a copy in your Documents: after reinstalling, it offers to bring it back.";
+- the paragraph "YOUR DUELS FOLLOW YOU" becomes: "Link your devices with a code: same profiles, same duels, same ranking everywhere. Everything is encrypted before it leaves. MooltyMovie also keeps a copy in your Documents: after reinstalling, it offers to bring it back.";
 - "following your phone's language" becomes "following the language of Windows".
 
 Keywords (7 at most): movie ranking app, cinema, ranking, duel, top, elo, family
 
 ## What's new in version 1.1.1 (mobile)
 
-First version of Cinelo on phones.
+First version of MooltyMovie on phones.
