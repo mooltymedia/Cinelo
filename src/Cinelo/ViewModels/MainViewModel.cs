@@ -1,11 +1,9 @@
+using System.Collections.ObjectModel;
+using System.IO;
 using Cinelo.Core.Catalog;
 using Cinelo.Core.Configuration;
 using Cinelo.Core.Data.Migrations;
-using Cinelo.Core.Library;
-using System.Collections.ObjectModel;
-using System.IO;
 using Cinelo.Core.Localization;
-using Cinelo.Core.Metadata;
 using Cinelo.Core.Profiles;
 using Cinelo.Core.Sync;
 using Cinelo.Services;
@@ -18,9 +16,7 @@ public partial class MainViewModel(
     CineloSettings settings,
     CineloSettingsLocation settingsLocation,
     ISoundPlayer soundPlayer,
-    ILibrarySynchronizer librarySynchronizer,
     ICatalogSynchronizer catalogSynchronizer,
-    IMetadataUpdater metadataUpdater,
     IDialogService dialogService,
     IAppRestarter appRestarter,
     IProfileRepository profileRepository,
@@ -34,8 +30,6 @@ public partial class MainViewModel(
     private readonly HashSet<long> _remotelyChangedProfileIds = [];
     private CancellationToken _lifetimeToken;
     private bool _isApplyingRemoteChanges;
-
-    private bool HasMoviesDirectory => !string.IsNullOrWhiteSpace(settings.MoviesDirectory);
 
     public DuelViewModel Duel { get; } = duel;
 
@@ -57,15 +51,6 @@ public partial class MainViewModel(
     [NotifyCanExecuteChangedFor(nameof(OpenSettingsCommand))]
     public partial bool IsBusy { get; set; }
 
-    [ObservableProperty]
-    public partial double ProgressValue { get; set; }
-
-    [ObservableProperty]
-    public partial double ProgressMaximum { get; set; } = 1;
-
-    [ObservableProperty]
-    public partial bool IsProgressIndeterminate { get; set; } = true;
-
     public async Task InitializeAsync(DatabaseMigrationResult migrationResult, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(migrationResult);
@@ -76,13 +61,8 @@ public partial class MainViewModel(
         var context = SynchronizationContext.Current;
         sync.RemoteChangesApplied += (_, changes) => context?.Post(_ => ReceiveRemoteChanges(changes.ProfileIds), null);
         _ = Update.CheckAsync(cancellationToken);
-        var metadataResult = await RefreshLibraryAsync(migrationResult, cancellationToken);
+        await PrepareMoviesAsync(migrationResult, cancellationToken);
         syncRunner.Start();
-
-        if (HasMoviesDirectory && metadataResult is { IsTmdbConfigured: false } && !cancellationToken.IsCancellationRequested)
-        {
-            await OpenSettingsAsync();
-        }
     }
 
     private async Task NameFirstProfileAsync(DatabaseMigrationResult migrationResult, CancellationToken cancellationToken)
@@ -94,7 +74,7 @@ public partial class MainViewModel(
 
         foreach (var profile in await profileRepository.GetAllAsync(cancellationToken))
         {
-            await profileRepository.UpdateAsync(profile.Id, Strings.Profiles_FirstName, profile.Source, timeProvider.GetUtcNow(), cancellationToken);
+            await profileRepository.UpdateAsync(profile.Id, Strings.Profiles_FirstName, timeProvider.GetUtcNow(), cancellationToken);
         }
     }
 
@@ -184,23 +164,15 @@ public partial class MainViewModel(
 
     private async Task<bool> RefreshProfilesAsync(long preferredProfileId, Func<Profile, bool> mustStartOver)
     {
-        var previousSources = Profiles.Select(choice => (choice.Profile.Id, choice.Profile.Source)).ToHashSet();
         var previous = profileContext.Current;
         await LoadProfilesAsync(preferredProfileId, _lifetimeToken);
         var current = profileContext.Current;
 
-        var usesCatalog = await catalogSynchronizer.SynchronizeAsync(_lifetimeToken);
-
-        var startsOver = mustStartOver(current) || current.Id != previous.Id || current.Source != previous.Source;
+        var startsOver = mustStartOver(current) || current.Id != previous.Id;
         if (startsOver)
         {
             await profileRepository.MarkUsedAsync(current.Id, timeProvider.GetUtcNow(), _lifetimeToken);
             await Duel.StartOverAsync(_lifetimeToken);
-        }
-
-        if (usesCatalog && !IsBusy && Profiles.Any(choice => !previousSources.Contains((choice.Profile.Id, choice.Profile.Source))))
-        {
-            await RefreshLibraryAsync(null, _lifetimeToken);
         }
 
         return startsOver;
@@ -259,7 +231,6 @@ public partial class MainViewModel(
     [RelayCommand(CanExecute = nameof(CanOpenSettings))]
     private async Task OpenSettingsAsync()
     {
-        var hadMoviesDirectory = HasMoviesDirectory;
         var previousLanguage = settings.Language;
 
         if (dialogService.ShowSettings())
@@ -272,184 +243,33 @@ public partial class MainViewModel(
                 return;
             }
 
-            if (!hadMoviesDirectory && HasMoviesDirectory)
-            {
-                await OfferLibraryAsync(_lifetimeToken);
-            }
-
             await Duel.ReloadAsync(_lifetimeToken);
-            await RefreshLibraryAsync(null, _lifetimeToken);
         }
     }
 
-    private async Task OfferLibraryAsync(CancellationToken cancellationToken)
-    {
-        var profile = profileContext.Current;
-        if (profile.Source != ProfileSource.Catalog
-            || !dialogService.Confirm(TextFormat.Fill(Strings.Main_OfferLibrary, profile.Name)))
-        {
-            return;
-        }
-
-        await profileRepository.UpdateAsync(profile.Id, profile.Name, ProfileSource.Both, timeProvider.GetUtcNow(), cancellationToken);
-        await LoadProfilesAsync(profile.Id, cancellationToken);
-    }
-
-    private async Task<MetadataUpdateResult?> RefreshLibraryAsync(
-        DatabaseMigrationResult? migrationResult,
-        CancellationToken cancellationToken)
+    private async Task PrepareMoviesAsync(DatabaseMigrationResult migrationResult, CancellationToken cancellationToken)
     {
         IsBusy = true;
-        IsProgressIndeterminate = true;
-        StatusMessage = HasMoviesDirectory ? Strings.Status_ReadingFolder : Strings.Status_PreparingMovies;
+        StatusMessage = Strings.Status_PreparingMovies;
 
         try
         {
-            var libraryResult = HasMoviesDirectory
-                ? await librarySynchronizer.SynchronizeAsync(settings.MoviesDirectory, cancellationToken)
-                : null;
-            var usesCatalog = await catalogSynchronizer.SynchronizeAsync(cancellationToken);
-            syncRunner.Start();
-            var libraryStatus = FormatStatus(migrationResult, libraryResult);
-            StatusMessage = libraryStatus;
-
-            if (usesCatalog && !Duel.HasDuel)
-            {
-                await Duel.ReloadAsync(cancellationToken);
-            }
-
-            var progress = new Progress<MetadataProgress>(value =>
-            {
-                IsProgressIndeterminate = false;
-                ProgressMaximum = Math.Max(1, value.Total);
-                ProgressValue = value.Processed;
-                StatusMessage = Capitalize(string.Join(" · ", new[] { libraryStatus, TextFormat.Fill(Strings.Status_MetadataProgress, value.Processed, value.Total) }.Where(part => part.Length > 0)));
-            });
-
-            var metadataResult = await metadataUpdater.UpdateAsync(progress, cancellationToken);
-            StatusMessage = AppendMetadataStatus(libraryStatus, metadataResult);
-
-            if (!usesCatalog || !Duel.IsWorking)
-            {
-                await Duel.ReloadAsync(cancellationToken);
-            }
-
-            await RefreshExpiredMetadataAsync(cancellationToken);
-
-            return metadataResult;
+            await catalogSynchronizer.SynchronizeAsync(cancellationToken);
+            await Duel.ReloadAsync(cancellationToken);
+            StatusMessage = migrationResult.WasUpgraded
+                ? TextFormat.Fill(Strings.Status_DatabaseUpgraded, migrationResult.CurrentVersion)
+                : string.Empty;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            return null;
         }
         catch (Exception exception)
         {
             StatusMessage = TextFormat.Fill(Strings.Common_Error, exception.Message);
-            return null;
         }
         finally
         {
             IsBusy = false;
         }
     }
-
-    private async Task RefreshExpiredMetadataAsync(CancellationToken cancellationToken)
-    {
-        var status = StatusMessage;
-        var isRunning = true;
-        var progress = new Progress<MetadataProgress>(value =>
-        {
-            if (!isRunning)
-            {
-                return;
-            }
-
-            IsProgressIndeterminate = false;
-            ProgressMaximum = Math.Max(1, value.Total);
-            ProgressValue = value.Processed;
-            StatusMessage = TextFormat.Fill(Strings.Status_RefreshProgress, value.Processed, value.Total);
-        });
-
-        try
-        {
-            var refreshedCount = await metadataUpdater.RefreshExpiredAsync(progress, cancellationToken);
-            isRunning = false;
-            if (refreshedCount > 0 && !Duel.IsWorking)
-            {
-                await Duel.ReloadAsync(cancellationToken);
-            }
-
-            StatusMessage = refreshedCount == 0
-                ? status
-                : Capitalize(string.Join(" · ", new[] { status, TextFormat.Count(refreshedCount, Strings.Status_Refreshed_One, Strings.Status_Refreshed_Other) }.Where(part => part.Length > 0)));
-        }
-        finally
-        {
-            isRunning = false;
-        }
-    }
-
-    private string AppendMetadataStatus(string libraryStatus, MetadataUpdateResult result)
-    {
-        var parts = new List<string>();
-
-        if (!result.IsTmdbConfigured && HasMoviesDirectory)
-        {
-            parts.Add(Strings.Status_MissingKey);
-        }
-
-        parts.AddRange(MetadataStatus.Describe(result));
-        return Capitalize(string.Join(" · ", parts));
-    }
-
-    private string FormatStatus(DatabaseMigrationResult? migrationResult, LibrarySynchronizationResult? result)
-    {
-        var parts = new List<string>();
-
-        if (migrationResult is { WasUpgraded: true })
-        {
-            parts.Add(TextFormat.Fill(Strings.Status_DatabaseUpgraded, migrationResult.CurrentVersion));
-        }
-
-        if (result is null)
-        {
-            return Capitalize(string.Join(" · ", parts));
-        }
-
-        if (!result.IsDirectoryAvailable)
-        {
-            parts.Add(TextFormat.Fill(Strings.Status_FolderUnavailable, settings.MoviesDirectory, TextFormat.Count(result.PresentCount, Strings.Status_KnownMovies_One, Strings.Status_KnownMovies_Other)));
-            return Capitalize(string.Join(" · ", parts));
-        }
-
-        if (result.AddedCount > 0)
-        {
-            parts.Add(TextFormat.Count(result.AddedCount, Strings.Status_Added_One, Strings.Status_Added_Other));
-        }
-
-        if (result.ReturnedCount > 0)
-        {
-            parts.Add(TextFormat.Count(result.ReturnedCount, Strings.Status_Returned_One, Strings.Status_Returned_Other));
-        }
-
-        if (result.UpdatedCount > 0)
-        {
-            parts.Add(TextFormat.Count(result.UpdatedCount, Strings.Status_Renamed_One, Strings.Status_Renamed_Other));
-        }
-
-        if (result.MissingCount > 0)
-        {
-            parts.Add(TextFormat.Count(result.MissingCount, Strings.Status_Missing_One, Strings.Status_Missing_Other));
-        }
-
-        if (result.IgnoredDuplicateFiles.Count > 0)
-        {
-            parts.Add(TextFormat.Count(result.IgnoredDuplicateFiles.Count, Strings.Status_Duplicates_One, Strings.Status_Duplicates_Other));
-        }
-
-        return Capitalize(string.Join(" · ", parts));
-    }
-
-    private static string Capitalize(string text) =>
-        text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
 }

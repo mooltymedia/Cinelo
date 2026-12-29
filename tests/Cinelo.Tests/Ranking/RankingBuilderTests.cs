@@ -10,17 +10,15 @@ public sealed class RankingBuilderTests
         string title,
         double eloRating = Movie.InitialEloRating,
         int duelCount = 0,
-        int winCount = 0,
-        bool isPresent = true) =>
+        int winCount = 0) =>
         new()
         {
             Id = id,
-            FileName = $"{id}.mkv",
+            CatalogId = $"Q{id}",
             Title = title,
             EloRating = eloRating,
             DuelCount = duelCount,
             WinCount = winCount,
-            IsPresent = isPresent,
         };
 
     [Theory]
@@ -54,20 +52,12 @@ public sealed class RankingBuilderTests
     }
 
     [Fact]
-    public void Build_LeavesOutMissingMovies()
-    {
-        var ranking = RankingBuilder.Build([CreateMovie(1, "Présent", 1520, 1, 1), CreateMovie(2, "Absent", 1600, 5, 5, isPresent: false)]);
-
-        Assert.Equal("Présent", Assert.Single(ranking).Movie.Title);
-    }
-
-    [Fact]
     public void Build_PutsExcludedMoviesLastWithoutRank()
     {
         var ranking = RankingBuilder.Build(
         [
             CreateMovie(1, "Premier", 1560, 3, 3),
-            new Movie { Id = 2, FileName = "2.mkv", Title = "Écarté", EloRating = 1600, DuelCount = 5, WinCount = 5, Exclusion = MovieExclusion.NotSeen },
+            new Movie { Id = 2, CatalogId = "Q2", Title = "Écarté", EloRating = 1600, DuelCount = 5, WinCount = 5, Exclusion = MovieExclusion.NotSeen },
             CreateMovie(3, "Second", 1480, 1, 0),
             CreateMovie(4, "Jamais vu"),
         ]);

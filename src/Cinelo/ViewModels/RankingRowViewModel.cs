@@ -6,7 +6,7 @@ using Cinelo.Services;
 
 namespace Cinelo.ViewModels;
 
-public sealed class RankingRowViewModel(RankingEntry entry, MoviePoster poster)
+public sealed class RankingRowViewModel(RankingEntry entry)
 {
     public RankingEntry Entry { get; } = entry;
 
@@ -22,7 +22,7 @@ public sealed class RankingRowViewModel(RankingEntry entry, MoviePoster poster)
 
     public bool HasSection => SectionTitle is not null;
 
-    public MoviePoster Poster { get; } = poster;
+    public string? Poster { get; } = EmbeddedPosters.Find(entry.Movie.CatalogId);
 
     public string Title => Entry.Movie.DisplayTitle;
 

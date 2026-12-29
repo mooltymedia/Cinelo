@@ -49,7 +49,7 @@ Tout ce que demande la Play Console, dans l'ordre. Règles lues sur l'aide de Go
 | Identifiant publicitaire | Non |
 | Actualités, administration, finance, santé | Non |
 
-Sécurité des données : les profils et les duels restent sur le téléphone. Les affiches des films du dossier d'un PC relié sont demandées à TMDB, et MooltyMedia ne reçoit rien de cette demande. Si on relie des appareils, le serveur garde en clair les identifiants de groupe et d'appareil, tirés au hasard. Le reste est chiffré de bout en bout et illisible pour MooltyMedia. La sauvegarde d'Android va dans son propre compte Google.
+Sécurité des données : les profils et les duels restent sur le téléphone. Les affiches sont dans l'application. Si on relie des appareils, le serveur garde en clair les identifiants de groupe et d'appareil, tirés au hasard. Le reste est chiffré de bout en bout et illisible pour MooltyMedia. La sauvegarde d'Android va dans son propre compte Google.
 
 ### Classification du contenu (IARC)
 
@@ -65,7 +65,7 @@ Envoyée le 28 décembre 2026. Catégorie : "Tous les autres types d'application
 | Langage | Jurons légers et modérés dans des titres, rares |
 | Alcool, tabac, drogue | Alcool en référence, tabac fumé à l'image, rares. Pas de drogue |
 | Jeux d'argent | Thème du casino en image, peu visible, aucun jeu ni pari |
-| Contenu en ligne (affiches et titres des films d'un PC relié) | Peut contenir violence, sang, sexe, nudité, jurons et drogue. Pas l'objet principal. Pas de pornographie ni de propos discriminatoires |
+| Contenu en ligne | Non depuis la 1.1.0 : les affiches sont dans l'application. Répondu "Oui" le 28 décembre 2026, à corriger en refaisant le questionnaire |
 | Échanges entre utilisateurs, position, achats | Non |
 
 Âges obtenus : accord parental en Europe (PEGI), 17 ans en Amérique du Nord (ESRB), 16 ans en Allemagne et au Brésil, 12 ans ailleurs.

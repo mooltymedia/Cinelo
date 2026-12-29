@@ -20,25 +20,23 @@ Sous chaque fiche, "Écarter ce film" retire un film pas vu ou sans intérêt : 
 
 Chaque profil a ses propres duels, son classement Elo, sa barre de progression et ses films écartés : les films et leurs affiches sont communs, le reste ne se mélange pas. Le bouton du profil, en haut à droite à côté de "Classement", affiche l'avatar et le nom du profil en cours et ouvre la liste des profils ; Cinelo rouvre le dernier utilisé. "Gérer les profils..." ajoute, renomme ou supprime un profil (la suppression efface ses duels, après confirmation) et remet son classement à zéro (duels, scores et rangs effacés après un avertissement ; les films écartés le restent ; pendant 30 jours, "Annuler la remise à zéro" fait revenir les duels, gardés dans la table erased_duels, et les ajoute à ceux joués depuis). Chaque ligne affiche le nombre de duels du profil. Renommer un profil garde son classement : pour une autre personne, il faut "Ajouter un profil".
 
-Un profil passe d'un appareil à l'autre avec "Relier un appareil", dans la fenêtre des profils : les duels, les films écartés et la liste des films du dossier se mettent à jour des deux côtés, sans remplacer ce qui a été joué sur chacun. Aucune affiche ni nom de fichier vidéo n'est envoyé.
+Un profil passe d'un appareil à l'autre avec "Relier un appareil", dans la fenêtre des profils : les duels et les films écartés se mettent à jour des deux côtés, sans remplacer ce qui a été joué sur chacun. Aucune affiche n'est envoyée.
 
 ## Films proposés
 
-Chaque profil choisit d'où viennent ses films : "Mon dossier", "Films connus" ou "Les deux" (`profiles.source` : `library`, `catalog` ou `both`). Une nouvelle installation démarre sur "Films connus". Changer ce choix n'efface aucun duel : les films masqués reviennent avec leur classement si on le remet.
+Tous les profils jouent avec la même liste, embarquée dans l'application : `src/Cinelo.Core/Catalog/catalog.json`, 292 films dont 100 pour la France, chacun avec son identifiant Wikidata.
 
-La liste des films connus est embarquée : `src/Cinelo.Core/Catalog/catalog.json`, 292 films dont 100 pour la France, chacun avec son identifiant Wikidata et son numéro TMDB. Elle n'entre dans la base que si au moins un profil l'utilise. Un film du dossier est reconnu par son numéro TMDB, sinon par son titre français ou anglais et son année : il garde alors sa fiche, son affiche et ses duels.
-
-Les films trop adultes (sexe, gore, ultra violence) ne sont pas proposés. Dix films connus ont été retirés pour cette raison : Saw, Vendredi 13, Orange mécanique, L'Exorciste, Kill Bill : Volume 1, La Mouche, The Thing, Les Griffes de la nuit, Les Valseuses et Scarface. Ils ne sont montrés ni en duel ni dans le classement, même s'ils y étaient déjà ou s'ils arrivent d'un appareil relié plus ancien ; leurs duels restent dans la base. S'ils sont dans le dossier de films, ils restent proposés. Un film que TMDB classe "pour adultes" n'est jamais proposé, même dans le dossier.
+Les films trop adultes (sexe, gore, ultra violence) ne sont pas proposés. Dix films ont été retirés pour cette raison : Saw, Vendredi 13, Orange mécanique, L'Exorciste, Kill Bill : Volume 1, La Mouche, The Thing, Les Griffes de la nuit, Les Valseuses et Scarface. Ils ne sont montrés ni en duel ni dans le classement, même s'ils y étaient déjà ou s'ils arrivent d'un appareil relié plus ancien ; leurs duels restent dans la base.
 
 ## Affiches
 
-Les films connus ont leur affiche dans l'application, sans clé ni internet. Elle vient de [TMDB](https://www.themoviedb.org/), en français ou en anglais selon la langue. Avec une clé TMDB dans les Paramètres du PC, Cinelo télécharge aussi l'affiche des films du dossier dont le nom de fichier contient `tmdbid`. Un téléphone relié à ce PC prend les mêmes, sans clé. Un film sans affiche montre son titre.
+Les affiches sont dans l'application : elle n'a pas besoin d'internet pour les montrer. Elles viennent de [TMDB](https://www.themoviedb.org/), en français ou en anglais selon la langue.
 
 ## Langue
 
 Cinelo existe en français et en anglais. Au premier lancement, il prend la langue de Windows, ou l'anglais pour toute autre langue ; une installation qui a déjà des données reste en français. Le choix "Langue" des Paramètres vaut pour tous les profils et s'applique au démarrage suivant.
 
-En anglais, les films connus portent leur titre anglais, à l'écran et sur leur affiche. Les films français gardent leur titre, sauf s'ils sont connus sous un titre anglais. Avec une clé TMDB, les infos et les affiches des films du dossier sont téléchargées de nouveau après un changement de langue, sans toucher aux duels ni aux classements.
+En anglais, les films portent leur titre anglais, à l'écran et sur leur affiche. Les films français gardent leur titre, sauf s'ils sont connus sous un titre anglais. Changer de langue ne touche ni aux duels ni aux classements.
 
 ## Classement Elo
 
@@ -52,7 +50,7 @@ Chaque film part de 1500 points. Après un duel, chaque film gagne ou perd `K ×
 
 ## Choix des paires
 
-- Un film n'affronte jamais lui-même, et seuls les films disponibles pour le profil (fichier présent dans le dossier, ou film de la liste) et non écartés sont proposés.
+- Un film n'affronte jamais lui-même, et seuls les films non écartés sont proposés.
 - Les films vus dans les derniers duels (jusqu'à 10) sont mis de côté.
 - Tant qu'il reste des films sans aucun duel, le premier film est tiré parmi eux : chaque duel fait entrer au moins un nouveau film au classement. Son adversaire, lui, peut être déjà classé.
 - Parmi les films possibles, le premier est tiré au hasard, avec plus de chances pour ceux qui ont eu peu de duels, trois fois plus pour ceux qui en ont moins de 10, et moins de chances pour ceux souvent passés.
@@ -67,7 +65,7 @@ Un clic droit sur un film, ou le bouton ⋯ en bout de ligne, l'écarte ou le r�
 
 ## Copie automatique
 
-Windows efface les données de la version du Microsoft Store quand on la désinstalle. Cette version garde donc une copie des profils, des duels et du classement dans le dossier `Cinelo` des Documents, mise à jour toutes les 5 minutes et à la fermeture. Après une réinstallation, Cinelo propose de la reprendre au premier lancement. La liaison avec d'autres appareils, le dossier de films et la clé TMDB n'y sont pas : ils sont à redonner. Si OneDrive sauvegarde les Documents, la copie y est aussi.
+Windows efface les données de la version du Microsoft Store quand on la désinstalle. Cette version garde donc une copie des profils, des duels et du classement dans le dossier `Cinelo` des Documents, mise à jour toutes les 5 minutes et à la fermeture. Après une réinstallation, Cinelo propose de la reprendre au premier lancement. La liaison avec d'autres appareils n'y est pas : elle est à refaire. Si OneDrive sauvegarde les Documents, la copie y est aussi.
 
 Les autres versions n'en ont pas besoin : leurs données restent en place après une désinstallation.
 
@@ -77,10 +75,10 @@ Cinelo ne s'ouvre qu'une fois sur ton PC, même si tu as à la fois la version d
 
 ## Mises à jour
 
-Au lancement, Cinelo demande à GitHub quelle est la dernière version publiée. S'il y en a une plus récente, un message s'affiche en bas de la fenêtre. "Mettre à jour" la télécharge pendant que les duels continuent, puis "Redémarrer" l'installe et relance Cinelo. "Nouveautés" ouvre la page de la version et "Plus tard" cache le message jusqu'au prochain lancement. Les duels, les réglages et les affiches ne sont pas touchés.
+Au lancement, Cinelo demande à GitHub quelle est la dernière version publiée. S'il y en a une plus récente, un message s'affiche en bas de la fenêtre. "Mettre à jour" la télécharge pendant que les duels continuent, puis "Redémarrer" l'installe et relance Cinelo. "Nouveautés" ouvre la page de la version et "Plus tard" cache le message jusqu'au prochain lancement. Les duels et les réglages ne sont pas touchés.
 
 La demande n'envoie rien sur les films ni les profils. Elle se coupe dans les Paramètres, avec la case "Prévenir quand une nouvelle version existe". Sans internet, rien ne s'affiche.
 
 ## À propos
 
-Le bouton ⓘ (ou F1) ouvre la fenêtre À propos : version, logo MooltyMedia, auteur, résumé de la bibliothèque, dossier des données, lien vers le dépôt GitHub et mention de TMDB.
+Le bouton ⓘ (ou F1) ouvre la fenêtre À propos : version, logo MooltyMedia, auteur, résumé des films, dossier des données, lien vers le dépôt GitHub et mention de TMDB.

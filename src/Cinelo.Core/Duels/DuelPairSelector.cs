@@ -18,7 +18,7 @@ public sealed class DuelPairSelector(Random random)
         ArgumentNullException.ThrowIfNull(movies);
         ArgumentNullException.ThrowIfNull(historyNewestFirst);
 
-        var candidates = movies.Where(movie => movie.CanDuel).ToList();
+        var candidates = movies.Where(movie => !movie.IsExcluded).ToList();
         if (candidates.Count < 2)
         {
             return null;
@@ -62,7 +62,7 @@ public sealed class DuelPairSelector(Random random)
         ArgumentNullException.ThrowIfNull(movies);
         ArgumentNullException.ThrowIfNull(historyNewestFirst);
 
-        var candidates = movies.Where(movie => movie.CanDuel).ToList();
+        var candidates = movies.Where(movie => !movie.IsExcluded).ToList();
         var first = candidates.Find(movie => movie.Id == movieId);
         if (first is null || candidates.Count < 2)
         {

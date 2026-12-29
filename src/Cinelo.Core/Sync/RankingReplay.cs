@@ -6,7 +6,7 @@ namespace Cinelo.Core.Sync;
 
 internal static class RankingReplay
 {
-    public static async Task<IReadOnlyList<ReplayDuel>> RunAsync(
+    public static async Task<IReadOnlyList<string>> RunAsync(
         SqliteConnection connection,
         DbTransaction transaction,
         long profileId,
@@ -81,7 +81,17 @@ internal static class RankingReplay
             }),
             cancellationToken);
 
-        return result.Duplicates;
+        var duplicateIds = result.Duplicates.Select(duel => duel.SyncId).ToList();
+        await ExecuteAsync(
+            connection,
+            transaction,
+            """
+            INSERT OR IGNORE INTO cancelled_duels (sync_id, profile_id) VALUES (@SyncId, @ProfileId);
+            DELETE FROM duels WHERE sync_id = @SyncId;
+            """,
+            duplicateIds.Select(syncId => new { SyncId = syncId, ProfileId = profileId }),
+            cancellationToken);
+        return duplicateIds;
     }
 
     private static Task<IEnumerable<T>> QueryAsync<T>(

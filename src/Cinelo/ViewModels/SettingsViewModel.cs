@@ -1,7 +1,6 @@
 using System.IO;
 using Cinelo.Core.Configuration;
 using Cinelo.Core.Localization;
-using Cinelo.Core.Tmdb;
 using Cinelo.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -12,41 +11,28 @@ public partial class SettingsViewModel : ObservableObject
 {
     private readonly CineloSettings _settings;
     private readonly CineloSettingsLocation _location;
-    private readonly IDialogService _dialogService;
-    private int _directoryCheck;
 
     public SettingsViewModel(
         CineloSettings settings,
-        CineloSettingsLocation location,
-        ITmdbClient tmdbClient,
-        IDialogService dialogService)
+        CineloSettingsLocation location)
     {
         _settings = settings;
         _location = location;
-        _dialogService = dialogService;
 
         Language = settings.Language;
-        MoviesDirectory = settings.MoviesDirectory;
-        TmdbKey = new TmdbKeyViewModel(tmdbClient, settings.TmdbApiKey);
         QuickKeyboardChoice = settings.QuickKeyboardChoice;
         ShowDuelStats = settings.ShowDuelStats;
         Animations = settings.Animations;
         Sounds = settings.Sounds;
         CheckForUpdates = settings.CheckForUpdates;
-        UpdateMoviesDirectoryStatus();
     }
 
     public event EventHandler<bool>? CloseRequested;
-
-    public TmdbKeyViewModel TmdbKey { get; }
 
     public bool HasUpdateSettings { get; } = !StorePackage.IsCurrent;
 
     [ObservableProperty]
     public partial string Language { get; set; }
-
-    [ObservableProperty]
-    public partial string MoviesDirectory { get; set; }
 
     [ObservableProperty]
     public partial bool QuickKeyboardChoice { get; set; }
@@ -64,32 +50,12 @@ public partial class SettingsViewModel : ObservableObject
     public partial bool CheckForUpdates { get; set; }
 
     [ObservableProperty]
-    public partial string MoviesDirectoryStatus { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial bool? IsMoviesDirectoryValid { get; set; }
-
-    [ObservableProperty]
     public partial string ErrorMessage { get; set; } = string.Empty;
-
-    partial void OnMoviesDirectoryChanged(string value) => UpdateMoviesDirectoryStatus();
-
-    [RelayCommand]
-    private void BrowseMoviesDirectory()
-    {
-        var folder = _dialogService.PickFolder(Strings.Settings_PickFolder, MoviesDirectory);
-        if (folder is not null)
-        {
-            MoviesDirectory = folder;
-        }
-    }
 
     [RelayCommand]
     private void Save()
     {
         var previousLanguage = _settings.Language;
-        var previousMoviesDirectory = _settings.MoviesDirectory;
-        var previousApiKey = _settings.TmdbApiKey;
         var previousQuickKeyboardChoice = _settings.QuickKeyboardChoice;
         var previousShowDuelStats = _settings.ShowDuelStats;
         var previousAnimations = _settings.Animations;
@@ -97,8 +63,6 @@ public partial class SettingsViewModel : ObservableObject
         var previousCheckForUpdates = _settings.CheckForUpdates;
 
         _settings.Language = Language;
-        _settings.MoviesDirectory = MoviesDirectory.Trim();
-        _settings.TmdbApiKey = TmdbKey.Value.Trim();
         _settings.QuickKeyboardChoice = QuickKeyboardChoice;
         _settings.ShowDuelStats = ShowDuelStats;
         _settings.Animations = Animations;
@@ -112,8 +76,6 @@ public partial class SettingsViewModel : ObservableObject
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             _settings.Language = previousLanguage;
-            _settings.MoviesDirectory = previousMoviesDirectory;
-            _settings.TmdbApiKey = previousApiKey;
             _settings.QuickKeyboardChoice = previousQuickKeyboardChoice;
             _settings.ShowDuelStats = previousShowDuelStats;
             _settings.Animations = previousAnimations;
@@ -128,28 +90,4 @@ public partial class SettingsViewModel : ObservableObject
 
     [RelayCommand]
     private void Cancel() => CloseRequested?.Invoke(this, false);
-
-    private void UpdateMoviesDirectoryStatus() => _ = CheckMoviesDirectoryAsync(MoviesDirectory);
-
-    private async Task CheckMoviesDirectoryAsync(string directory)
-    {
-        var check = ++_directoryCheck;
-        if (string.IsNullOrWhiteSpace(directory))
-        {
-            IsMoviesDirectoryValid = null;
-            MoviesDirectoryStatus = Strings.Settings_NoFolder;
-            return;
-        }
-
-        IsMoviesDirectoryValid = null;
-        MoviesDirectoryStatus = Strings.Settings_CheckingFolder;
-        var exists = await Task.Run(() => Directory.Exists(directory));
-        if (check != _directoryCheck)
-        {
-            return;
-        }
-
-        IsMoviesDirectoryValid = exists;
-        MoviesDirectoryStatus = exists ? Strings.Settings_FolderFound : Strings.Settings_FolderNotFound;
-    }
 }

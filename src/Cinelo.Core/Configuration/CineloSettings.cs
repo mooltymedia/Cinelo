@@ -6,11 +6,7 @@ public sealed class CineloSettings
 
     public string Language { get; set; } = string.Empty;
 
-    public string MoviesDirectory { get; set; } = string.Empty;
-
     public string DataDirectory { get; set; } = string.Empty;
-
-    public string TmdbApiKey { get; set; } = string.Empty;
 
     public bool QuickKeyboardChoice { get; set; }
 

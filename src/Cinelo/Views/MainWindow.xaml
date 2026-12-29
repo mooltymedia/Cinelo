@@ -772,9 +772,7 @@
                          Foreground="{StaticResource AccentBrush}"
                          Background="{StaticResource SurfaceBorderBrush}"
                          BorderThickness="0"
-                         IsIndeterminate="{Binding IsProgressIndeterminate}"
-                         Maximum="{Binding ProgressMaximum}"
-                         Value="{Binding ProgressValue}"
+                         IsIndeterminate="True"
                          Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}" />
             <TextBlock Text="{Binding StatusMessage}"
                        Style="{StaticResource SubtitleTextStyle}"

@@ -10,13 +10,10 @@ using Cinelo.Core.Configuration;
 using Cinelo.Core.Data;
 using Cinelo.Core.Data.Migrations;
 using Cinelo.Core.Duels;
-using Cinelo.Core.Library;
 using Cinelo.Core.Localization;
-using Cinelo.Core.Metadata;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Profiles;
 using Cinelo.Core.Sync;
-using Cinelo.Core.Tmdb;
 using Cinelo.Core.Updates;
 using Cinelo.Services;
 using Cinelo.ViewModels;
@@ -288,14 +285,6 @@ public partial class App : Application
             paths.BackupsDirectory,
             services.GetRequiredService<TimeProvider>()));
 
-        builder.Services
-            .AddHttpClient(TmdbClient.HttpClientName, client =>
-            {
-                client.DefaultRequestHeaders.UserAgent.ParseAdd(AppInfo.UserAgent);
-                client.Timeout = TimeSpan.FromMinutes(2);
-            })
-            .AddStandardResilienceHandler();
-
         builder.Services.AddHttpClient(UpdateClient.HttpClientName, client =>
         {
             client.DefaultRequestHeaders.UserAgent.ParseAdd(AppInfo.UserAgent);
@@ -308,10 +297,7 @@ public partial class App : Application
         builder.Services.AddSingleton<IMovieRepository, MovieRepository>();
         AddSync(builder.Services, settings, paths);
         AddBackup(builder.Services, settings, paths);
-        builder.Services.AddSingleton<ILibrarySynchronizer, LibrarySynchronizer>();
         builder.Services.AddSingleton<ICatalogSynchronizer, CatalogSynchronizer>();
-        builder.Services.AddSingleton<ITmdbClient, TmdbClient>();
-        builder.Services.AddSingleton<IMetadataUpdater, MetadataUpdater>();
 
         builder.Services.AddSingleton(Random.Shared);
         builder.Services.AddSingleton<DuelPairSelector>();
@@ -323,7 +309,6 @@ public partial class App : Application
         builder.Services.AddSingleton<IAppRestarter>(services => services.GetRequiredService<AppRestarter>());
         builder.Services.AddSingleton<IAppUpdater, AppUpdater>();
         builder.Services.AddSingleton<UpdateViewModel>();
-        builder.Services.AddSingleton<MoviePosterResolver>();
         builder.Services.AddSingleton<IPosterImageLoader, PosterImageLoader>();
         builder.Services.AddSingleton<ISoundPlayer, SoundPlayer>();
         builder.Services.AddSingleton<DuelViewModel>();

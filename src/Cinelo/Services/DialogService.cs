@@ -1,11 +1,9 @@
-using System.IO;
 using System.Windows;
 using Cinelo.Core.Localization;
 using Cinelo.Core.Sync;
 using Cinelo.ViewModels;
 using Cinelo.Views;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Win32;
 
 namespace Cinelo.Services;
 
@@ -91,20 +89,4 @@ public sealed class DialogService(IServiceProvider services) : IDialogService
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning,
             MessageBoxResult.No) == MessageBoxResult.Yes;
-
-    public string? PickFolder(string title, string? initialDirectory)
-    {
-        var dialog = new OpenFolderDialog
-        {
-            Title = title,
-            Multiselect = false,
-        };
-
-        if (!string.IsNullOrWhiteSpace(initialDirectory) && Directory.Exists(initialDirectory))
-        {
-            dialog.InitialDirectory = initialDirectory;
-        }
-
-        return dialog.ShowDialog(Application.Current.MainWindow) == true ? dialog.FolderName : null;
-    }
 }

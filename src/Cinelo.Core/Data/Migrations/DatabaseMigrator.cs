@@ -1,10 +1,14 @@
 using System.Globalization;
+using Cinelo.Core.Sync;
+using Dapper;
 using Microsoft.Data.Sqlite;
 
 namespace Cinelo.Core.Data.Migrations;
 
 public sealed class DatabaseMigrator : IDatabaseMigrator
 {
+    private const int CatalogMoviesVersion = 15;
+
     private readonly ISqliteConnectionFactory _connectionFactory;
     private readonly string _backupsDirectory;
     private readonly TimeProvider _timeProvider;
@@ -59,6 +63,11 @@ public sealed class DatabaseMigrator : IDatabaseMigrator
 
                 await ExecuteNonQueryAsync(connection, migration.Sql, transaction, cancellationToken);
                 await EnsureForeignKeysAreValidAsync(connection, transaction, migration, cancellationToken);
+                if (migration == _migrations[^1] && previousVersion is > 0 and < CatalogMoviesVersion && LatestVersion >= CatalogMoviesVersion)
+                {
+                    await ReplayRankingsAsync(connection, transaction, cancellationToken);
+                }
+
                 await ExecuteNonQueryAsync(
                     connection,
                     string.Create(CultureInfo.InvariantCulture, $"PRAGMA user_version = {migration.Version};"),
@@ -74,6 +83,16 @@ public sealed class DatabaseMigrator : IDatabaseMigrator
         }
 
         return new DatabaseMigrationResult(previousVersion, LatestVersion, backupPath);
+    }
+
+    private async Task ReplayRankingsAsync(SqliteConnection connection, SqliteTransaction transaction, CancellationToken cancellationToken)
+    {
+        var profileIds = await connection.QueryAsync<long>(new CommandDefinition(
+            "SELECT id FROM profiles;", transaction: transaction, cancellationToken: cancellationToken));
+        foreach (var profileId in profileIds)
+        {
+            await RankingReplay.RunAsync(connection, transaction, profileId, _timeProvider.GetUtcNow(), cancellationToken);
+        }
     }
 
     private static async Task<int> GetUserVersionAsync(SqliteConnection connection, CancellationToken cancellationToken)

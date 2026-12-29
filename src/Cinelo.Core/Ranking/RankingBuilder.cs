@@ -8,24 +8,24 @@ public static class RankingBuilder
     {
         ArgumentNullException.ThrowIfNull(movies);
 
-        var present = movies.Where(movie => movie.IsPresent).ToList();
+        var all = movies.ToList();
 
-        var ranked = present
+        var ranked = all
             .Where(movie => !movie.IsExcluded && movie.DuelCount > 0)
             .OrderByDescending(movie => movie.EloRating)
             .ThenByDescending(movie => movie.DuelCount)
             .ThenBy(movie => movie.DisplayTitle, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
-        var unranked = present
+        var unranked = all
             .Where(movie => !movie.IsExcluded && movie.DuelCount == 0)
             .OrderBy(movie => movie.DisplayTitle, StringComparer.CurrentCultureIgnoreCase);
 
-        var excluded = present
+        var excluded = all
             .Where(movie => movie.IsExcluded)
             .OrderBy(movie => movie.DisplayTitle, StringComparer.CurrentCultureIgnoreCase);
 
-        var entries = new List<RankingEntry>(present.Count);
+        var entries = new List<RankingEntry>(all.Count);
         for (var index = 0; index < ranked.Count; index++)
         {
             var rank = index > 0 && ranked[index].EloRating == ranked[index - 1].EloRating

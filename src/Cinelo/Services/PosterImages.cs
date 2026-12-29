@@ -6,32 +6,7 @@ namespace Cinelo.Services;
 
 public static class PosterImages
 {
-    public static ImageSource? Load(MoviePoster poster, int decodePixelWidth)
-    {
-        ArgumentNullException.ThrowIfNull(poster);
-
-        return LoadFile(poster.FilePath, decodePixelWidth) ?? LoadEmbedded(poster.EmbeddedName, decodePixelWidth);
-    }
-
-    private static BitmapImage? LoadFile(string? path, int decodePixelWidth)
-    {
-        if (path is null || !File.Exists(path))
-        {
-            return null;
-        }
-
-        try
-        {
-            using var stream = File.OpenRead(path);
-            return Decode(stream, decodePixelWidth);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException or FileFormatException)
-        {
-            return null;
-        }
-    }
-
-    private static BitmapImage? LoadEmbedded(string? name, int decodePixelWidth)
+    public static ImageSource? Load(string? name, int decodePixelWidth)
     {
         if (name is null)
         {

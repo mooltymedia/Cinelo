@@ -13,6 +13,9 @@ $complete = Join-Path $posters 'complete.txt'
 $limit = (Get-Date).AddDays(-150)
 
 $movies = @([IO.File]::ReadAllText($catalogFile) | ConvertFrom-Json | ForEach-Object { $_ })
+$numbers = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'posters.json')) | ConvertFrom-Json
+$unknown = @($movies | Where-Object { -not $numbers.($_.id) })
+if ($unknown.Count -gt 0) { throw "Numéro TMDB absent de installer\posters.json : $($unknown.title -join ', ')" }
 
 function Test-Recent([string]$Path) {
     (Test-Path $Path) -and (Get-Item $Path).LastWriteTime -gt $limit
@@ -100,7 +103,7 @@ $searches = @(foreach ($movie in $movies) { foreach ($language in 'fr-FR', 'en-U
 "Recherche des affiches de $($movies.Count) films..."
 $failures = Send-All $searches {
     param($item)
-    $address = "$($ApiAddress)movie/$($item.Movie.tmdbId)?language=$($item.Language)"
+    $address = "$($ApiAddress)movie/$($numbers.($item.Movie.id))?language=$($item.Language)"
     if (-not $isToken) { $address += "&api_key=$([Uri]::EscapeDataString($key))" }
     $request = New-Object Net.Http.HttpRequestMessage ([Net.Http.HttpMethod]::Get), $address
     if ($isToken) { $request.Headers.Authorization = New-Object Net.Http.Headers.AuthenticationHeaderValue 'Bearer', $key }

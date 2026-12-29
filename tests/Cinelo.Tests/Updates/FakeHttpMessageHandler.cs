@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace Cinelo.Tests.Tmdb;
+namespace Cinelo.Tests.Updates;
 
 internal sealed class FakeHttpMessageHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
 {

@@ -19,7 +19,7 @@ public sealed class ExclusionReasonConstraintTests : IDisposable
     public async Task ExclusionReason_RejectsUnknownValues()
     {
         await _database.ExecuteAsync(
-            "INSERT INTO movies (file_name, title, created_at, updated_at) VALUES ('a.mkv', 'A', '2026-12-20T00:00:00Z', '2026-12-20T00:00:00Z');");
+            "INSERT INTO movies (catalog_id, title, created_at, updated_at) VALUES ('Q1', 'A', '2026-12-20T00:00:00Z', '2026-12-20T00:00:00Z');");
 
         await _database.ExecuteAsync("INSERT INTO profile_movies (profile_id, movie_id, exclusion_reason, updated_at) VALUES (1, 1, 'not_seen', '2026-12-20T00:00:00Z');");
         await _database.ExecuteAsync("UPDATE profile_movies SET exclusion_reason = 'not_interested';");
@@ -42,11 +42,11 @@ public sealed class SchemaConstraintTests : IDisposable
             .GetResult();
 
         _database.ExecuteAsync($"""
-            INSERT INTO movies (id, tmdb_id, file_name, title, created_at, updated_at)
+            INSERT INTO movies (id, catalog_id, title, created_at, updated_at)
             VALUES
-                (1, 329, 'a.mkv', 'Jurassic Park', {Now}, {Now}),
-                (2, 22, 'b.mkv', 'Pirates des Caraïbes', {Now}, {Now}),
-                (3, 1555, 'c.avi', 'L''Auberge espagnole', {Now}, {Now});
+                (1, 'Q1', 'Jurassic Park', {Now}, {Now}),
+                (2, 'Q2', 'Pirates des Caraïbes', {Now}, {Now}),
+                (3, 'Q3', 'L''Auberge espagnole', {Now}, {Now});
             """).GetAwaiter().GetResult();
     }
 
@@ -59,24 +59,13 @@ public sealed class SchemaConstraintTests : IDisposable
 
         Assert.Equal(1500, await _database.ExecuteScalarAsync("SELECT elo_rating FROM profile_movies WHERE movie_id = 1;"));
         Assert.Equal(0, await _database.ExecuteScalarAsync("SELECT duel_count FROM profile_movies WHERE movie_id = 1;"));
-        Assert.Equal(1, await _database.ExecuteScalarAsync("SELECT is_present FROM movies WHERE id = 1;"));
-    }
-
-    [Fact]
-    public async Task Movies_AllowSeveralMoviesWithoutTmdbId()
-    {
-        await _database.ExecuteAsync($"""
-            INSERT INTO movies (file_name, title, created_at, updated_at)
-            VALUES ('d.mkv', 'L''avare', {Now}, {Now}), ('e.mkv', 'Les 3 Petits Cochons', {Now}, {Now});
-            """);
-
-        Assert.Equal(2, await _database.ExecuteScalarAsync("SELECT COUNT(*) FROM movies WHERE tmdb_id IS NULL;"));
+        Assert.Equal(0, await _database.ExecuteScalarAsync("SELECT is_in_catalog FROM movies WHERE id = 1;"));
     }
 
     [Theory]
-    [InlineData("INSERT INTO movies (tmdb_id, file_name, title, created_at, updated_at) VALUES (329, 'z.mkv', 'Doublon', '2026-12-20T10:00:00Z', '2026-12-20T10:00:00Z');")]
-    [InlineData("INSERT INTO movies (file_name, title, created_at, updated_at) VALUES ('a.mkv', 'Doublon', '2026-12-20T10:00:00Z', '2026-12-20T10:00:00Z');")]
-    [InlineData("UPDATE movies SET is_present = 2 WHERE id = 1;")]
+    [InlineData("INSERT INTO movies (catalog_id, title, created_at, updated_at) VALUES ('Q1', 'Doublon', '2026-12-20T10:00:00Z', '2026-12-20T10:00:00Z');")]
+    [InlineData("INSERT INTO movies (title, created_at, updated_at) VALUES ('Sans numéro', '2026-12-20T10:00:00Z', '2026-12-20T10:00:00Z');")]
+    [InlineData("UPDATE movies SET is_in_catalog = 2 WHERE id = 1;")]
     [InlineData("UPDATE movies SET release_year = 'mille neuf cent' WHERE id = 1;")]
     [InlineData("INSERT INTO profile_movies (profile_id, movie_id, duel_count, win_count, updated_at) VALUES (1, 1, 1, 2, '2026-12-20T10:00:00Z');")]
     [InlineData("INSERT INTO profile_movies (profile_id, movie_id, updated_at) VALUES (42, 1, '2026-12-20T10:00:00Z');")]

@@ -2,7 +2,7 @@ using Cinelo.Core.Movies;
 
 namespace Cinelo.Services;
 
-public sealed class PosterImageLoader(MoviePosterResolver posterResolver) : IPosterImageLoader
+public sealed class PosterImageLoader : IPosterImageLoader
 {
     public Task<ImageSource?> LoadAsync(Movie movie, CancellationToken cancellationToken = default)
     {
@@ -11,15 +11,11 @@ public sealed class PosterImageLoader(MoviePosterResolver posterResolver) : IPos
         return Task.Run(
             () =>
             {
-                var poster = posterResolver.Resolve(movie);
-                var source = Load(poster);
-                if (source is FileImageSource file)
+                var name = EmbeddedPosters.Find(movie.CatalogId);
+                var source = Load(name);
+                if (source is not null)
                 {
-                    PosterColors.Learn(source, file.File, () => File.OpenRead(file.File));
-                }
-                else if (source is not null)
-                {
-                    PosterColors.Learn(source, poster.EmbeddedName!, () => EmbeddedPosters.Open(poster.EmbeddedName!));
+                    PosterColors.Learn(source, name!, () => EmbeddedPosters.Open(name!));
                 }
 
                 return source;
@@ -27,15 +23,6 @@ public sealed class PosterImageLoader(MoviePosterResolver posterResolver) : IPos
             cancellationToken);
     }
 
-    public static ImageSource? Load(MoviePoster poster)
-    {
-        ArgumentNullException.ThrowIfNull(poster);
-
-        if (poster.FilePath is not null && File.Exists(poster.FilePath))
-        {
-            return ImageSource.FromFile(poster.FilePath);
-        }
-
-        return poster.EmbeddedName is { } name ? ImageSource.FromStream(() => EmbeddedPosters.Open(name)) : null;
-    }
+    public static ImageSource? Load(string? name) =>
+        name is null ? null : ImageSource.FromStream(() => EmbeddedPosters.Open(name));
 }

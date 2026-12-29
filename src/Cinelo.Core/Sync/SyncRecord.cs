@@ -1,18 +1,14 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Cinelo.Core.Movies;
-using Cinelo.Core.Profiles;
 
 namespace Cinelo.Core.Sync;
 
 public sealed record SyncRecord
 {
-    public const string Movie = "movie";
     public const string Profile = "profile";
     public const string Duel = "duel";
     public const string Exclusion = "exclusion";
-
-    internal const string ProfileKind = "general";
 
     public string Entity { get; init; } = string.Empty;
 
@@ -24,37 +20,7 @@ public sealed record SyncRecord
 
     public string? Name { get; init; }
 
-    public string? Kind { get; init; }
-
-    public string? Source { get; init; }
-
     public long? ResetPosition { get; init; }
-
-    public string? Title { get; init; }
-
-    public string? OriginalTitle { get; init; }
-
-    public int? ReleaseYear { get; init; }
-
-    public int? RuntimeMinutes { get; init; }
-
-    public string? Director { get; init; }
-
-    public string? Genres { get; init; }
-
-    public string? CatalogId { get; init; }
-
-    public string? CatalogThemes { get; init; }
-
-    public int? TmdbId { get; init; }
-
-    public string? TmdbPosterPath { get; init; }
-
-    public bool? IsAdult { get; init; }
-
-    public bool? InLibrary { get; init; }
-
-    public DateTimeOffset? LibraryUpdatedAt { get; init; }
 
     public string? ProfileId { get; init; }
 
@@ -81,19 +47,17 @@ public sealed record SyncRecord
     public double? RightEloAfter { get; init; }
 
     [JsonIgnore]
-    public bool IsKnown => Entity is Movie or Profile or Duel or Exclusion;
+    public bool IsKnown => Entity is Profile or Duel or Exclusion;
 
     [JsonIgnore]
     public bool IsValid => !string.IsNullOrEmpty(Id) && Entity switch
     {
-        Movie => !string.IsNullOrWhiteSpace(Title),
         Profile => IsDeleted == true || (
             !string.IsNullOrWhiteSpace(Name)
-            && UpdatedAt is not null
-            && Source is (ProfileSourceCodes.Library or ProfileSourceCodes.Catalog or ProfileSourceCodes.Both)),
+            && UpdatedAt is not null),
         Duel => ProfileId is not null && (IsDeleted == true || (
-            LeftMovieId is not null
-            && RightMovieId is not null
+            !string.IsNullOrEmpty(LeftMovieId)
+            && !string.IsNullOrEmpty(RightMovieId)
             && LeftMovieId != RightMovieId
             && (WinnerMovieId is null || WinnerMovieId == LeftMovieId || WinnerMovieId == RightMovieId)
             && Position is > 0
@@ -103,7 +67,7 @@ public sealed record SyncRecord
             && LeftEloAfter is not null
             && RightEloAfter is not null)),
         Exclusion => ProfileId is not null
-            && MovieId is not null
+            && !string.IsNullOrEmpty(MovieId)
             && UpdatedAt is not null
             && ExclusionReason is (null or MovieExclusionCodes.NotSeen or MovieExclusionCodes.NotInterested),
         _ => false,

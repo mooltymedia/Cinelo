@@ -24,30 +24,11 @@ public sealed class SyncStore(ISqliteConnectionFactory connectionFactory, TimePr
         WHERE id = @ProfileId;
         """;
 
-    private const string SelectMoviesSql =
-        """
-        SELECT 'movie' AS entity, m.sync_id AS id, m.title, m.original_title, m.release_year, m.runtime_minutes, m.director, m.genres,
-               CASE WHEN m.catalog_id NOT LIKE 'import:%' THEN m.catalog_id END AS catalog_id,
-               m.catalog_themes, m.tmdb_id, CASE WHEN m.is_adult = 0 THEN m.tmdb_poster_path END AS tmdb_poster_path, m.is_adult,
-               m.in_library, m.in_library_updated_at AS library_updated_at
-        FROM movies m
-        """;
-
-    internal const string ReadMoviesSql =
-        SelectMoviesSql +
-        """
-
-        WHERE m.in_library_updated_at IS NOT NULL
-           OR m.id IN (SELECT left_movie_id FROM duels UNION SELECT right_movie_id FROM duels)
-           OR m.id IN (SELECT movie_id FROM profile_movies WHERE exclusion_reason IS NOT NULL OR exclusion_updated_at IS NOT NULL)
-        ORDER BY m.id;
-        """;
-
     private const string SelectProfilesSql =
-        $"""
-        SELECT 'profile' AS entity, sync_id AS id, name, '{SyncRecord.ProfileKind}' AS kind, source, reset_position, updated_at, NULL AS is_deleted FROM profiles
+        """
+        SELECT 'profile' AS entity, sync_id AS id, name, reset_position, updated_at, NULL AS is_deleted FROM profiles
         UNION ALL
-        SELECT 'profile', sync_id, NULL, NULL, NULL, NULL, NULL, 1 FROM deleted_profiles
+        SELECT 'profile', sync_id, NULL, NULL, NULL, 1 FROM deleted_profiles
         """;
 
     internal const string ReadProfilesSql =
@@ -60,7 +41,7 @@ public sealed class SyncStore(ISqliteConnectionFactory connectionFactory, TimePr
     private const string SelectDuelsSql =
         """
         SELECT 'duel' AS entity, d.sync_id AS id, p.sync_id AS profile_id,
-               l.sync_id AS left_movie_id, r.sync_id AS right_movie_id, w.sync_id AS winner_movie_id,
+               l.catalog_id AS left_movie_id, r.catalog_id AS right_movie_id, w.catalog_id AS winner_movie_id,
                d.position, d.created_at,
                COALESCE(d.recorded_left_elo_before, d.left_elo_before) AS left_elo_before,
                COALESCE(d.recorded_right_elo_before, d.right_elo_before) AS right_elo_before,
@@ -95,7 +76,7 @@ public sealed class SyncStore(ISqliteConnectionFactory connectionFactory, TimePr
 
     private const string SelectExclusionsSql =
         """
-        SELECT 'exclusion' AS entity, p.sync_id || ':' || m.sync_id AS id, p.sync_id AS profile_id, m.sync_id AS movie_id,
+        SELECT 'exclusion' AS entity, p.sync_id || ':' || m.catalog_id AS id, p.sync_id AS profile_id, m.catalog_id AS movie_id,
                e.exclusion_reason, COALESCE(e.exclusion_updated_at, e.updated_at) AS updated_at
         FROM profile_movies e
         JOIN profiles p ON p.id = e.profile_id
@@ -113,17 +94,12 @@ public sealed class SyncStore(ISqliteConnectionFactory connectionFactory, TimePr
     private const string EnqueueEverythingSql =
         """
         DELETE FROM sync_outbox;
-        UPDATE movies
-        SET is_shared = in_library_updated_at IS NOT NULL
-            OR id IN (SELECT left_movie_id FROM duels UNION SELECT right_movie_id FROM duels)
-            OR id IN (SELECT movie_id FROM profile_movies WHERE exclusion_reason IS NOT NULL OR exclusion_updated_at IS NOT NULL);
-        INSERT INTO sync_outbox (entity, record_id) SELECT 'movie', sync_id FROM movies WHERE is_shared = 1 ORDER BY id;
         INSERT INTO sync_outbox (entity, record_id) SELECT 'profile', sync_id FROM profiles ORDER BY id;
         INSERT INTO sync_outbox (entity, record_id) SELECT 'profile', sync_id FROM deleted_profiles;
         INSERT INTO sync_outbox (entity, record_id) SELECT 'duel', sync_id FROM duels ORDER BY profile_id, position;
         INSERT INTO sync_outbox (entity, record_id) SELECT 'duel', sync_id FROM cancelled_duels;
         INSERT INTO sync_outbox (entity, record_id)
-        SELECT 'exclusion', p.sync_id || ':' || m.sync_id
+        SELECT 'exclusion', p.sync_id || ':' || m.catalog_id
         FROM profile_movies e JOIN profiles p ON p.id = e.profile_id JOIN movies m ON m.id = e.movie_id
         WHERE e.exclusion_reason IS NOT NULL OR e.exclusion_updated_at IS NOT NULL;
         """;
@@ -253,11 +229,10 @@ public sealed class SyncStore(ISqliteConnectionFactory connectionFactory, TimePr
         var records = new List<SyncRecord>();
         foreach (var (entity, sql) in new[]
         {
-            (SyncRecord.Movie, SelectMoviesSql + " WHERE m.sync_id IN @Ids;"),
             (SyncRecord.Profile, $"SELECT * FROM ({SelectProfilesSql}) WHERE id IN @Ids;"),
             (SyncRecord.Duel, SelectDuelsSql + " WHERE d.sync_id IN @Ids;"),
             (SyncRecord.Duel, SelectCancelledDuelsSql + " WHERE c.sync_id IN @Ids;"),
-            (SyncRecord.Exclusion, SelectExclusionsSql + " WHERE p.sync_id IN @ProfileIds AND m.sync_id IN @MovieIds;"),
+            (SyncRecord.Exclusion, SelectExclusionsSql + " WHERE p.sync_id IN @ProfileIds AND m.catalog_id IN @MovieIds;"),
         })
         {
             var recordIds = ids[entity].ToHashSet(StringComparer.Ordinal);
@@ -353,7 +328,7 @@ public sealed class SyncStore(ISqliteConnectionFactory connectionFactory, TimePr
     private static async Task<List<SyncRecord>> ReadAllAsync(SqliteConnection connection, DbTransaction transaction, CancellationToken cancellationToken)
     {
         var records = new List<SyncRecord>();
-        foreach (var sql in new[] { ReadMoviesSql, ReadProfilesSql, ReadDuelsSql, ReadCancelledDuelsSql, ReadExclusionsSql })
+        foreach (var sql in new[] { ReadProfilesSql, ReadDuelsSql, ReadCancelledDuelsSql, ReadExclusionsSql })
         {
             records.AddRange(await connection.QueryAsync<SyncRecord>(new CommandDefinition(sql, transaction: transaction, cancellationToken: cancellationToken)));
         }
@@ -434,19 +409,7 @@ public sealed class SyncStore(ISqliteConnectionFactory connectionFactory, TimePr
         var missing = (await ReadAllAsync(connection, transaction, cancellationToken))
             .Where(record => record.Entity == SyncRecord.Duel ? !knownDuels.Contains((record.Id, record.IsDeleted == true)) : !known.Contains(record))
             .ToList();
-        var movieIds = missing
-            .SelectMany(record => new[] { record.LeftMovieId, record.RightMovieId, record.MovieId })
-            .OfType<string>()
-            .ToHashSet(StringComparer.Ordinal);
-        var toSend = missing.Where(record => record.Entity != SyncRecord.Movie || record.LibraryUpdatedAt is not null || movieIds.Contains(record.Id)).ToList();
-
-        await connection.ExecuteAsync(new CommandDefinition("UPDATE movies SET is_shared = 0;", transaction: transaction, cancellationToken: cancellationToken));
-        await connection.ExecuteAsync(new CommandDefinition(
-            "UPDATE movies SET is_shared = 1 WHERE sync_id = @Id;",
-            toSend.Where(record => record.Entity == SyncRecord.Movie).Select(record => new { record.Id }),
-            transaction,
-            cancellationToken: cancellationToken));
-        await EnqueueAsync(connection, transaction, toSend, cancellationToken);
+        await EnqueueAsync(connection, transaction, missing, cancellationToken);
     }
 
     private static Task<int> EnqueueAsync(

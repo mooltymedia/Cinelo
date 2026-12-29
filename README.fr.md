@@ -53,10 +53,6 @@ Le même duel, dans ta poche : Cinelo arrive sur Android, puis sur iPhone. La ve
 <img src="docs/images/mobile/android-classement.png" width="240" alt="Le classement sur Android">
 </div>
 
-## Tu as déjà une collection de films ?
-
-Indique ton dossier dans les Paramètres : Cinelo y lit tes films (bibliothèque Emby, par exemple). Chaque profil choisit ensuite "Mon dossier", "Films connus" ou "Les deux". Avec ta clé [TMDB](https://www.themoviedb.org/) gratuite, collée au même endroit, il télécharge aussi leurs affiches.
-
 ## Commencer
 
 1. Installe Cinelo depuis le [Microsoft Store](https://apps.microsoft.com/detail/9ND0HBPFRFPK) : c'est gratuit, sans avertissement de Windows, et les mises à jour se font toutes seules.
@@ -81,7 +77,7 @@ Cinelo démarre dans la langue de Windows, en français ou en anglais. Elle se c
 ## En savoir plus
 
 - [Comment marche Cinelo](docs/fonctionnement.md) : duels, profils, choix des films, calcul Elo et classement
-- [Développer Cinelo](docs/developpement.md) : technologies, compilation, publication, données et TMDB
+- [Développer Cinelo](docs/developpement.md) : technologies, compilation, publication, données et affiches
 - [Historique des versions](CHANGELOG.md)
 - [Confidentialité](https://cinelo.mooltymedia.com/confidentialite) : ce que Cinelo garde et quand il utilise internet
 

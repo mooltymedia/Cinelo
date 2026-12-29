@@ -173,7 +173,6 @@ public partial class MainWindow : Window, IDuelAnimator
             menu.Items.Add(new MenuItem
             {
                 Header = header,
-                ToolTip = choice.SourceText,
                 Command = _viewModel.SwitchProfileCommand,
                 CommandParameter = choice,
             });

@@ -34,7 +34,7 @@ public sealed class CloudBackupTests : IDisposable
     {
         var before = await InstallAsync("a");
         await before.PlayAsync(3);
-        await before.Database.ExecuteAsync("INSERT INTO profiles (name, source, created_at, updated_at) SELECT 'Lou', source, created_at, created_at FROM profiles LIMIT 1");
+        await before.Database.ExecuteAsync("INSERT INTO profiles (name, created_at, updated_at) SELECT 'Lou', created_at, created_at FROM profiles LIMIT 1");
         Assert.Equal(CloudBackupSaveResult.Saved, await before.Backup.SaveAsync(CancellationToken));
 
         var after = await InstallAsync("b");
@@ -405,8 +405,8 @@ public sealed class CloudBackupTests : IDisposable
         await phone.Migrator.MigrateAsync(CancellationToken);
         await phone.Database.ExecuteAsync(
             """
-            INSERT INTO movies (catalog_id, title, is_in_catalog, is_present, created_at, updated_at)
-            VALUES ('Q1', 'Titanic', 1, 0, '2026-12-26T10:00:00Z', '2026-12-26T10:00:00Z'), ('Q2', 'Gladiator', 1, 0, '2026-12-26T10:00:00Z', '2026-12-26T10:00:00Z')
+            INSERT INTO movies (catalog_id, title, is_in_catalog, created_at, updated_at)
+            VALUES ('Q1', 'Titanic', 1, '2026-12-26T10:00:00Z', '2026-12-26T10:00:00Z'), ('Q2', 'Gladiator', 1, '2026-12-26T10:00:00Z', '2026-12-26T10:00:00Z')
             """);
         return phone;
     }
@@ -454,7 +454,7 @@ public sealed class CloudBackupTests : IDisposable
         }
 
         public Task<List<string>> DumpAsync() => Database.QueryStringsAsync(
-            "SELECT 'p' || name || source FROM profiles UNION ALL SELECT 'd' || id || winner_movie_id || left_elo_after FROM duels UNION ALL SELECT 'm' || title FROM movies ORDER BY 1");
+            "SELECT 'p' || name FROM profiles UNION ALL SELECT 'd' || id || winner_movie_id || left_elo_after FROM duels UNION ALL SELECT 'm' || title FROM movies ORDER BY 1");
 
         public void Dispose()
         {

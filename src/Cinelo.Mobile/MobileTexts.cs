@@ -103,8 +103,8 @@ public static class MobileTexts
         : "https://cinelo.mooltymedia.com/en/privacy";
 
     public static string PrivacyHint => IsFrench
-        ? "Cinelo ne collecte rien : pas de compte, pas de publicité, pas de suivi. Tes profils, tes duels et ton classement restent sur ton téléphone et dans sa sauvegarde, si elle est activée. Si tu relies un PC, les affiches des films de son dossier sont demandées à TMDB, qui voit alors l'adresse IP de ton téléphone."
-        : "Cinelo collects nothing: no account, no ads, no tracking. Your profiles, duels and ranking stay on your phone and in its backup, if it is turned on. If you link a PC, the posters of the movies in its folder are requested from TMDB, which then sees your phone's IP address.";
+        ? "Cinelo ne collecte rien : pas de compte, pas de publicité, pas de suivi. Tes profils, tes duels et ton classement restent sur ton téléphone et dans sa sauvegarde, si elle est activée."
+        : "Cinelo collects nothing: no account, no ads, no tracking. Your profiles, duels and ranking stay on your phone and in its backup, if it is turned on.";
 
     public static string RestoreTitle => IsFrench ? "Ton classement est là" : "Your ranking is here";
 

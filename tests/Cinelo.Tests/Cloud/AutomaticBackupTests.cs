@@ -179,8 +179,8 @@ public sealed class AutomaticBackupTests : IDisposable
         await new DatabaseMigrator(database.ConnectionFactory, database.BackupsDirectory, TimeProvider.System).MigrateAsync(CancellationToken);
         await database.ExecuteAsync(
             """
-            INSERT INTO movies (catalog_id, title, is_in_catalog, is_present, created_at, updated_at)
-            VALUES ('Q1', 'Titanic', 1, 0, '2026-12-26T10:00:00Z', '2026-12-26T10:00:00Z'), ('Q2', 'Gladiator', 1, 0, '2026-12-26T10:00:00Z', '2026-12-26T10:00:00Z')
+            INSERT INTO movies (catalog_id, title, is_in_catalog, created_at, updated_at)
+            VALUES ('Q1', 'Titanic', 1, '2026-12-26T10:00:00Z', '2026-12-26T10:00:00Z'), ('Q2', 'Gladiator', 1, '2026-12-26T10:00:00Z', '2026-12-26T10:00:00Z')
             """);
         return database;
     }

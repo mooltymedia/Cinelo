@@ -3,7 +3,7 @@ using Cinelo.Core.Movies;
 
 namespace Cinelo.Services;
 
-public sealed class PosterImageLoader(MoviePosterResolver posterResolver) : IPosterImageLoader
+public sealed class PosterImageLoader : IPosterImageLoader
 {
     private const int DecodePixelWidth = 500;
 
@@ -11,7 +11,6 @@ public sealed class PosterImageLoader(MoviePosterResolver posterResolver) : IPos
     {
         ArgumentNullException.ThrowIfNull(movie);
 
-        var poster = posterResolver.Resolve(movie);
-        return Task.Run(() => PosterImages.Load(poster, DecodePixelWidth), cancellationToken);
+        return Task.Run(() => PosterImages.Load(EmbeddedPosters.Find(movie.CatalogId), DecodePixelWidth), cancellationToken);
     }
 }

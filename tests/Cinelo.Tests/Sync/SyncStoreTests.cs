@@ -1,4 +1,3 @@
-using System.Text;
 using Cinelo.Core.Duels;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Profiles;
@@ -53,9 +52,8 @@ public sealed class SyncStoreTests : IDisposable
     [Fact]
     public async Task LateDuelTakesItsPlaceAndOnlyLaterScoresChange()
     {
-        string[] files = ["A (2001).mkv", "B (2002).mkv", "C (2003).mkv", "D (2004).mkv"];
-        await _computer.AddLibraryAsync(files);
-        await _phone.AddLibraryAsync(files);
+        await UseFewMoviesAsync(_computer);
+        await UseFewMoviesAsync(_phone);
         await _phone.JoinAsync(_computer);
         await _computer.PlayAsync(30);
         await _phone.ReceiveAsync(_computer);
@@ -173,48 +171,25 @@ public sealed class SyncStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task AChildProfileOfAnOlderVersionBecomesNormalEverywhere()
-    {
-        await LinkAsync(0);
-        await _computer.Profiles.AddAsync("Tom", ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
-        await _computer.PlayAsync(4, "Tom");
-        var records = (await _computer.Store.ReadAllAsync(CancellationToken))
-            .Select(record => record is { Entity: SyncRecord.Profile, Name: "Tom" } ? record with { Kind = "child" } : record)
-            .ToList();
-        var movieJson = Encoding.UTF8.GetString(records.First(record => record.Entity == SyncRecord.Movie).ToJson());
-        var olderMovie = SyncRecord.FromJson(Encoding.UTF8.GetBytes(movieJson.Replace("{", "{\"forChildren\":true,\"updatedAt\":\"2026-12-22T10:00:00+00:00\",", StringComparison.Ordinal)));
-
-        var first = await _phone.Store.MergeAsync([.. records, olderMovie!], CancellationToken);
-        var second = await _phone.Store.MergeAsync(records, CancellationToken);
-
-        Assert.Equal(await _computer.ReadEverythingAsync(), await _phone.ReadEverythingAsync());
-        Assert.All([first, second], result =>
-        {
-            var sent = Assert.Single(result.ToSend);
-            Assert.Equal((SyncRecord.Profile, "Tom", "general"), (sent.Entity, sent.Name, sent.Kind));
-        });
-        Assert.Empty((await _phone.ReceiveAsync(_computer)).ToSend);
-    }
-
-    [Fact]
-    public async Task WithdrawnMoviesReceivedFromAnOlderVersionStayHiddenAndTheirDuelsCount()
+    public async Task DuelsWithMoviesOfAnotherVersionCountAndTheirMoviesStayHidden()
     {
         await LinkAsync(0);
         await _computer.Database.ExecuteAsync("""
-            INSERT INTO movies (id, tmdb_id, catalog_id, title, release_year, is_present, is_in_catalog, created_at, updated_at)
-            VALUES (5000, 111, 'Q47075', 'Scarface', 1983, 0, 1, '2026-12-22', '2026-12-22');
+            INSERT INTO movies (id, catalog_id, title, release_year, is_in_catalog, created_at, updated_at)
+            VALUES (5000, 'Q999999999', 'Film futur', 2030, 1, '2026-12-22', '2026-12-22');
             INSERT INTO duels (profile_id, left_movie_id, right_movie_id, winner_movie_id, left_elo_before, right_elo_before, left_elo_after, right_elo_after, created_at)
             VALUES (1, 5000, 1, 5000, 1500, 1500, 1520, 1480, '2026-12-22T10:00:00Z');
             """);
 
-        await _phone.ReceiveAsync(_computer);
+        var received = await _phone.ReceiveAsync(_computer);
         await _phone.UseCatalogAsync();
         await _phone.PlayAsync(3);
         await _computer.ReceiveAsync(_phone);
 
-        Assert.DoesNotContain(await _phone.Movies.GetForProfileAsync(await _phone.GetProfileAsync("Moi"), CancellationToken), movie => movie.TmdbId == 111);
+        Assert.Empty(received.Deferred);
+        Assert.Equal(292, (await _phone.Movies.GetForProfileAsync(Profile.Default, CancellationToken)).Count);
         Assert.Equal(4, (await _phone.ReadDuelsAsync()).Count);
-        Assert.Equal(4, (await _computer.ReadDuelsAsync()).Count);
+        Assert.Equal(await _phone.ReadEverythingAsync(), await _computer.ReadEverythingAsync());
         await _phone.AssertScoresFollowEveryDuelAsync();
     }
 
@@ -239,12 +214,12 @@ public sealed class SyncStoreTests : IDisposable
     public async Task ProfilesCanSwapNames()
     {
         await LinkAsync(0);
-        var other = await _computer.Profiles.AddAsync("Zoé", ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
+        var other = await _computer.Profiles.AddAsync("Zoé", _computer.Time.GetUtcNow(), CancellationToken);
         await _phone.ReceiveAsync(_computer);
         _computer.Time.Advance(TimeSpan.FromMinutes(1));
-        await _computer.Profiles.UpdateAsync(1, "Tmp", ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
-        await _computer.Profiles.UpdateAsync(other.Id, "Moi", ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
-        await _computer.Profiles.UpdateAsync(1, "Zoé", ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
+        await _computer.Profiles.UpdateAsync(1, "Tmp", _computer.Time.GetUtcNow(), CancellationToken);
+        await _computer.Profiles.UpdateAsync(other.Id, "Moi", _computer.Time.GetUtcNow(), CancellationToken);
+        await _computer.Profiles.UpdateAsync(1, "Zoé", _computer.Time.GetUtcNow(), CancellationToken);
 
         await _phone.ReceiveAsync(_computer);
 
@@ -255,7 +230,7 @@ public sealed class SyncStoreTests : IDisposable
     public async Task DeletedProfileDisappearsEverywhereAndNeverComesBack()
     {
         await LinkAsync(0);
-        var other = await _computer.Profiles.AddAsync("Zoé", ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
+        var other = await _computer.Profiles.AddAsync("Zoé", _computer.Time.GetUtcNow(), CancellationToken);
         await _computer.PlayAsync(3, "Zoé");
         await _phone.ReceiveAsync(_computer);
         await _phone.PlayAsync(2, "Zoé");
@@ -274,7 +249,7 @@ public sealed class SyncStoreTests : IDisposable
     {
         await LinkAsync(3);
         await _phone.ReceiveAsync(_computer);
-        await _computer.Profiles.AddAsync("Zoé", ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
+        await _computer.Profiles.AddAsync("Zoé", _computer.Time.GetUtcNow(), CancellationToken);
         await _computer.Profiles.DeleteAsync(1, CancellationToken);
         var deletion = (await _computer.Store.ReadAllAsync(CancellationToken)).Where(record => record.IsDeleted == true).ToList();
 
@@ -327,36 +302,13 @@ public sealed class SyncStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task UnknownFolderMoviesAreCreatedAndRecognisedAfterwards()
+    public async Task RecordsAreValidAndSurviveTheirJson()
     {
-        await _computer.AddLibraryAsync("Titanic (1997) [tmdbid=597].mkv", "Vacances (2011).mp4", "Film rare (1950) [tmdbid=999999].mkv");
-        await _phone.UseCatalogAsync();
-        await _phone.JoinAsync(_computer);
-        await _computer.PlayAsync(6);
-        await _phone.ReceiveAsync(_computer);
-        await _computer.Database.ExecuteAsync("UPDATE movies SET title = 'Nos vacances', tmdb_id = 888888 WHERE title = 'Vacances'");
-        await _computer.PlayAsync(6);
-
-        await _phone.ReceiveAsync(_computer);
-        await _computer.ReceiveAsync(_phone);
-
-        Assert.Equal(12, await _phone.Duels.CountDecidedAsync(1, CancellationToken));
-        Assert.Equal(294, await _phone.Database.ExecuteScalarAsync("SELECT COUNT(*) FROM movies"));
-        Assert.Equal(0, await _phone.Database.ExecuteScalarAsync("SELECT COUNT(*) FROM movies WHERE catalog_id LIKE 'import:%' AND is_in_catalog = 1"));
-        Assert.Equal(1, await _phone.Database.ExecuteScalarAsync("SELECT COUNT(*) FROM movies WHERE title = 'Nos vacances' AND is_present = 1"));
-        Assert.Equal(3, await _computer.Database.ExecuteScalarAsync("SELECT COUNT(*) FROM movies"));
-    }
-
-    [Fact]
-    public async Task RecordsNeverContainFileNamesOrPaths()
-    {
-        await _computer.AddLibraryAsync("Titanic (1997) [tmdbid=597] - copie privée.mkv", "B (2002) [tmdbid=2].mkv");
-        await _computer.PlayAsync(2);
+        await LinkAsync(2);
 
         var records = await _computer.Store.ReadAllAsync(CancellationToken);
 
         Assert.NotEmpty(records);
-        Assert.All(records, record => Assert.DoesNotContain(".mkv", Encoding.UTF8.GetString(record.ToJson()), StringComparison.OrdinalIgnoreCase));
         Assert.All(records, record => Assert.True(record.IsValid));
         Assert.All(records, record => Assert.Equal(record, SyncRecord.FromJson(record.ToJson())));
     }
@@ -364,7 +316,9 @@ public sealed class SyncStoreTests : IDisposable
     [Fact]
     public async Task RecordsReceivedTooEarlyAreHandedBackAndDamagedOnesIgnored()
     {
-        await LinkAsync(1);
+        await _computer.UseCatalogAsync();
+        await _phone.UseCatalogAsync();
+        await _computer.PlayAsync(1);
         var records = await _computer.Store.ReadAllAsync(CancellationToken);
         var duel = records.Single(record => record.Entity == SyncRecord.Duel);
 
@@ -376,7 +330,7 @@ public sealed class SyncStoreTests : IDisposable
 
         await _phone.Store.MergeAsync([.. records.Where(record => record != duel), .. early.Deferred], CancellationToken);
 
-        Assert.Equal(1, await _phone.Duels.CountDecidedAsync(1, CancellationToken));
+        Assert.Single(await _phone.ReadDuelsAsync());
         Assert.Null(SyncRecord.FromJson("{\"id\":"u8));
     }
 
@@ -400,7 +354,7 @@ public sealed class SyncStoreTests : IDisposable
 
         await _phone.JoinAsync(_computer);
         await tablet.JoinAsync(_computer);
-        await _computer.Profiles.AddAsync("Zoé", ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
+        await _computer.Profiles.AddAsync("Zoé", _computer.Time.GetUtcNow(), CancellationToken);
         await _phone.ReceiveAsync(_computer);
         await tablet.ReceiveAsync(_computer);
 
@@ -429,7 +383,7 @@ public sealed class SyncStoreTests : IDisposable
                     break;
                 case 9:
                     var current = await device.GetProfileAsync(name);
-                    await device.Profiles.UpdateAsync(current.Id, $"Nom {random.Next(3)} {current.Id}", current.Source, device.Time.GetUtcNow(), CancellationToken);
+                    await device.Profiles.UpdateAsync(current.Id, $"Nom {random.Next(3)} {current.Id}", device.Time.GetUtcNow(), CancellationToken);
                     break;
                 default:
                     await device.ReceiveAsync(devices[random.Next(3)]);
@@ -454,6 +408,12 @@ public sealed class SyncStoreTests : IDisposable
         Assert.Equal(expected, await tablet.ReadEverythingAsync());
         await _computer.AssertScoresFollowEveryDuelAsync();
         Assert.Empty((await _phone.ReceiveAsync(tablet)).ChangedProfileIds);
+    }
+
+    private static async Task UseFewMoviesAsync(SyncDevice device)
+    {
+        await device.UseCatalogAsync();
+        await device.Database.ExecuteAsync("DELETE FROM movies WHERE catalog_id NOT IN (SELECT catalog_id FROM movies ORDER BY catalog_id LIMIT 4);");
     }
 
     private async Task LinkAsync(int duelCount)

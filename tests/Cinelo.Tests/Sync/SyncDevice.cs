@@ -1,7 +1,6 @@
 using Cinelo.Core.Catalog;
 using Cinelo.Core.Data.Migrations;
 using Cinelo.Core.Duels;
-using Cinelo.Core.Library;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Profiles;
 using Cinelo.Core.Sync;
@@ -11,8 +10,6 @@ namespace Cinelo.Tests.Sync;
 
 internal sealed class SyncDevice : IDisposable
 {
-    private const string MovieName = "COALESCE(CASE WHEN {0}.catalog_id NOT LIKE 'import:%' THEN {0}.catalog_id END, {0}.title)";
-
     private readonly Random _random;
 
     public SyncDevice(int seed = 1)
@@ -82,20 +79,7 @@ internal sealed class SyncDevice : IDisposable
         Database.Dispose();
     }
 
-    public async Task AddLibraryAsync(params string[] fileNames)
-    {
-        await Profiles.UpdateAsync(1, "Moi", ProfileSource.Library, Time.GetUtcNow(), CancellationToken);
-        var directory = Path.Combine(Database.Directory, "Films");
-        Directory.CreateDirectory(directory);
-        foreach (var fileName in fileNames)
-        {
-            await File.WriteAllTextAsync(Path.Combine(directory, fileName), string.Empty, CancellationToken);
-        }
-
-        await new LibrarySynchronizer(Movies, Time).SynchronizeAsync(directory, CancellationToken);
-    }
-
-    public Task UseCatalogAsync() => new CatalogSynchronizer(Movies, Profiles, Time).SynchronizeAsync(CancellationToken);
+    public Task UseCatalogAsync() => new CatalogSynchronizer(Movies, Time).SynchronizeAsync(CancellationToken);
 
     public async Task<Profile> GetProfileAsync(string name) =>
         (await Profiles.GetAllAsync(CancellationToken)).Single(profile => profile.Name == name);
@@ -146,20 +130,20 @@ internal sealed class SyncDevice : IDisposable
         return await Store.MergeAsync(records, CancellationToken);
     }
 
-    public Task<List<string>> ReadDuelsAsync() => Database.QueryStringsAsync($"""
-        SELECT f.name || '|' || d.sync_id || '|' || d.position || '|' || {Name("l")} || '|' || {Name("r")} || '|' || COALESCE({Name("w")}, '')
+    public Task<List<string>> ReadDuelsAsync() => Database.QueryStringsAsync("""
+        SELECT f.name || '|' || d.sync_id || '|' || d.position || '|' || l.catalog_id || '|' || r.catalog_id || '|' || COALESCE(w.catalog_id, '')
             || '|' || d.left_elo_before || '|' || d.right_elo_before || '|' || d.left_elo_after || '|' || d.right_elo_after || '|' || d.created_at
         FROM duels d JOIN profiles f ON f.id = d.profile_id
         JOIN movies l ON l.id = d.left_movie_id JOIN movies r ON r.id = d.right_movie_id LEFT JOIN movies w ON w.id = d.winner_movie_id
         ORDER BY f.name, d.position, d.sync_id
         """);
 
-    public Task<List<string>> ReadFiguresAsync() => Database.QueryStringsAsync($"""
-        SELECT f.name || '|' || {Name("m")} || '|' || p.elo_rating || '|' || p.duel_count || '|' || p.win_count
+    public Task<List<string>> ReadFiguresAsync() => Database.QueryStringsAsync("""
+        SELECT f.name || '|' || m.catalog_id || '|' || p.elo_rating || '|' || p.duel_count || '|' || p.win_count
             || '|' || COALESCE(p.exclusion_reason, '') || '|' || COALESCE(p.last_duel_at, '')
         FROM profile_movies p JOIN movies m ON m.id = p.movie_id JOIN profiles f ON f.id = p.profile_id
         WHERE p.duel_count > 0 OR p.exclusion_reason IS NOT NULL
-        ORDER BY f.name, {Name("m")}
+        ORDER BY f.name, m.catalog_id
         """);
 
     public async Task AssertScoresFollowEveryDuelAsync()
@@ -197,10 +181,8 @@ internal sealed class SyncDevice : IDisposable
 
     public async Task<List<string>> ReadEverythingAsync() =>
     [
-        .. await Database.QueryStringsAsync("SELECT sync_id || '|' || name || '|' || source || '|' || reset_position FROM profiles ORDER BY sync_id"),
+        .. await Database.QueryStringsAsync("SELECT sync_id || '|' || name || '|' || reset_position FROM profiles ORDER BY sync_id"),
         .. await ReadDuelsAsync(),
         .. await ReadFiguresAsync(),
     ];
-
-    private static string Name(string alias) => MovieName.Replace("{0}", alias, StringComparison.Ordinal);
 }

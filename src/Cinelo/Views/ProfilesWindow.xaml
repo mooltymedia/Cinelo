@@ -9,7 +9,7 @@
         d:DataContext="{d:DesignInstance Type=viewModels:ProfilesViewModel}"
         Title="{x:Static text:Strings.Profiles_Title}"
         Icon="/Assets/cinelo.ico"
-        Width="848"
+        Width="680"
         SizeToContent="Height"
         ResizeMode="NoResize"
         ShowInTaskbar="False"
@@ -35,7 +35,6 @@
                             <ColumnDefinition Width="110" />
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -51,16 +50,7 @@
                                    FontSize="12"
                                    Margin="12,0,0,0"
                                    VerticalAlignment="Center" />
-                        <ComboBox Grid.Column="2"
-                                  Width="156"
-                                  Margin="12,0,0,0"
-                                  VerticalAlignment="Center"
-                                  AutomationProperties.Name="{x:Static text:Strings.Profiles_Source}"
-                                  ItemsSource="{x:Static viewModels:ProfileSourceOptions.All}"
-                                  DisplayMemberPath="Label"
-                                  SelectedValuePath="Source"
-                                  SelectedValue="{Binding Source}" />
-                        <Button Grid.Column="3"
+                        <Button Grid.Column="2"
                                 Width="36"
                                 Height="36"
                                 Padding="0"
@@ -72,7 +62,7 @@
                                 CommandParameter="{Binding}">
                             <TextBlock Text="&#xE777;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" />
                         </Button>
-                        <Button Grid.Column="4"
+                        <Button Grid.Column="3"
                                 Width="36"
                                 Height="36"
                                 Padding="0"
@@ -84,7 +74,7 @@
                             <TextBlock Text="&#xE74D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" />
                         </Button>
                         <Button Grid.Row="1"
-                                Grid.ColumnSpan="5"
+                                Grid.ColumnSpan="4"
                                 Margin="2,6,0,0"
                                 FontSize="12"
                                 Style="{StaticResource LinkButtonStyle}"

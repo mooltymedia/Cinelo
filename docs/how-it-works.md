@@ -29,25 +29,23 @@ Animations and sounds can be turned off separately in the Settings. The speaker 
 
 Each profile has its own duels, ranking and movies set aside. The profile button, at the top right, switches profiles, and "Manage profiles..." adds, renames or deletes them, and can reset a ranking: duels, scores and ranks are erased after a warning, movies set aside stay set aside, and "Undo the reset" brings the duels back for 30 days, along with those played since. Renaming a profile keeps its ranking: for someone else, use "Add a profile".
 
-A profile moves between devices with "Link a device", in the profiles window: duels, movies set aside and the list of movies in the folder stay up to date on both sides, without replacing what was played on either. No poster or video file name is sent.
+A profile moves between devices with "Link a device", in the profiles window: duels and movies set aside stay up to date on both sides, without replacing what was played on either. No poster is sent.
 
 ## Movies offered
 
-Each profile chooses where its movies come from: "My folder", "Famous movies" or "Both". A new installation starts with "Famous movies". Changing this choice never deletes duels: hidden movies come back with their ranking if you switch back.
+All profiles play with the same list, which comes with Cinelo: 292 movies, including 100 from France.
 
-The famous movies list comes with Cinelo: 292 movies, including 100 from France. A movie in your folder is recognized by its TMDB number, or by its French or English title and its year.
-
-Movies that are too adult (sex, gore, extreme violence) are not offered. Ten famous movies were removed for this reason: Saw, Friday the 13th, A Clockwork Orange, The Exorcist, Kill Bill: Volume 1, The Fly, The Thing, A Nightmare on Elm Street, Going Places and Scarface. They no longer appear in duels or in the ranking, even if you had already ranked them; their duels stay in the database. If they are in your folder, they are still offered. A movie that TMDB marks as adult is never offered, even from your folder.
+Movies that are too adult (sex, gore, extreme violence) are not offered. Ten movies were removed for this reason: Saw, Friday the 13th, A Clockwork Orange, The Exorcist, Kill Bill: Volume 1, The Fly, The Thing, A Nightmare on Elm Street, Going Places and Scarface. They no longer appear in duels or in the ranking, even if you had already ranked them; their duels stay in the database.
 
 ## Posters
 
-The famous movies have their poster in the app, with no key and no internet. It comes from [TMDB](https://www.themoviedb.org/), in English or in French depending on the language. With a TMDB key in the Settings of the PC, Cinelo also downloads the poster of the movies in your folder whose file name contains `tmdbid`. A phone linked to that PC gets the same ones, with no key. A movie without a poster shows its title.
+The posters are in the app, so it doesn't need the internet to show them. They come from [TMDB](https://www.themoviedb.org/), in English or in French depending on the language.
 
 ## Language
 
 Cinelo is available in English and in French. The first time, it follows the language of Windows, and English is used for any other language. The "Language" choice in the Settings applies to all profiles, the next time Cinelo starts.
 
-In English, the famous movies have their English title, on screen and on their poster. French movies keep their French title unless they are well known under an English one. With a TMDB key, the details and posters of the movies in your folder are downloaded again after a language change. Duels and rankings don't change.
+In English, movies have their English title, on screen and on their poster. French movies keep their French title unless they are well known under an English one. Changing the language doesn't touch duels or rankings.
 
 ## Elo ranking
 
@@ -75,7 +73,7 @@ At the top left of the duel screen, a bar shows how far you've come: ranked movi
 
 ## Automatic copy
 
-Windows erases the data of the Microsoft Store version when you uninstall it. So this version keeps a copy of your profiles, duels and ranking in the `Cinelo` folder of your Documents, updated every 5 minutes and when you close it. After reinstalling, Cinelo offers to bring it back the first time it starts. The link with your other devices, the movie folder and the TMDB key are not included, so you'll need to set them up again. If OneDrive backs up your Documents, the copy goes there too.
+Windows erases the data of the Microsoft Store version when you uninstall it. So this version keeps a copy of your profiles, duels and ranking in the `Cinelo` folder of your Documents, updated every 5 minutes and when you close it. After reinstalling, Cinelo offers to bring it back the first time it starts. The link with your other devices is not included, so you'll need to set it up again. If OneDrive backs up your Documents, the copy goes there too.
 
 The other versions don't need it: uninstalling them leaves your data in place.
 
@@ -85,6 +83,6 @@ Cinelo opens only once on your PC, even if you have both the Microsoft Store ver
 
 ## Updates
 
-When it starts, Cinelo asks GitHub for the latest version. If there is a newer one, a message appears at the bottom of the window. "Update" downloads it while you keep playing, then "Restart" installs it and opens Cinelo again. "What's new" opens the page of that version and "Later" hides the message until the next start. Your duels, settings and posters are not touched.
+When it starts, Cinelo asks GitHub for the latest version. If there is a newer one, a message appears at the bottom of the window. "Update" downloads it while you keep playing, then "Restart" installs it and opens Cinelo again. "What's new" opens the page of that version and "Later" hides the message until the next start. Your duels and settings are not touched.
 
 Nothing about your movies or profiles is sent. You can turn this off in the Settings, with "Tell me when a new version is available". Without internet, nothing is shown.

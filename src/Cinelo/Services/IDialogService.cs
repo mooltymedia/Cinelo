@@ -15,6 +15,4 @@ public interface IDialogService
     Task RefreshOpenWindowsAsync();
 
     bool Confirm(string message);
-
-    string? PickFolder(string title, string? initialDirectory);
 }

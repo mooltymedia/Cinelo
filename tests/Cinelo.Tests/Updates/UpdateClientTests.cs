@@ -1,7 +1,6 @@
 using System.Net;
 using System.Security.Cryptography;
 using Cinelo.Core.Updates;
-using Cinelo.Tests.Tmdb;
 
 namespace Cinelo.Tests.Updates;
 

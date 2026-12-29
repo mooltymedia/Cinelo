@@ -5,43 +5,39 @@ namespace Cinelo.Tests.Duels;
 
 public sealed class DuelPairSelectorTests
 {
-    private static Movie CreateMovie(long id, double eloRating = Movie.InitialEloRating, int duelCount = 0, bool isPresent = true) =>
+    private static Movie CreateMovie(long id, double eloRating = Movie.InitialEloRating, int duelCount = 0) =>
         new()
         {
             Id = id,
-            FileName = $"{id}.mkv",
+            CatalogId = $"Q{id}",
             Title = $"Film {id}",
             EloRating = eloRating,
             DuelCount = duelCount,
-            IsPresent = isPresent,
         };
 
     private static List<Movie> CreateMovies(int count, int duelCount = 0) =>
         [.. Enumerable.Range(1, count).Select(id => CreateMovie(id, duelCount: duelCount))];
 
     [Fact]
-    public void SelectPair_WithFewerThanTwoPresentMovies_ReturnsNull()
+    public void SelectPair_WithFewerThanTwoMovies_ReturnsNull()
     {
         var selector = new DuelPairSelector(new Random(1));
-        var movies = new List<Movie> { CreateMovie(1), CreateMovie(2, isPresent: false) };
+        var movies = new List<Movie> { CreateMovie(1) };
 
         Assert.Null(selector.SelectPair(movies, []));
     }
 
     [Fact]
-    public void SelectPair_NeverPairsAMovieWithItselfOrAMissingMovie()
+    public void SelectPair_NeverPairsAMovieWithItself()
     {
         var selector = new DuelPairSelector(new Random(2));
         var movies = CreateMovies(5);
-        movies.Add(CreateMovie(99, isPresent: false));
 
         for (var attempt = 0; attempt < 500; attempt++)
         {
             var (left, right) = selector.SelectPair(movies, [])!.Value;
 
             Assert.NotEqual(left, right);
-            Assert.NotEqual(99, left);
-            Assert.NotEqual(99, right);
         }
     }
 
@@ -50,8 +46,8 @@ public sealed class DuelPairSelectorTests
     {
         var selector = new DuelPairSelector(new Random(9));
         var movies = CreateMovies(4);
-        movies.Add(new Movie { Id = 10, FileName = "10.mkv", Title = "Pas vu", Exclusion = MovieExclusion.NotSeen });
-        movies.Add(new Movie { Id = 11, FileName = "11.mkv", Title = "Sans intérêt", Exclusion = MovieExclusion.NotInterested });
+        movies.Add(new Movie { Id = 10, CatalogId = "Q10", Title = "Pas vu", Exclusion = MovieExclusion.NotSeen });
+        movies.Add(new Movie { Id = 11, CatalogId = "Q11", Title = "Sans intérêt", Exclusion = MovieExclusion.NotInterested });
 
         for (var attempt = 0; attempt < 300; attempt++)
         {
@@ -66,7 +62,7 @@ public sealed class DuelPairSelectorTests
     {
         var selector = new DuelPairSelector(new Random(11));
         var movies = CreateMovies(4);
-        movies.Add(new Movie { Id = 10, FileName = "10.mkv", Title = "Écarté", Exclusion = MovieExclusion.NotSeen });
+        movies.Add(new Movie { Id = 10, CatalogId = "Q10", Title = "Écarté", Exclusion = MovieExclusion.NotSeen });
         IReadOnlyList<DuelSummary> history =
         [
             new DuelSummary(1, 2, 1),
@@ -84,7 +80,7 @@ public sealed class DuelPairSelectorTests
     {
         var selector = new DuelPairSelector(new Random(12));
         var movies = CreateMovies(3);
-        movies.Add(new Movie { Id = 10, FileName = "10.mkv", Title = "Écarté", Exclusion = MovieExclusion.NotSeen });
+        movies.Add(new Movie { Id = 10, CatalogId = "Q10", Title = "Écarté", Exclusion = MovieExclusion.NotSeen });
 
         Assert.Null(selector.SelectOpponent(movies, [], 10));
         Assert.Null(selector.SelectOpponent(movies, [], 99));
@@ -97,7 +93,7 @@ public sealed class DuelPairSelectorTests
         var movies = new List<Movie>
         {
             CreateMovie(1),
-            new() { Id = 2, FileName = "2.mkv", Title = "Écarté", Exclusion = MovieExclusion.NotSeen },
+            new() { Id = 2, CatalogId = "Q2", Title = "Écarté", Exclusion = MovieExclusion.NotSeen },
         };
 
         Assert.Null(selector.SelectPair(movies, []));

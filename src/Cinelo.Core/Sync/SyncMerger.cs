@@ -1,6 +1,5 @@
 using System.Data.Common;
 using System.Globalization;
-using Cinelo.Core.Movies;
 using Cinelo.Core.Profiles;
 using Dapper;
 using Microsoft.Data.Sqlite;
@@ -16,15 +15,12 @@ internal sealed class SyncMerger(
     private readonly List<SyncRecord> _deferred = [];
     private readonly HashSet<long> _changedProfileIds = [];
     private readonly HashSet<long> _profileIdsToReplay = [];
-    private readonly HashSet<string> _moviesToSend = new(StringComparer.Ordinal);
     private readonly HashSet<string> _profilesToSend = new(StringComparer.Ordinal);
     private readonly HashSet<string> _cancelledDuelsToSend = new(StringComparer.Ordinal);
 
-    private SyncMovieResolver _movies = new([], []);
+    private Dictionary<string, long> _movieIds = [];
     private Dictionary<string, ProfileState> _profiles = [];
     private HashSet<string> _deletedProfiles = [];
-    private bool _hasFolder;
-    private bool _isLibraryChanged;
 
     public async Task<SyncMergeResult> MergeAsync(IReadOnlyList<SyncRecord> records)
     {
@@ -32,15 +28,9 @@ internal sealed class SyncMerger(
         var groups = records.Where(record => record.IsValid).ToLookup(record => record.Entity, StringComparer.Ordinal);
 
         await LoadAsync();
-        await MergeMoviesAsync(groups[SyncRecord.Movie]);
         await MergeProfilesAsync([.. groups[SyncRecord.Profile]]);
         await MergeDuelsAsync([.. groups[SyncRecord.Duel]]);
         await MergeExclusionsAsync(groups[SyncRecord.Exclusion]);
-
-        if (_isLibraryChanged)
-        {
-            _changedProfileIds.UnionWith(_profiles.Values.Where(profile => profile.Source != ProfileSourceCodes.Catalog).Select(profile => profile.Id));
-        }
 
         foreach (var profileId in _profileIdsToReplay)
         {
@@ -52,174 +42,31 @@ internal sealed class SyncMerger(
 
     private async Task LoadAsync()
     {
-        var movies = (await QueryAsync<SyncMovieRow>(
-            """
-            SELECT id, sync_id, catalog_id, tmdb_id, title, release_year,
-                   file_name, is_present, in_library, in_library_updated_at
-            FROM movies
-            ORDER BY id;
-            """)).ToList();
-        var aliases = await QueryAsync<(string SyncId, long MovieId)>("SELECT sync_id, movie_id FROM movie_aliases;");
-        var profiles = await QueryAsync<ProfileState>("SELECT id, sync_id, name, source, reset_position, updated_at FROM profiles;");
+        var movies = await QueryAsync<(string CatalogId, long Id)>("SELECT catalog_id, id FROM movies;");
+        var profiles = await QueryAsync<ProfileState>("SELECT id, sync_id, name, reset_position, updated_at FROM profiles;");
 
-        _hasFolder = movies.Any(movie => movie.IsInFolder);
-        _movies = new SyncMovieResolver(movies, aliases);
+        _movieIds = movies.ToDictionary(movie => movie.CatalogId, movie => movie.Id, StringComparer.Ordinal);
         _profiles = profiles.ToDictionary(profile => profile.SyncId, StringComparer.Ordinal);
         _deletedProfiles = (await QueryAsync<string>("SELECT sync_id FROM deleted_profiles;")).ToHashSet(StringComparer.Ordinal);
     }
 
-    private async Task MergeMoviesAsync(IEnumerable<SyncRecord> records)
+    private async Task<long> GetMovieIdAsync(string catalogId)
     {
-        foreach (var record in records)
+        if (!_movieIds.TryGetValue(catalogId, out var id))
         {
-            var movie = _movies.Find(record.Id);
-            if (movie is null && (movie = _movies.Match(record)) is not null)
-            {
-                await ExecuteAsync(
-                    "INSERT INTO movie_aliases (sync_id, movie_id) VALUES (@SyncId, @MovieId);",
-                    new { SyncId = record.Id, MovieId = movie.Id });
-                _movies.AddAlias(record.Id, movie);
-            }
-
-            movie ??= await AddMovieAsync(record);
-            await MergeLibraryAsync(record, movie);
-
-            if (record.IsAdult == true
-                && await ExecuteAsync("UPDATE movies SET is_adult = 1, updated_at = @Now WHERE id = @Id AND is_adult IS NULL;", new { movie.Id, Now = now }) > 0)
-            {
-                _changedProfileIds.UnionWith(_profiles.Values.Select(profile => profile.Id));
-            }
-        }
-    }
-
-    private async Task MergeLibraryAsync(SyncRecord record, SyncMovieRow movie)
-    {
-        if (record.InLibrary is not { } inLibrary || record.LibraryUpdatedAt is not { } updatedAt)
-        {
-            return;
+            id = await connection.ExecuteScalarAsync<long>(new CommandDefinition(
+                """
+                INSERT INTO movies (catalog_id, title, is_in_catalog, created_at, updated_at)
+                VALUES (@CatalogId, @CatalogId, 0, @Now, @Now)
+                RETURNING id;
+                """,
+                new { CatalogId = catalogId, Now = now },
+                transaction,
+                cancellationToken: cancellationToken));
+            _movieIds.Add(catalogId, id);
         }
 
-        var order = Compare(updatedAt, Rank(inLibrary), movie.InLibraryUpdatedAt, Rank(movie.InLibrary));
-        if (order < 0)
-        {
-            return;
-        }
-
-        if (order > 0)
-        {
-            var isReasserted = movie.IsInFolder && !inLibrary;
-            movie.InLibrary = isReasserted || inLibrary;
-            movie.InLibraryUpdatedAt = isReasserted ? updatedAt.AddSeconds(1) : updatedAt;
-            await ExecuteAsync(
-                "UPDATE movies SET in_library = @InLibrary, in_library_updated_at = @InLibraryUpdatedAt WHERE id = @Id;",
-                movie);
-
-            if (isReasserted)
-            {
-                _moviesToSend.Add(movie.SyncId);
-            }
-        }
-
-        if (_hasFolder)
-        {
-            return;
-        }
-
-        var hasChanged = movie.IsPresent != inLibrary;
-        movie.IsPresent = inLibrary;
-        movie.FileName ??= ImportedMovieIds.Create();
-        var isUpdated = await ExecuteAsync(
-            """
-            UPDATE movies
-            SET file_name = @FileName, is_present = @IsPresent, genres = COALESCE(@Genres, genres),
-                tmdb_poster_path = CASE @IsAdult WHEN 0 THEN COALESCE(@TmdbPosterPath, tmdb_poster_path) WHEN 1 THEN NULL ELSE tmdb_poster_path END,
-                poster_file_name = CASE WHEN @IsAdult = 1 AND poster_file_name NOT LIKE 'local-%' THEN NULL ELSE poster_file_name END,
-                is_adult = COALESCE(@IsAdult, is_adult), updated_at = @Now
-            WHERE id = @Id
-              AND (file_name IS NOT @FileName
-                OR is_present <> @IsPresent
-                OR genres IS NOT COALESCE(@Genres, genres)
-                OR is_adult IS NOT COALESCE(@IsAdult, is_adult)
-                OR (@IsAdult = 0 AND tmdb_poster_path IS NOT COALESCE(@TmdbPosterPath, tmdb_poster_path)));
-            UPDATE movies
-            SET title = @Title,
-                original_title = COALESCE(@OriginalTitle, original_title),
-                release_year = COALESCE(@ReleaseYear, release_year),
-                runtime_minutes = COALESCE(@RuntimeMinutes, runtime_minutes),
-                director = COALESCE(@Director, director),
-                updated_at = @Now
-            WHERE id = @Id
-              AND catalog_id LIKE 'import:%'
-              AND metadata_updated_at IS NULL
-              AND (title <> @Title
-                OR original_title IS NOT COALESCE(@OriginalTitle, original_title)
-                OR release_year IS NOT COALESCE(@ReleaseYear, release_year)
-                OR runtime_minutes IS NOT COALESCE(@RuntimeMinutes, runtime_minutes)
-                OR director IS NOT COALESCE(@Director, director));
-            """,
-            new
-            {
-                movie.Id,
-                movie.FileName,
-                movie.IsPresent,
-                record.Title,
-                record.OriginalTitle,
-                record.ReleaseYear,
-                record.RuntimeMinutes,
-                record.Director,
-                record.Genres,
-                record.TmdbPosterPath,
-                record.IsAdult,
-                Now = now,
-            }) > 0;
-
-        if (hasChanged || (isUpdated && inLibrary))
-        {
-            _isLibraryChanged = true;
-        }
-    }
-
-    private async Task<SyncMovieRow> AddMovieAsync(SyncRecord record)
-    {
-        var catalogId = record.CatalogId ?? ImportedMovieIds.Create();
-        var id = await connection.ExecuteScalarAsync<long>(new CommandDefinition(
-            """
-            INSERT INTO movies (
-                sync_id, tmdb_id, catalog_id, catalog_themes, title, original_title, release_year, runtime_minutes, director, genres,
-                is_present, is_in_catalog, created_at, updated_at)
-            VALUES (
-                @Id, @TmdbId, @CatalogId, @CatalogThemes, @Title, @OriginalTitle, @ReleaseYear, @RuntimeMinutes, @Director, @Genres,
-                0, 0, @Now, @Now)
-            RETURNING id;
-            """,
-            new
-            {
-                record.Id,
-                record.TmdbId,
-                CatalogId = catalogId,
-                record.CatalogThemes,
-                record.Title,
-                record.OriginalTitle,
-                record.ReleaseYear,
-                record.RuntimeMinutes,
-                record.Director,
-                record.Genres,
-                Now = now,
-            },
-            transaction,
-            cancellationToken: cancellationToken));
-
-        var movie = new SyncMovieRow
-        {
-            Id = id,
-            SyncId = record.Id,
-            CatalogId = catalogId,
-            TmdbId = record.TmdbId,
-            Title = record.Title!,
-            ReleaseYear = record.ReleaseYear,
-        };
-        _movies.Add(movie);
-        return movie;
+        return id;
     }
 
     private async Task MergeProfilesAsync(IReadOnlyList<SyncRecord> records)
@@ -253,18 +100,12 @@ internal sealed class SyncMerger(
 
     private void MergeProfile(SyncRecord record)
     {
-        if (record.Kind != SyncRecord.ProfileKind)
-        {
-            _profilesToSend.Add(record.Id);
-        }
-
         if (!_profiles.TryGetValue(record.Id, out var profile))
         {
             _profiles.Add(record.Id, new ProfileState
             {
                 SyncId = record.Id,
                 Name = record.Name!.Trim(),
-                Source = record.Source!,
                 ResetPosition = record.ResetPosition ?? 0,
                 UpdatedAt = record.UpdatedAt!.Value,
                 HasChanged = true,
@@ -273,15 +114,10 @@ internal sealed class SyncMerger(
         }
 
         var name = record.Name!.Trim();
-        var order = Compare(
-            record.UpdatedAt!.Value,
-            $"{name}\n{record.Kind}\n{record.Source}",
-            profile.UpdatedAt,
-            $"{profile.Name}\n{SyncRecord.ProfileKind}\n{profile.Source}");
+        var order = Compare(record.UpdatedAt!.Value, name, profile.UpdatedAt, profile.Name);
         if (order > 0)
         {
             profile.Name = name;
-            profile.Source = record.Source!;
             profile.UpdatedAt = record.UpdatedAt.Value;
             profile.HasChanged = true;
         }
@@ -336,7 +172,6 @@ internal sealed class SyncMerger(
             {
                 SyncId = Guid.NewGuid().ToString("N"),
                 Name = Profile.Default.Name,
-                Source = ProfileSourceCodes.Catalog,
                 UpdatedAt = now,
                 HasChanged = true,
             });
@@ -354,8 +189,8 @@ internal sealed class SyncMerger(
             {
                 profile.Id = await connection.ExecuteScalarAsync<long>(new CommandDefinition(
                     """
-                    INSERT INTO profiles (sync_id, name, source, reset_position, created_at, updated_at)
-                    VALUES (@SyncId, @Name, @Source, @ResetPosition, @UpdatedAt, @UpdatedAt)
+                    INSERT INTO profiles (sync_id, name, reset_position, created_at, updated_at)
+                    VALUES (@SyncId, @Name, @ResetPosition, @UpdatedAt, @UpdatedAt)
                     RETURNING id;
                     """,
                     profile,
@@ -367,7 +202,7 @@ internal sealed class SyncMerger(
                 await ExecuteAsync(
                     """
                     UPDATE profiles
-                    SET name = @Name, source = @Source, reset_position = @ResetPosition, updated_at = @UpdatedAt
+                    SET name = @Name, reset_position = @ResetPosition, updated_at = @UpdatedAt
                     WHERE id = @Id;
                     """,
                     profile);
@@ -426,16 +261,8 @@ internal sealed class SyncMerger(
                 continue;
             }
 
-            if (_movies.Find(record.LeftMovieId) is not { } left || _movies.Find(record.RightMovieId) is not { } right)
-            {
-                _deferred.Add(record);
-                continue;
-            }
-
-            if (left.Id == right.Id)
-            {
-                continue;
-            }
+            var leftMovieId = await GetMovieIdAsync(record.LeftMovieId!);
+            var rightMovieId = await GetMovieIdAsync(record.RightMovieId!);
 
             known.Add(record.Id);
             _profileIdsToReplay.Add(profile.Id);
@@ -453,9 +280,9 @@ internal sealed class SyncMerger(
                     record.Id,
                     record.Position,
                     ProfileId = profile.Id,
-                    LeftMovieId = left.Id,
-                    RightMovieId = right.Id,
-                    WinnerMovieId = record.WinnerMovieId is null ? (long?)null : record.WinnerMovieId == record.LeftMovieId ? left.Id : right.Id,
+                    LeftMovieId = leftMovieId,
+                    RightMovieId = rightMovieId,
+                    WinnerMovieId = record.WinnerMovieId is null ? (long?)null : record.WinnerMovieId == record.LeftMovieId ? leftMovieId : rightMovieId,
                     record.LeftEloBefore,
                     record.RightEloBefore,
                     record.LeftEloAfter,
@@ -474,12 +301,7 @@ internal sealed class SyncMerger(
                 continue;
             }
 
-            if (_movies.Find(record.MovieId) is not { } movie)
-            {
-                _deferred.Add(record);
-                continue;
-            }
-
+            var movieId = await GetMovieIdAsync(record.MovieId!);
             var current = await connection.QuerySingleOrDefaultAsync<ExclusionRow>(new CommandDefinition(
                 """
                 SELECT exclusion_reason,
@@ -487,7 +309,7 @@ internal sealed class SyncMerger(
                 FROM profile_movies
                 WHERE profile_id = @ProfileId AND movie_id = @MovieId;
                 """,
-                new { ProfileId = profile.Id, MovieId = movie.Id },
+                new { ProfileId = profile.Id, MovieId = movieId },
                 transaction,
                 cancellationToken: cancellationToken));
 
@@ -514,7 +336,7 @@ internal sealed class SyncMerger(
                     exclusion_updated_at = excluded.exclusion_updated_at,
                     updated_at = excluded.updated_at;
                 """,
-                new { ProfileId = profile.Id, MovieId = movie.Id, record.ExclusionReason, record.UpdatedAt, Now = now });
+                new { ProfileId = profile.Id, MovieId = movieId, record.ExclusionReason, record.UpdatedAt, Now = now });
         }
     }
 
@@ -537,11 +359,7 @@ internal sealed class SyncMerger(
     {
         _changedProfileIds.Add(profileId);
 
-        foreach (var duplicate in await RankingReplay.RunAsync(connection, transaction, profileId, now, cancellationToken))
-        {
-            await CancelAsync(duplicate.SyncId, profileId);
-            _cancelledDuelsToSend.Add(duplicate.SyncId);
-        }
+        _cancelledDuelsToSend.UnionWith(await RankingReplay.RunAsync(connection, transaction, profileId, now, cancellationToken));
     }
 
     private Task<int> CancelAsync(string syncId, long profileId) => ExecuteAsync(
@@ -554,11 +372,6 @@ internal sealed class SyncMerger(
     private async Task<IReadOnlyList<SyncRecord>> ReadToSendAsync()
     {
         var records = new List<SyncRecord>();
-        if (_moviesToSend.Count > 0)
-        {
-            records.AddRange((await QueryAsync<SyncRecord>(SyncStore.ReadMoviesSql)).Where(record => _moviesToSend.Contains(record.Id)));
-        }
-
         if (_profilesToSend.Count > 0)
         {
             records.AddRange((await QueryAsync<SyncRecord>(SyncStore.ReadProfilesSql)).Where(record => _profilesToSend.Contains(record.Id)));
@@ -578,13 +391,6 @@ internal sealed class SyncMerger(
     private Task<int> ExecuteAsync(string sql, object parameters) =>
         connection.ExecuteAsync(new CommandDefinition(sql, parameters, transaction, cancellationToken: cancellationToken));
 
-    private static string Rank(bool? value) => value switch
-    {
-        null => string.Empty,
-        false => "0",
-        true => "1",
-    };
-
     private static int Compare(DateTimeOffset receivedAt, string received, DateTimeOffset? currentAt, string current)
     {
         var order = Nullable.Compare(receivedAt, currentAt);
@@ -598,8 +404,6 @@ internal sealed class SyncMerger(
         public required string SyncId { get; init; }
 
         public required string Name { get; set; }
-
-        public required string Source { get; set; }
 
         public long ResetPosition { get; set; }
 

@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using Cinelo.Core.Configuration;
 using Cinelo.Core.Localization;
 using Cinelo.Core.Profiles;
 using Cinelo.Core.Sync;
@@ -13,7 +12,6 @@ public partial class ProfilesViewModel(
     IProfileRepository profileRepository,
     IDialogService dialogService,
     DeviceLinkViewModel devices,
-    CineloSettings settings,
     TimeProvider timeProvider) : ObservableObject
 {
     private readonly List<ProfileEditViewModel> _deleted = [];
@@ -44,7 +42,7 @@ public partial class ProfilesViewModel(
         var erased = await profileRepository.CountErasedDuelsAsync(timeProvider.GetUtcNow(), cancellationToken);
         foreach (var profile in await profileRepository.GetAllAsync(cancellationToken))
         {
-            Profiles.Add(new ProfileEditViewModel(profile.Id, profile.Name, profile.Source, profile.DuelCount, erased.GetValueOrDefault(profile.Id)));
+            Profiles.Add(new ProfileEditViewModel(profile.Id, profile.Name, profile.DuelCount, erased.GetValueOrDefault(profile.Id)));
         }
 
         DeleteCommand.NotifyCanExecuteChanged();
@@ -60,8 +58,7 @@ public partial class ProfilesViewModel(
             name = TextFormat.Fill(Strings.Profiles_DefaultName, ++number);
         }
 
-        var source = string.IsNullOrWhiteSpace(settings.MoviesDirectory) ? ProfileSource.Catalog : ProfileSource.Library;
-        Profiles.Add(new ProfileEditViewModel(0, name, source));
+        Profiles.Add(new ProfileEditViewModel(0, name));
         DeleteCommand.NotifyCanExecuteChanged();
     }
 
@@ -171,17 +168,6 @@ public partial class ProfilesViewModel(
             return;
         }
 
-        foreach (var profile in Profiles.Where(profile => profile.HidesRankedMovies))
-        {
-            var label = profile.Source == ProfileSource.Library ? Strings.Source_Library : Strings.Source_Catalog;
-            var message = TextFormat.Fill(Strings.Profiles_ConfirmSource, profile.OriginalName, TextFormat.Count(profile.DuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other), label);
-
-            if (!dialogService.Confirm(message))
-            {
-                return;
-            }
-        }
-
         if (_deleted.Count > 0)
         {
             var names = string.Join(", ", _deleted.Select(profile => $"\"{profile.OriginalName}\" ({TextFormat.Count(profile.DuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other)})"));
@@ -206,12 +192,12 @@ public partial class ProfilesViewModel(
 
             foreach (var profile in Profiles.Where(profile => !profile.IsNew && profile.HasChanges))
             {
-                await profileRepository.UpdateAsync(profile.Id, profile.Name, profile.Source, now, cancellationToken);
+                await profileRepository.UpdateAsync(profile.Id, profile.Name, now, cancellationToken);
             }
 
             foreach (var profile in Profiles.Where(profile => profile.IsNew))
             {
-                await profileRepository.AddAsync(profile.Name, profile.Source, now, cancellationToken);
+                await profileRepository.AddAsync(profile.Name, now, cancellationToken);
             }
 
             CloseRequested?.Invoke(this, true);

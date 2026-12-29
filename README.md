@@ -53,10 +53,6 @@ The same duel, in your pocket: Cinelo is coming to Android, then to iPhone. The 
 <img src="docs/images/en/mobile/android-ranking.png" width="240" alt="The ranking on Android">
 </div>
 
-## Already have a movie collection?
-
-Choose your folder in the Settings and Cinelo reads your movies from it (an Emby library, for example). Each profile then picks "My folder", "Famous movies" or "Both". Paste your free [TMDB](https://www.themoviedb.org/) key there too, and it downloads their posters.
-
 ## Get started
 
 1. Install Cinelo from the [Microsoft Store](https://apps.microsoft.com/detail/9ND0HBPFRFPK): it's free, with no Windows warning, and it updates itself.
@@ -81,7 +77,7 @@ Cinelo starts in the language of Windows, French or English. You can change it i
 ## Learn more
 
 - [How Cinelo works](docs/how-it-works.md): duels, profiles, movie selection, Elo and ranking
-- [Developing Cinelo (in French)](docs/developpement.md): technologies, build, publishing, data and TMDB
+- [Developing Cinelo (in French)](docs/developpement.md): technologies, build, publishing, data and posters
 - [Version history (in French)](CHANGELOG.md)
 - [Privacy](https://cinelo.mooltymedia.com/en/privacy): what Cinelo keeps and when it uses the internet
 

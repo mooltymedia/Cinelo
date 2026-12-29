@@ -1,8 +1,6 @@
-using Cinelo.Core.Catalog;
 using Cinelo.Core.Data.Migrations;
 using Cinelo.Core.Localization;
 using Cinelo.Core.Profiles;
-using Cinelo.Services;
 using Cinelo.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -12,8 +10,6 @@ public sealed partial class ProfileSwitcher(
     IProfileRepository repository,
     ProfileContext context,
     DuelViewModel duel,
-    ICatalogSynchronizer catalogSynchronizer,
-    PosterUpdater posters,
     TimeProvider timeProvider) : ObservableObject
 {
     [ObservableProperty]
@@ -30,7 +26,7 @@ public sealed partial class ProfileSwitcher(
         {
             foreach (var profile in await repository.GetAllAsync())
             {
-                await repository.UpdateAsync(profile.Id, Strings.Profiles_FirstName, profile.Source, timeProvider.GetUtcNow());
+                await repository.UpdateAsync(profile.Id, Strings.Profiles_FirstName, timeProvider.GetUtcNow());
             }
         }
 
@@ -50,9 +46,8 @@ public sealed partial class ProfileSwitcher(
     public async Task<bool> RefreshAfterRemoteChangesAsync()
     {
         var previous = Current;
-        await Task.Run(() => catalogSynchronizer.SynchronizeAsync());
         await RefreshAsync(previous.Id);
-        if (Current.Id == previous.Id && Current.Source == previous.Source)
+        if (Current.Id == previous.Id)
         {
             return false;
         }
@@ -80,7 +75,6 @@ public sealed partial class ProfileSwitcher(
     {
         await RefreshAsync();
         await duel.StartOverAsync();
-        posters.Start();
     }
 
     public string? FindError(Profile? edited, string name)
@@ -98,17 +92,15 @@ public sealed partial class ProfileSwitcher(
 
     public async Task AddAsync(string name)
     {
-        await repository.AddAsync(name, ProfileSource.Catalog, timeProvider.GetUtcNow());
-        await Task.Run(() => catalogSynchronizer.SynchronizeAsync());
+        await repository.AddAsync(name, timeProvider.GetUtcNow());
         await RefreshAsync(Current.Id);
-        posters.Start();
     }
 
     public async Task UpdateAsync(Profile profile, string name)
     {
         ArgumentNullException.ThrowIfNull(profile);
 
-        await repository.UpdateAsync(profile.Id, name, profile.Source, timeProvider.GetUtcNow());
+        await repository.UpdateAsync(profile.Id, name, timeProvider.GetUtcNow());
         await RefreshAsync(Current.Id);
     }
 

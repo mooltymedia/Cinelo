@@ -8,7 +8,7 @@ public static class SyncCrypto
 {
     public const int KeySize = 32;
 
-    private const byte FormatVersion = 1;
+    private const byte FormatVersion = 2;
     private const int NonceSize = 12;
     private const int TagSize = 16;
 

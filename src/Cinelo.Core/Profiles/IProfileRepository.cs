@@ -4,9 +4,9 @@ public interface IProfileRepository
 {
     Task<IReadOnlyList<Profile>> GetAllAsync(CancellationToken cancellationToken = default);
 
-    Task<Profile> AddAsync(string name, ProfileSource source, DateTimeOffset timestamp, CancellationToken cancellationToken = default);
+    Task<Profile> AddAsync(string name, DateTimeOffset timestamp, CancellationToken cancellationToken = default);
 
-    Task UpdateAsync(long profileId, string name, ProfileSource source, DateTimeOffset timestamp, CancellationToken cancellationToken = default);
+    Task UpdateAsync(long profileId, string name, DateTimeOffset timestamp, CancellationToken cancellationToken = default);
 
     Task DeleteAsync(long profileId, CancellationToken cancellationToken = default);
 

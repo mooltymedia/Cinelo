@@ -59,7 +59,6 @@ Same description, with these changes:
 
 - "tap" becomes "click", and "ONE TAP IS ENOUGH" becomes "ONE CLICK IS ENOUGH";
 - the paragraph "YOUR DUELS FOLLOW YOU" becomes: "Link your devices with a code: same profiles, same duels, same ranking everywhere. Everything is encrypted before it leaves. Cinelo also keeps a copy in your Documents: after reinstalling, it offers to bring it back.";
-- add: "YOUR COLLECTION TOO. Choose your movie folder and Cinelo adds its films to the duels.";
 - "following your phone's language" becomes "following the language of Windows".
 
 Keywords (7 at most): movie ranking app, cinema, ranking, duel, top, elo, family

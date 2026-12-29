@@ -59,7 +59,6 @@ Même description, avec ces changements :
 
 - "touche" devient "clique sur", et "UN GESTE SUFFIT" devient "UN CLIC SUFFIT" ;
 - le paragraphe "TES DUELS TE SUIVENT" devient : "Relie tes appareils avec un code : mêmes profils, mêmes duels, même classement partout. Tout est chiffré avant de partir. Cinelo garde aussi une copie dans tes Documents : après une réinstallation, il te propose de la reprendre." ;
-- ajouter : "TA COLLECTION AUSSI. Choisis ton dossier de films et Cinelo les ajoute aux duels." ;
 - "selon la langue du téléphone" devient "selon la langue de Windows".
 
 Mots-clés (7 au plus) : film, cinéma, classement, duel, top, elo, famille

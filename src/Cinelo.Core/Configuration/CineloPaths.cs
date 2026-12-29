@@ -4,14 +4,13 @@ public sealed class CineloPaths
 {
     public const string DatabaseFileName = "cinelo.db";
 
-    public CineloPaths(string dataDirectory, string? postersDirectory = null)
+    public CineloPaths(string dataDirectory)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dataDirectory);
 
         DataDirectory = Path.GetFullPath(dataDirectory);
         DatabasePath = Path.Combine(DataDirectory, DatabaseFileName);
         BackupsDirectory = Path.Combine(DataDirectory, "backups");
-        PostersDirectory = postersDirectory is null ? Path.Combine(DataDirectory, "posters") : Path.GetFullPath(postersDirectory);
         LogsDirectory = Path.Combine(DataDirectory, "logs");
     }
 
@@ -20,8 +19,6 @@ public sealed class CineloPaths
     public string DatabasePath { get; }
 
     public string BackupsDirectory { get; }
-
-    public string PostersDirectory { get; }
 
     public string LogsDirectory { get; }
 
@@ -40,7 +37,6 @@ public sealed class CineloPaths
     {
         Directory.CreateDirectory(DataDirectory);
         Directory.CreateDirectory(BackupsDirectory);
-        Directory.CreateDirectory(PostersDirectory);
         Directory.CreateDirectory(LogsDirectory);
     }
 }

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Cinelo.Core.Catalog;
 
 namespace Cinelo.Tests.Catalog;
@@ -9,11 +10,12 @@ public sealed class MovieCatalogTests
     private readonly IReadOnlyList<CatalogMovie> _catalog = MovieCatalog.LoadEmbedded();
 
     [Fact]
-    public void LoadEmbedded_ContainsNoWithdrawnMovie()
+    public void PosterNumbers_CoverTheWholeCatalog()
     {
-        Assert.Equal((10, 10), (WithdrawnMovies.CatalogIds.Distinct().Count(), WithdrawnMovies.TmdbIds.Distinct().Count()));
-        Assert.DoesNotContain(_catalog, movie =>
-            WithdrawnMovies.CatalogIds.Contains(movie.Id) || (movie.TmdbId is { } tmdbId && WithdrawnMovies.TmdbIds.Contains(tmdbId)));
+        var numbers = JsonSerializer.Deserialize<Dictionary<string, int>>(File.ReadAllText(FindPosterNumbers()))!;
+
+        Assert.Equal(_catalog.Select(movie => movie.Id).Order(StringComparer.Ordinal), numbers.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(numbers.Count, numbers.Values.Distinct().Count());
     }
 
     [Fact]
@@ -21,7 +23,6 @@ public sealed class MovieCatalogTests
     {
         Assert.Equal(292, _catalog.Count);
         Assert.Equal(_catalog.Count, _catalog.Select(movie => movie.Id).Distinct().Count());
-        Assert.Equal(_catalog.Count, _catalog.Select(movie => movie.TmdbId).Distinct().Count());
         Assert.All(_catalog, movie =>
         {
             Assert.False(string.IsNullOrWhiteSpace(movie.Title));
@@ -37,5 +38,16 @@ public sealed class MovieCatalogTests
     {
         Assert.All(CatalogThemes.All, theme =>
             Assert.True(_catalog.Count(movie => movie.Themes.Contains(theme)) >= MinimumMoviesPerTheme, theme));
+    }
+
+    private static string FindPosterNumbers()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(directory!.FullName, "installer", "posters.json")))
+        {
+            directory = directory.Parent;
+        }
+
+        return Path.Combine(directory.FullName, "installer", "posters.json");
     }
 }

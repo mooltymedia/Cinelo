@@ -32,8 +32,6 @@ public static class CineloSettingsFile
         Update(filePath, section =>
         {
             section[nameof(CineloSettings.Language)] = settings.Language;
-            section[nameof(CineloSettings.MoviesDirectory)] = settings.MoviesDirectory;
-            section[nameof(CineloSettings.TmdbApiKey)] = settings.TmdbApiKey;
             section[nameof(CineloSettings.QuickKeyboardChoice)] = settings.QuickKeyboardChoice;
             section[nameof(CineloSettings.ShowDuelStats)] = settings.ShowDuelStats;
             section[nameof(CineloSettings.Animations)] = settings.Animations;

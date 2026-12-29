@@ -22,7 +22,7 @@ Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsof
 | Chiffrement (Apple) | Aucun, déclaré dans `Info.plist` (`ITSAppUsesNonExemptEncryption`) |
 | Partage entre utilisateurs, achats, position | Non |
 | Contenu livré (292 affiches et titres) | Vraies affiches de TMDB, regardées le 28/12/2026 : armes, un peu de sang, images d'horreur, tabac, un couple en maillot enlacé ("La Piscine"). Dix films trop adultes ont été retirés le 29/12/2026, dont "Saw" et son membre coupé. Refaire les questionnaires avant d'envoyer cette version |
-| Contenu en ligne, sur toutes les versions | Oui, avec un PC relié : les affiches des films de son dossier viennent de TMDB et peuvent montrer violence, nudité ou drogue. Ce n'est pas l'objet principal |
+| Contenu en ligne, sur toutes les versions | Aucun : les affiches sont dans l'application |
 | Adresse de confidentialité | `https://cinelo.mooltymedia.com/confidentialite` et `https://cinelo.mooltymedia.com/en/privacy` |
 
 ## Ce qui manque
@@ -48,7 +48,7 @@ Le compte Particulier existe, le nom "Cinelo" est réservé et l'éditeur affich
 
 | Question | Réponse |
 |---|---|
-| Pourquoi `runFullTrust` ? | Cinelo est une application de bureau WPF classique. Elle lit le dossier de films choisi par l'utilisateur et enregistre ses données sur son PC. |
+| Pourquoi `runFullTrust` ? | Cinelo est une application de bureau WPF classique. Elle enregistre ses données sur le PC et en garde une copie dans les Documents. |
 | Données personnelles | Aucune collectée. Répondre "Oui" pour pouvoir donner l'adresse de confidentialité. |
 | Âge obtenu | 12 ans et plus dans le Store, "accord parental recommandé" en Europe (PEGI) |
 

@@ -26,11 +26,7 @@ public partial class App : Application
             _ = _services.GetRequiredService<MobileBackup>().SaveAsync();
             _ = _services.GetRequiredService<MobileSync>().PauseAsync();
         };
-        window.Resumed += (_, _) =>
-        {
-            _services.GetRequiredService<PosterUpdater>().Resume();
-            _services.GetRequiredService<MobileSync>().Resume();
-        };
+        window.Resumed += (_, _) => _services.GetRequiredService<MobileSync>().Resume();
         return window;
     }
 }

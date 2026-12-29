@@ -28,26 +28,6 @@
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="Margin" Value="0,6,0,0" />
         </Style>
-        <Style x:Key="StatusTextStyle" TargetType="TextBlock" BasedOn="{StaticResource HintTextStyle}">
-            <Setter Property="Foreground" Value="#FFE06C6C" />
-            <Style.Triggers>
-                <Trigger Property="Text" Value="">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                </Trigger>
-                <DataTrigger Value="True">
-                    <DataTrigger.Binding>
-                        <Binding Path="Tag" RelativeSource="{RelativeSource Self}" />
-                    </DataTrigger.Binding>
-                    <Setter Property="Foreground" Value="#FF6CCB8B" />
-                </DataTrigger>
-                <DataTrigger Value="{x:Null}">
-                    <DataTrigger.Binding>
-                        <Binding Path="Tag" RelativeSource="{RelativeSource Self}" />
-                    </DataTrigger.Binding>
-                    <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
     </Window.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
@@ -70,45 +50,7 @@
                       SelectedValue="{Binding Language}" />
         </Grid>
 
-        <TextBlock Text="{x:Static text:Strings.Settings_MoviesDirectory}" Style="{StaticResource LabelTextStyle}" />
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <TextBox Grid.Column="0" Text="{Binding MoviesDirectory, UpdateSourceTrigger=PropertyChanged}" />
-            <Button Grid.Column="1" Content="{x:Static text:Strings.Settings_Browse}" Margin="8,0,0,0"
-                    Command="{Binding BrowseMoviesDirectoryCommand}" />
-        </Grid>
-        <TextBlock Text="{Binding MoviesDirectoryStatus}" Tag="{Binding IsMoviesDirectoryValid}"
-                   Style="{StaticResource StatusTextStyle}" />
-
-        <TextBlock Text="{x:Static text:Strings.Settings_ApiKey}" Style="{StaticResource LabelTextStyle}" Margin="0,22,0,6" />
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <PasswordBox x:Name="HiddenApiKey" Grid.Column="0"
-                         AutomationProperties.Name="{x:Static text:Strings.Settings_ApiKey}"
-                         PasswordChanged="OnHiddenApiKeyChanged" />
-            <TextBox x:Name="VisibleApiKey" Grid.Column="0" Text="{Binding TmdbKey.Value, UpdateSourceTrigger=PropertyChanged}"
-                     AutomationProperties.Name="{x:Static text:Strings.Settings_ApiKey}"
-                     FontFamily="Cascadia Mono, Consolas"
-                     Visibility="Collapsed" />
-            <Button x:Name="ApiKeyToggle" Grid.Column="1" Content="{x:Static text:Strings.Settings_ShowApiKey}" MinWidth="86" Margin="8,0,0,0"
-                    Click="OnApiKeyToggleClick" />
-            <Button Grid.Column="2" Content="{x:Static text:Strings.Settings_TestApiKey}" Margin="8,0,0,0"
-                    Command="{Binding TmdbKey.TestCommand}" />
-        </Grid>
-        <TextBlock Text="{Binding TmdbKey.Status}" Tag="{Binding TmdbKey.IsValid}"
-                   Style="{StaticResource StatusTextStyle}" />
-        <TextBlock Text="{x:Static text:Strings.Settings_ApiKeyHint}" Style="{StaticResource HintTextStyle}" />
-        <Button Content="{x:Static text:Strings.Settings_CreateApiKey}" Style="{StaticResource LinkButtonStyle}" FontSize="12" HorizontalAlignment="Left" Margin="0,4,0,0"
-                Click="OnCreateApiKeyClick" />
-
-        <TextBlock Text="{x:Static text:Strings.Settings_Duels}" Style="{StaticResource LabelTextStyle}" Margin="0,22,0,8" />
+        <TextBlock Text="{x:Static text:Strings.Settings_Duels}" Style="{StaticResource LabelTextStyle}" Margin="0,0,0,8" />
         <CheckBox Content="{x:Static text:Strings.Settings_ShowDuelStats}"
                   IsChecked="{Binding ShowDuelStats}" />
         <TextBlock Text="{x:Static text:Strings.Settings_ShowDuelStatsHint}" Style="{StaticResource HintTextStyle}" Margin="28,2,0,12" />

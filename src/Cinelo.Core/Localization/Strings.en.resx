@@ -25,7 +25,7 @@
     <value>Your movies ranked through duels: two posters, one choice, and an Elo ranking that builds up as you play.</value>
   </data>
   <data name="About_Library" xml:space="preserve">
-    <value>Your library</value>
+    <value>Your movies</value>
   </data>
   <data name="About_LibrarySummary" xml:space="preserve">
     <value>{0} in this profile · {1} · {2}</value>
@@ -49,7 +49,7 @@
     <value>Version</value>
   </data>
   <data name="About_WikidataNotice" xml:space="preserve">
-    <value>The famous movies list is based on open data (CC0) from Wikidata.</value>
+    <value>The movie list is based on open data (CC0) from Wikidata.</value>
   </data>
   <data name="Card_Favorite" xml:space="preserve">
     <value>FAVORITE</value>
@@ -323,10 +323,7 @@ From then on, your duels and rankings stay the same everywhere, on their own.</v
     <value>Manage profiles...</value>
   </data>
   <data name="Main_NoMovies" xml:space="preserve">
-    <value>No duels to play. Set your movie folder in Settings, or pick "Famous movies" in "Manage profiles...".</value>
-  </data>
-  <data name="Main_OfferLibrary" xml:space="preserve">
-    <value>Add the movies in this folder to the "{0}" profile, along with the famous movies?</value>
+    <value>There aren't enough movies left for a duel. Open the ranking and bring back a movie you set aside.</value>
   </data>
   <data name="Main_Profile" xml:space="preserve">
     <value>Profile</value>
@@ -359,11 +356,6 @@ For 30 days, "Undo the reset" brings it back.
 
 Reset this ranking?</value>
   </data>
-  <data name="Profiles_ConfirmSource" xml:space="preserve">
-    <value>The "{0}" profile already has {1}. With "{2}", the other movies leave its duels and its ranking. Nothing is erased: they come back if you switch back.
-
-To keep every movie, pick "Both" instead. Continue?</value>
-  </data>
   <data name="Profiles_DefaultName" xml:space="preserve">
     <value>Profile {0}</value>
   </data>
@@ -371,7 +363,7 @@ To keep every movie, pick "Both" instead. Continue?</value>
     <value>Delete this profile</value>
   </data>
   <data name="Profiles_Description" xml:space="preserve">
-    <value>Each profile has its own duels, ranking and movies set aside. Renaming a profile keeps its ranking: for someone else, use "Add a profile". "My folder" offers your own movies, "Famous movies" the list that comes with Cinelo.</value>
+    <value>Each profile has its own duels, ranking and movies set aside. Renaming a profile keeps its ranking: for someone else, use "Add a profile".</value>
   </data>
   <data name="Profiles_DuplicateName" xml:space="preserve">
     <value>Two profiles are named "{0}".</value>
@@ -405,9 +397,6 @@ To keep every movie, pick "Both" instead. Continue?</value>
   </data>
   <data name="Profiles_UndoResetDone" xml:space="preserve">
     <value>Ranking of "{0}" is back.</value>
-  </data>
-  <data name="Profiles_Source" xml:space="preserve">
-    <value>Movies offered</value>
   </data>
   <data name="Profiles_Title" xml:space="preserve">
     <value>Profiles</value>
@@ -508,62 +497,20 @@ To keep every movie, pick "Both" instead. Continue?</value>
   <data name="Settings_AnimationsHint" xml:space="preserve">
     <value>Effects when you choose a movie, and the staging of big duels.</value>
   </data>
-  <data name="Settings_ApiKey" xml:space="preserve">
-    <value>TMDB key (optional)</value>
-  </data>
-  <data name="Settings_ApiKeyHint" xml:space="preserve">
-    <value>Used to download the posters and details of the movies in your folder. The famous movies already have theirs. Paste the API Read Access Token from your themoviedb.org account, under Settings &gt; API. The older API key works too.</value>
-  </data>
-  <data name="Settings_Browse" xml:space="preserve">
-    <value>Browse...</value>
-  </data>
   <data name="Settings_CheckForUpdates" xml:space="preserve">
     <value>Tell me when a new version is available</value>
   </data>
   <data name="Settings_CheckForUpdatesHint" xml:space="preserve">
     <value>When it starts, Cinelo asks GitHub for the latest version. Nothing about your movies or profiles is sent.</value>
   </data>
-  <data name="Settings_Checking" xml:space="preserve">
-    <value>Checking...</value>
-  </data>
-  <data name="Settings_CheckingFolder" xml:space="preserve">
-    <value>Checking the folder...</value>
-  </data>
   <data name="Settings_ConfirmRestart" xml:space="preserve">
     <value>The new language applies the next time Cinelo starts. Restart it now?</value>
-  </data>
-  <data name="Settings_CreateApiKey" xml:space="preserve">
-    <value>Get a free key on TMDB</value>
   </data>
   <data name="Settings_Duels" xml:space="preserve">
     <value>Duels</value>
   </data>
-  <data name="Settings_FolderFound" xml:space="preserve">
-    <value>Folder found</value>
-  </data>
-  <data name="Settings_FolderNotFound" xml:space="preserve">
-    <value>Folder not found. If it is on a NAS or an external drive, it may be turned off. The movies Cinelo already knows stay in place.</value>
-  </data>
-  <data name="Settings_HideApiKey" xml:space="preserve">
-    <value>Hide</value>
-  </data>
-  <data name="Settings_KeyRefused" xml:space="preserve">
-    <value>Key rejected by TMDB</value>
-  </data>
-  <data name="Settings_KeyValid" xml:space="preserve">
-    <value>Valid key</value>
-  </data>
   <data name="Settings_Language" xml:space="preserve">
     <value>Language</value>
-  </data>
-  <data name="Settings_MoviesDirectory" xml:space="preserve">
-    <value>My movie folder (optional)</value>
-  </data>
-  <data name="Settings_NoFolder" xml:space="preserve">
-    <value>Without a folder, Cinelo offers its list of famous movies.</value>
-  </data>
-  <data name="Settings_PickFolder" xml:space="preserve">
-    <value>Movie folder</value>
   </data>
   <data name="Settings_QuickChoice" xml:space="preserve">
     <value>Quick choice: the ← → arrows choose right away, without pressing Enter</value>
@@ -573,9 +520,6 @@ To keep every movie, pick "Both" instead. Continue?</value>
   </data>
   <data name="Settings_SaveFailed" xml:space="preserve">
     <value>Couldn't save {0}: {1}</value>
-  </data>
-  <data name="Settings_ShowApiKey" xml:space="preserve">
-    <value>Show</value>
   </data>
   <data name="Settings_ShowDuelStats" xml:space="preserve">
     <value>Show each movie's rank and stats during duels</value>
@@ -589,14 +533,8 @@ To keep every movie, pick "Both" instead. Continue?</value>
   <data name="Settings_SoundsHint" xml:space="preserve">
     <value>During duels, the speaker button or the M key turns them off and on.</value>
   </data>
-  <data name="Settings_TestApiKey" xml:space="preserve">
-    <value>Test</value>
-  </data>
   <data name="Settings_Title" xml:space="preserve">
     <value>Settings</value>
-  </data>
-  <data name="Settings_TmdbUnreachable" xml:space="preserve">
-    <value>Can't reach TMDB: {0}</value>
   </data>
   <data name="Settings_Updates" xml:space="preserve">
     <value>Updates</value>
@@ -627,18 +565,6 @@ To keep every movie, pick "Both" instead. Continue?</value>
   </data>
   <data name="Showdown_Top50_Title" xml:space="preserve">
     <value>TOP 50 CLASH</value>
-  </data>
-  <data name="Source_Both" xml:space="preserve">
-    <value>Both</value>
-  </data>
-  <data name="Source_Catalog" xml:space="preserve">
-    <value>Famous movies</value>
-  </data>
-  <data name="Source_Library" xml:space="preserve">
-    <value>My folder</value>
-  </data>
-  <data name="Source_LibraryAndCatalog" xml:space="preserve">
-    <value>My folder and famous movies</value>
   </data>
   <data name="Startup_AlreadyOpen" xml:space="preserve">
     <value>Cinelo is already open but not responding. Close it, then start it again.</value>
@@ -677,98 +603,11 @@ You probably started it from inside the zip. Extract the zip first: right-click 
   <data name="Stats_WinsShort" xml:space="preserve">
     <value>{0} W</value>
   </data>
-  <data name="Status_Added_One" xml:space="preserve">
-    <value>{0} new movie</value>
-  </data>
-  <data name="Status_Added_Other" xml:space="preserve">
-    <value>{0} new movies</value>
-  </data>
   <data name="Status_DatabaseUpgraded" xml:space="preserve">
     <value>database upgraded to version {0}</value>
   </data>
-  <data name="Status_Duplicates_One" xml:space="preserve">
-    <value>{0} duplicate ignored</value>
-  </data>
-  <data name="Status_Duplicates_Other" xml:space="preserve">
-    <value>{0} duplicates ignored</value>
-  </data>
-  <data name="Status_Failed_One" xml:space="preserve">
-    <value>{0} failure (will retry at next launch)</value>
-  </data>
-  <data name="Status_Failed_Other" xml:space="preserve">
-    <value>{0} failures (will retry at next launch)</value>
-  </data>
-  <data name="Status_FolderUnavailable" xml:space="preserve">
-    <value>folder {0} unavailable, {1}</value>
-  </data>
-  <data name="Status_KnownMovies_One" xml:space="preserve">
-    <value>{0} known movie</value>
-  </data>
-  <data name="Status_KnownMovies_Other" xml:space="preserve">
-    <value>{0} known movies</value>
-  </data>
-  <data name="Status_MetadataProgress" xml:space="preserve">
-    <value>details and posters: {0} / {1}</value>
-  </data>
-  <data name="Status_Metadata_One" xml:space="preserve">
-    <value>{0} TMDB entry</value>
-  </data>
-  <data name="Status_Metadata_Other" xml:space="preserve">
-    <value>{0} TMDB entries</value>
-  </data>
-  <data name="Status_MissingKey" xml:space="preserve">
-    <value>TMDB key missing</value>
-  </data>
-  <data name="Status_Missing_One" xml:space="preserve">
-    <value>{0} movie gone</value>
-  </data>
-  <data name="Status_Missing_Other" xml:space="preserve">
-    <value>{0} movies gone</value>
-  </data>
-  <data name="Status_NotFound_One" xml:space="preserve">
-    <value>{0} movie not found on TMDB</value>
-  </data>
-  <data name="Status_NotFound_Other" xml:space="preserve">
-    <value>{0} movies not found on TMDB</value>
-  </data>
-  <data name="Status_Posters_One" xml:space="preserve">
-    <value>{0} poster saved</value>
-  </data>
-  <data name="Status_Posters_Other" xml:space="preserve">
-    <value>{0} posters saved</value>
-  </data>
   <data name="Status_PreparingMovies" xml:space="preserve">
     <value>Preparing movies...</value>
-  </data>
-  <data name="Status_ReadingFolder" xml:space="preserve">
-    <value>Reading the movie folder...</value>
-  </data>
-  <data name="Status_RefreshProgress" xml:space="preserve">
-    <value>Updating TMDB details: {0} / {1}</value>
-  </data>
-  <data name="Status_Refreshed_One" xml:space="preserve">
-    <value>{0} TMDB entry updated</value>
-  </data>
-  <data name="Status_Refreshed_Other" xml:space="preserve">
-    <value>{0} TMDB entries updated</value>
-  </data>
-  <data name="Status_Renamed_One" xml:space="preserve">
-    <value>{0} movie renamed</value>
-  </data>
-  <data name="Status_Renamed_Other" xml:space="preserve">
-    <value>{0} movies renamed</value>
-  </data>
-  <data name="Status_Returned_One" xml:space="preserve">
-    <value>{0} movie back</value>
-  </data>
-  <data name="Status_Returned_Other" xml:space="preserve">
-    <value>{0} movies back</value>
-  </data>
-  <data name="Status_WithoutPoster_One" xml:space="preserve">
-    <value>{0} movie without a poster</value>
-  </data>
-  <data name="Status_WithoutPoster_Other" xml:space="preserve">
-    <value>{0} movies without a poster</value>
   </data>
   <data name="Tier_Bronze" xml:space="preserve">
     <value>Bronze medal</value>

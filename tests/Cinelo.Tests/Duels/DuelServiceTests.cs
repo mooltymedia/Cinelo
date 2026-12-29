@@ -1,6 +1,5 @@
 using Cinelo.Core.Data.Migrations;
 using Cinelo.Core.Duels;
-using Cinelo.Core.Library;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Profiles;
 using Cinelo.Tests.Data;
@@ -34,14 +33,10 @@ public sealed class DuelServiceTests : IDisposable
 
     private async Task<DuelPair> AddMoviesAndGetPairAsync(int count = 2)
     {
-        var moviesDirectory = Path.Combine(_database.Directory, "Films");
-        Directory.CreateDirectory(moviesDirectory);
         for (var index = 1; index <= count; index++)
         {
-            await File.WriteAllTextAsync(Path.Combine(moviesDirectory, $"Film {index} (2000) [tmdbid={index}].mkv"), string.Empty, CancellationToken);
+            await _database.ExecuteAsync($"INSERT INTO movies (catalog_id, title, is_in_catalog, created_at, updated_at) VALUES ('Q{index}', 'Film {index}', 1, '2026-12-20', '2026-12-20');");
         }
-
-        await new LibrarySynchronizer(_movieRepository, _timeProvider).SynchronizeAsync(moviesDirectory, CancellationToken);
 
         return (await _service.GetNextPairAsync(CancellationToken))!;
     }
@@ -222,7 +217,7 @@ public sealed class DuelServiceTests : IDisposable
         await _service.SetExclusionAsync(pair.Right.Id, MovieExclusion.NotSeen, CancellationToken);
 
         var profiles = new ProfileRepository(_database.ConnectionFactory);
-        _profileContext.Set(await profiles.AddAsync("Léa", ProfileSource.Library, _timeProvider.GetUtcNow(), CancellationToken));
+        _profileContext.Set(await profiles.AddAsync("Léa", _timeProvider.GetUtcNow(), CancellationToken));
 
         var movies = await GetMoviesAsync();
         Assert.All(movies.Values, movie =>

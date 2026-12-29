@@ -3,7 +3,6 @@ using Cinelo.Core.Localization;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Profiles;
 using Cinelo.Core.Ranking;
-using Cinelo.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -12,7 +11,6 @@ namespace Cinelo.ViewModels;
 public partial class RankingViewModel(
     IMovieRepository movieRepository,
     ProfileContext profileContext,
-    MoviePosterResolver posterResolver,
     TimeProvider timeProvider) : ObservableObject
 {
     private IReadOnlyList<RankingRowViewModel> _allRows = [];
@@ -98,7 +96,7 @@ public partial class RankingViewModel(
         ApplyFilter();
     }
 
-    private List<RankingRowViewModel> CreateRows(IReadOnlyList<RankingEntry> entries)
+    private static List<RankingRowViewModel> CreateRows(IReadOnlyList<RankingEntry> entries)
     {
         var rows = new List<RankingRowViewModel>(entries.Count);
         var previousTier = RankTier.None;
@@ -113,7 +111,7 @@ public partial class RankingViewModel(
                 previousTier = tier;
             }
 
-            rows.Add(new RankingRowViewModel(entry, posterResolver.Resolve(entry.Movie))
+            rows.Add(new RankingRowViewModel(entry)
             {
                 SectionTitle = startsSection ? RankTiers.SectionTitle(tier) : null,
             });

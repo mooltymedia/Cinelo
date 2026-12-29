@@ -7,11 +7,9 @@ using Cinelo.Core.Data;
 using Cinelo.Core.Data.Migrations;
 using Cinelo.Core.Duels;
 using Cinelo.Core.Localization;
-using Cinelo.Core.Metadata;
 using Cinelo.Core.Movies;
 using Cinelo.Core.Profiles;
 using Cinelo.Core.Sync;
-using Cinelo.Core.Tmdb;
 using Cinelo.Services;
 using Cinelo.ViewModels;
 
@@ -53,11 +51,8 @@ public static class MauiProgram
 #endif
         });
 
-        var paths = new CineloPaths(DataDirectory, PostersDirectory);
+        var paths = new CineloPaths(DataDirectory);
         paths.EnsureDirectoriesExist();
-#if IOS
-        Foundation.NSFileManager.SetSkipBackupAttribute(paths.PostersDirectory, true);
-#endif
 
         var language = AppLanguages.Resolve(
             Environment.GetEnvironmentVariable("Cinelo__Language") ?? string.Empty,
@@ -92,7 +87,6 @@ public static class MauiProgram
         builder.Services.AddSingleton<ISoundPlayer, MobileSoundPlayer>();
         builder.Services.AddSingleton(Preferences.Default);
         builder.Services.AddSingleton<MobileSettings>();
-        AddTmdb(builder.Services);
         builder.Services.AddSingleton(CreateCloudStore());
         builder.Services.AddSingleton(services => new CloudBackup(
             services.GetRequiredService<ICloudStore>(),
@@ -107,7 +101,6 @@ public static class MauiProgram
         builder.Services.AddSingleton<MobileBackup>();
         builder.Services.AddTransient<SettingsPage>();
         builder.Services.AddSingleton<DuelViewModel>();
-        builder.Services.AddSingleton<MoviePosterResolver>();
         builder.Services.AddTransient<RankingViewModel>();
         builder.Services.AddTransient<RankingPage>();
         builder.Services.AddSingleton<ProfileSwitcher>();
@@ -118,24 +111,6 @@ public static class MauiProgram
         builder.Services.AddSingleton<DuelPage>();
 
         return builder.Build();
-    }
-
-    private static void AddTmdb(IServiceCollection services)
-    {
-        var client = services.AddHttpClient(TmdbClient.HttpClientName, client =>
-        {
-            client.DefaultRequestHeaders.UserAgent.ParseAdd($"Cinelo/{AppInfo.Current.VersionString}");
-            client.Timeout = TimeSpan.FromSeconds(30);
-        });
-#if DEBUG
-        if (Environment.GetEnvironmentVariable(FolderTmdbHandler.Variable) is { Length: > 0 } directory)
-        {
-            client.ConfigurePrimaryHttpMessageHandler(() => new FolderTmdbHandler(directory));
-        }
-#endif
-        services.AddSingleton<ITmdbClient, TmdbClient>();
-        services.AddSingleton<IMetadataUpdater, MetadataUpdater>();
-        services.AddSingleton<PosterUpdater>();
     }
 
     private static void AddSync(IServiceCollection services, CineloPaths paths)
@@ -200,11 +175,5 @@ public static class MauiProgram
     private static string DataDirectory => Path.Combine(AppContext.BaseDirectory, "data");
 #else
     private static string DataDirectory => FileSystem.AppDataDirectory;
-#endif
-
-#if ANDROID
-    private static string? PostersDirectory => Path.Combine(Platform.AppContext.NoBackupFilesDir!.AbsolutePath, "posters");
-#else
-    private static string? PostersDirectory => null;
 #endif
 }

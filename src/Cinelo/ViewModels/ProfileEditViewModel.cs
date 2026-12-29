@@ -1,18 +1,15 @@
 using Cinelo.Core.Localization;
-using Cinelo.Core.Profiles;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Cinelo.ViewModels;
 
-public partial class ProfileEditViewModel(long id, string name, ProfileSource source, int duelCount = 0, int erasedDuelCount = 0) : ObservableObject
+public partial class ProfileEditViewModel(long id, string name, int duelCount = 0, int erasedDuelCount = 0) : ObservableObject
 {
     public long Id { get; } = id;
 
     public bool IsNew => Id == 0;
 
     public string OriginalName { get; } = name;
-
-    public ProfileSource OriginalSource { get; } = source;
 
     public int DuelCount { get; } = duelCount;
 
@@ -28,10 +25,5 @@ public partial class ProfileEditViewModel(long id, string name, ProfileSource so
     [ObservableProperty]
     public partial string Name { get; set; } = name;
 
-    [ObservableProperty]
-    public partial ProfileSource Source { get; set; } = source;
-
-    public bool HasChanges => !string.Equals(Name.Trim(), OriginalName, StringComparison.Ordinal) || Source != OriginalSource;
-
-    public bool HidesRankedMovies => !IsNew && Source != OriginalSource && Source != ProfileSource.Both && DuelCount > 0;
+    public bool HasChanges => !string.Equals(Name.Trim(), OriginalName, StringComparison.Ordinal);
 }

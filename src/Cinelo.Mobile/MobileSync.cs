@@ -1,5 +1,4 @@
 using Cinelo.Core.Configuration;
-using Cinelo.Core.Movies;
 using Cinelo.Core.Sync;
 using Cinelo.Services;
 using Cinelo.ViewModels;
@@ -11,8 +10,6 @@ public sealed class MobileSync(
     SyncRunner runner,
     ProfileSwitcher profiles,
     DuelViewModel duel,
-    IMovieRepository movies,
-    PosterUpdater posters,
     MobileSettings settings,
     CineloPaths paths)
 {
@@ -20,7 +17,6 @@ public sealed class MobileSync(
 
     private readonly HashSet<long> _changedProfileIds = [];
     private SynchronizationContext? _context;
-    private int _movieCount;
     private bool _isStarted;
     private bool _isApplying;
 
@@ -41,7 +37,6 @@ public sealed class MobileSync(
 
         _isStarted = true;
         _context = SynchronizationContext.Current;
-        _movieCount = await movies.CountPresentAsync();
         sync.RemoteChangesApplied += (_, changes) =>
         {
             if (_context is null)
@@ -129,13 +124,6 @@ public sealed class MobileSync(
                     await duel.ReloadAfterRemoteChangesAsync();
                 }
 
-                var movieCount = await movies.CountPresentAsync();
-                if (movieCount > _movieCount)
-                {
-                    posters.Start();
-                }
-
-                _movieCount = movieCount;
                 Applied?.Invoke(this, EventArgs.Empty);
             }
         }

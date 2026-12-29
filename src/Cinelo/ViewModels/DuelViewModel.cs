@@ -164,7 +164,7 @@ public partial class DuelViewModel(
         await RunAsync(async () =>
         {
             var pair = await duelService.RefreshPairAsync(current, cancellationToken);
-            if (pair is null || !pair.Left.CanDuel || !pair.Right.CanDuel)
+            if (pair is null || pair.Left.IsExcluded || pair.Right.IsExcluded)
             {
                 pair = await duelService.GetNextPairAsync(cancellationToken);
             }
