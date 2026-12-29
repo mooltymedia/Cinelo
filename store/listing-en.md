@@ -63,6 +63,6 @@ Same description, with these changes:
 
 Keywords (7 at most): movie ranking app, cinema, ranking, duel, top, elo, family
 
-## What's new in version 1.2.0 (mobile)
+## What's new in version 1.2.1 (mobile)
 
 First version of MooltyMovie on phones.

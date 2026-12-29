@@ -95,7 +95,7 @@ Google garde la clé finale (Play App Signing). La clé créée ici sert seuleme
 3. Demander l'accès à la production. Google pose des questions sur les testeurs, leurs retours et les corrections faites : noter les retours pendant le test.
 4. Publier dans tous les pays.
 
-### Nouveautés de la version 1.2.0
+### Nouveautés de la version 1.2.1
 
 | Français | Anglais |
 |---|---|

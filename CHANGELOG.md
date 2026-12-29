@@ -2,7 +2,13 @@
 
 Le numéro de version est le même sur PC, Microsoft Store, Android et iPhone. Seule la dernière release reste téléchargeable sur GitHub.
 
-## 1.2.0 - en préparation
+## 1.2.1 - 29/12/2026
+
+### PC et mobile
+
+- Le rang, l'Elo et le bilan de chaque film sont toujours affichés pendant les duels. L'option qui les masquait disparaît des paramètres.
+
+## 1.2.0 - 29/12/2026
 
 Cinelo devient MooltyMovie, comme la chaîne YouTube, avec son logo et ses couleurs. Première version commune au PC et au téléphone.
 
@@ -16,8 +22,7 @@ Cinelo devient MooltyMovie, comme la chaîne YouTube, avec son logo et ses coule
 - "Relier un appareil" : les mêmes profils, duels et classements sur plusieurs appareils, avec un code à scanner ou à taper. Tout se met à jour tout seul, même après avoir joué sans réseau, et tout est chiffré avant de partir. Rien n'est envoyé tant qu'aucun appareil n'est relié.
 - Si l'appareil relié a déjà des duels, MooltyMovie demande à quel profil les ajouter, ou les garde à part.
 - Les films trop adultes (sexe, gore, ultra violence) ne sont pas proposés.
-- Le rang, l'Elo et le bilan de chaque film sont toujours affichés pendant les duels.
-- Des sons, à couper dans les paramètres pour jouer au calme.
+- Sons et statistiques pendant les duels, à couper dans les paramètres pour jouer au calme ou voter à l'aveugle.
 - Six langues, pour l'application et les titres des films : français, anglais, espagnol, portugais, allemand et italien. MooltyMovie suit la langue de l'appareil.
 
 ### PC
