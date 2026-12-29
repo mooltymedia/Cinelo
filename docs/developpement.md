@@ -176,7 +176,7 @@ Au premier lancement, l'application crée un `config.json` à côté de l'exe :
 
 Pour retirer un film, l'enlever de `catalog.json` et de `installer/posters.json`, puis relancer `installer/get-posters.ps1 -Check`, qui efface aussi son affiche. Au lancement suivant, MooltyMovie le cache et garde ses duels.
 
-Les affiches des 507 films de `catalog.json` viennent de TMDB et sont embarquées dans l'application. Elles ne sont pas dans ce dépôt : `installer/get-posters.ps1` les télécharge dans `src/MooltyMovie/Assets/TmdbPosters`, que git ignore. Chaque film a son affiche `<identifiant Wikidata>.jpg`, en anglais, ou en français pour un film `FR`. Un film `WORLD` a aussi son affiche française dans `fr`, si elle est différente : elle est montrée aux profils "Français". Le numéro TMDB de chaque film est dans `installer/posters.json` : il ne sert qu'à ce script.
+Les affiches des 507 films de `catalog.json` viennent de TMDB et sont embarquées dans l'application. Elles ne sont pas dans ce dépôt : `installer/get-posters.ps1` les télécharge dans `src/MooltyMovie/Assets/TmdbPosters`, que git ignore. Chaque film a son affiche `<identifiant Wikidata>.jpg`, en anglais, ou en français pour un film `FR`. Un film `WORLD` a aussi son affiche française dans `fr`, montrée aux profils "Français", si elle porte un titre français. Les films de `installer/english-posters.json` n'ont que l'affiche anglaise, pour tous les profils : leur titre est le même dans les deux langues, à un complément près. Le numéro TMDB de chaque film est dans `installer/posters.json` : il ne sert qu'à ce script.
 
 ```powershell
 .\installer\get-posters.ps1 -ConfigFile <fichier de la clé>
@@ -198,7 +198,7 @@ L'application PC et la version mobile s'en servent depuis "Profils > Relier un a
 - `sync_state` garde le groupe, sa clé et la position de lecture. `sync_outbox` liste ce qui reste à envoyer : des déclencheurs SQL la remplissent dès qu'un appareil est relié. `sync_deferred` garde ce qui est arrivé trop tôt, par exemple un duel avant son profil.
 - Avant de relier un appareil, MooltyMovie copie la base dans `backups\mooltymovie-avant-liaison-….db`.
 - `DeviceLinkViewModel` porte l'écran de liaison, dans `MooltyMovie.Core` pour servir aussi au mobile.
-- L'adresse du serveur vient de la propriété MSBuild `MooltyMovieSyncServer`, à mettre dans `Local.props`, ou du réglage `MooltyMovie:SyncServer` de `config.json`. Sans adresse, "Relier un appareil" n'apparaît pas. Pour TestFlight, elle vient du secret `MOOLTYMOVIE_SYNC_SERVER` de l'environnement `testflight`.
+- L'adresse du serveur vient de la propriété MSBuild `MooltyMovieSyncServer`, à mettre dans `Local.props`, ou du réglage `MooltyMovie:SyncServer` de `config.json`. Sans adresse, "Relier un appareil" n'apparaît pas. Pour TestFlight, elle vient du secret `CINELO_SYNC_SERVER` de l'environnement `testflight`.
 - Sur mobile, `MobileSync` synchronise pendant que MooltyMovie est ouvert, envoie les derniers changements quand on le quitte et reprend au retour. `QrScannerView` lit le QR code, avec `AVFoundation` sur iPhone et ZXing sur Android.
 - `SyncStore.ReadAllAsync` lit les données à partager (profils, duels, films écartés) et `MergeAsync` y ajoute celles d'un autre appareil.
 - Chaque profil et chaque duel a un `sync_id`. Un film est désigné par son identifiant du catalogue (`movies.catalog_id`), le même sur tous les appareils. Un film inconnu de cette version, ajouté ou retiré par une autre, est créé caché (`is_in_catalog` à 0) : ses duels comptent, mais il n'est pas proposé.

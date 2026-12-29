@@ -13,6 +13,7 @@ $complete = Join-Path $posters 'complete.txt'
 $limit = (Get-Date).AddDays(-150)
 
 $movies = @([IO.File]::ReadAllText($catalogFile) | ConvertFrom-Json | ForEach-Object { $_ })
+$englishOnly = @(([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'english-posters.json')) | ConvertFrom-Json).PSObject.Properties.Name)
 $numbers = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'posters.json')) | ConvertFrom-Json
 $unknown = @($movies | Where-Object { -not $numbers.($_.id) })
 if ($unknown.Count -gt 0) { throw "Numéro TMDB absent de installer\posters.json : $($unknown.titles.fr -join ', ')" }
@@ -24,13 +25,13 @@ function Test-Recent([string]$Path) {
 $targets = @(foreach ($movie in $movies) {
     $language = if ($movie.region -eq 'FR') { 'fr-FR' } else { 'en-US' }
     [pscustomobject]@{ Movie = $movie; Language = $language; File = Join-Path $posters "$($movie.id).jpg" }
-    if ($movie.region -eq 'WORLD') {
+    if ($movie.region -eq 'WORLD' -and $movie.id -notin $englishOnly) {
         [pscustomobject]@{ Movie = $movie; Language = 'fr-FR'; File = Join-Path $posters "fr/$($movie.id).jpg" }
     }
 })
 
 if (Test-Path $posters) {
-    Get-ChildItem $posters -Recurse -Filter *.jpg | Where-Object { $_.BaseName -notin $movies.id } | Remove-Item
+    Get-ChildItem $posters -Recurse -Filter *.jpg | Where-Object { $_.BaseName -notin $movies.id -or ($_.Directory.Name -eq 'fr' -and $_.BaseName -in $englishOnly) } | Remove-Item
 }
 
 if ($Check) {

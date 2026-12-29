@@ -734,10 +734,10 @@ Per 30 giorni puoi annullare l'azzeramento dalla scheda del profilo.</value>
     <value>Gioca su tutti i tuoi dispositivi con gli stessi profili e la stessa classifica.</value>
   </data>
   <data name="Mobile_ScanCode" xml:space="preserve">
-    <value>Scansiona un codice</value>
+    <value>Scansiona codice</value>
   </data>
   <data name="Mobile_ShowCode" xml:space="preserve">
-    <value>Mostra un codice</value>
+    <value>Mostra codice</value>
   </data>
   <data name="Mobile_HaveCode" xml:space="preserve">
     <value>Scansiona o digita un codice</value>
@@ -746,7 +746,7 @@ Per 30 giorni puoi annullare l'azzeramento dalla scheda del profilo.</value>
     <value>Gestisci</value>
   </data>
   <data name="Mobile_AlreadyHere" xml:space="preserve">
-    <value>Ho già MooltyMovie su un altro dispositivo</value>
+    <value>Ce l'ho già su un altro dispositivo</value>
   </data>
   <data name="Mobile_JoinHelp" xml:space="preserve">
     <value>Sull'altro dispositivo, apri Profili e mostra un codice. Inquadralo con la fotocamera, o digitalo qui.</value>

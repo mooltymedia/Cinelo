@@ -1,12 +1,12 @@
 appId: com.mooltymedia.cinelo
 ---
-- tapOn: "Fermer|Close"
+- tapOn: "Fermer|Close|Cerrar|Fechar|Schließen|Chiudi"
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
     id: "BackButton"
 - extendedWaitUntil:
-    visible: "Passer|Skip"
+    visible: "Passer|Skip|Pasar|Pular|Überspringen|Passa"
     timeout: 15000
 - tapOn:
     id: "ProfileButton"

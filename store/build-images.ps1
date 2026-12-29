@@ -1,6 +1,7 @@
 ﻿param(
     [Parameter(Mandatory)][string]$SourceDirectory,
     [string]$OutputDirectory,
+    [ValidateSet('fr', 'en', 'es', 'pt', 'de', 'it')][string[]]$Languages = @('fr', 'en'),
     [string]$Edge = (Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe')
 )
 
@@ -15,10 +16,10 @@ $work = Join-Path ([IO.Path]::GetTempPath()) ('mooltymovie-store-' + [Guid]::New
 New-Item -ItemType Directory -Force $work, $OutputDirectory | Out-Null
 
 $titles = [ordered]@{
-    duel     = @{ fr = 'Deux films.|Un seul choix.'; en = 'Two movies.|One choice.' }
-    ranking  = @{ fr = 'Ton vrai classement,|duel après duel'; en = 'Your true ranking,|duel after duel' }
-    movie    = @{ fr = 'Chaque film|a son palmarès'; en = 'Every movie|has its record' }
-    profiles = @{ fr = 'Un profil|par personne'; en = 'One profile|per person' }
+    duel     = @{ fr = 'Deux films.|Un seul choix.'; en = 'Two movies.|One choice.'; es = 'Dos películas.|Una sola elección.'; pt = 'Dois filmes.|Uma só escolha.'; de = 'Zwei Filme.|Eine Wahl.'; it = 'Due film.|Una sola scelta.' }
+    ranking  = @{ fr = 'Ton vrai classement,|duel après duel'; en = 'Your true ranking,|duel after duel'; es = 'Tu clasificación real,|duelo a duelo'; pt = 'Sua classificação real,|duelo a duelo'; de = 'Deine echte Rangliste,|Duell für Duell'; it = 'La tua vera classifica,|duello dopo duello' }
+    movie    = @{ fr = 'Chaque film|a son palmarès'; en = 'Every movie|has its record'; es = 'Cada película|tiene su balance'; pt = 'Cada filme|tem seu retrospecto'; de = 'Jeder Film|hat seine Bilanz'; it = 'Ogni film|ha il suo bilancio' }
+    profiles = @{ fr = 'Un profil|par personne'; en = 'One profile|per person'; es = 'Un perfil|por persona'; pt = 'Um perfil|por pessoa'; de = 'Ein Profil|pro Person'; it = 'Un profilo|a persona' }
 }
 $sizes = @{ iphone = @(1206, 2622); android = @(1080, 1920) }
 
@@ -47,12 +48,14 @@ $position = 0
 foreach ($scene in $titles.Keys) {
     $position++
     foreach ($phone in $sizes.Keys) {
-        foreach ($language in 'fr', 'en') {
+        foreach ($language in $Languages) {
             $capture = Join-Path $source "$phone-$language-$scene.png"
             if (-not (Test-Path $capture)) { Write-Warning "Capture absente : $phone-$language-$scene"; continue }
             $width, $height = $sizes[$phone]
             $lines = $titles[$scene][$language].Split('|')
-            $style = "body{background:linear-gradient(135deg,#16283F 0%,#0A121D 50%,#2B1F10 100%)}h1{font-size:$([int]($width * 0.078))px;line-height:1.18;padding-top:$([int]($height * 0.045))px}img{width:$([int]($width * 0.8))px;margin-top:$([int]($height * 0.035))px;border-radius:$([int]($width * 0.075))px;border:$([int]($width * 0.008))px solid #263A52;box-shadow:0 30px 90px #000}"
+            $longest = ($lines | Measure-Object Length -Maximum).Maximum
+            $fontSize = [int]($width * 0.078 * [Math]::Min(1, 20 / $longest))
+            $style = "body{background:linear-gradient(135deg,#16283F 0%,#0A121D 50%,#2B1F10 100%)}h1{font-size:${fontSize}px;line-height:1.18;padding-top:$([int]($height * 0.045))px}img{width:$([int]($width * 0.8))px;margin-top:$([int]($height * 0.035))px;border-radius:$([int]($width * 0.075))px;border:$([int]($width * 0.008))px solid #263A52;box-shadow:0 30px 90px #000}"
             New-StoreImage "$phone-$language-$position-$scene" $width $height $style "<h1>$($lines[0])<br><b>$($lines[1])</b></h1><img src='$(Get-FileUrl $capture)'>"
         }
     }
@@ -68,15 +71,18 @@ $windows = [ordered]@{ duel = @{ fr = 'duel.png'; en = 'en\duel.png' }; ranking 
 $position = 0
 foreach ($scene in $windows.Keys) {
     $position++
-    foreach ($language in 'fr', 'en') {
+    foreach ($language in $Languages) {
+        $capture = Join-Path $source "windows-$language-$scene.png"
+        if (-not (Test-Path $capture) -and $windows[$scene][$language]) { $capture = Join-Path $documentation $windows[$scene][$language] }
+        if (-not (Test-Path $capture)) { Write-Warning "Capture absente : windows-$language-$scene"; continue }
         $lines = $titles[$scene][$language].Split('|')
         $style = 'body{background:linear-gradient(135deg,#16283F 0%,#0A121D 50%,#2B1F10 100%)}h1{font-size:62px;line-height:1.1;padding-top:44px}img{height:850px;margin-top:36px;border-radius:18px;border:3px solid #263A52;box-shadow:0 20px 70px #000}'
-        New-StoreImage "windows-$language-$position-$scene" 1920 1080 $style "<h1>$($lines[0]) <b>$($lines[1])</b></h1><img src='$(Get-FileUrl (Join-Path $documentation $windows[$scene][$language]))'>"
+        New-StoreImage "windows-$language-$position-$scene" 1920 1080 $style "<h1>$($lines[0]) <b>$($lines[1])</b></h1><img src='$(Get-FileUrl $capture)'>"
     }
 }
 
-$taglines = @{ fr = 'Deux films. Un seul choix.'; en = 'Two movies. One choice.' }
-foreach ($language in 'fr', 'en') {
+foreach ($language in $Languages) {
+    $tagline = $titles.duel[$language].Replace('|', ' ')
     $style = 'body{background:linear-gradient(135deg,#16283F 0%,#0A121D 50%,#2B1F10 100%)}.card{position:absolute;top:70px;width:240px;height:360px;line-height:360px;font-size:150px;color:#F5A623;border:3px solid #F5A623;border-radius:18px;background:linear-gradient(160deg,#263A52,#0C1A2B);box-shadow:0 15px 45px #000}.name{width:400px;margin-top:180px}p{font-size:28px;margin-top:26px;color:#d5d5dc}'
-    New-StoreImage "google-banner-$language" 1024 500 $style "<div class='card' style='left:46px;transform:rotate(-5deg)'>&#9733;</div><div class='card' style='right:46px;transform:rotate(5deg)'>&#9733;</div><img class='name' src='$(Get-FileUrl (Join-Path $resources 'Images\mooltymovie.svg'))'><p>$($taglines[$language])</p>"
+    New-StoreImage "google-banner-$language" 1024 500 $style "<div class='card' style='left:46px;transform:rotate(-5deg)'>&#9733;</div><div class='card' style='right:46px;transform:rotate(5deg)'>&#9733;</div><img class='name' src='$(Get-FileUrl (Join-Path $resources 'Images\mooltymovie.svg'))'><p>$tagline</p>"
 }

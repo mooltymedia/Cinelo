@@ -8,7 +8,8 @@ WITH favorites(catalog_id, position) AS (
 ordered AS (
     SELECT movies.id, row_number() OVER (
         ORDER BY coalesce(favorites.position, 1000 + movies.id * 7919 % 1009), movies.id) AS position
-    FROM movies LEFT JOIN favorites USING (catalog_id)),
+    FROM movies LEFT JOIN favorites USING (catalog_id)
+    WHERE movies.region = 'WORLD'),
 rated AS (
     SELECT id, position,
         CASE WHEN position <= 8 THEN 1759.0 - 17 * position ELSE 1654.0 - 1.6 * position END AS elo,

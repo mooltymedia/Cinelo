@@ -47,7 +47,7 @@ Movies that are too adult (sex, gore, extreme violence) are not offered. Ten mov
 
 ## Posters
 
-The posters are in the app, so it doesn't need the internet to show them. They come from [TMDB](https://www.themoviedb.org/), in French for "French" profiles and in English for the others.
+The posters are in the app, so it doesn't need the internet to show them. They come from [TMDB](https://www.themoviedb.org/), in French for "French" profiles when the French title is different, and in English otherwise.
 
 ## Language
 

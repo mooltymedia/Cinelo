@@ -160,7 +160,7 @@ Bei "Nein" fängst du von vorne an, und MooltyMovie fragt nicht noch einmal.</va
     <value>Ich habe schon einen Code</value>
   </data>
   <data name="Devices_InviteHelp" xml:space="preserve">
-    <value>Wähle auf deinem Handy "Ich habe MooltyMovie schon auf einem anderen Gerät" und scanne diesen Code oder gib ihn ein. Öffne auf einem anderen PC Profile, "Gerät verbinden" und dann "Ich habe schon einen Code".
+    <value>Wähle auf deinem Handy "Ich habe MooltyMovie auf einem anderen Gerät" und scanne diesen Code oder gib ihn ein. Öffne auf einem anderen PC Profile, "Gerät verbinden" und dann "Ich habe schon einen Code".
 
 Danach sind deine Duelle und Ranglisten überall gleich, ganz von allein.</value>
   </data>
@@ -420,7 +420,7 @@ Diese Rangliste zurücksetzen?</value>
     <value>Alle Filme hatten schon mindestens ein Duell.</value>
   </data>
   <data name="Ranking_Exclude" xml:space="preserve">
-    <value>Aussortieren (nicht gesehen oder uninteressant)</value>
+    <value>Aussortieren (ungesehen, uninteressant)</value>
   </data>
   <data name="Ranking_ExcludedTab" xml:space="preserve">
     <value>Aussortiert</value>
@@ -746,13 +746,13 @@ MooltyMovie behält die aktuelle Version.</value>
     <value>Verwalten</value>
   </data>
   <data name="Mobile_AlreadyHere" xml:space="preserve">
-    <value>Ich habe MooltyMovie schon auf einem anderen Gerät</value>
+    <value>Schon auf einem anderen Gerät</value>
   </data>
   <data name="Mobile_JoinHelp" xml:space="preserve">
     <value>Öffne auf dem anderen Gerät Profile und zeige einen Code an. Richte die Kamera darauf oder gib ihn hier ein.</value>
   </data>
   <data name="Mobile_InviteHelp" xml:space="preserve">
-    <value>Wähle auf dem anderen Handy "Ich habe MooltyMovie schon auf einem anderen Gerät". Öffne auf einem PC Profile, "Gerät verbinden" und dann "Ich habe schon einen Code".</value>
+    <value>Wähle auf dem anderen Handy "Ich habe MooltyMovie auf einem anderen Gerät". Öffne auf einem PC Profile, "Gerät verbinden" und dann "Ich habe schon einen Code".</value>
   </data>
   <data name="Mobile_CameraRefused" xml:space="preserve">
     <value>MooltyMovie hat keinen Zugriff auf die Kamera. Gib den Code ein oder erlaube den Zugriff in den Einstellungen deines Handys.</value>

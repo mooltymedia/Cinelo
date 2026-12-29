@@ -746,7 +746,7 @@ For 30 days, you can undo the reset from the profile's sheet.</value>
     <value>Manage</value>
   </data>
   <data name="Mobile_AlreadyHere" xml:space="preserve">
-    <value>I already have MooltyMovie on another device</value>
+    <value>I already have it on another device</value>
   </data>
   <data name="Mobile_JoinHelp" xml:space="preserve">
     <value>On your other device, open Profiles and show a code. Point the camera at it, or type it here.</value>

@@ -746,7 +746,7 @@ Pendant 30 jours, sa fiche permet d'annuler la remise à zéro.</value>
     <value>Gérer</value>
   </data>
   <data name="Mobile_AlreadyHere" xml:space="preserve">
-    <value>J'ai déjà MooltyMovie sur un autre appareil</value>
+    <value>Je l'ai déjà sur un autre appareil</value>
   </data>
   <data name="Mobile_JoinHelp" xml:space="preserve">
     <value>Sur l'autre appareil, ouvre Profils et affiche un code. Vise-le avec l'appareil photo, ou tape-le ici.</value>

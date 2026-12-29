@@ -734,10 +734,10 @@ Durante 30 dias, você pode desfazer o reinício na ficha do perfil.</value>
     <value>Jogue em todos os seus aparelhos com os mesmos perfis e a mesma classificação.</value>
   </data>
   <data name="Mobile_ScanCode" xml:space="preserve">
-    <value>Escanear um código</value>
+    <value>Escanear código</value>
   </data>
   <data name="Mobile_ShowCode" xml:space="preserve">
-    <value>Mostrar um código</value>
+    <value>Mostrar código</value>
   </data>
   <data name="Mobile_HaveCode" xml:space="preserve">
     <value>Escanear ou digitar um código</value>
@@ -746,7 +746,7 @@ Durante 30 dias, você pode desfazer o reinício na ficha do perfil.</value>
     <value>Gerenciar</value>
   </data>
   <data name="Mobile_AlreadyHere" xml:space="preserve">
-    <value>Já tenho o MooltyMovie em outro aparelho</value>
+    <value>Já tenho em outro aparelho</value>
   </data>
   <data name="Mobile_JoinHelp" xml:space="preserve">
     <value>No outro aparelho, abra Perfis e mostre um código. Aponte a câmera para ele ou digite-o aqui.</value>

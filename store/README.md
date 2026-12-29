@@ -21,7 +21,7 @@ Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsof
 | Publicité | Non |
 | Chiffrement (Apple) | Aucun, déclaré dans `Info.plist` (`ITSAppUsesNonExemptEncryption`) |
 | Partage entre utilisateurs, achats, position | Non |
-| Contenu livré (507 films, jusqu'à deux affiches chacun) | Vraies affiches de TMDB, regardées le 28/12/2026 : armes, un peu de sang, images d'horreur, tabac, un couple en maillot enlacé ("La Piscine"). Dix films trop adultes ont été retirés le 29/12/2026, dont "Saw" et son membre coupé. 215 films ont été ajoutés ensuite : leurs affiches restent à vérifier. Refaire les questionnaires avant d'envoyer cette version |
+| Contenu livré (507 films, jusqu'à deux affiches chacun) | Vraies affiches de TMDB, regardées le 28/12/2026 : armes, un peu de sang, images d'horreur, tabac, un couple en maillot enlacé ("La Piscine"). Dix films trop adultes ont été retirés le 29/12/2026, dont "Saw" et son membre coupé. 215 films ont été ajoutés ensuite, affiches regardées le 29/12/2026. Refaire les questionnaires avant d'envoyer cette version |
 | Contenu en ligne, sur toutes les versions | Aucun : les affiches sont dans l'application |
 | Adresse de confidentialité | `https://mooltymovie.mooltymedia.com/confidentialite` et `https://mooltymovie.mooltymedia.com/en/privacy` |
 
@@ -57,4 +57,4 @@ La tâche GitHub `windows-store.yml` fabrique un paquet de test, l'installe sur 
 ## Refaire les images
 
 1. Poser les captures brutes dans un dossier, sous les noms `iphone-fr-duel.png`, `android-en-ranking.png`, etc. (écrans `duel`, `ranking`, `movie`, `profiles`). Celles de l'iPhone sortent de la tâche GitHub `mobile-ios.yml` (`iphone\store`).
-2. Lancer `store\build-images.ps1 -SourceDirectory <dossier>`. Il faut Microsoft Edge. Les images `windows-*` viennent des captures de `docs/images`.
+2. Lancer `store\build-images.ps1 -SourceDirectory <dossier>`. Il faut Microsoft Edge. Les images `windows-*` viennent des captures de `docs/images`, ou du dossier s'il contient `windows-es-duel.png` et `windows-es-ranking.png`. Ajouter `-Languages fr, en, es, pt, de, it` pour les six langues.

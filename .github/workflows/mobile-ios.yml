@@ -117,12 +117,22 @@ jobs:
             xcrun simctl terminate "$DEVICE" "$APP_ID" || true
             rm -f "$database-wal" "$database-shm"
             cp "$RUNNER_TEMP/$1.db" "$database"
-            [ "$2" = fr ] && name=Moi films=french || name=Me films=english
-            sqlite3 -bail "$database" "UPDATE profiles SET name = '$name' WHERE name IN ('Moi', 'Me'); UPDATE profiles SET movie_selection = '$films'"
-            xcrun simctl launch "$DEVICE" "$APP_ID" -AppleLanguages "($2)" -AppleLocale "$2"
+            films=world locale=$2
+            case "$2" in
+              fr) name=Moi films=french ;;
+              en) name=Me films=english ;;
+              es) name=Yo ;;
+              pt) name=Eu locale=pt-BR ;;
+              de) name=Ich ;;
+              it) name=Io ;;
+            esac
+            sqlite3 -bail "$database" "UPDATE profiles SET name = '$name' WHERE id = 1; UPDATE profiles SET movie_selection = '$films'"
+            xcrun simctl launch "$DEVICE" "$APP_ID" -AppleLanguages "($locale)" -AppleLocale "$locale"
             sleep 12
           }
-          for language in fr en; do
+          languages="fr en"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then languages="fr en es pt de it"; fi
+          for language in $languages; do
             for attempt in 1 2 3 4 5; do
               start duel "$language"
               xcrun simctl io "$DEVICE" screenshot "$RESULTS/$language-duel-$attempt.png"

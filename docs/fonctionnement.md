@@ -38,7 +38,7 @@ Les films trop adultes (sexe, gore, ultra violence) ne sont pas proposés. Dix f
 
 ## Affiches
 
-Les affiches sont dans l'application : elle n'a pas besoin d'internet pour les montrer. Elles viennent de [TMDB](https://www.themoviedb.org/), en français pour les profils "Français", en anglais pour les autres.
+Les affiches sont dans l'application : elle n'a pas besoin d'internet pour les montrer. Elles viennent de [TMDB](https://www.themoviedb.org/), en français pour les profils "Français" quand le titre français est différent, en anglais dans les autres cas.
 
 ## Langue
 
