@@ -65,8 +65,7 @@ public partial class App : Application
 
         try
         {
-            var paths = ReadPaths(e.Args);
-            if (!await AcquireInstanceAsync(paths.DataDirectory))
+            if (await AcquireInstanceAsync(e.Args) is not { } paths)
             {
                 return;
             }
@@ -140,10 +139,24 @@ public partial class App : Application
         return MessageBox.Show(message, "Cinelo", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
     }
 
-    private async Task<bool> AcquireInstanceAsync(string dataDirectory)
+    private static string ReadInstanceName(string[] args)
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddEnvironmentVariables()
+            .AddCommandLine(args)
+            .Build();
+        return configuration[$"{CineloSettings.SectionName}:InstanceName"]
+            ?? (InstallationKinds.Detect(ApplicationDirectory) is null ? InstanceLock.DevelopmentName : string.Empty);
+    }
+
+    private async Task<CineloPaths?> AcquireInstanceAsync(string[] args)
     {
         ForegroundWindow.AllowOtherProcesses();
-        var result = await Task.Run(() => InstanceLock.AcquireOrShowExisting(dataDirectory, InstanceTimeout));
+        CineloPaths? paths = null;
+        var result = await Task.Run(() => InstanceLock.AcquireOrShowExisting(
+            ReadInstanceName(args),
+            () => (paths = ReadPaths(args)).DataDirectory,
+            InstanceTimeout));
         if (result.Lock is null)
         {
             if (!result.ExistingWasShown)
@@ -152,7 +165,7 @@ public partial class App : Application
             }
 
             Shutdown();
-            return false;
+            return null;
         }
 
         _instanceLock = result.Lock;
@@ -165,7 +178,7 @@ public partial class App : Application
 
             confirm();
         }));
-        return true;
+        return paths;
     }
 
     private async Task InstallUpdateAsync(UpdateCommand command)

@@ -56,7 +56,8 @@ jobs:
       - name: Install, play, update, uninstall
         run: |
           $packages = Get-ChildItem packages\*.msix | Sort-Object { [version]($_.Name -replace '^Cinelo-|-store\.msix$') }
-          .\tests\store\check-store-package.ps1 -Package $packages[0].FullName -NextPackage $packages[1].FullName -Captures results
+          Copy-Item "$env:RUNNER_TEMP\program" "$env:RUNNER_TEMP\portable" -Recurse
+          .\tests\store\check-store-package.ps1 -Package $packages[0].FullName -NextPackage $packages[1].FullName -OtherProgram "$env:RUNNER_TEMP\portable\Cinelo.exe" -Captures results
 
       - name: Windows App Certification Kit
         if: success() || failure()

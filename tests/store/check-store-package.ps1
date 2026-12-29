@@ -2,6 +2,7 @@
     [string]$Package,
     [string]$NextPackage,
     [string]$Program,
+    [string]$OtherProgram,
     [Parameter(Mandatory)] [string]$Captures
 )
 
@@ -24,6 +25,8 @@ public static class StoreCheck
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Bounds bounds);
     [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr window, IntPtr context, uint flags);
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr first, IntPtr second);
+    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr window);
+    [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int command);
     public static IntPtr[] Windows(int process, bool dialogs)
     {
         var found = new List<IntPtr>();
@@ -183,6 +186,16 @@ Start-Cinelo
 Start-Sleep 5
 Assert 'une seule fenêtre après un deuxième lancement' (@(Get-Cinelo).Count -eq 1)
 
+if ($OtherProgram) {
+    $window = Get-MainWindow $process
+    [StoreCheck]::ShowWindow($window, 6) | Out-Null
+    Start-Sleep 1
+    Assert 'la fenêtre est réduite' ([StoreCheck]::IsIconic($window))
+    $other = Start-Process $OtherProgram -PassThru
+    Assert "une autre installation de Cinelo ne s'ouvre pas en plus" ($other.WaitForExit(15000))
+    Assert 'elle ramène la fenêtre réduite' (@(Get-Cinelo).Count -eq 1 -and -not [StoreCheck]::IsIconic($window))
+}
+
 Invoke-Button (Get-Root $process) $settingsNames
 $settings = Wait-For 'les Paramètres' { [StoreCheck]::Windows($process.Id, $false) | Where-Object { $automation::FromHandle($_).Current.Name -in $settingsNames } | Select-Object -First 1 }
 Start-Sleep 2
@@ -207,6 +220,16 @@ Assert 'Cinelo a redémarré, une seule fois' (@(Get-Cinelo).Count -eq 1 -and $p
 Assert-Duels $process "après le changement de langue"
 Save-Capture (Get-MainWindow $process) '4-other-language'
 Close-Cinelo $process
+
+if ($OtherProgram) {
+    $other = Start-Process $OtherProgram -PassThru
+    Wait-For "la fenêtre de l'autre installation" { [StoreCheck]::Windows($other.Id, $false).Count -gt 0 } | Out-Null
+    Start-Sleep 3
+    Start-Cinelo
+    Start-Sleep 5
+    Assert "Cinelo ne s'ouvre pas en plus d'une autre installation" (@(Get-Cinelo).Count -eq 0 -and -not $other.HasExited)
+    Close-Cinelo $other
+}
 
 if ($NextPackage) {
     Add-AppxPackage $NextPackage

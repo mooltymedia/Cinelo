@@ -4,34 +4,81 @@ namespace Cinelo.Tests.Configuration;
 
 public sealed class InstanceLockTests
 {
+    private static readonly TimeSpan LongTimeout = TimeSpan.FromSeconds(10);
+
+    private static readonly TimeSpan ShortTimeout = TimeSpan.FromMilliseconds(300);
+
+    private readonly string _name = $"Tests-{Guid.NewGuid():N}";
+
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "cinelo-tests", Guid.NewGuid().ToString("N"));
 
     [Fact]
-    public void TryAcquire_AllowsOneInstancePerDataDirectory()
+    public void AcquireOrShowExisting_AllowsOneInstanceWhateverTheDataDirectory()
     {
-        using var first = InstanceLock.TryAcquire(_directory);
-        using var other = InstanceLock.TryAcquire(_directory + "-other");
+        using var first = Acquire(_name, _directory).Lock;
 
         Assert.NotNull(first);
-        Assert.NotNull(other);
-        Assert.Null(InstanceLock.TryAcquire(_directory));
-        Assert.Null(InstanceLock.TryAcquire(_directory.ToUpperInvariant() + Path.DirectorySeparatorChar));
+        Assert.Null(Acquire(_name, _directory + "-other").Lock);
     }
 
     [Fact]
-    public void TryAcquire_AfterTheFirstIsClosed_Succeeds()
+    public void AcquireOrShowExisting_AllowsOneInstancePerDataDirectoryWhateverTheName()
     {
-        InstanceLock.TryAcquire(_directory)!.Dispose();
+        using var first = Acquire(_name, _directory).Lock;
+        using var other = Acquire(_name + "-other", _directory + "-other").Lock;
 
-        using var next = InstanceLock.TryAcquire(_directory);
+        Assert.NotNull(first);
+        Assert.NotNull(other);
+        Assert.Null(Acquire(_name + "-third", _directory.ToUpperInvariant() + Path.DirectorySeparatorChar).Lock);
+    }
+
+    [Fact]
+    public void AcquireOrShowExisting_AfterARefusal_KeepsNothing()
+    {
+        using var first = Acquire(_name, _directory).Lock;
+        Assert.Null(Acquire(_name + "-other", _directory).Lock);
+
+        using var next = Acquire(_name + "-other", _directory + "-other").Lock;
 
         Assert.NotNull(next);
     }
 
     [Fact]
-    public void AcquireOrShowExisting_AsksTheOpenInstanceToShow()
+    public void AcquireOrShowExisting_WhenRefused_NeverReadsTheDataDirectory()
     {
-        using var first = InstanceLock.TryAcquire(_directory)!;
+        using var first = Acquire(_name, _directory).Lock;
+
+        var result = InstanceLock.AcquireOrShowExisting(_name, () => throw new InvalidOperationException(), ShortTimeout);
+
+        Assert.Null(result.Lock);
+    }
+
+    [Fact]
+    public void AcquireOrShowExisting_WhenTheDataDirectoryCannotBeRead_KeepsNothing()
+    {
+        Assert.Throws<IOException>(() => InstanceLock.AcquireOrShowExisting(_name, () => throw new IOException(), ShortTimeout));
+
+        using var next = Acquire(_name, _directory).Lock;
+
+        Assert.NotNull(next);
+    }
+
+    [Fact]
+    public void AcquireOrShowExisting_AfterTheFirstIsClosed_Succeeds()
+    {
+        Acquire(_name, _directory).Lock!.Dispose();
+
+        using var next = Acquire(_name, _directory).Lock;
+
+        Assert.NotNull(next);
+    }
+
+    [Theory]
+    [InlineData("", "-other")]
+    [InlineData("-other", "")]
+    public void AcquireOrShowExisting_AsksTheOpenInstanceToShow(string nameSuffix, string directorySuffix)
+    {
+        using var first = Acquire(_name, _directory).Lock!;
         var showCount = 0;
         first.OnShowRequested(confirm =>
         {
@@ -41,19 +88,31 @@ public sealed class InstanceLockTests
 
         for (var attempt = 1; attempt <= 2; attempt++)
         {
-            var result = InstanceLock.AcquireOrShowExisting(_directory, TimeSpan.FromSeconds(10));
+            var result = InstanceLock.AcquireOrShowExisting(_name + nameSuffix, () => _directory + directorySuffix, LongTimeout);
 
             Assert.Null(result.Lock);
             Assert.True(result.ExistingWasShown);
-            Assert.Equal(attempt, showCount);
+            Assert.True(showCount >= attempt);
         }
+    }
+
+    [Fact]
+    public void AcquireOrShowExisting_WhenAnOlderVersionUsesTheSameData_AsksItToShow()
+    {
+        using var older = InstanceSignals.TryAcquire(InstanceLock.DirectoryName(_directory))!;
+        older.OnShowRequested(confirm => confirm());
+
+        var result = InstanceLock.AcquireOrShowExisting(_name, () => _directory, LongTimeout);
+
+        Assert.Null(result.Lock);
+        Assert.True(result.ExistingWasShown);
     }
 
     [Fact]
     public async Task AcquireOrShowExisting_WhenTheOpenInstanceIsClosing_TakesItsPlace()
     {
-        var first = InstanceLock.TryAcquire(_directory)!;
-        var next = Task.Run(() => InstanceLock.AcquireOrShowExisting(_directory, TimeSpan.FromSeconds(10)), TestContext.Current.CancellationToken);
+        var first = Acquire(_name, _directory).Lock!;
+        var next = Task.Run(() => InstanceLock.AcquireOrShowExisting(_name, () => _directory, LongTimeout), TestContext.Current.CancellationToken);
         await Task.Delay(300, TestContext.Current.CancellationToken);
         first.Dispose();
 
@@ -67,13 +126,32 @@ public sealed class InstanceLockTests
     }
 
     [Fact]
+    public async Task AcquireOrShowExisting_WhenStartedManyTimesAtOnce_LetsOnlyOneIn()
+    {
+        var results = await Task.WhenAll(Enumerable.Range(0, 8).Select(index => Task.Run(
+            () =>
+            {
+                var result = InstanceLock.AcquireOrShowExisting(_name, () => $"{_directory}-{index}", LongTimeout);
+                result.Lock?.OnShowRequested(confirm => confirm());
+                return result;
+            },
+            TestContext.Current.CancellationToken)));
+
+        using var only = Assert.Single(results, result => result.Lock is not null).Lock;
+        Assert.All(results.Where(result => result.Lock is null), result => Assert.True(result.ExistingWasShown));
+    }
+
+    [Fact]
     public void AcquireOrShowExisting_WhenTheOpenInstanceDoesNotAnswer_GivesUp()
     {
-        using var first = InstanceLock.TryAcquire(_directory);
+        using var first = Acquire(_name, _directory).Lock;
 
-        var result = InstanceLock.AcquireOrShowExisting(_directory, TimeSpan.FromMilliseconds(300));
+        var result = Acquire(_name, _directory);
 
         Assert.Null(result.Lock);
         Assert.False(result.ExistingWasShown);
     }
+
+    private static InstanceLockResult Acquire(string name, string directory) =>
+        InstanceLock.AcquireOrShowExisting(name, () => directory, ShortTimeout);
 }

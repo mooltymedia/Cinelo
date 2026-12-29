@@ -81,7 +81,7 @@ The other versions don't need it: uninstalling them leaves your data in place.
 
 ## One window
 
-Cinelo opens only once on the same data: starting it again brings back the window already open.
+Cinelo opens only once on your PC, even if you have both the Microsoft Store version and another one: starting it again brings back the window already open. Another user of the PC can open their own.
 
 ## Updates
 

@@ -24,6 +24,7 @@ Première version commune au PC et au téléphone.
 - Des animations selon l'enjeu du duel, à couper dans les paramètres.
 - Quatre façons de l'installer : Microsoft Store, setup, et deux versions portables. Hors du Store, Cinelo propose lui-même les mises à jour.
 - Microsoft Store : Cinelo garde une copie des profils et des duels dans le dossier `Cinelo` des Documents, et propose de la reprendre après une réinstallation.
+- Une seule fenêtre de Cinelo par PC, même avec la version du Microsoft Store et une autre : le relancer ramène celle qui est ouverte.
 
 ### Mobile
 

@@ -73,7 +73,7 @@ Les autres versions n'en ont pas besoin : leurs données restent en place après
 
 ## Une seule fenêtre
 
-Cinelo ne s'ouvre qu'une fois sur les mêmes données : le relancer ramène la fenêtre déjà ouverte au premier plan.
+Cinelo ne s'ouvre qu'une fois sur ton PC, même si tu as à la fois la version du Microsoft Store et une autre : le relancer ramène la fenêtre déjà ouverte au premier plan. Un autre utilisateur du PC peut ouvrir le sien.
 
 ## Mises à jour
 

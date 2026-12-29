@@ -106,7 +106,9 @@ Les zips ne contiennent ni `config.json` ni la base, et le `config.json` du setu
 
 ### Une seule instance
 
-`InstanceLock` n'autorise qu'un Cinelo par dossier de données et par session Windows, avec un mutex dont le nom dépend de ce dossier. Une deuxième instance demande à la première de se montrer, puis se ferme. Si la première est en train de se fermer, elle prend sa place. Pour ouvrir une version de développement à côté de la version installée, lui donner un autre `DataDirectory`.
+`InstanceLock` n'autorise qu'un Cinelo par session Windows, quelle que soit la façon de l'installer (Microsoft Store, setup, portable), avec un mutex au nom fixe. Une deuxième instance demande à la première de se montrer, puis se ferme. Si la première est en train de se fermer, elle prend sa place. Un deuxième mutex, dont le nom dépend du dossier de données, protège aussi des versions jusqu'à la 4.2.1, qui n'ont que celui-là.
+
+Une version lancée depuis Visual Studio (`Cinelo.dll` présent) utilise un autre nom : elle s'ouvre à côté du Cinelo installé, avec un autre `DataDirectory`. Pour ouvrir plusieurs instances d'essai, ou essayer un exe publié, donner à chacune un nom avec `Cinelo__InstanceName`.
 
 ### Mise à jour depuis Cinelo
 
