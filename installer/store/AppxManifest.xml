@@ -15,6 +15,10 @@
   <Resources>
     <Resource Language="en-US" />
     <Resource Language="fr-FR" />
+    <Resource Language="es-ES" />
+    <Resource Language="pt-BR" />
+    <Resource Language="de-DE" />
+    <Resource Language="it-IT" />
   </Resources>
   <Applications>
     <Application Id="Cinelo" Executable="MooltyMovie.exe" EntryPoint="Windows.FullTrustApplication">

@@ -60,7 +60,7 @@
   <ItemGroup>
     <Compile Include="$(MooltyMovieSources)MooltyMovie\ViewModels\CardHighlight.cs;$(MooltyMovieSources)MooltyMovie\ViewModels\DuelResultSideViewModel.cs;$(MooltyMovieSources)MooltyMovie\ViewModels\DuelResultViewModel.cs;$(MooltyMovieSources)MooltyMovie\ViewModels\DuelSide.cs;$(MooltyMovieSources)MooltyMovie\ViewModels\DuelViewModel.cs;$(MooltyMovieSources)MooltyMovie\ViewModels\IDuelAnimator.cs;$(MooltyMovieSources)MooltyMovie\ViewModels\MovieStatsViewModel.cs;$(MooltyMovieSources)MooltyMovie\ViewModels\RankTier.cs;$(MooltyMovieSources)MooltyMovie\ViewModels\RankingRowViewModel.cs;$(MooltyMovieSources)MooltyMovie\ViewModels\RankingView.cs;$(MooltyMovieSources)MooltyMovie\ViewModels\RankingViewModel.cs;$(MooltyMovieSources)MooltyMovie\Services\EmbeddedPosters.cs;$(MooltyMovieSources)MooltyMovie\Services\ISoundPlayer.cs" LinkBase="MooltyMovie" />
     <EmbeddedResource Include="$(MooltyMovieSources)MooltyMovie\Assets\TmdbPosters\*.jpg" LogicalName="posters/%(Filename)%(Extension)" Link="Affiches\%(Filename)%(Extension)" />
-    <EmbeddedResource Include="$(MooltyMovieSources)MooltyMovie\Assets\TmdbPosters\en\*.jpg" LogicalName="posters/en/%(Filename)%(Extension)" Link="Affiches\en\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(MooltyMovieSources)MooltyMovie\Assets\TmdbPosters\fr\*.jpg" LogicalName="posters/fr/%(Filename)%(Extension)" Link="Affiches\fr\%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

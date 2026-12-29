@@ -10,6 +10,8 @@ public sealed class Profile
 
     public required string Name { get; init; }
 
+    public MovieSelection MovieSelection { get; init; } = MovieSelection.French;
+
     public DateTimeOffset? LastUsedAt { get; init; }
 
     public int DuelCount { get; init; }

@@ -39,7 +39,15 @@ public sealed class AppUpdater(MooltyMovieSettings settings, IUpdateClient updat
 
         if (update.Kind == InstallationKind.Setup)
         {
-            var language = TextFormat.Language.Code == AppLanguages.French ? "french" : "english";
+            var language = TextFormat.Language.Code switch
+            {
+                AppLanguages.French => "french",
+                AppLanguages.Spanish => "spanish",
+                AppLanguages.Portuguese => "brazilianportuguese",
+                AppLanguages.German => "german",
+                AppLanguages.Italian => "italian",
+                _ => "english",
+            };
             return new ProcessStartInfo(filePath, ["/SILENT", "/NORESTART", $"/LANG={language}", "/RELAUNCH=1"]);
         }
 

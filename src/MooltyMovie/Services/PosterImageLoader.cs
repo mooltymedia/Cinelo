@@ -11,6 +11,6 @@ public sealed class PosterImageLoader : IPosterImageLoader
     {
         ArgumentNullException.ThrowIfNull(movie);
 
-        return Task.Run(() => PosterImages.Load(EmbeddedPosters.Find(movie.CatalogId), DecodePixelWidth), cancellationToken);
+        return Task.Run(() => PosterImages.Load(EmbeddedPosters.Find(movie), DecodePixelWidth), cancellationToken);
     }
 }

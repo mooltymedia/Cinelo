@@ -143,9 +143,11 @@ dotnet build src/MooltyMovie.Mobile -f net11.0-android
 
 Les textes affichés sont dans `src/MooltyMovie.Core/Localization/Strings.resx`. La classe `Strings` est générée à la compilation : un texte manquant est une erreur de compilation. Dans une fenêtre, un texte s'écrit `{x:Static text:Strings.Common_Close}`. Dans le code, `TextFormat` remplit les textes à trous et gère les pluriels (`_One` et `_Other`), les rangs et les nombres.
 
-L'anglais est dans `Strings.en.resx`. Un test vérifie que les deux fichiers ont les mêmes textes et les mêmes trous. La langue est le réglage `Language` (`fr` ou `en`) de `config.json`, modifiable dans les Paramètres et appliqué au démarrage. Vide, il vaut le français s'il y a déjà une base, sinon la langue de Windows, ou l'anglais si MooltyMovie ne la connaît pas. Pour ajouter une langue : un fichier `Strings.xx.resx`, une ligne dans `AppLanguages`, et `xx` dans `SatelliteResourceLanguages` des deux profils de publication.
+Les autres langues sont dans `Strings.en.resx`, `Strings.es.resx`, `Strings.pt.resx` (portugais du Brésil), `Strings.de.resx` et `Strings.it.resx`. Un test vérifie que tous les fichiers ont les mêmes textes et les mêmes trous. La langue est le réglage `Language` (`fr`, `en`, `es`, `pt`, `de` ou `it`) de `config.json`, modifiable dans les Paramètres et appliqué au démarrage. Vide, il vaut le français s'il y a déjà une base, sinon la langue de Windows, ou l'anglais si MooltyMovie ne la connaît pas. Pour ajouter une langue : un fichier `Strings.xx.resx`, une ligne dans `AppLanguages`, et `xx` dans `SatelliteResourceLanguages` des deux profils de publication.
 
-La base garde toujours le titre français : `Movie.DisplayTitle` les traduit à l'affichage avec le champ `englishTitle` de `catalog.json`. Un film sans `englishTitle` garde son titre français. La recherche du classement trouve les deux titres.
+La base garde toujours le titre français : `Movie.DisplayTitle` les traduit à l'affichage avec le champ `titles` de `catalog.json`, qui a les six langues. La recherche du classement trouve aussi le titre original.
+
+Le champ `region` d'un film (`WORLD`, `FR`, `GB` ou `US`) décide des profils à qui il est proposé, selon la colonne `movie_selection` de `profiles` : `world`, `french` (`WORLD` et `FR`) ou `english` (`WORLD`, `GB` et `US`).
 
 ## Données
 
@@ -174,7 +176,7 @@ Au premier lancement, l'application crée un `config.json` à côté de l'exe :
 
 Pour retirer un film, l'enlever de `catalog.json` et de `installer/posters.json`, puis relancer `installer/get-posters.ps1 -Check`, qui efface aussi son affiche. Au lancement suivant, MooltyMovie le cache et garde ses duels.
 
-Les affiches des 292 films de `catalog.json` viennent de TMDB et sont embarquées dans l'application. Elles ne sont pas dans ce dépôt : `installer/get-posters.ps1` les télécharge dans `src/MooltyMovie/Assets/TmdbPosters`, que git ignore. L'affiche française s'appelle `<identifiant Wikidata>.jpg` et l'anglaise, si elle est différente, est dans `en`. Le numéro TMDB de chaque film est dans `installer/posters.json` : il ne sert qu'à ce script.
+Les affiches des 507 films de `catalog.json` viennent de TMDB et sont embarquées dans l'application. Elles ne sont pas dans ce dépôt : `installer/get-posters.ps1` les télécharge dans `src/MooltyMovie/Assets/TmdbPosters`, que git ignore. Chaque film a son affiche `<identifiant Wikidata>.jpg`, en anglais, ou en français pour un film `FR`. Un film `WORLD` a aussi son affiche française dans `fr`, si elle est différente : elle est montrée aux profils "Français". Le numéro TMDB de chaque film est dans `installer/posters.json` : il ne sert qu'à ce script.
 
 ```powershell
 .\installer\get-posters.ps1 -ConfigFile <fichier de la clé>

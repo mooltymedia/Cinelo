@@ -36,10 +36,18 @@ SolidCompression=yes
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "french"; MessagesFile: "compiler:Languages\French.isl"
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
+Name: "german"; MessagesFile: "compiler:Languages\German.isl"
+Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
 
 [Messages]
 english.UninstalledAll=%1 was removed. Your duels and your ranking are kept in AppData\Local\MooltyMedia.
 french.UninstalledAll=%1 a été désinstallé. Tes duels et ton classement sont gardés dans AppData\Local\MooltyMedia.
+spanish.UninstalledAll=%1 se ha desinstalado. Tus duelos y tu clasificación se conservan en AppData\Local\MooltyMedia.
+brazilianportuguese.UninstalledAll=%1 foi desinstalado. Seus duelos e sua classificação ficam guardados em AppData\Local\MooltyMedia.
+german.UninstalledAll=%1 wurde deinstalliert. Deine Duelle und deine Rangliste bleiben in AppData\Local\MooltyMedia erhalten.
+italian.UninstalledAll=%1 è stato disinstallato. I tuoi duelli e la tua classifica restano in AppData\Local\MooltyMedia.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"

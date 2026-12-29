@@ -10,8 +10,6 @@ public static class TextFormat
 
     public static CultureInfo Culture { get; private set; } = CultureInfo.InvariantCulture;
 
-    private static bool IsFrench => Language.Code == AppLanguages.French;
-
     public static void Use(AppLanguage language)
     {
         ArgumentNullException.ThrowIfNull(language);
@@ -38,11 +36,11 @@ public static class TextFormat
         return Fill(rounded >= 0 ? Strings.Format_Gain : Strings.Format_Loss, Math.Abs(rounded));
     }
 
-    private static bool IsSingular(int count) => count == 1 || (count == 0 && IsFrench);
+    private static bool IsSingular(int count) => count == 1 || (count == 0 && Language.Code is AppLanguages.French or AppLanguages.Portuguese);
 
     private static string OrdinalTemplate(int rank)
     {
-        if (IsFrench)
+        if (Language.Code != AppLanguages.English)
         {
             return rank == 1 ? Strings.Format_Ordinal_First : Strings.Format_Ordinal_Other;
         }

@@ -90,8 +90,8 @@ function Get-MooltyMovie { @(Get-Process MooltyMovie -ErrorAction SilentlyContin
 
 function Start-MooltyMovie {
     if (-not $Package) { Start-Process $Program; return }
-    if ($script:throughExplorer) { Start-Process explorer.exe "shell:AppsFolder\$($script:family)!MooltyMovie"; return }
-    Invoke-CommandInDesktopPackage -PackageFamilyName $script:family -AppId MooltyMovie -Command "$script:folder\MooltyMovie.exe"
+    if ($script:throughExplorer) { Start-Process explorer.exe "shell:AppsFolder\$($script:family)!Cinelo"; return }
+    Invoke-CommandInDesktopPackage -PackageFamilyName $script:family -AppId Cinelo -Command "$script:folder\MooltyMovie.exe"
 }
 
 function Get-Elements($Root, [string]$Type) {

@@ -668,4 +668,201 @@ MooltyMovie garde la version actuelle.</value>
   <data name="Update_StillRunning" xml:space="preserve">
     <value>l'ancienne version de MooltyMovie est encore ouverte</value>
   </data>
+  <data name="Profiles_Selection" xml:space="preserve">
+    <value>Films proposés</value>
+  </data>
+  <data name="Profiles_SelectionHint" xml:space="preserve">
+    <value>Les films proposés se choisissent profil par profil, quelle que soit la langue de l'application. En changer n'efface aucun duel.</value>
+  </data>
+  <data name="Selection_World" xml:space="preserve">
+    <value>Monde entier</value>
+  </data>
+  <data name="Selection_French" xml:space="preserve">
+    <value>Français</value>
+  </data>
+  <data name="Selection_English" xml:space="preserve">
+    <value>Anglais</value>
+  </data>
+  <data name="Selection_Selected" xml:space="preserve">
+    <value>sélectionné</value>
+  </data>
+  <data name="Selection_WorldHint" xml:space="preserve">
+    <value>Les films connus dans le monde entier.</value>
+  </data>
+  <data name="Selection_FrenchHint" xml:space="preserve">
+    <value>Les films connus dans le monde entier et les films français, avec leurs affiches françaises.</value>
+  </data>
+  <data name="Selection_EnglishHint" xml:space="preserve">
+    <value>Les films connus dans le monde entier et plus de films britanniques et américains.</value>
+  </data>
+  <data name="Mobile_NotSeen" xml:space="preserve">
+    <value>Pas vu</value>
+  </data>
+  <data name="Mobile_LastVote" xml:space="preserve">
+    <value>Dernier vote</value>
+  </data>
+  <data name="Mobile_NoExcludedMovie" xml:space="preserve">
+    <value>Aucun film écarté. Touche un film pour l'écarter.</value>
+  </data>
+  <data name="Mobile_ProfilesHint" xml:space="preserve">
+    <value>Chaque profil a ses propres duels et son classement. Touche un profil pour jouer avec.</value>
+  </data>
+  <data name="Mobile_EditProfile" xml:space="preserve">
+    <value>Modifier le profil</value>
+  </data>
+  <data name="Mobile_Delete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="Mobile_ResetTitle" xml:space="preserve">
+    <value>Remettre le classement à zéro ?</value>
+  </data>
+  <data name="Mobile_ResetWarning" xml:space="preserve">
+    <value>Tous les duels du profil {0} ({1}) vont être effacés, avec le score et le rang de chaque film. Les films écartés restent écartés.
+
+Pendant 30 jours, sa fiche permet d'annuler la remise à zéro.</value>
+  </data>
+  <data name="Mobile_ResetAccept" xml:space="preserve">
+    <value>Tout effacer</value>
+  </data>
+  <data name="Mobile_SoundsHint" xml:space="preserve">
+    <value>Pendant les duels, au volume du téléphone.</value>
+  </data>
+  <data name="Mobile_Progress" xml:space="preserve">
+    <value>Progression · {0}</value>
+  </data>
+  <data name="Mobile_LinkHint" xml:space="preserve">
+    <value>Joue sur tous tes appareils avec les mêmes profils et le même classement.</value>
+  </data>
+  <data name="Mobile_ScanCode" xml:space="preserve">
+    <value>Scanner un code</value>
+  </data>
+  <data name="Mobile_ShowCode" xml:space="preserve">
+    <value>Afficher un code</value>
+  </data>
+  <data name="Mobile_HaveCode" xml:space="preserve">
+    <value>Scanner ou taper un code</value>
+  </data>
+  <data name="Mobile_ManageDevices" xml:space="preserve">
+    <value>Gérer</value>
+  </data>
+  <data name="Mobile_AlreadyHere" xml:space="preserve">
+    <value>J'ai déjà MooltyMovie sur un autre appareil</value>
+  </data>
+  <data name="Mobile_JoinHelp" xml:space="preserve">
+    <value>Sur l'autre appareil, ouvre Profils et affiche un code. Vise-le avec l'appareil photo, ou tape-le ici.</value>
+  </data>
+  <data name="Mobile_InviteHelp" xml:space="preserve">
+    <value>Sur l'autre téléphone, choisis "J'ai déjà MooltyMovie sur un autre appareil". Sur un PC, ouvre Profils, "Relier un appareil", puis "J'ai déjà un code".</value>
+  </data>
+  <data name="Mobile_CameraRefused" xml:space="preserve">
+    <value>MooltyMovie n'a pas accès à l'appareil photo. Tape le code, ou autorise l'accès dans les réglages du téléphone.</value>
+  </data>
+  <data name="Mobile_OpenSystemSettings" xml:space="preserve">
+    <value>Ouvrir les réglages</value>
+  </data>
+  <data name="Mobile_WhoPlays" xml:space="preserve">
+    <value>Qui joue sur ce téléphone ?</value>
+  </data>
+  <data name="Mobile_WelcomeStart" xml:space="preserve">
+    <value>C'est parti</value>
+  </data>
+  <data name="Mobile_WelcomeChoose" xml:space="preserve">
+    <value>Touche l'affiche du film que tu préfères.</value>
+  </data>
+  <data name="Mobile_WelcomeNotSeen" xml:space="preserve">
+    <value>Le film est écarté et ne revient plus. Tu peux le remettre depuis le classement.</value>
+  </data>
+  <data name="Mobile_WelcomeSkip" xml:space="preserve">
+    <value>Trop dur de choisir ? Le duel ne compte pas.</value>
+  </data>
+  <data name="Mobile_WelcomeRanking" xml:space="preserve">
+    <value>Ton classement se construit duel après duel.</value>
+  </data>
+  <data name="Mobile_NoDuel" xml:space="preserve">
+    <value>Il ne reste pas assez de films pour un duel. Touche un film écarté pour le remettre en jeu.</value>
+  </data>
+  <data name="Mobile_ShowExcluded" xml:space="preserve">
+    <value>Voir les films écartés</value>
+  </data>
+  <data name="Mobile_Retry" xml:space="preserve">
+    <value>Réessayer</value>
+  </data>
+  <data name="Mobile_SomethingWrong" xml:space="preserve">
+    <value>Quelque chose n'a pas marché</value>
+  </data>
+  <data name="Mobile_Privacy" xml:space="preserve">
+    <value>Confidentialité</value>
+  </data>
+  <data name="Mobile_PrivacyPolicy" xml:space="preserve">
+    <value>Lire la page complète</value>
+  </data>
+  <data name="Mobile_PrivacyHint" xml:space="preserve">
+    <value>MooltyMovie ne collecte rien : pas de compte, pas de publicité, pas de suivi. Tes profils, tes duels et ton classement restent sur ton téléphone et dans sa sauvegarde, si elle est activée.</value>
+  </data>
+  <data name="Mobile_RestoreTitle" xml:space="preserve">
+    <value>Ton classement est là</value>
+  </data>
+  <data name="Mobile_LockedTitle" xml:space="preserve">
+    <value>Une copie de ton classement existe</value>
+  </data>
+  <data name="Mobile_LockedMessage" xml:space="preserve">
+    <value>Cet appareil n'a pas encore la clé pour la lire. Vérifie que le trousseau iCloud est activé avec le même compte Apple, patiente un peu, puis réessaie. Sinon, tu peux repartir de zéro.</value>
+  </data>
+  <data name="Mobile_RestoreMessage" xml:space="preserve">
+    <value>iCloud a gardé {0} et {1}, sauvegardés le {2}.</value>
+  </data>
+  <data name="Mobile_RestoreReplaces" xml:space="preserve">
+    <value>Le reprendre remplace ce que tu viens de faire ici ({0}).</value>
+  </data>
+  <data name="Mobile_RestoreAccept" xml:space="preserve">
+    <value>Le reprendre</value>
+  </data>
+  <data name="Mobile_RestoreDecline" xml:space="preserve">
+    <value>Repartir de zéro</value>
+  </data>
+  <data name="Mobile_RestoreKeep" xml:space="preserve">
+    <value>Garder ce que j'ai ici</value>
+  </data>
+  <data name="Mobile_Backup" xml:space="preserve">
+    <value>Sauvegarde iCloud</value>
+  </data>
+  <data name="Mobile_BackupHint" xml:space="preserve">
+    <value>Si iCloud est activé pour MooltyMovie, une copie chiffrée de tes profils et de tes duels est gardée dans ton compte iCloud, pour les retrouver après une réinstallation. Pour la reprendre sur un autre appareil, active aussi le trousseau iCloud. Sans iCloud, MooltyMovie marche pareil, mais sans cette copie.</value>
+  </data>
+  <data name="Mobile_BackupNever" xml:space="preserve">
+    <value>Pas encore de copie.</value>
+  </data>
+  <data name="Mobile_BackupDate" xml:space="preserve">
+    <value>Dernière copie préparée pour iCloud : {0}</value>
+  </data>
+  <data name="Mobile_BackupFull" xml:space="preserve">
+    <value>Il n'y a plus de place pour la sauvegarde. Pour ne rien perdre, relie un autre appareil depuis l'écran Profils.</value>
+  </data>
+  <data name="Mobile_BackupOther" xml:space="preserve">
+    <value>Reprendre la sauvegarde du {0}</value>
+  </data>
+  <data name="Mobile_BackupErase" xml:space="preserve">
+    <value>Effacer la copie iCloud</value>
+  </data>
+  <data name="Mobile_BackupEraseMessage" xml:space="preserve">
+    <value>Toutes les copies de MooltyMovie dans ton compte iCloud sont effacées, à condition qu'iCloud soit activé pour MooltyMovie, et la sauvegarde s'arrête sur cet appareil. Tes profils et tes duels restent ici, mais tu ne pourras plus les retrouver si tu désinstalles MooltyMovie. Un autre iPhone avec MooltyMovie peut refaire sa propre copie.</value>
+  </data>
+  <data name="Mobile_BackupEraseAccept" xml:space="preserve">
+    <value>Effacer</value>
+  </data>
+  <data name="Mobile_BackupPaused" xml:space="preserve">
+    <value>Sauvegarde arrêtée sur cet appareil.</value>
+  </data>
+  <data name="Mobile_BackupResume" xml:space="preserve">
+    <value>Réactiver la sauvegarde</value>
+  </data>
+  <data name="Mobile_Contact" xml:space="preserve">
+    <value>Signaler un problème</value>
+  </data>
+  <data name="Mobile_UndoVote" xml:space="preserve">
+    <value>Annuler ce vote</value>
+  </data>
+  <data name="Mobile_DateFormat" xml:space="preserve">
+    <value>d MMMM yyyy 'à' HH:mm</value>
+  </data>
 </root>

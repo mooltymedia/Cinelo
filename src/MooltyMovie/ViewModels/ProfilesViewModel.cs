@@ -42,7 +42,7 @@ public partial class ProfilesViewModel(
         var erased = await profileRepository.CountErasedDuelsAsync(timeProvider.GetUtcNow(), cancellationToken);
         foreach (var profile in await profileRepository.GetAllAsync(cancellationToken))
         {
-            Profiles.Add(new ProfileEditViewModel(profile.Id, profile.Name, profile.DuelCount, erased.GetValueOrDefault(profile.Id)));
+            Profiles.Add(new ProfileEditViewModel(profile.Id, profile.Name, profile.MovieSelection, profile.DuelCount, erased.GetValueOrDefault(profile.Id)));
         }
 
         DeleteCommand.NotifyCanExecuteChanged();
@@ -58,7 +58,7 @@ public partial class ProfilesViewModel(
             name = TextFormat.Fill(Strings.Profiles_DefaultName, ++number);
         }
 
-        Profiles.Add(new ProfileEditViewModel(0, name));
+        Profiles.Add(new ProfileEditViewModel(0, name, MovieSelections.ForLanguage(TextFormat.Language)));
         DeleteCommand.NotifyCanExecuteChanged();
     }
 
@@ -192,12 +192,12 @@ public partial class ProfilesViewModel(
 
             foreach (var profile in Profiles.Where(profile => !profile.IsNew && profile.HasChanges))
             {
-                await profileRepository.UpdateAsync(profile.Id, profile.Name, now, cancellationToken);
+                await profileRepository.UpdateAsync(profile.Id, profile.Name, profile.MovieSelection, now, cancellationToken);
             }
 
             foreach (var profile in Profiles.Where(profile => profile.IsNew))
             {
-                await profileRepository.AddAsync(profile.Name, now, cancellationToken);
+                await profileRepository.AddAsync(profile.Name, profile.MovieSelection, now, cancellationToken);
             }
 
             CloseRequested?.Invoke(this, true);

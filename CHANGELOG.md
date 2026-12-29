@@ -9,14 +9,15 @@ Cinelo devient MooltyMovie, comme la chaîne YouTube, avec son logo et ses coule
 ### PC et mobile
 
 - Des duels entre deux affiches : un choix, et le classement Elo se met à jour. "Passer" et "Pas vu" évitent les choix impossibles, et le dernier vote s'annule.
-- 292 films connus, du monde entier et de France, avec leur affiche fournie par TMDB : ni compte, ni clé, ni internet.
+- 507 films connus, avec leur affiche fournie par TMDB : ni compte, ni clé, ni internet.
+- Chaque profil choisit ses films : "Monde entier" (289 films), "Français" (389, avec les affiches françaises) ou "Anglais" (407). Changer de choix n'efface aucun duel.
 - Le classement : médailles, Elo, victoires et défaites, films écartés, et une recherche par titre ou réalisateur.
 - Un profil par personne, avec ses duels, son classement et sa progression. La remise à zéro d'un classement s'annule pendant 30 jours.
 - "Relier un appareil" : les mêmes profils, duels et classements sur plusieurs appareils, avec un code à scanner ou à taper. Tout se met à jour tout seul, même après avoir joué sans réseau, et tout est chiffré avant de partir. Rien n'est envoyé tant qu'aucun appareil n'est relié.
 - Si l'appareil relié a déjà des duels, MooltyMovie demande à quel profil les ajouter, ou les garde à part.
 - Les films trop adultes (sexe, gore, ultra violence) ne sont pas proposés.
 - Sons et statistiques pendant les duels, à couper dans les paramètres pour jouer au calme ou voter à l'aveugle.
-- Français et anglais : l'application, les titres des films et les affiches.
+- Six langues, pour l'application et les titres des films : français, anglais, espagnol, portugais, allemand et italien. MooltyMovie suit la langue de l'appareil.
 
 ### PC
 
@@ -35,5 +36,5 @@ Cinelo devient MooltyMovie, comme la chaîne YouTube, avec son logo et ses coule
 
 - Les numéros repartent de 1.1.1 : elle est plus récente que la 4.2.1, qui ne la proposera pas d'elle-même. Installe-la par-dessus, tes données sont reprises, avec une sauvegarde automatique avant. La 4.2.1 ne sait plus ouvrir ces données ensuite.
 - Un profil enfant devient un profil normal et garde ses duels.
-- Le dossier de films et la clé TMDB disparaissent : tout le monde joue avec les 292 films de MooltyMovie. Les autres films de ton dossier quittent l'application avec leurs duels, et ton classement est recalculé sans eux.
+- Le dossier de films et la clé TMDB disparaissent : tout le monde joue avec les films de MooltyMovie. Les autres films de ton dossier quittent l'application avec leurs duels, et ton classement est recalculé sans eux.
 - L'export et l'import d'un profil par fichier disparaissent : "Relier un appareil" les remplace.

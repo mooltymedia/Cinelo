@@ -11,7 +11,7 @@
     <Grid SafeAreaEdges="None">
         <Grid SafeAreaEdges="Container" RowDefinitions="Auto,*,Auto" RowSpacing="14" Padding="16,6,16,16">
             <Grid HeightRequest="48">
-                <Border AutomationId="ProfilesBackButton" HorizontalOptions="Start" VerticalOptions="Center" WidthRequest="44" HeightRequest="44" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 22" BackgroundColor="#141418" SemanticProperties.Description="{x:Static text:Strings.Common_Close}">
+                <Border AutomationId="ProfilesBackButton" HorizontalOptions="Start" VerticalOptions="Center" WidthRequest="44" HeightRequest="44" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 22" BackgroundColor="#142131" SemanticProperties.Description="{x:Static text:Strings.Common_Close}">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnBackTapped" />
                     </Border.GestureRecognizers>
@@ -23,7 +23,7 @@
                 <VerticalStackLayout Spacing="12">
                     <Label Text="{x:Static local:MobileTexts.ProfilesHint}" TextColor="{StaticResource TextSecondaryColor}" FontSize="13" />
                     <VerticalStackLayout x:Name="Cards" Spacing="10" />
-                    <Border x:DataType="vm:DuelViewModel" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 16" BackgroundColor="#141418" Padding="16,14" Margin="0,10,0,0">
+                    <Border x:DataType="vm:DuelViewModel" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 16" BackgroundColor="#142131" Padding="16,14" Margin="0,10,0,0">
                         <VerticalStackLayout Spacing="10">
                             <Label x:Name="ProgressTitle" FontFamily="OpenSansSemibold" FontSize="16" MaxLines="1" LineBreakMode="TailTruncation" />
                             <Border HeightRequest="6" StrokeThickness="0" StrokeShape="RoundRectangle 3" BackgroundColor="{StaticResource SurfaceBorderColor}">
@@ -51,7 +51,7 @@
                             <Label Text="{x:Static text:Strings.Main_LevelsToolTip}" TextColor="{StaticResource TextSecondaryColor}" FontSize="12" />
                         </VerticalStackLayout>
                     </Border>
-                    <Border x:Name="DevicesCard" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 16" BackgroundColor="#141418" Padding="16,14">
+                    <Border x:Name="DevicesCard" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 16" BackgroundColor="#142131" Padding="16,14">
                         <VerticalStackLayout Spacing="10">
                             <Label x:Name="DevicesTitle" FontFamily="OpenSansSemibold" FontSize="16" />
                             <Label x:Name="DevicesHint" AutomationId="DevicesHint" TextColor="{StaticResource TextSecondaryColor}" FontSize="13" />
@@ -73,7 +73,7 @@
                     <TapGestureRecognizer Tapped="OnShadeTapped" />
                 </BoxView.GestureRecognizers>
             </BoxView>
-            <Border x:Name="Sheet" VerticalOptions="End" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 24,24,0,0" BackgroundColor="#17171C" Padding="20,20,20,8" SafeAreaEdges="All">
+            <Border x:Name="Sheet" VerticalOptions="End" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 24,24,0,0" BackgroundColor="#101B29" Padding="20,20,20,8" SafeAreaEdges="All">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer />
                 </Border.GestureRecognizers>
@@ -86,6 +86,13 @@
                         <Entry x:Name="NameEntry" AutomationId="ProfileNameEntry" BackgroundColor="Transparent" VerticalOptions="Fill" VerticalTextAlignment="Center" MaxLength="24" Placeholder="{x:Static text:Strings.Profiles_Name}" PlaceholderColor="{StaticResource TextSecondaryColor}" TextColor="{StaticResource TextPrimaryColor}" FontFamily="OpenSansRegular" FontSize="16" ReturnType="Done" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextChanged="OnNameChanged" />
                     </Border>
                     <Label x:Name="SheetError" IsVisible="False" TextColor="#FF8A80" FontSize="13" />
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="{x:Static text:Strings.Profiles_Selection}" FontFamily="OpenSansSemibold" FontSize="14" />
+                        <Border StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 12" BackgroundColor="{StaticResource SurfaceColor}" Padding="4">
+                            <Grid x:Name="SelectionTabs" ColumnDefinitions="*,*,*" ColumnSpacing="4" />
+                        </Border>
+                        <Label x:Name="SelectionHint" TextColor="{StaticResource TextSecondaryColor}" FontSize="12" />
+                    </VerticalStackLayout>
                     <Button x:Name="UndoResetButton" AutomationId="UndoResetButton" Clicked="OnUndoResetClicked" />
                     <Button x:Name="ResetButton" AutomationId="ResetProfileButton" Text="{x:Static text:Strings.Profiles_Reset}" TextColor="#FF8A80" Clicked="OnResetClicked" />
                     <Button x:Name="DeleteButton" AutomationId="DeleteProfileButton" Text="{x:Static text:Strings.Profiles_Delete}" TextColor="#FF8A80" Clicked="OnDeleteClicked" />
@@ -101,7 +108,7 @@
             <Grid.GestureRecognizers>
                 <TapGestureRecognizer />
             </Grid.GestureRecognizers>
-            <Border VerticalOptions="Center" MaximumWidthRequest="420" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 20" BackgroundColor="#1F1F26" Padding="20">
+            <Border VerticalOptions="Center" MaximumWidthRequest="420" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 20" BackgroundColor="#142131" Padding="20">
                 <VerticalStackLayout Spacing="20">
                     <Label x:Name="ConfirmTitle" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="20" />
                     <Label x:Name="ConfirmText" FontSize="16" />

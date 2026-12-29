@@ -1,15 +1,20 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using MooltyMovie.Core.Localization;
+using MooltyMovie.Core.Profiles;
 
 namespace MooltyMovie.ViewModels;
 
-public partial class ProfileEditViewModel(long id, string name, int duelCount = 0, int erasedDuelCount = 0) : ObservableObject
+public partial class ProfileEditViewModel(long id, string name, MovieSelection movieSelection, int duelCount = 0, int erasedDuelCount = 0) : ObservableObject
 {
     public long Id { get; } = id;
 
     public bool IsNew => Id == 0;
 
     public string OriginalName { get; } = name;
+
+    public MovieSelection OriginalSelection { get; } = movieSelection;
+
+    public IReadOnlyList<MovieSelectionChoice> Selections { get; } = MovieSelectionChoice.All;
 
     public int DuelCount { get; } = duelCount;
 
@@ -25,5 +30,8 @@ public partial class ProfileEditViewModel(long id, string name, int duelCount = 
     [ObservableProperty]
     public partial string Name { get; set; } = name;
 
-    public bool HasChanges => !string.Equals(Name.Trim(), OriginalName, StringComparison.Ordinal);
+    [ObservableProperty]
+    public partial MovieSelection MovieSelection { get; set; } = movieSelection;
+
+    public bool HasChanges => MovieSelection != OriginalSelection || !string.Equals(Name.Trim(), OriginalName, StringComparison.Ordinal);
 }

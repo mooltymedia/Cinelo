@@ -1,4 +1,3 @@
-using System.Text;
 using MooltyMovie.Core.Catalog;
 using MooltyMovie.Core.Localization;
 using MooltyMovie.Core.Movies;
@@ -20,12 +19,17 @@ public sealed class CatalogTitlesTests : IDisposable
         Assert.Equal("Les Dents de la mer", Jaws("Les Dents de la mer").DisplayTitle);
     }
 
-    [Fact]
-    public void DisplayTitle_InEnglish_TranslatesTheCatalogTitle()
+    [Theory]
+    [InlineData(AppLanguages.English, "Jaws")]
+    [InlineData(AppLanguages.Spanish, "Tiburón")]
+    [InlineData(AppLanguages.Portuguese, "Tubarão")]
+    [InlineData(AppLanguages.German, "Der weiße Hai")]
+    [InlineData(AppLanguages.Italian, "Lo squalo")]
+    public void DisplayTitle_InAnotherLanguage_TranslatesTheCatalogTitle(string language, string expected)
     {
-        Use(AppLanguages.English);
+        Use(language);
 
-        Assert.Equal("Jaws", Jaws("Les Dents de la mer").DisplayTitle);
+        Assert.Equal(expected, Jaws("Les Dents de la mer").DisplayTitle);
     }
 
     [Fact]
@@ -46,22 +50,6 @@ public sealed class CatalogTitlesTests : IDisposable
 
         Assert.Equal(["Jaws", "Kung Fu Panda"], titles);
     }
-
-    [Fact]
-    public void Catalog_OnlyParasiteKeepsItsTitleWithoutTranslation()
-    {
-        var missing = MovieCatalog.LoadEmbedded()
-            .Where(movie => !movie.Countries.Contains("FR")
-                && movie.EnglishTitle is null
-                && movie.OriginalTitle is not null
-                && Letters(movie.Title) != Letters(movie.OriginalTitle))
-            .Select(movie => movie.Title);
-
-        Assert.Equal(["Parasite"], missing);
-    }
-
-    private static string Letters(string title) =>
-        string.Concat(title.Normalize(NormalizationForm.FormD).Where(char.IsLetterOrDigit)).ToUpperInvariant();
 
     private static void Use(string code) => TextFormat.Use(AppLanguages.All.Single(language => language.Code == code));
 

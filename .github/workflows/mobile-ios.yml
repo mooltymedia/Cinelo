@@ -117,8 +117,8 @@ jobs:
             xcrun simctl terminate "$DEVICE" "$APP_ID" || true
             rm -f "$database-wal" "$database-shm"
             cp "$RUNNER_TEMP/$1.db" "$database"
-            [ "$2" = fr ] && name=Moi || name=Me
-            sqlite3 -bail "$database" "UPDATE profiles SET name = '$name' WHERE name IN ('Moi', 'Me')"
+            [ "$2" = fr ] && name=Moi films=french || name=Me films=english
+            sqlite3 -bail "$database" "UPDATE profiles SET name = '$name' WHERE name IN ('Moi', 'Me'); UPDATE profiles SET movie_selection = '$films'"
             xcrun simctl launch "$DEVICE" "$APP_ID" -AppleLanguages "($2)" -AppleLocale "$2"
             sleep 12
           }

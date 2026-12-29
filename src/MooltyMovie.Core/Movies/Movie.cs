@@ -1,4 +1,5 @@
 using MooltyMovie.Core.Catalog;
+using MooltyMovie.Core.Profiles;
 
 namespace MooltyMovie.Core.Movies;
 
@@ -24,6 +25,12 @@ public sealed class Movie
 
     public string? Director { get; init; }
 
+    public string? Region { get; init; }
+
+    public MovieSelection Selection { get; init; } = MovieSelection.French;
+
+    public bool IsSelected { get; init; } = true;
+
     public double EloRating { get; init; } = InitialEloRating;
 
     public int DuelCount { get; init; }
@@ -33,6 +40,8 @@ public sealed class Movie
     public MovieExclusion? Exclusion { get; init; }
 
     public bool IsExcluded => Exclusion is not null;
+
+    public bool IsPlayable => IsSelected && !IsExcluded;
 
     public DateTimeOffset? LastDuelAt { get; init; }
 }

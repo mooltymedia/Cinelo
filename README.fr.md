@@ -20,12 +20,12 @@ Tu préfères Titanic ou Gladiator ? Réponds, recommence,<br>et MooltyMovie con
 
 ## Pourquoi c'est bien
 
-- 🎬 **Prêt tout de suite** : 292 films connus, du monde entier et de France. Rien à régler, pas de compte, pas besoin d'internet.
+- 🎬 **Prêt tout de suite** : 507 films connus, et trois choix pour chaque profil : monde entier, français ou anglais. Rien à régler, pas de compte, pas besoin d'internet.
 - ⚔️ **Un clic suffit** : noter un film sur 10 est difficile, choisir entre deux est un jeu.
 - 🏆 **Un classement qui te ressemble** : chaque duel fait monter ou descendre les films, avec le même calcul Elo qu'aux échecs.
 - 👨‍👩‍👧 **Un profil par personne** : chacun ses duels et son classement.
 - 🎵 **Une ambiance de cinéma** : projecteurs, étincelles et musique. Tout se coupe si tu préfères le calme.
-- 🌍 **En français et en anglais** : l'appli, les titres des films et les affiches.
+- 🌍 **En six langues** : français, anglais, espagnol, portugais, allemand et italien, pour l'appli et les titres des films.
 - 💾 **Chez toi** : tes profils et tes duels restent sur ton appareil, sans compte à créer.
 
 ## Simple, duel après duel

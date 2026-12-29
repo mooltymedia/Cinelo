@@ -20,6 +20,8 @@ public sealed record SyncRecord
 
     public string? Name { get; init; }
 
+    public string? MovieSelection { get; init; }
+
     public long? ResetPosition { get; init; }
 
     public string? ProfileId { get; init; }

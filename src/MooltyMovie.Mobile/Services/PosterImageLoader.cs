@@ -11,7 +11,7 @@ public sealed class PosterImageLoader : IPosterImageLoader
         return Task.Run(
             () =>
             {
-                var name = EmbeddedPosters.Find(movie.CatalogId);
+                var name = EmbeddedPosters.Find(movie);
                 var source = Load(name);
                 if (source is not null)
                 {

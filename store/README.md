@@ -1,6 +1,6 @@
 # Magasins
 
-Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsoft Store. La version Windows est en ligne dans le [Microsoft Store](https://apps.microsoft.com/detail/9ND0HBPFRFPK) depuis le 27 décembre 2026. La version iPhone est en test interne sur TestFlight, rien n'est soumis à l'App Store ni à Google Play.
+Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsoft Store. La fiche du [Microsoft Store](https://apps.microsoft.com/detail/9ND0HBPFRFPK) existe, sans version à télécharger tant que la 1.2.0 n'est pas sortie. La version iPhone est en test interne sur TestFlight, rien n'est soumis à l'App Store ni à Google Play.
 
 | Élément | Où |
 |---|---|
@@ -21,7 +21,7 @@ Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsof
 | Publicité | Non |
 | Chiffrement (Apple) | Aucun, déclaré dans `Info.plist` (`ITSAppUsesNonExemptEncryption`) |
 | Partage entre utilisateurs, achats, position | Non |
-| Contenu livré (292 affiches et titres) | Vraies affiches de TMDB, regardées le 28/12/2026 : armes, un peu de sang, images d'horreur, tabac, un couple en maillot enlacé ("La Piscine"). Dix films trop adultes ont été retirés le 29/12/2026, dont "Saw" et son membre coupé. Refaire les questionnaires avant d'envoyer cette version |
+| Contenu livré (507 films, jusqu'à deux affiches chacun) | Vraies affiches de TMDB, regardées le 28/12/2026 : armes, un peu de sang, images d'horreur, tabac, un couple en maillot enlacé ("La Piscine"). Dix films trop adultes ont été retirés le 29/12/2026, dont "Saw" et son membre coupé. 215 films ont été ajoutés ensuite : leurs affiches restent à vérifier. Refaire les questionnaires avant d'envoyer cette version |
 | Contenu en ligne, sur toutes les versions | Aucun : les affiches sont dans l'application |
 | Adresse de confidentialité | `https://mooltymovie.mooltymedia.com/confidentialite` et `https://mooltymovie.mooltymedia.com/en/privacy` |
 
@@ -36,7 +36,7 @@ Tout ce qu'il faut pour les fiches de l'App Store, de Google Play et du Microsof
 
 La version du Store est le même programme que le setup, dans un paquet MSIX. Microsoft la signe et la met à jour. Les fichiers de GitHub ne changent pas et restent non signés.
 
-Le compte Particulier existe, le nom "MooltyMovie" est réservé et l'éditeur affiché est MooltyMedia. L'identité donnée par Microsoft est dans le script. La 4.2.1 est en ligne.
+Le compte Particulier existe, le nom "MooltyMovie" est réservé et l'éditeur affiché est MooltyMedia. L'identité donnée par Microsoft est dans le script. La 4.2.1, sous l'ancien nom Cinelo, n'est plus proposée.
 
 1. Fabriquer le paquet :
 

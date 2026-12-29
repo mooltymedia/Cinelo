@@ -22,7 +22,7 @@ Tout ce que demande la Play Console, dans l'ordre. Règles lues sur l'aide de Go
 
 | Champ | Français | Anglais (États-Unis) |
 |---|---|---|
-| Description courte | Deux affiches, un choix : classe tes films préférés, duel après duel. | Two posters, one choice: rank your favorite films, one duel at a time. |
+| Description courte | Deux affiches, un choix : classe tes films préférés, duel après duel. | Two posters, one choice: rank your favorite movies, one duel at a time. |
 | Description complète | [listing-fr.md](listing-fr.md) | [listing-en.md](listing-en.md) |
 | Icône | `images/google-icon.png` | la même |
 | Image de présentation | `images/google-banner-fr.png` | `images/google-banner-en.png` |
@@ -95,7 +95,7 @@ Google garde la clé finale (Play App Signing). La clé créée ici sert seuleme
 3. Demander l'accès à la production. Google pose des questions sur les testeurs, leurs retours et les corrections faites : noter les retours pendant le test.
 4. Publier dans tous les pays.
 
-### Nouveautés de la version 1.1.1
+### Nouveautés de la version 1.2.0
 
 | Français | Anglais |
 |---|---|

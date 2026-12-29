@@ -1,5 +1,6 @@
 using System.Text.Json;
 using MooltyMovie.Core.Catalog;
+using MooltyMovie.Core.Localization;
 
 namespace MooltyMovie.Tests.Catalog;
 
@@ -21,11 +22,13 @@ public sealed class MovieCatalogTests
     [Fact]
     public void LoadEmbedded_ReturnsCompleteMoviesWithUniqueIds()
     {
-        Assert.Equal(292, _catalog.Count);
+        Assert.Equal(507, _catalog.Count);
         Assert.Equal(_catalog.Count, _catalog.Select(movie => movie.Id).Distinct().Count());
         Assert.All(_catalog, movie =>
         {
-            Assert.False(string.IsNullOrWhiteSpace(movie.Title));
+            Assert.All(AppLanguages.All, language => Assert.False(string.IsNullOrWhiteSpace(movie.Titles[language.Code])));
+            Assert.True(movie.Region is "WORLD" or "FR" or "GB" or "US");
+            Assert.InRange(movie.RuntimeMinutes ?? 0, 10, 299);
             Assert.False(string.IsNullOrWhiteSpace(movie.Director));
             Assert.InRange(movie.ReleaseYear, 1900, 2100);
             Assert.NotEmpty(movie.Countries);

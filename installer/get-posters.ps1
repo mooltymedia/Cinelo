@@ -15,11 +15,19 @@ $limit = (Get-Date).AddDays(-150)
 $movies = @([IO.File]::ReadAllText($catalogFile) | ConvertFrom-Json | ForEach-Object { $_ })
 $numbers = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'posters.json')) | ConvertFrom-Json
 $unknown = @($movies | Where-Object { -not $numbers.($_.id) })
-if ($unknown.Count -gt 0) { throw "Numéro TMDB absent de installer\posters.json : $($unknown.title -join ', ')" }
+if ($unknown.Count -gt 0) { throw "Numéro TMDB absent de installer\posters.json : $($unknown.titles.fr -join ', ')" }
 
 function Test-Recent([string]$Path) {
     (Test-Path $Path) -and (Get-Item $Path).LastWriteTime -gt $limit
 }
+
+$targets = @(foreach ($movie in $movies) {
+    $language = if ($movie.region -eq 'FR') { 'fr-FR' } else { 'en-US' }
+    [pscustomobject]@{ Movie = $movie; Language = $language; File = Join-Path $posters "$($movie.id).jpg" }
+    if ($movie.region -eq 'WORLD') {
+        [pscustomobject]@{ Movie = $movie; Language = 'fr-FR'; File = Join-Path $posters "fr/$($movie.id).jpg" }
+    }
+})
 
 if (Test-Path $posters) {
     Get-ChildItem $posters -Recurse -Filter *.jpg | Where-Object { $_.BaseName -notin $movies.id } | Remove-Item
@@ -89,18 +97,18 @@ function Send-Batches([object[]]$Items, [scriptblock]$CreateRequest, [scriptbloc
             }
             catch {
                 if ($_.Exception.Message -like '*refuse*') { throw 'TMDB refuse la clé.' }
-                Write-Warning "$($item.Movie.title) : $($_.Exception.Message)"
+                Write-Warning "$($item.Movie.titles.fr) : $($_.Exception.Message)"
                 $item
             }
         }
     }
 }
 
-New-Item -ItemType Directory -Force $posters, (Join-Path $posters 'en') | Out-Null
+New-Item -ItemType Directory -Force $posters, (Join-Path $posters 'fr') | Out-Null
 $paths = @{}
-$searches = @(foreach ($movie in $movies) { foreach ($language in 'fr-FR', 'en-US') { [pscustomobject]@{ Movie = $movie; Language = $language } } })
+$searches = $targets
 
-"Recherche des affiches de $($movies.Count) films..."
+"Recherche de $($searches.Count) affiches..."
 $failures = Send-All $searches {
     param($item)
     $address = "$($ApiAddress)movie/$($numbers.($item.Movie.id))?language=$($item.Language)"
@@ -115,15 +123,14 @@ $failures = Send-All $searches {
     $paths["$($item.Language)/$($item.Movie.id)"] = $path
 }
 
-$downloads = @(foreach ($movie in $movies) {
-    $french = $paths["fr-FR/$($movie.id)"]
-    $english = $paths["en-US/$($movie.id)"]
-    $englishFile = Join-Path $posters "en/$($movie.id).jpg"
-    if ($french) { [pscustomobject]@{ Movie = $movie; Address = "$ImageAddress$french"; File = Join-Path $posters "$($movie.id).jpg" } }
-    if ($english -and $english -ne $french) { [pscustomobject]@{ Movie = $movie; Address = "$ImageAddress$english"; File = $englishFile } }
-    elseif ($english -and (Test-Path $englishFile)) { Remove-Item $englishFile }
-}) | Where-Object { -not (Test-Recent $_.File) }
-$downloads = @($downloads)
+$chosen = @(foreach ($search in $searches) {
+    $path = $paths["$($search.Language)/$($search.Movie.id)"]
+    $isSecond = $search.Movie.region -eq 'WORLD' -and $search.Language -eq 'fr-FR'
+    if ($path -and -not ($isSecond -and $path -eq $paths["en-US/$($search.Movie.id)"])) {
+        [pscustomobject]@{ Movie = $search.Movie; Address = "$ImageAddress$path"; File = $search.File }
+    }
+})
+$downloads = @($chosen | Where-Object { -not (Test-Recent $_.File) })
 
 "Téléchargement de $($downloads.Count) images..."
 if ($downloads.Count -gt 0) {
@@ -146,5 +153,6 @@ if ($downloads.Count -gt 0) {
 
 if ($failures -gt 0) { throw "$failures échec(s) : relance le script, il reprend où il en était." }
 [IO.File]::WriteAllText($complete, (Get-Date).ToString('yyyy-MM-dd'))
+Get-ChildItem $posters -Recurse -Filter *.jpg | Where-Object { $_.FullName -notin @($chosen | ForEach-Object { [IO.Path]::GetFullPath($_.File) }) } | Remove-Item
 $files = @(Get-ChildItem $posters -Recurse -Filter *.jpg)
 "Terminé : $($files.Count) images, $([Math]::Round(($files | Measure-Object Length -Sum).Sum / 1MB)) Mo."

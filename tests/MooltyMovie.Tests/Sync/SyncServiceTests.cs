@@ -94,7 +94,7 @@ public sealed class SyncServiceTests
         await phone.PlayAsync(12);
         await phone.UndoAsync();
         await phone.ExcludeAsync("Q25188", MovieExclusion.NotInterested);
-        await phone.Profiles.AddAsync("Invité", phone.Time.GetUtcNow(), CancellationToken);
+        await phone.Profiles.AddAsync("Invité", MovieSelection.French, phone.Time.GetUtcNow(), CancellationToken);
         await phone.PlayAsync(4, "Invité");
         await SyncBothAsync(phone, computer);
 
@@ -105,7 +105,7 @@ public sealed class SyncServiceTests
         await computer.ResetAsync();
         await computer.PlayAsync(3);
         var guest = await computer.GetProfileAsync("Invité");
-        await computer.Profiles.UpdateAsync(guest.Id, "Petit", computer.Time.GetUtcNow().AddMinutes(5), CancellationToken);
+        await computer.Profiles.UpdateAsync(guest.Id, "Petit", MovieSelection.French, computer.Time.GetUtcNow().AddMinutes(5), CancellationToken);
         await computer.ExcludeAsync("Q25188", null);
         await SyncBothAsync(computer, phone);
 
@@ -315,7 +315,7 @@ public sealed class SyncServiceTests
         using var computer = await CreateAsync(server, 1);
         using var phone = await CreateAsync(server, 2);
         await computer.PlayAsync(10);
-        await computer.Profiles.AddAsync("Autre", computer.Time.GetUtcNow(), CancellationToken);
+        await computer.Profiles.AddAsync("Autre", MovieSelection.French, computer.Time.GetUtcNow(), CancellationToken);
         await computer.PlayAsync(6, "Autre");
         await phone.LinkAsync(computer);
 
@@ -344,7 +344,7 @@ public sealed class SyncServiceTests
         using var computer = await CreateAsync(server, 1);
         using var phone = await CreateAsync(server, 2);
         await computer.PlayAsync(2);
-        await computer.Profiles.AddAsync("Autre", computer.Time.GetUtcNow(), CancellationToken);
+        await computer.Profiles.AddAsync("Autre", MovieSelection.French, computer.Time.GetUtcNow(), CancellationToken);
         await computer.PlayAsync(6, "Autre");
         await phone.LinkAsync(computer);
         await phone.Service.LeaveAsync(CancellationToken);
@@ -367,12 +367,12 @@ public sealed class SyncServiceTests
         using var computer = await CreateAsync(server, 1);
         using var phone = await CreateAsync(server, 2);
         await computer.PlayAsync(2);
-        await computer.Profiles.AddAsync("Autre", computer.Time.GetUtcNow(), CancellationToken);
+        await computer.Profiles.AddAsync("Autre", MovieSelection.French, computer.Time.GetUtcNow(), CancellationToken);
         await computer.PlayAsync(6, "Autre");
         await phone.LinkAsync(computer);
         await phone.Service.LeaveAsync(CancellationToken);
         await computer.Profiles.DeleteAsync((await computer.GetProfileAsync("Autre")).Id, CancellationToken);
-        await computer.Profiles.AddAsync("Nouveau", computer.Time.GetUtcNow(), CancellationToken);
+        await computer.Profiles.AddAsync("Nouveau", MovieSelection.French, computer.Time.GetUtcNow(), CancellationToken);
         await computer.PlayAsync(3, "Nouveau");
         await computer.SyncAsync();
 

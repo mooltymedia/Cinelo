@@ -68,7 +68,7 @@
                     <Label Text="{Binding UndefeatedText}" TextColor="#0B2447" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="11" />
                 </Border>
                 <Label x:Name="EloLabel" Text="{Binding EloText}" IsVisible="{Binding ShowsFigures}" TextColor="#C4C4CE" FontSize="13" />
-                <Border x:Name="ExcludeChip" Margin="0,14,0,0" Padding="14,0" HeightRequest="36" StrokeThickness="1" Stroke="#3A3A46" StrokeShape="RoundRectangle 18" BackgroundColor="#B3141418" HorizontalOptions="Start" AutomationProperties.IsInAccessibleTree="True">
+                <Border x:Name="ExcludeChip" Margin="0,14,0,0" Padding="14,0" HeightRequest="36" StrokeThickness="1" Stroke="#263A52" StrokeShape="RoundRectangle 18" BackgroundColor="#B3142131" HorizontalOptions="Start" AutomationProperties.IsInAccessibleTree="True">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding ExcludeCommand, Source={x:Reference Card}, x:DataType={x:Null}}" />
                     </Border.GestureRecognizers>

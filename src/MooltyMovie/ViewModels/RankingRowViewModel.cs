@@ -22,7 +22,7 @@ public sealed class RankingRowViewModel(RankingEntry entry)
 
     public bool HasSection => SectionTitle is not null;
 
-    public string? Poster { get; } = EmbeddedPosters.Find(entry.Movie.CatalogId);
+    public string? Poster { get; } = EmbeddedPosters.Find(entry.Movie);
 
     public string Title => Entry.Movie.DisplayTitle;
 

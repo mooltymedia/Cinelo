@@ -33,19 +33,27 @@ A profile moves between devices with "Link a device", in the profiles window: du
 
 ## Movies offered
 
-All profiles play with the same list, which comes with MooltyMovie: 292 movies, including 100 from France.
+The list comes with MooltyMovie: 507 movies. Each profile chooses its movies, whatever the app's language:
+
+| Choice | Movies offered | Number |
+|---|---|---|
+| Worldwide | Movies known everywhere | 289 |
+| French | The same ones and French movies | 389 |
+| English | The same ones and more British and American movies | 407 |
+
+A new profile follows the language: "French" in French, "English" in English, otherwise "Worldwide". Changing the choice erases nothing: a movie you have already ranked stays in the ranking, but no longer comes up in duels if it is not offered anymore.
 
 Movies that are too adult (sex, gore, extreme violence) are not offered. Ten movies were removed for this reason: Saw, Friday the 13th, A Clockwork Orange, The Exorcist, Kill Bill: Volume 1, The Fly, The Thing, A Nightmare on Elm Street, Going Places and Scarface. They no longer appear in duels or in the ranking, even if you had already ranked them; their duels stay in the database.
 
 ## Posters
 
-The posters are in the app, so it doesn't need the internet to show them. They come from [TMDB](https://www.themoviedb.org/), in English or in French depending on the language.
+The posters are in the app, so it doesn't need the internet to show them. They come from [TMDB](https://www.themoviedb.org/), in French for "French" profiles and in English for the others.
 
 ## Language
 
-MooltyMovie is available in English and in French. The first time, it follows the language of Windows, and English is used for any other language. The "Language" choice in the Settings applies to all profiles, the next time MooltyMovie starts.
+MooltyMovie is available in English, French, Spanish, Brazilian Portuguese, German and Italian. The first time, it follows the language of Windows, and English is used for any other language. The "Language" choice in the Settings applies to all profiles, the next time MooltyMovie starts.
 
-In English, movies have their English title, on screen and on their poster. French movies keep their French title unless they are well known under an English one. Changing the language doesn't touch duels or rankings.
+Movie titles follow the app's language. Changing the language doesn't touch duels, rankings or the choice of movies.
 
 ## Elo ranking
 

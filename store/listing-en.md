@@ -8,15 +8,15 @@ MooltyMovie
 
 ## Subtitle, Apple (30 characters)
 
-Rank your favorite films
+Rank your favorite movies
 
 ## Short description, Google (80 characters)
 
-Two posters, one choice: rank your favorite films, one duel at a time.
+Two posters, one choice: rank your favorite movies, one duel at a time.
 
 ## Promotional text, Apple (170 characters)
 
-Titanic or Gladiator? Tap the film you prefer, repeat, and your true ranking appears. Free, with no account and no ads.
+Titanic or Gladiator? Tap the movie you prefer, repeat, and your true ranking appears. Free, with no account and no ads.
 
 ## Keywords, Apple (100 bytes)
 
@@ -24,24 +24,24 @@ movie,cinema,ranking,duel,versus,elo,top,poster,classic,family,quiz,game,choice,
 
 ## Description (4,000 characters)
 
-Two films. One choice. Your true ranking.
+Two movies. One choice. Your true ranking.
 
-Rating a film out of 10 is hard. Choosing between two is a game. MooltyMovie shows you two posters: tap the one you prefer, and repeat. Duel after duel, the ranking of your favorite films builds itself.
+Rating a movie out of 10 is hard. Choosing between two is a game. MooltyMovie shows you two posters: tap the one you prefer, and repeat. Duel after duel, the ranking of your favorite movies builds itself.
 
 READY RIGHT AWAY
-292 well-known films, from around the world and from France, are already there. No account, nothing to set up, no internet needed.
+507 well-known movies are already there, and each profile chooses its own: worldwide, French or English. No account, nothing to set up, no internet needed.
 
 ONE TAP IS ENOUGH
-Tap the film you prefer. Haven't seen it? Set it aside. Too hard to choose? Skip. Changed your mind? Undo your last vote.
+Tap the movie you prefer. Haven't seen it? Set it aside. Too hard to choose? Skip. Changed your mind? Undo your last vote.
 
 A RANKING THAT IS TRULY YOURS
-Each duel moves films up or down, with the same Elo system used in chess. Browse your ranking, search for a film, check its wins and losses.
+Each duel moves movies up or down, with the same Elo system used in chess. Browse your ranking, search for a movie, check its wins and losses.
 
 ONE PROFILE PER PERSON
 Everyone has their own duels and their own ranking.
 
 REAL POSTERS
-Every film in the list has its poster, already in the app: you can play offline.
+Every movie in the list has its poster, already in the app: you can play offline.
 
 YOUR DUELS FOLLOW YOU
 Link your devices with a code: same profiles, same duels, same ranking everywhere. Everything is encrypted before it leaves. Your duels are also in your phone's backup, if it is turned on.
@@ -49,7 +49,7 @@ Link your devices with a code: same profiles, same duels, same ranking everywher
 NOTHING TO HIDE
 Free, no ads, no purchases, no tracking. MooltyMedia cannot read your data.
 
-In English and French, following your phone's language.
+In English, French, Spanish, Portuguese, German and Italian, following your phone's language.
 
 Film titles and posters belong to their respective owners. MooltyMovie is not affiliated with any studio. This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
 
@@ -63,6 +63,6 @@ Same description, with these changes:
 
 Keywords (7 at most): movie ranking app, cinema, ranking, duel, top, elo, family
 
-## What's new in version 1.1.1 (mobile)
+## What's new in version 1.2.0 (mobile)
 
 First version of MooltyMovie on phones.

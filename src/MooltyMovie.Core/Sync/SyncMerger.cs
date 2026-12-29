@@ -43,7 +43,7 @@ internal sealed class SyncMerger(
     private async Task LoadAsync()
     {
         var movies = await QueryAsync<(string CatalogId, long Id)>("SELECT catalog_id, id FROM movies;");
-        var profiles = await QueryAsync<ProfileState>("SELECT id, sync_id, name, reset_position, updated_at FROM profiles;");
+        var profiles = await QueryAsync<ProfileState>("SELECT id, sync_id, name, movie_selection, reset_position, updated_at FROM profiles;");
 
         _movieIds = movies.ToDictionary(movie => movie.CatalogId, movie => movie.Id, StringComparer.Ordinal);
         _profiles = profiles.ToDictionary(profile => profile.SyncId, StringComparer.Ordinal);
@@ -106,6 +106,7 @@ internal sealed class SyncMerger(
             {
                 SyncId = record.Id,
                 Name = record.Name!.Trim(),
+                MovieSelection = KnownSelection(record) ?? MovieSelections.ToCode(Profile.Default.MovieSelection),
                 ResetPosition = record.ResetPosition ?? 0,
                 UpdatedAt = record.UpdatedAt!.Value,
                 HasChanged = true,
@@ -114,10 +115,13 @@ internal sealed class SyncMerger(
         }
 
         var name = record.Name!.Trim();
+        var selection = KnownSelection(record) ?? profile.MovieSelection;
         var order = Compare(record.UpdatedAt!.Value, name, profile.UpdatedAt, profile.Name);
+        order = order != 0 ? order : string.CompareOrdinal(selection, profile.MovieSelection);
         if (order > 0)
         {
             profile.Name = name;
+            profile.MovieSelection = selection;
             profile.UpdatedAt = record.UpdatedAt.Value;
             profile.HasChanged = true;
         }
@@ -135,6 +139,9 @@ internal sealed class SyncMerger(
             _profilesToSend.Add(record.Id);
         }
     }
+
+    private static string? KnownSelection(SyncRecord record) =>
+        MovieSelections.FromCode(record.MovieSelection) is { } selection ? MovieSelections.ToCode(selection) : null;
 
     private void SeparateNames()
     {
@@ -172,6 +179,7 @@ internal sealed class SyncMerger(
             {
                 SyncId = Guid.NewGuid().ToString("N"),
                 Name = Profile.Default.Name,
+                MovieSelection = MovieSelections.ToCode(Profile.Default.MovieSelection),
                 UpdatedAt = now,
                 HasChanged = true,
             });
@@ -189,8 +197,8 @@ internal sealed class SyncMerger(
             {
                 profile.Id = await connection.ExecuteScalarAsync<long>(new CommandDefinition(
                     """
-                    INSERT INTO profiles (sync_id, name, reset_position, created_at, updated_at)
-                    VALUES (@SyncId, @Name, @ResetPosition, @UpdatedAt, @UpdatedAt)
+                    INSERT INTO profiles (sync_id, name, movie_selection, reset_position, created_at, updated_at)
+                    VALUES (@SyncId, @Name, @MovieSelection, @ResetPosition, @UpdatedAt, @UpdatedAt)
                     RETURNING id;
                     """,
                     profile,
@@ -202,7 +210,7 @@ internal sealed class SyncMerger(
                 await ExecuteAsync(
                     """
                     UPDATE profiles
-                    SET name = @Name, reset_position = @ResetPosition, updated_at = @UpdatedAt
+                    SET name = @Name, movie_selection = @MovieSelection, reset_position = @ResetPosition, updated_at = @UpdatedAt
                     WHERE id = @Id;
                     """,
                     profile);
@@ -404,6 +412,8 @@ internal sealed class SyncMerger(
         public required string SyncId { get; init; }
 
         public required string Name { get; set; }
+
+        public required string MovieSelection { get; set; }
 
         public long ResetPosition { get; set; }
 

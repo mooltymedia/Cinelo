@@ -217,7 +217,7 @@ public sealed class DuelServiceTests : IDisposable
         await _service.SetExclusionAsync(pair.Right.Id, MovieExclusion.NotSeen, CancellationToken);
 
         var profiles = new ProfileRepository(_database.ConnectionFactory);
-        _profileContext.Set(await profiles.AddAsync("Léa", _timeProvider.GetUtcNow(), CancellationToken));
+        _profileContext.Set(await profiles.AddAsync("Léa", MovieSelection.French, _timeProvider.GetUtcNow(), CancellationToken));
 
         var movies = await GetMoviesAsync();
         Assert.All(movies.Values, movie =>

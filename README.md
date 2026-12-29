@@ -20,12 +20,12 @@ Titanic or Gladiator? Pick one, then do it again,<br>and MooltyMovie builds the 
 
 ## Why you'll like it
 
-- 🎬 **Ready to play**: 292 famous movies from around the world and from France. Nothing to set up, no account, no internet needed.
+- 🎬 **Ready to play**: 507 famous movies, and three choices for each profile: worldwide, French or English. Nothing to set up, no account, no internet needed.
 - ⚔️ **One click is enough**: rating a movie out of 10 is hard, choosing between two is a game.
 - 🏆 **A ranking that looks like you**: each duel moves movies up or down, with the same Elo system as chess.
 - 👨‍👩‍👧 **One profile per person**: everyone has their own duels and ranking.
 - 🎵 **The feel of a movie theater**: spotlights, sparks and music. Turn it all off if you prefer things quiet.
-- 🌍 **In English and in French**: the app, the movie titles and the posters.
+- 🌍 **In six languages**: English, French, Spanish, Portuguese, German and Italian, for the app and the movie titles.
 - 💾 **Yours alone**: your profiles and duels stay on your device, with no account to create.
 
 ## Simple, duel after duel

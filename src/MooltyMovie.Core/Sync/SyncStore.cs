@@ -26,9 +26,9 @@ public sealed class SyncStore(ISqliteConnectionFactory connectionFactory, TimePr
 
     private const string SelectProfilesSql =
         """
-        SELECT 'profile' AS entity, sync_id AS id, name, reset_position, updated_at, NULL AS is_deleted FROM profiles
+        SELECT 'profile' AS entity, sync_id AS id, name, movie_selection, reset_position, updated_at, NULL AS is_deleted FROM profiles
         UNION ALL
-        SELECT 'profile', sync_id, NULL, NULL, NULL, 1 FROM deleted_profiles
+        SELECT 'profile', sync_id, NULL, NULL, NULL, NULL, 1 FROM deleted_profiles
         """;
 
     internal const string ReadProfilesSql =

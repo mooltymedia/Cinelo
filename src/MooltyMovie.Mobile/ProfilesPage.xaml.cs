@@ -14,6 +14,7 @@ public partial class ProfilesPage : ContentPage
     private readonly MobileSync _sync;
     private readonly IServiceProvider _services;
     private Profile? _edited;
+    private MovieSelection _selection;
     private bool _isBusy;
     private TaskCompletionSource<bool>? _confirmation;
 
@@ -25,6 +26,7 @@ public partial class ProfilesPage : ContentPage
         _switcher = switcher;
         _duel = duel;
         InitializeComponent();
+        CreateSelectionTabs();
         BindingContext = duel;
     }
 
@@ -160,12 +162,46 @@ public partial class ProfilesPage : ContentPage
         UndoResetButton.Text = TextFormat.Fill(
             Strings.Profiles_UndoReset, TextFormat.Count(erasedDuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other));
         ResetButton.IsVisible = profile?.DuelCount > 0;
+        ShowSelection(profile?.MovieSelection ?? MovieSelections.ForLanguage(TextFormat.Language));
         DeleteButton.IsVisible = profile is not null && _switcher.Profiles.Count > 1;
         ShowError(null);
         UpdateAvatar();
         Sheet.TranslationY = 420;
         SheetLayer.IsVisible = true;
         await Task.WhenAll(Shade.FadeToAsync(1, 180), Sheet.TranslateToAsync(0, 0, 240, Easing.CubicOut));
+    }
+
+    private void CreateSelectionTabs()
+    {
+        foreach (var (selection, column) in MovieSelections.All.Select((selection, index) => (selection, index)))
+        {
+            var tab = new Button
+            {
+                AutomationId = $"Selection{selection}",
+                Text = MovieSelections.DisplayName(selection),
+                CommandParameter = selection,
+                BorderWidth = 0,
+                CornerRadius = 9,
+                FontSize = 13,
+                HeightRequest = 44,
+                Padding = new Thickness(4, 0),
+            };
+            tab.Clicked += (_, _) => ShowSelection(selection);
+            SelectionTabs.Add(tab, column);
+        }
+    }
+
+    private void ShowSelection(MovieSelection selection)
+    {
+        _selection = selection;
+        SelectionHint.Text = MovieSelections.Description(selection);
+        foreach (var tab in SelectionTabs.Children.OfType<Button>())
+        {
+            var isSelected = Equals(tab.CommandParameter, selection);
+            tab.BackgroundColor = isSelected ? Color.FromArgb("#F5A623") : Colors.Transparent;
+            tab.TextColor = isSelected ? Color.FromArgb("#2A1E00") : Colors.White;
+            SemanticProperties.SetDescription(tab, isSelected ? $"{tab.Text}, {Strings.Selection_Selected}" : tab.Text);
+        }
     }
 
     private async Task CloseSheetAsync()
@@ -204,11 +240,11 @@ public partial class ProfilesPage : ContentPage
 
         if (_edited is not { } profile)
         {
-            await _switcher.AddAsync(name);
+            await _switcher.AddAsync(name, _selection);
         }
         else
         {
-            await _switcher.UpdateAsync(profile, name);
+            await _switcher.UpdateAsync(profile, name, _selection);
         }
 
         ShowCards();

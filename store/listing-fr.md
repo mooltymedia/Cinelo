@@ -29,7 +29,7 @@ Deux films. Un seul choix. Ton vrai classement.
 Noter un film sur 10 est difficile. Choisir entre deux, c'est un jeu. MooltyMovie te montre deux affiches : touche celle que tu préfères, et recommence. Duel après duel, le classement de tes films préférés se construit tout seul.
 
 PRÊT TOUT DE SUITE
-292 films connus, du monde entier et de France, sont déjà là. Pas de compte, rien à régler, pas besoin d'internet.
+507 films connus sont déjà là, et chaque profil choisit les siens : monde entier, français ou anglais. Pas de compte, rien à régler, pas besoin d'internet.
 
 UN GESTE SUFFIT
 Touche ton film préféré. Tu ne l'as pas vu ? Écarte-le. Trop dur de choisir ? Passe. Tu t'es trompé ? Annule ton dernier vote.
@@ -49,7 +49,7 @@ Relie tes appareils avec un code : mêmes profils, mêmes duels, même classemen
 RIEN À CACHER
 Gratuit, sans publicité, sans achat, sans suivi. MooltyMedia ne peut pas lire tes données.
 
-En français et en anglais, selon la langue du téléphone.
+En français, anglais, espagnol, portugais, allemand et italien, selon la langue du téléphone.
 
 Les titres et les affiches de films appartiennent à leurs ayants droit. MooltyMovie n'est lié à aucun studio. Ce produit utilise TMDB et les API de TMDB, mais n'est ni soutenu, ni certifié, ni approuvé de quelque façon par TMDB.
 
@@ -63,6 +63,6 @@ Même description, avec ces changements :
 
 Mots-clés (7 au plus) : film, cinéma, classement, duel, top, elo, famille
 
-## Nouveautés de la version 1.1.1 (mobile)
+## Nouveautés de la version 1.2.0 (mobile)
 
 Première version de MooltyMovie sur téléphone.

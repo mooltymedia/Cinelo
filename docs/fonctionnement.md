@@ -24,19 +24,27 @@ Un profil passe d'un appareil à l'autre avec "Relier un appareil", dans la fen�
 
 ## Films proposés
 
-Tous les profils jouent avec la même liste, embarquée dans l'application : `src/MooltyMovie.Core/Catalog/catalog.json`, 292 films dont 100 pour la France, chacun avec son identifiant Wikidata.
+La liste est embarquée dans l'application : `src/MooltyMovie.Core/Catalog/catalog.json`, 507 films, chacun avec son identifiant Wikidata. Chaque profil choisit ses films, quelle que soit la langue de l'application :
+
+| Choix | Films proposés | Nombre |
+|---|---|---|
+| Monde entier | Films connus partout | 289 |
+| Français | Les mêmes et les films français | 389 |
+| Anglais | Les mêmes et plus de films britanniques et américains | 407 |
+
+Un nouveau profil prend le choix de la langue : "Français" en français, "Anglais" en anglais, sinon "Monde entier". Changer de choix n'efface rien : un film déjà jugé reste dans le classement, mais ne revient plus en duel s'il n'est plus proposé.
 
 Les films trop adultes (sexe, gore, ultra violence) ne sont pas proposés. Dix films ont été retirés pour cette raison : Saw, Vendredi 13, Orange mécanique, L'Exorciste, Kill Bill : Volume 1, La Mouche, The Thing, Les Griffes de la nuit, Les Valseuses et Scarface. Ils ne sont montrés ni en duel ni dans le classement, même s'ils y étaient déjà ou s'ils arrivent d'un appareil relié plus ancien ; leurs duels restent dans la base.
 
 ## Affiches
 
-Les affiches sont dans l'application : elle n'a pas besoin d'internet pour les montrer. Elles viennent de [TMDB](https://www.themoviedb.org/), en français ou en anglais selon la langue.
+Les affiches sont dans l'application : elle n'a pas besoin d'internet pour les montrer. Elles viennent de [TMDB](https://www.themoviedb.org/), en français pour les profils "Français", en anglais pour les autres.
 
 ## Langue
 
-MooltyMovie existe en français et en anglais. Au premier lancement, il prend la langue de Windows, ou l'anglais pour toute autre langue ; une installation qui a déjà des données reste en français. Le choix "Langue" des Paramètres vaut pour tous les profils et s'applique au démarrage suivant.
+MooltyMovie existe en français, en anglais, en espagnol, en portugais du Brésil, en allemand et en italien. Au premier lancement, il prend la langue de Windows, ou l'anglais pour toute autre langue ; une installation qui a déjà des données reste en français. Le choix "Langue" des Paramètres vaut pour tous les profils et s'applique au démarrage suivant.
 
-En anglais, les films portent leur titre anglais, à l'écran et sur leur affiche. Les films français gardent leur titre, sauf s'ils sont connus sous un titre anglais. Changer de langue ne touche ni aux duels ni aux classements.
+Les titres des films suivent la langue de l'application. Changer de langue ne touche ni aux duels, ni aux classements, ni au choix des films.
 
 ## Classement Elo
 

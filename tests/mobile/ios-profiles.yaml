@@ -1,4 +1,4 @@
-appId: com.mooltymedia.mooltymovie
+appId: com.mooltymedia.cinelo
 ---
 - tapOn: "Fermer|Close"
 - waitForAnimationToEnd:

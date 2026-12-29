@@ -12,7 +12,7 @@
   <ItemGroup>
     <Resource Include="Assets\mooltymovie.ico" />
     <EmbeddedResource Include="Assets\TmdbPosters\*.jpg" LogicalName="posters/%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Assets\TmdbPosters\en\*.jpg" LogicalName="posters/en/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\TmdbPosters\fr\*.jpg" LogicalName="posters/fr/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(MooltyMovieSyncServer)' != ''">

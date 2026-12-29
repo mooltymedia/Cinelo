@@ -181,7 +181,7 @@ internal sealed class SyncDevice : IDisposable
 
     public async Task<List<string>> ReadEverythingAsync() =>
     [
-        .. await Database.QueryStringsAsync("SELECT sync_id || '|' || name || '|' || reset_position FROM profiles ORDER BY sync_id"),
+        .. await Database.QueryStringsAsync("SELECT sync_id || '|' || name || '|' || movie_selection || '|' || reset_position FROM profiles ORDER BY sync_id"),
         .. await ReadDuelsAsync(),
         .. await ReadFiguresAsync(),
     ];

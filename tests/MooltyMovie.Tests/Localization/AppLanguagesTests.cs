@@ -11,7 +11,11 @@ public sealed partial class AppLanguagesTests
     [InlineData("", false, "fr-FR", "fr")]
     [InlineData("", false, "fr-CA", "fr")]
     [InlineData("", false, "en-GB", "en")]
-    [InlineData("", false, "de-DE", "en")]
+    [InlineData("", false, "de-DE", "de")]
+    [InlineData("", false, "es-MX", "es")]
+    [InlineData("", false, "pt-BR", "pt")]
+    [InlineData("", false, "it-IT", "it")]
+    [InlineData("", false, "ja-JP", "en")]
     [InlineData(null, true, "en-US", "fr")]
     [InlineData("en", true, "fr-FR", "en")]
     [InlineData("fr", false, "en-US", "fr")]
@@ -19,14 +23,20 @@ public sealed partial class AppLanguagesTests
     public void Resolve_PrefersTheSettingThenExistingDataThenWindows(string? setting, bool hasExistingData, string systemCulture, string expected) =>
         Assert.Equal(expected, AppLanguages.Resolve(setting, hasExistingData, CultureInfo.GetCultureInfo(systemCulture)).Code);
 
-    [Fact]
-    public void English_HasEveryTextWithTheSamePlaceholders()
+    [Theory]
+    [InlineData("en")]
+    [InlineData("es")]
+    [InlineData("pt")]
+    [InlineData("de")]
+    [InlineData("it")]
+    public void EveryLanguage_HasEveryTextWithTheSamePlaceholders(string language)
     {
         var french = ReadTexts(CultureInfo.InvariantCulture);
-        var english = ReadTexts(CultureInfo.GetCultureInfo("en"));
+        var translated = ReadTexts(CultureInfo.GetCultureInfo(language));
 
-        Assert.Equal(french.Keys.Order(), english.Keys.Order());
-        Assert.All(french, text => Assert.Equal(Placeholders(text.Value), Placeholders(english[text.Key])));
+        Assert.Equal(french.Keys.Order(), translated.Keys.Order());
+        Assert.All(french, text => Assert.Equal(Placeholders(text.Value), Placeholders(translated[text.Key])));
+        Assert.All(translated.Values, text => Assert.False(string.IsNullOrWhiteSpace(text)));
     }
 
     private static Dictionary<string, string> ReadTexts(CultureInfo culture) =>

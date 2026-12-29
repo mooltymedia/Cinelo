@@ -13,7 +13,7 @@
     <Grid SafeAreaEdges="None">
         <Grid SafeAreaEdges="Container" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10" Padding="12,6,12,0">
             <Grid HeightRequest="48">
-                <Border AutomationId="BackButton" HorizontalOptions="Start" VerticalOptions="Center" WidthRequest="44" HeightRequest="44" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 22" BackgroundColor="#141418" SemanticProperties.Description="{x:Static text:Strings.Common_Close}">
+                <Border AutomationId="BackButton" HorizontalOptions="Start" VerticalOptions="Center" WidthRequest="44" HeightRequest="44" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 22" BackgroundColor="#142131" SemanticProperties.Description="{x:Static text:Strings.Common_Close}">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnBackTapped" />
                     </Border.GestureRecognizers>
@@ -85,7 +85,7 @@
                     <TapGestureRecognizer Tapped="OnShadeTapped" />
                 </BoxView.GestureRecognizers>
             </BoxView>
-            <Border x:Name="Sheet" VerticalOptions="End" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 24,24,0,0" BackgroundColor="#17171C" Padding="20,20,20,8" SafeAreaEdges="Container">
+            <Border x:Name="Sheet" VerticalOptions="End" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 24,24,0,0" BackgroundColor="#101B29" Padding="20,20,20,8" SafeAreaEdges="Container">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer />
                 </Border.GestureRecognizers>

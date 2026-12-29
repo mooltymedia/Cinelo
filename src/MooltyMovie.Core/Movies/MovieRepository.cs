@@ -26,7 +26,8 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
 
         var movies = await connection.QueryAsync<Movie>(new CommandDefinition(
             $"""
-            SELECT m.id, m.catalog_id, m.is_in_catalog, m.title, m.original_title, m.release_year, m.runtime_minutes, m.director,
+            SELECT m.id, m.catalog_id, m.is_in_catalog, m.title, m.original_title, m.release_year, m.runtime_minutes, m.director, m.region, @Selection AS selection,
+                   (m.region IS NULL OR m.region IN @Regions) AS is_selected,
                    CAST(COALESCE(p.elo_rating, {Movie.InitialEloRating.ToString(System.Globalization.CultureInfo.InvariantCulture)}) AS REAL) AS elo_rating,
                    COALESCE(p.duel_count, 0) AS duel_count,
                    COALESCE(p.win_count, 0) AS win_count,
@@ -37,10 +38,10 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
                    END AS exclusion
             FROM movies m
             LEFT JOIN profile_movies p ON p.movie_id = m.id AND p.profile_id = @ProfileId
-            WHERE m.is_in_catalog = 1
+            WHERE m.is_in_catalog = 1 AND (m.region IS NULL OR m.region IN @Regions OR p.duel_count > 0)
             ORDER BY m.id;
             """,
-            new { ProfileId = profile.Id },
+            new { ProfileId = profile.Id, Selection = MovieSelections.ToCode(profile.MovieSelection), Regions = MovieSelections.Regions(profile.MovieSelection) },
             cancellationToken: cancellationToken));
 
         return [.. movies];
@@ -83,15 +84,16 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
         await connection.ExecuteAsync(new CommandDefinition(
             """
             INSERT INTO movies (
-                catalog_id, title, original_title, release_year, runtime_minutes, director, is_in_catalog, created_at, updated_at)
+                catalog_id, title, original_title, release_year, runtime_minutes, director, region, is_in_catalog, created_at, updated_at)
             VALUES (
-                @Id, @Title, @OriginalTitle, @ReleaseYear, @RuntimeMinutes, @Director, 1, @Timestamp, @Timestamp)
+                @Id, @Title, @OriginalTitle, @ReleaseYear, @RuntimeMinutes, @Director, @Region, 1, @Timestamp, @Timestamp)
             ON CONFLICT (catalog_id) DO UPDATE
             SET title = excluded.title,
                 original_title = excluded.original_title,
                 release_year = excluded.release_year,
                 runtime_minutes = excluded.runtime_minutes,
                 director = excluded.director,
+                region = excluded.region,
                 is_in_catalog = 1,
                 updated_at = excluded.updated_at;
             """,
@@ -103,6 +105,7 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
                 movie.ReleaseYear,
                 movie.RuntimeMinutes,
                 movie.Director,
+                movie.Region,
                 changes.Timestamp,
             }),
             transaction,

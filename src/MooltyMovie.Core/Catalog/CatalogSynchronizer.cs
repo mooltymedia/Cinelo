@@ -28,5 +28,6 @@ public sealed class CatalogSynchronizer(IMovieRepository movieRepository, TimePr
         && movie.OriginalTitle == entry.OriginalTitle
         && movie.ReleaseYear == entry.ReleaseYear
         && movie.RuntimeMinutes == entry.RuntimeMinutes
-        && movie.Director == entry.Director;
+        && movie.Director == entry.Director
+        && movie.Region == entry.Region;
 }

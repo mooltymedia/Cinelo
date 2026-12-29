@@ -191,7 +191,7 @@ From then on, your duels and rankings stay the same everywhere, on their own.</v
     <value>Linked devices</value>
   </data>
   <data name="Devices_LinkedHelp" xml:space="preserve">
-    <value>This device is linked. Your profiles, duels and set-aside films follow you on all your devices. Everything is encrypted before it leaves.</value>
+    <value>This device is linked. Your profiles, duels and set-aside movies follow you on all your devices. Everything is encrypted before it leaves.</value>
   </data>
   <data name="Devices_LinkedNow" xml:space="preserve">
     <value>Linked!</value>
@@ -667,5 +667,202 @@ MooltyMovie keeps the current version.</value>
   </data>
   <data name="Update_StillRunning" xml:space="preserve">
     <value>the previous version of MooltyMovie is still open</value>
+  </data>
+  <data name="Profiles_Selection" xml:space="preserve">
+    <value>Movies offered</value>
+  </data>
+  <data name="Profiles_SelectionHint" xml:space="preserve">
+    <value>You choose the movies offered for each profile, whatever the app's language. Changing them never erases a duel.</value>
+  </data>
+  <data name="Selection_World" xml:space="preserve">
+    <value>Worldwide</value>
+  </data>
+  <data name="Selection_French" xml:space="preserve">
+    <value>French</value>
+  </data>
+  <data name="Selection_English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Selection_Selected" xml:space="preserve">
+    <value>selected</value>
+  </data>
+  <data name="Selection_WorldHint" xml:space="preserve">
+    <value>Movies known all over the world.</value>
+  </data>
+  <data name="Selection_FrenchHint" xml:space="preserve">
+    <value>Movies known all over the world and French movies, with their French posters.</value>
+  </data>
+  <data name="Selection_EnglishHint" xml:space="preserve">
+    <value>Movies known all over the world and more British and American movies.</value>
+  </data>
+  <data name="Mobile_NotSeen" xml:space="preserve">
+    <value>Not seen</value>
+  </data>
+  <data name="Mobile_LastVote" xml:space="preserve">
+    <value>Last vote</value>
+  </data>
+  <data name="Mobile_NoExcludedMovie" xml:space="preserve">
+    <value>No movie set aside. Tap a movie to set it aside.</value>
+  </data>
+  <data name="Mobile_ProfilesHint" xml:space="preserve">
+    <value>Each profile has its own duels and ranking. Tap a profile to play with it.</value>
+  </data>
+  <data name="Mobile_EditProfile" xml:space="preserve">
+    <value>Edit profile</value>
+  </data>
+  <data name="Mobile_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Mobile_ResetTitle" xml:space="preserve">
+    <value>Reset the ranking?</value>
+  </data>
+  <data name="Mobile_ResetWarning" xml:space="preserve">
+    <value>Every duel of the profile {0} ({1}) will be erased, along with each movie's score and rank. Movies set aside stay set aside.
+
+For 30 days, you can undo the reset from the profile's sheet.</value>
+  </data>
+  <data name="Mobile_ResetAccept" xml:space="preserve">
+    <value>Erase all</value>
+  </data>
+  <data name="Mobile_SoundsHint" xml:space="preserve">
+    <value>During duels, at your phone's volume.</value>
+  </data>
+  <data name="Mobile_Progress" xml:space="preserve">
+    <value>Progress · {0}</value>
+  </data>
+  <data name="Mobile_LinkHint" xml:space="preserve">
+    <value>Play on all your devices with the same profiles and the same ranking.</value>
+  </data>
+  <data name="Mobile_ScanCode" xml:space="preserve">
+    <value>Scan a code</value>
+  </data>
+  <data name="Mobile_ShowCode" xml:space="preserve">
+    <value>Show a code</value>
+  </data>
+  <data name="Mobile_HaveCode" xml:space="preserve">
+    <value>Scan or type a code</value>
+  </data>
+  <data name="Mobile_ManageDevices" xml:space="preserve">
+    <value>Manage</value>
+  </data>
+  <data name="Mobile_AlreadyHere" xml:space="preserve">
+    <value>I already have MooltyMovie on another device</value>
+  </data>
+  <data name="Mobile_JoinHelp" xml:space="preserve">
+    <value>On your other device, open Profiles and show a code. Point the camera at it, or type it here.</value>
+  </data>
+  <data name="Mobile_InviteHelp" xml:space="preserve">
+    <value>On the other phone, choose "I already have MooltyMovie on another device". On a PC, open Profiles, "Link a device", then "I already have a code".</value>
+  </data>
+  <data name="Mobile_CameraRefused" xml:space="preserve">
+    <value>MooltyMovie can't use the camera. Type the code, or allow access in your phone's settings.</value>
+  </data>
+  <data name="Mobile_OpenSystemSettings" xml:space="preserve">
+    <value>Open settings</value>
+  </data>
+  <data name="Mobile_WhoPlays" xml:space="preserve">
+    <value>Who plays on this phone?</value>
+  </data>
+  <data name="Mobile_WelcomeStart" xml:space="preserve">
+    <value>Let's go</value>
+  </data>
+  <data name="Mobile_WelcomeChoose" xml:space="preserve">
+    <value>Tap the poster of the movie you prefer.</value>
+  </data>
+  <data name="Mobile_WelcomeNotSeen" xml:space="preserve">
+    <value>The movie is set aside and won't come back. You can bring it back from the ranking.</value>
+  </data>
+  <data name="Mobile_WelcomeSkip" xml:space="preserve">
+    <value>Too close to call? The duel doesn't count.</value>
+  </data>
+  <data name="Mobile_WelcomeRanking" xml:space="preserve">
+    <value>Your ranking builds up duel after duel.</value>
+  </data>
+  <data name="Mobile_NoDuel" xml:space="preserve">
+    <value>There aren't enough movies left for a duel. Tap a movie you set aside to bring it back.</value>
+  </data>
+  <data name="Mobile_ShowExcluded" xml:space="preserve">
+    <value>See movies set aside</value>
+  </data>
+  <data name="Mobile_Retry" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="Mobile_SomethingWrong" xml:space="preserve">
+    <value>Something went wrong</value>
+  </data>
+  <data name="Mobile_Privacy" xml:space="preserve">
+    <value>Privacy</value>
+  </data>
+  <data name="Mobile_PrivacyPolicy" xml:space="preserve">
+    <value>Read the full page</value>
+  </data>
+  <data name="Mobile_PrivacyHint" xml:space="preserve">
+    <value>MooltyMovie collects nothing: no account, no ads, no tracking. Your profiles, duels and ranking stay on your phone and in its backup, if it is turned on.</value>
+  </data>
+  <data name="Mobile_RestoreTitle" xml:space="preserve">
+    <value>Your ranking is here</value>
+  </data>
+  <data name="Mobile_LockedTitle" xml:space="preserve">
+    <value>There is a copy of your ranking</value>
+  </data>
+  <data name="Mobile_LockedMessage" xml:space="preserve">
+    <value>This device doesn't have the key to read it yet. Check that iCloud Keychain is turned on with the same Apple account, wait a little, then try again. Otherwise, you can start from scratch.</value>
+  </data>
+  <data name="Mobile_RestoreMessage" xml:space="preserve">
+    <value>iCloud kept {0} and {1}, saved on {2}.</value>
+  </data>
+  <data name="Mobile_RestoreReplaces" xml:space="preserve">
+    <value>Bringing it back replaces what you just did here ({0}).</value>
+  </data>
+  <data name="Mobile_RestoreAccept" xml:space="preserve">
+    <value>Bring it back</value>
+  </data>
+  <data name="Mobile_RestoreDecline" xml:space="preserve">
+    <value>Start from scratch</value>
+  </data>
+  <data name="Mobile_RestoreKeep" xml:space="preserve">
+    <value>Keep what I have here</value>
+  </data>
+  <data name="Mobile_Backup" xml:space="preserve">
+    <value>iCloud backup</value>
+  </data>
+  <data name="Mobile_BackupHint" xml:space="preserve">
+    <value>If iCloud is turned on for MooltyMovie, an encrypted copy of your profiles and duels is kept in your iCloud account, so you get them back after reinstalling. To bring it back on another device, turn on iCloud Keychain too. Without iCloud, MooltyMovie works the same, just without this copy.</value>
+  </data>
+  <data name="Mobile_BackupNever" xml:space="preserve">
+    <value>No copy yet.</value>
+  </data>
+  <data name="Mobile_BackupDate" xml:space="preserve">
+    <value>Last copy prepared for iCloud: {0}</value>
+  </data>
+  <data name="Mobile_BackupFull" xml:space="preserve">
+    <value>There is no room left for the backup. To keep everything safe, link another device from the Profiles screen.</value>
+  </data>
+  <data name="Mobile_BackupOther" xml:space="preserve">
+    <value>Bring back the backup from {0}</value>
+  </data>
+  <data name="Mobile_BackupErase" xml:space="preserve">
+    <value>Erase the iCloud copy</value>
+  </data>
+  <data name="Mobile_BackupEraseMessage" xml:space="preserve">
+    <value>Every MooltyMovie copy in your iCloud account is erased, as long as iCloud is turned on for MooltyMovie, and the backup stops on this device. Your profiles and duels stay here, but you can't get them back if you uninstall MooltyMovie. Another iPhone with MooltyMovie can make its own copy again.</value>
+  </data>
+  <data name="Mobile_BackupEraseAccept" xml:space="preserve">
+    <value>Erase</value>
+  </data>
+  <data name="Mobile_BackupPaused" xml:space="preserve">
+    <value>Backup turned off on this device.</value>
+  </data>
+  <data name="Mobile_BackupResume" xml:space="preserve">
+    <value>Turn the backup back on</value>
+  </data>
+  <data name="Mobile_Contact" xml:space="preserve">
+    <value>Report a problem</value>
+  </data>
+  <data name="Mobile_UndoVote" xml:space="preserve">
+    <value>Undo this vote</value>
+  </data>
+  <data name="Mobile_DateFormat" xml:space="preserve">
+    <value>MMMM d, yyyy 'at' h:mm tt</value>
   </data>
 </root>

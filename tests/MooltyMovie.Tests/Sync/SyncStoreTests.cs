@@ -178,7 +178,7 @@ public sealed class SyncStoreTests : IDisposable
             INSERT INTO movies (id, catalog_id, title, release_year, is_in_catalog, created_at, updated_at)
             VALUES (5000, 'Q999999999', 'Film futur', 2030, 1, '2026-12-22', '2026-12-22');
             INSERT INTO duels (profile_id, left_movie_id, right_movie_id, winner_movie_id, left_elo_before, right_elo_before, left_elo_after, right_elo_after, created_at)
-            VALUES (1, 5000, 1, 5000, 1500, 1500, 1520, 1480, '2026-12-22T10:00:00Z');
+            SELECT 1, 5000, id, 5000, 1500, 1500, 1520, 1480, '2026-12-22T10:00:00Z' FROM movies WHERE region = 'WORLD' ORDER BY id LIMIT 1;
             """);
 
         var received = await _phone.ReceiveAsync(_computer);
@@ -187,7 +187,7 @@ public sealed class SyncStoreTests : IDisposable
         await _computer.ReceiveAsync(_phone);
 
         Assert.Empty(received.Deferred);
-        Assert.Equal(292, (await _phone.Movies.GetForProfileAsync(Profile.Default, CancellationToken)).Count);
+        Assert.Equal(389, (await _phone.Movies.GetForProfileAsync(Profile.Default, CancellationToken)).Count);
         Assert.Equal(4, (await _phone.ReadDuelsAsync()).Count);
         Assert.Equal(await _phone.ReadEverythingAsync(), await _computer.ReadEverythingAsync());
         await _phone.AssertScoresFollowEveryDuelAsync();
@@ -211,15 +211,33 @@ public sealed class SyncStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task MovieSelectionFollowsAndAnOlderVersionNeverChangesIt()
+    {
+        await LinkAsync(0);
+        _computer.Time.Advance(TimeSpan.FromMinutes(1));
+        await _computer.Profiles.UpdateAsync(1, "Moi", MovieSelection.English, _computer.Time.GetUtcNow(), CancellationToken);
+        await _phone.ReceiveAsync(_computer);
+
+        Assert.Equal(MovieSelection.English, (await _phone.GetProfileAsync("Moi")).MovieSelection);
+
+        var older = (await _computer.Store.ReadAllAsync(CancellationToken)).Single(record => record.Entity == SyncRecord.Profile);
+        await _phone.Store.MergeAsync(
+            [older with { Name = "Zoé", MovieSelection = null, UpdatedAt = older.UpdatedAt!.Value.AddMinutes(5) }],
+            CancellationToken);
+
+        Assert.Equal(MovieSelection.English, (await _phone.GetProfileAsync("Zoé")).MovieSelection);
+    }
+
+    [Fact]
     public async Task ProfilesCanSwapNames()
     {
         await LinkAsync(0);
-        var other = await _computer.Profiles.AddAsync("Zoé", _computer.Time.GetUtcNow(), CancellationToken);
+        var other = await _computer.Profiles.AddAsync("Zoé", MovieSelection.French, _computer.Time.GetUtcNow(), CancellationToken);
         await _phone.ReceiveAsync(_computer);
         _computer.Time.Advance(TimeSpan.FromMinutes(1));
-        await _computer.Profiles.UpdateAsync(1, "Tmp", _computer.Time.GetUtcNow(), CancellationToken);
-        await _computer.Profiles.UpdateAsync(other.Id, "Moi", _computer.Time.GetUtcNow(), CancellationToken);
-        await _computer.Profiles.UpdateAsync(1, "Zoé", _computer.Time.GetUtcNow(), CancellationToken);
+        await _computer.Profiles.UpdateAsync(1, "Tmp", MovieSelection.French, _computer.Time.GetUtcNow(), CancellationToken);
+        await _computer.Profiles.UpdateAsync(other.Id, "Moi", MovieSelection.French, _computer.Time.GetUtcNow(), CancellationToken);
+        await _computer.Profiles.UpdateAsync(1, "Zoé", MovieSelection.French, _computer.Time.GetUtcNow(), CancellationToken);
 
         await _phone.ReceiveAsync(_computer);
 
@@ -230,7 +248,7 @@ public sealed class SyncStoreTests : IDisposable
     public async Task DeletedProfileDisappearsEverywhereAndNeverComesBack()
     {
         await LinkAsync(0);
-        var other = await _computer.Profiles.AddAsync("Zoé", _computer.Time.GetUtcNow(), CancellationToken);
+        var other = await _computer.Profiles.AddAsync("Zoé", MovieSelection.French, _computer.Time.GetUtcNow(), CancellationToken);
         await _computer.PlayAsync(3, "Zoé");
         await _phone.ReceiveAsync(_computer);
         await _phone.PlayAsync(2, "Zoé");
@@ -249,7 +267,7 @@ public sealed class SyncStoreTests : IDisposable
     {
         await LinkAsync(3);
         await _phone.ReceiveAsync(_computer);
-        await _computer.Profiles.AddAsync("Zoé", _computer.Time.GetUtcNow(), CancellationToken);
+        await _computer.Profiles.AddAsync("Zoé", MovieSelection.French, _computer.Time.GetUtcNow(), CancellationToken);
         await _computer.Profiles.DeleteAsync(1, CancellationToken);
         var deletion = (await _computer.Store.ReadAllAsync(CancellationToken)).Where(record => record.IsDeleted == true).ToList();
 
@@ -354,7 +372,7 @@ public sealed class SyncStoreTests : IDisposable
 
         await _phone.JoinAsync(_computer);
         await tablet.JoinAsync(_computer);
-        await _computer.Profiles.AddAsync("Zoé", _computer.Time.GetUtcNow(), CancellationToken);
+        await _computer.Profiles.AddAsync("Zoé", MovieSelection.French, _computer.Time.GetUtcNow(), CancellationToken);
         await _phone.ReceiveAsync(_computer);
         await tablet.ReceiveAsync(_computer);
 
@@ -383,7 +401,7 @@ public sealed class SyncStoreTests : IDisposable
                     break;
                 case 9:
                     var current = await device.GetProfileAsync(name);
-                    await device.Profiles.UpdateAsync(current.Id, $"Nom {random.Next(3)} {current.Id}", device.Time.GetUtcNow(), CancellationToken);
+                    await device.Profiles.UpdateAsync(current.Id, $"Nom {random.Next(3)} {current.Id}", MovieSelections.All[random.Next(3)], device.Time.GetUtcNow(), CancellationToken);
                     break;
                 default:
                     await device.ReceiveAsync(devices[random.Next(3)]);

@@ -22,11 +22,12 @@ public sealed partial class ProfileSwitcher(
     {
         ArgumentNullException.ThrowIfNull(migration);
 
-        if (migration.WasCreated && Strings.Profiles_FirstName != Profile.Default.Name)
+        if (migration.WasCreated)
         {
             foreach (var profile in await repository.GetAllAsync())
             {
-                await repository.UpdateAsync(profile.Id, Strings.Profiles_FirstName, timeProvider.GetUtcNow());
+                await repository.UpdateAsync(
+                    profile.Id, Strings.Profiles_FirstName, MovieSelections.ForLanguage(TextFormat.Language), timeProvider.GetUtcNow());
             }
         }
 
@@ -47,7 +48,7 @@ public sealed partial class ProfileSwitcher(
     {
         var previous = Current;
         await RefreshAsync(previous.Id);
-        if (Current.Id == previous.Id)
+        if (Current.Id == previous.Id && Current.MovieSelection == previous.MovieSelection)
         {
             return false;
         }
@@ -90,18 +91,22 @@ public sealed partial class ProfileSwitcher(
             : null;
     }
 
-    public async Task AddAsync(string name)
+    public async Task AddAsync(string name, MovieSelection movieSelection)
     {
-        await repository.AddAsync(name, timeProvider.GetUtcNow());
+        await repository.AddAsync(name, movieSelection, timeProvider.GetUtcNow());
         await RefreshAsync(Current.Id);
     }
 
-    public async Task UpdateAsync(Profile profile, string name)
+    public async Task UpdateAsync(Profile profile, string name, MovieSelection movieSelection)
     {
         ArgumentNullException.ThrowIfNull(profile);
 
-        await repository.UpdateAsync(profile.Id, name, timeProvider.GetUtcNow());
+        await repository.UpdateAsync(profile.Id, name, movieSelection, timeProvider.GetUtcNow());
         await RefreshAsync(Current.Id);
+        if (profile.Id == Current.Id && profile.MovieSelection != movieSelection)
+        {
+            await duel.StartOverAsync();
+        }
     }
 
     public async Task ResetAsync(Profile profile)

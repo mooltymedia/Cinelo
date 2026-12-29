@@ -35,7 +35,37 @@ public sealed class CatalogSynchronizerTests : IDisposable
     {
         await _catalog.SynchronizeAsync(CancellationToken);
 
-        Assert.Equal(292, (await _movies.GetForProfileAsync(Profile.Default, CancellationToken)).Count);
+        Assert.Equal(389, (await _movies.GetForProfileAsync(Profile.Default, CancellationToken)).Count);
+    }
+
+    [Theory]
+    [InlineData(MovieSelection.World, 289)]
+    [InlineData(MovieSelection.French, 389)]
+    [InlineData(MovieSelection.English, 407)]
+    public async Task GetForProfileAsync_OffersTheMoviesOfTheSelection(MovieSelection selection, int expected)
+    {
+        await _catalog.SynchronizeAsync(CancellationToken);
+
+        var movies = await _movies.GetForProfileAsync(new Profile { Id = 1, Name = "Moi", MovieSelection = selection }, CancellationToken);
+
+        Assert.Equal(expected, movies.Count);
+        Assert.All(movies, movie => Assert.True(movie.IsPlayable));
+        Assert.All(movies, movie => Assert.Equal(selection, movie.Selection));
+    }
+
+    [Fact]
+    public async Task GetForProfileAsync_KeepsJudgedMoviesOfAnotherSelectionOutOfDuels()
+    {
+        await _catalog.SynchronizeAsync(CancellationToken);
+        await _database.ExecuteAsync("""
+            INSERT INTO profile_movies (profile_id, movie_id, elo_rating, duel_count, updated_at)
+            SELECT 1, id, 1600, 3, '2026-12-22' FROM movies WHERE region = 'FR' ORDER BY id LIMIT 1;
+            """);
+
+        var movies = await _movies.GetForProfileAsync(new Profile { Id = 1, Name = "Moi", MovieSelection = MovieSelection.English }, CancellationToken);
+
+        var judged = Assert.Single(movies, movie => !movie.IsPlayable);
+        Assert.Equal((408, "FR", 1600, 3), (movies.Count, judged.Region, judged.EloRating, judged.DuelCount));
     }
 
     [Fact]
@@ -63,7 +93,7 @@ public sealed class CatalogSynchronizerTests : IDisposable
 
         var movies = await _movies.GetForProfileAsync(Profile.Default, CancellationToken);
         var titanic = Assert.Single(movies, movie => movie.CatalogId == Titanic);
-        Assert.Equal(292, movies.Count);
+        Assert.Equal(389, movies.Count);
         Assert.Equal((7, "Titanic", 1612, 9), (titanic.Id, titanic.Title, titanic.EloRating, titanic.DuelCount));
     }
 

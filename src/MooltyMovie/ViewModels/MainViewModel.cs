@@ -67,14 +67,15 @@ public partial class MainViewModel(
 
     private async Task NameFirstProfileAsync(DatabaseMigrationResult migrationResult, CancellationToken cancellationToken)
     {
-        if (!migrationResult.WasCreated || Strings.Profiles_FirstName == Profile.Default.Name)
+        if (!migrationResult.WasCreated)
         {
             return;
         }
 
         foreach (var profile in await profileRepository.GetAllAsync(cancellationToken))
         {
-            await profileRepository.UpdateAsync(profile.Id, Strings.Profiles_FirstName, timeProvider.GetUtcNow(), cancellationToken);
+            await profileRepository.UpdateAsync(
+                profile.Id, Strings.Profiles_FirstName, MovieSelections.ForLanguage(TextFormat.Language), timeProvider.GetUtcNow(), cancellationToken);
         }
     }
 
@@ -168,7 +169,7 @@ public partial class MainViewModel(
         await LoadProfilesAsync(preferredProfileId, _lifetimeToken);
         var current = profileContext.Current;
 
-        var startsOver = mustStartOver(current) || current.Id != previous.Id;
+        var startsOver = mustStartOver(current) || current.Id != previous.Id || current.MovieSelection != previous.MovieSelection;
         if (startsOver)
         {
             await profileRepository.MarkUsedAsync(current.Id, timeProvider.GetUtcNow(), _lifetimeToken);

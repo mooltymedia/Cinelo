@@ -4,164 +4,122 @@ namespace MooltyMovie.Mobile;
 
 public static class MobileTexts
 {
-    private static bool IsFrench => TextFormat.Language.Code == AppLanguages.French;
+    public static string NotSeen => Strings.Mobile_NotSeen;
 
-    public static string NotSeen => IsFrench ? "Pas vu" : "Not seen";
+    public static string LastVote => Strings.Mobile_LastVote;
 
-    public static string LastVote => IsFrench ? "Dernier vote" : "Last vote";
+    public static string NoExcludedMovie => Strings.Mobile_NoExcludedMovie;
 
-    public static string NoExcludedMovie => IsFrench
-        ? "Aucun film écarté. Touche un film pour l'écarter."
-        : "No movie set aside. Tap a movie to set it aside.";
+    public static string ProfilesHint => Strings.Mobile_ProfilesHint;
 
-    public static string ProfilesHint => IsFrench
-        ? "Chaque profil a ses propres duels et son classement. Touche un profil pour jouer avec."
-        : "Each profile has its own duels and ranking. Tap a profile to play with it.";
+    public static string EditProfile => Strings.Mobile_EditProfile;
 
-    public static string EditProfile => IsFrench ? "Modifier le profil" : "Edit profile";
+    public static string Delete => Strings.Mobile_Delete;
 
-    public static string Delete => IsFrench ? "Supprimer" : "Delete";
+    public static string ResetTitle => Strings.Mobile_ResetTitle;
 
-    public static string ResetTitle => IsFrench ? "Remettre le classement à zéro ?" : "Reset the ranking?";
+    public static string ResetWarning => Strings.Mobile_ResetWarning;
 
-    public static string ResetWarning => IsFrench
-        ? "Tous les duels du profil {0} ({1}) vont être effacés, avec le score et le rang de chaque film. Les films écartés restent écartés.\n\nPendant 30 jours, sa fiche permet d'annuler la remise à zéro."
-        : "Every duel of the profile {0} ({1}) will be erased, along with each movie's score and rank. Movies set aside stay set aside.\n\nFor 30 days, you can undo the reset from the profile's sheet.";
+    public static string ResetAccept => Strings.Mobile_ResetAccept;
 
-    public static string ResetAccept => IsFrench ? "Tout effacer" : "Erase all";
+    public static string SoundsHint => Strings.Mobile_SoundsHint;
 
-    public static string SoundsHint => IsFrench
-        ? "Pendant les duels, au volume du téléphone."
-        : "During duels, at your phone's volume.";
+    public static string Progress => Strings.Mobile_Progress;
 
-    public static string Progress => IsFrench ? "Progression · {0}" : "Progress · {0}";
+    public static string LinkHint => Strings.Mobile_LinkHint;
 
-    public static string LinkHint => IsFrench
-        ? "Joue sur tous tes appareils avec les mêmes profils et le même classement."
-        : "Play on all your devices with the same profiles and the same ranking.";
+    public static string ScanCode => Strings.Mobile_ScanCode;
 
-    public static string ScanCode => IsFrench ? "Scanner un code" : "Scan a code";
+    public static string ShowCode => Strings.Mobile_ShowCode;
 
-    public static string ShowCode => IsFrench ? "Afficher un code" : "Show a code";
+    public static string HaveCode => Strings.Mobile_HaveCode;
 
-    public static string HaveCode => IsFrench ? "Scanner ou taper un code" : "Scan or type a code";
+    public static string ManageDevices => Strings.Mobile_ManageDevices;
 
-    public static string ManageDevices => IsFrench ? "Gérer" : "Manage";
+    public static string AlreadyHere => Strings.Mobile_AlreadyHere;
 
-    public static string AlreadyHere => IsFrench ? "J'ai déjà MooltyMovie sur un autre appareil" : "I already have MooltyMovie on another device";
+    public static string JoinHelp => Strings.Mobile_JoinHelp;
 
-    public static string JoinHelp => IsFrench
-        ? "Sur l'autre appareil, ouvre Profils et affiche un code. Vise-le avec l'appareil photo, ou tape-le ici."
-        : "On your other device, open Profiles and show a code. Point the camera at it, or type it here.";
+    public static string InviteHelp => Strings.Mobile_InviteHelp;
 
-    public static string InviteHelp => IsFrench
-        ? "Sur l'autre téléphone, choisis \"J'ai déjà MooltyMovie sur un autre appareil\". Sur un PC, ouvre Profils, \"Relier un appareil\", puis \"J'ai déjà un code\"."
-        : "On the other phone, choose \"I already have MooltyMovie on another device\". On a PC, open Profiles, \"Link a device\", then \"I already have a code\".";
+    public static string CameraRefused => Strings.Mobile_CameraRefused;
 
-    public static string CameraRefused => IsFrench
-        ? "MooltyMovie n'a pas accès à l'appareil photo. Tape le code, ou autorise l'accès dans les réglages du téléphone."
-        : "MooltyMovie can't use the camera. Type the code, or allow access in your phone's settings.";
+    public static string OpenSystemSettings => Strings.Mobile_OpenSystemSettings;
 
-    public static string OpenSystemSettings => IsFrench ? "Ouvrir les réglages" : "Open settings";
+    public static string WhoPlays => Strings.Mobile_WhoPlays;
 
-    public static string WhoPlays => IsFrench ? "Qui joue sur ce téléphone ?" : "Who plays on this phone?";
+    public static string WelcomeStart => Strings.Mobile_WelcomeStart;
 
-    public static string WelcomeStart => IsFrench ? "C'est parti" : "Let's go";
+    public static string WelcomeChoose => Strings.Mobile_WelcomeChoose;
 
-    public static string WelcomeChoose => IsFrench
-        ? "Touche l'affiche du film que tu préfères."
-        : "Tap the poster of the movie you prefer.";
+    public static string WelcomeNotSeen => Strings.Mobile_WelcomeNotSeen;
 
-    public static string WelcomeNotSeen => IsFrench
-        ? "Le film est écarté et ne revient plus. Tu peux le remettre depuis le classement."
-        : "The movie is set aside and won't come back. You can bring it back from the ranking.";
+    public static string WelcomeSkip => Strings.Mobile_WelcomeSkip;
 
-    public static string WelcomeSkip => IsFrench
-        ? "Trop dur de choisir ? Le duel ne compte pas."
-        : "Too close to call? The duel doesn't count.";
+    public static string WelcomeRanking => Strings.Mobile_WelcomeRanking;
 
-    public static string WelcomeRanking => IsFrench
-        ? "Ton classement se construit duel après duel."
-        : "Your ranking builds up duel after duel.";
+    public static string NoDuel => Strings.Mobile_NoDuel;
 
-    public static string NoDuel => IsFrench
-        ? "Il ne reste pas assez de films pour un duel. Touche un film écarté pour le remettre en jeu."
-        : "There aren't enough movies left for a duel. Tap a movie you set aside to bring it back.";
+    public static string ShowExcluded => Strings.Mobile_ShowExcluded;
 
-    public static string ShowExcluded => IsFrench ? "Voir les films écartés" : "See movies set aside";
+    public static string Retry => Strings.Mobile_Retry;
 
-    public static string Retry => IsFrench ? "Réessayer" : "Try again";
+    public static string SomethingWrong => Strings.Mobile_SomethingWrong;
 
-    public static string SomethingWrong => IsFrench ? "Quelque chose n'a pas marché" : "Something went wrong";
+    public static string Privacy => Strings.Mobile_Privacy;
 
-    public static string Privacy => IsFrench ? "Confidentialité" : "Privacy";
+    public static string PrivacyPolicy => Strings.Mobile_PrivacyPolicy;
 
-    public static string PrivacyPolicy => IsFrench ? "Lire la page complète" : "Read the full page";
-
-    public static string PrivacyAddress => IsFrench
+    public static string PrivacyAddress => TextFormat.Language.Code == AppLanguages.French
         ? "https://mooltymovie.mooltymedia.com/confidentialite"
         : "https://mooltymovie.mooltymedia.com/en/privacy";
 
-    public static string PrivacyHint => IsFrench
-        ? "MooltyMovie ne collecte rien : pas de compte, pas de publicité, pas de suivi. Tes profils, tes duels et ton classement restent sur ton téléphone et dans sa sauvegarde, si elle est activée."
-        : "MooltyMovie collects nothing: no account, no ads, no tracking. Your profiles, duels and ranking stay on your phone and in its backup, if it is turned on.";
+    public static string PrivacyHint => Strings.Mobile_PrivacyHint;
 
-    public static string RestoreTitle => IsFrench ? "Ton classement est là" : "Your ranking is here";
+    public static string RestoreTitle => Strings.Mobile_RestoreTitle;
 
-    public static string LockedTitle => IsFrench ? "Une copie de ton classement existe" : "There is a copy of your ranking";
+    public static string LockedTitle => Strings.Mobile_LockedTitle;
 
-    public static string LockedMessage => IsFrench
-        ? "Cet appareil n'a pas encore la clé pour la lire. Vérifie que le trousseau iCloud est activé avec le même compte Apple, patiente un peu, puis réessaie. Sinon, tu peux repartir de zéro."
-        : "This device doesn't have the key to read it yet. Check that iCloud Keychain is turned on with the same Apple account, wait a little, then try again. Otherwise, you can start from scratch.";
+    public static string LockedMessage => Strings.Mobile_LockedMessage;
 
-    public static string RestoreMessage => IsFrench
-        ? "iCloud a gardé {0} et {1}, sauvegardés le {2}."
-        : "iCloud kept {0} and {1}, saved on {2}.";
+    public static string RestoreMessage => Strings.Mobile_RestoreMessage;
 
-    public static string RestoreReplaces => IsFrench
-        ? "Le reprendre remplace ce que tu viens de faire ici ({0})."
-        : "Bringing it back replaces what you just did here ({0}).";
+    public static string RestoreReplaces => Strings.Mobile_RestoreReplaces;
 
-    public static string RestoreAccept => IsFrench ? "Le reprendre" : "Bring it back";
+    public static string RestoreAccept => Strings.Mobile_RestoreAccept;
 
-    public static string RestoreDecline => IsFrench ? "Repartir de zéro" : "Start from scratch";
+    public static string RestoreDecline => Strings.Mobile_RestoreDecline;
 
-    public static string RestoreKeep => IsFrench ? "Garder ce que j'ai ici" : "Keep what I have here";
+    public static string RestoreKeep => Strings.Mobile_RestoreKeep;
 
-    public static string Profiles(int count) => TextFormat.Count(count, IsFrench ? "{0} profil" : "{0} profile", IsFrench ? "{0} profils" : "{0} profiles");
+    public static string Profiles(int count) => TextFormat.Count(count, Strings.Count_Profiles_One, Strings.Count_Profiles_Other);
 
-    public static string Backup => IsFrench ? "Sauvegarde iCloud" : "iCloud backup";
+    public static string Backup => Strings.Mobile_Backup;
 
-    public static string BackupHint => IsFrench
-        ? "Si iCloud est activé pour MooltyMovie, une copie chiffrée de tes profils et de tes duels est gardée dans ton compte iCloud, pour les retrouver après une réinstallation. Pour la reprendre sur un autre appareil, active aussi le trousseau iCloud. Sans iCloud, MooltyMovie marche pareil, mais sans cette copie."
-        : "If iCloud is turned on for MooltyMovie, an encrypted copy of your profiles and duels is kept in your iCloud account, so you get them back after reinstalling. To bring it back on another device, turn on iCloud Keychain too. Without iCloud, MooltyMovie works the same, just without this copy.";
+    public static string BackupHint => Strings.Mobile_BackupHint;
 
-    public static string BackupNever => IsFrench ? "Pas encore de copie." : "No copy yet.";
+    public static string BackupNever => Strings.Mobile_BackupNever;
 
-    public static string BackupDate => IsFrench ? "Dernière copie préparée pour iCloud : {0}" : "Last copy prepared for iCloud: {0}";
+    public static string BackupDate => Strings.Mobile_BackupDate;
 
-    public static string BackupFull => IsFrench
-        ? "Il n'y a plus de place pour la sauvegarde. Pour ne rien perdre, relie un autre appareil depuis l'écran Profils."
-        : "There is no room left for the backup. To keep everything safe, link another device from the Profiles screen.";
+    public static string BackupFull => Strings.Mobile_BackupFull;
 
-    public static string BackupOther => IsFrench ? "Reprendre la sauvegarde du {0}" : "Bring back the backup from {0}";
+    public static string BackupOther => Strings.Mobile_BackupOther;
 
-    public static string BackupErase => IsFrench ? "Effacer la copie iCloud" : "Erase the iCloud copy";
+    public static string BackupErase => Strings.Mobile_BackupErase;
 
-    public static string BackupEraseMessage => IsFrench
-        ? "Toutes les copies de MooltyMovie dans ton compte iCloud sont effacées, à condition qu'iCloud soit activé pour MooltyMovie, et la sauvegarde s'arrête sur cet appareil. Tes profils et tes duels restent ici, mais tu ne pourras plus les retrouver si tu désinstalles MooltyMovie. Un autre iPhone avec MooltyMovie peut refaire sa propre copie."
-        : "Every MooltyMovie copy in your iCloud account is erased, as long as iCloud is turned on for MooltyMovie, and the backup stops on this device. Your profiles and duels stay here, but you can't get them back if you uninstall MooltyMovie. Another iPhone with MooltyMovie can make its own copy again.";
+    public static string BackupEraseMessage => Strings.Mobile_BackupEraseMessage;
 
-    public static string BackupEraseAccept => IsFrench ? "Effacer" : "Erase";
+    public static string BackupEraseAccept => Strings.Mobile_BackupEraseAccept;
 
-    public static string BackupPaused => IsFrench ? "Sauvegarde arrêtée sur cet appareil." : "Backup turned off on this device.";
+    public static string BackupPaused => Strings.Mobile_BackupPaused;
 
-    public static string BackupResume => IsFrench ? "Réactiver la sauvegarde" : "Turn the backup back on";
+    public static string BackupResume => Strings.Mobile_BackupResume;
 
-    public static string Contact => IsFrench ? "Signaler un problème" : "Report a problem";
+    public static string Contact => Strings.Mobile_Contact;
 
     public static string Date(DateTimeOffset value) =>
-        value.ToLocalTime().ToString(IsFrench ? "d MMMM yyyy 'à' HH:mm" : "MMMM d, yyyy 'at' h:mm tt", TextFormat.Culture);
+        value.ToLocalTime().ToString(Strings.Mobile_DateFormat, TextFormat.Culture);
 
-    public static string UndoVote => IsFrench ? "Annuler ce vote" : "Undo this vote";
+    public static string UndoVote => Strings.Mobile_UndoVote;
 }
