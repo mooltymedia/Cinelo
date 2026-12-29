@@ -25,7 +25,11 @@ internal static class ForegroundWindow
             front = owned;
         }
 
-        front.Activate();
+        if (!front.Activate())
+        {
+            window.Topmost = true;
+            window.Topmost = false;
+        }
     }
 
     [DllImport("user32.dll")]
