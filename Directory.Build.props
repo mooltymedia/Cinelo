@@ -10,7 +10,7 @@
     <Product>MooltyMovie</Product>
     <Authors>Mathieu Colin</Authors>
     <Copyright>© 2026 Mathieu Colin</Copyright>
-    <Version>1.2.1</Version>
+    <Version>1.2.2</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 

@@ -54,9 +54,6 @@
   <data name="Card_Favorite" xml:space="preserve">
     <value>FAVORITA</value>
   </data>
-  <data name="Card_Undefeated" xml:space="preserve">
-    <value>INVICTA</value>
-  </data>
   <data name="Common_Cancel" xml:space="preserve">
     <value>Cancelar</value>
   </data>
@@ -128,12 +125,6 @@ Si eliges "No", empiezas de cero y MooltyMovie no volverá a preguntártelo.</va
   </data>
   <data name="Count_Stable_Other" xml:space="preserve">
     <value>{0:N0} estables</value>
-  </data>
-  <data name="Count_Wins_One" xml:space="preserve">
-    <value>{0:N0} victoria</value>
-  </data>
-  <data name="Count_Wins_Other" xml:space="preserve">
-    <value>{0:N0} victorias</value>
   </data>
   <data name="Devices_AddToProfile" xml:space="preserve">
     <value>Añadir a "{0}" ({1})</value>
@@ -590,12 +581,6 @@ Probablemente lo has iniciado desde el zip. Descomprime primero el zip: clic der
   </data>
   <data name="Stats_Record_Format" xml:space="preserve">
     <value>{0} V · {1} D</value>
-  </data>
-  <data name="Stats_Undefeated" xml:space="preserve">
-    <value>Invicta</value>
-  </data>
-  <data name="Stats_WinsShort" xml:space="preserve">
-    <value>{0} V</value>
   </data>
   <data name="Status_DatabaseUpgraded" xml:space="preserve">
     <value>base de datos actualizada a la versión {0}</value>

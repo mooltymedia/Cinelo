@@ -50,8 +50,6 @@ public partial class RankingRow : ContentView
         EloLabel.TextColor = medal?.TextColor ?? _primary;
         Figures.IsVisible = row.Entry.IsRanked;
         DetailsLabel.Text = DetailsOf(row);
-        UndefeatedPill.IsVisible = row.IsUndefeated;
-        PosterFrame.StrokeThickness = row.IsUndefeated ? 2 : 0;
         PosterFrame.WidthRequest = medal is null ? 48 : 64;
         PosterFrame.HeightRequest = medal is null ? 72 : 96;
         PosterFrame.Opacity = row.IsExcluded ? 0.45 : 1;

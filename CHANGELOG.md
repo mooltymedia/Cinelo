@@ -2,6 +2,12 @@
 
 Le numéro de version est le même sur PC, Microsoft Store, Android et iPhone. Seule la dernière release reste téléchargeable sur GitHub.
 
+## 1.2.2 - 29/12/2026
+
+### PC et mobile
+
+- La distinction "Invaincu" disparaît des duels et du classement.
+
 ## 1.2.1 - 29/12/2026
 
 ### PC et mobile

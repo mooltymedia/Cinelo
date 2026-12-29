@@ -11,8 +11,7 @@ Click the poster of the movie you prefer. With the keyboard, the ← → arrows 
 After each choice, the "Last duel" strip shows the new rank, Elo and record of both movies. During a duel, you always see:
 
 - the rank, Elo and record of each movie;
-- a golden "Favorite" badge on the movie most likely to win according to its Elo, with the percentage;
-- an ice blue border and an "Unbeaten" tab on a movie that has never lost.
+- a golden "Favorite" badge on the movie most likely to win according to its Elo, with the percentage.
 
 A duel is a big one when both movies are in the top 10, 20, 50 or 100. The screen then goes dark, spotlights sweep the room and a golden title appears. The higher the level, the richer the scene. To keep these duels rare, a level only counts once enough movies are ranked:
 

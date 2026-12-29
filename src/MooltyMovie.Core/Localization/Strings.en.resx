@@ -54,9 +54,6 @@
   <data name="Card_Favorite" xml:space="preserve">
     <value>FAVORITE</value>
   </data>
-  <data name="Card_Undefeated" xml:space="preserve">
-    <value>UNBEATEN</value>
-  </data>
   <data name="Common_Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
@@ -128,12 +125,6 @@ If you choose "No", you start from scratch and MooltyMovie won't ask again.</val
   </data>
   <data name="Count_Stable_Other" xml:space="preserve">
     <value>{0:N0} stable</value>
-  </data>
-  <data name="Count_Wins_One" xml:space="preserve">
-    <value>{0:N0} win</value>
-  </data>
-  <data name="Count_Wins_Other" xml:space="preserve">
-    <value>{0:N0} wins</value>
   </data>
   <data name="Devices_AddToProfile" xml:space="preserve">
     <value>Add to "{0}" ({1})</value>
@@ -590,12 +581,6 @@ You probably started it from inside the zip. Extract the zip first: right-click 
   </data>
   <data name="Stats_Record_Format" xml:space="preserve">
     <value>{0} W · {1} L</value>
-  </data>
-  <data name="Stats_Undefeated" xml:space="preserve">
-    <value>Unbeaten</value>
-  </data>
-  <data name="Stats_WinsShort" xml:space="preserve">
-    <value>{0} W</value>
   </data>
   <data name="Status_DatabaseUpgraded" xml:space="preserve">
     <value>database upgraded to version {0}</value>

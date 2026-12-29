@@ -33,15 +33,7 @@ public sealed partial class MovieCardViewModel(Movie movie, ImageSource? poster,
 
     public bool ShowsFigures => HasStats && IsRanked;
 
-    public bool ShowsRecord => ShowsFigures && !IsUndefeated;
-
-    public bool IsUndefeated => Stats?.IsUndefeated == true;
-
-    public string UndefeatedText => $"{Strings.Card_Undefeated} {Stats?.WinsShortText}";
-
     public string EloText => $"{Strings.Stats_Elo} {Stats?.EloText}";
-
-    public double UndefeatedBorder => IsUndefeated ? 2.5 : 0;
 
     public bool IsFavorite => Stats?.IsFavorite == true;
 
