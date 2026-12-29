@@ -1,7 +1,7 @@
 services:
-  mooltymovie:
+  mooltymovie-sync:
     image: mcr.microsoft.com/dotnet/aspnet:11.0
-    container_name: mooltymovie
+    container_name: mooltymovie-sync
     restart: unless-stopped
     working_dir: /app
     command: ["dotnet", "MooltyMovie.Server.dll"]
