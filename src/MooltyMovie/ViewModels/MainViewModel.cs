@@ -6,6 +6,7 @@ using MooltyMovie.Core.Catalog;
 using MooltyMovie.Core.Configuration;
 using MooltyMovie.Core.Data.Migrations;
 using MooltyMovie.Core.Localization;
+using MooltyMovie.Core.Players;
 using MooltyMovie.Core.Profiles;
 using MooltyMovie.Core.Sync;
 using MooltyMovie.Services;
@@ -24,6 +25,7 @@ public partial class MainViewModel(
     TimeProvider timeProvider,
     SyncService sync,
     SyncRunner syncRunner,
+    PlayersService players,
     DuelViewModel duel,
     UpdateViewModel update) : ObservableObject
 {
@@ -237,6 +239,7 @@ public partial class MainViewModel(
         if (dialogService.ShowSettings())
         {
             NotifySoundsChanged();
+            _ = Task.Run(() => players.RefreshAsync(_lifetimeToken), _lifetimeToken);
 
             if (settings.Language != previousLanguage && dialogService.Confirm(Strings.Settings_ConfirmRestart))
             {

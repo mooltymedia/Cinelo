@@ -47,6 +47,10 @@
     <AssemblyMetadata Include="MooltyMovieSyncServer" Value="$(MooltyMovieSyncServer)" />
   </ItemGroup>
 
+  <ItemGroup Condition="'$(MooltyMoviePlayersServer)' != ''">
+    <AssemblyMetadata Include="MooltyMoviePlayersServer" Value="$(MooltyMoviePlayersServer)" />
+  </ItemGroup>
+
   <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
     <PackageReference Include="ZXing.Net" />
   </ItemGroup>

@@ -1,4 +1,5 @@
 using System.Globalization;
+using MooltyMovie.Core.Localization;
 using MooltyMovie.Services;
 using MooltyMovie.ViewModels;
 
@@ -49,7 +50,9 @@ public partial class RankingRow : ContentView
         RankLabel.FontSize = row.RankText.Length > 3 ? 13 : 17;
         EloLabel.TextColor = medal?.TextColor ?? _primary;
         Figures.IsVisible = row.Entry.IsRanked;
-        DetailsLabel.Text = DetailsOf(row);
+        RecordLabel.Text = row.IsPlayersRow ? Strings.Players_You : row.RecordText;
+        DetailsLabel.Text = row.IsPlayersRow ? $"{DetailsOf(row)}\n{row.PlayerCountText}" : DetailsOf(row);
+        PlayersPill.IsVisible = row.HasPlayersBadge;
         PosterFrame.WidthRequest = medal is null ? 48 : 64;
         PosterFrame.HeightRequest = medal is null ? 72 : 96;
         PosterFrame.Opacity = row.IsExcluded ? 0.45 : 1;

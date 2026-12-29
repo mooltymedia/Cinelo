@@ -93,11 +93,19 @@
                                         </Border.Background>
                                     </Border>
                                     <Rectangle x:Name="Shine" RadiusX="11" RadiusY="11" Opacity="0" IsHitTestVisible="False" />
-                                    <ContentControl Style="{StaticResource FavoriteBadgeStyle}"
-                                                    Margin="12"
-                                                    VerticalAlignment="Top"
+                                    <ContentControl VerticalAlignment="Top"
                                                     IsHitTestVisible="False"
                                                     Visibility="{Binding Stats.IsFavorite, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                                        <ContentControl.Style>
+                                            <Style TargetType="ContentControl" BasedOn="{StaticResource FavoriteBadgeStyle}">
+                                                <Setter Property="Margin" Value="12" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Stats.HasPlayersRank}" Value="True">
+                                                        <Setter Property="Margin" Value="12,26,12,12" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ContentControl.Style>
                                         <StackPanel Orientation="Horizontal">
                                             <Path Data="{StaticResource StarGeometry}"
                                                   Fill="#FF3A2A00"
@@ -115,6 +123,43 @@
                                             </TextBlock>
                                         </StackPanel>
                                     </ContentControl>
+                                    <Border CornerRadius="11"
+                                            BorderThickness="2"
+                                            BorderBrush="{StaticResource PlayersBadgeBrush}"
+                                            IsHitTestVisible="False"
+                                            Visibility="{Binding Stats.HasPlayersRank, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                                        <Border.Effect>
+                                            <DropShadowEffect BlurRadius="18" ShadowDepth="0" Opacity="0.9" Color="#FF7FB8FF" />
+                                        </Border.Effect>
+                                    </Border>
+                                    <Grid Margin="0,-16,0,0"
+                                          Height="30"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Top"
+                                          IsHitTestVisible="False"
+                                          Visibility="{Binding Stats.HasPlayersRank, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                                        <Border CornerRadius="15" Background="{StaticResource PlayersBadgeBrush}">
+                                            <Border.Effect>
+                                                <DropShadowEffect BlurRadius="16" ShadowDepth="0" Opacity="0.8" Color="#FF7FB8FF" />
+                                            </Border.Effect>
+                                        </Border>
+                                        <Border CornerRadius="15" BorderThickness="1" BorderBrush="#B3FFFFFF" />
+                                        <StackPanel Orientation="Horizontal" Margin="12,0,14,0" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource PlayersGeometry}"
+                                                  Fill="#FF0B2447"
+                                                  Width="17"
+                                                  Height="14"
+                                                  Stretch="Uniform"
+                                                  VerticalAlignment="Center" />
+                                            <TextBlock Margin="7,0,0,0"
+                                                       Text="{Binding Stats.PlayersText}"
+                                                       VerticalAlignment="Center"
+                                                       FontSize="13"
+                                                       FontWeight="Black"
+                                                       Foreground="#FF0B2447"
+                                                       TextOptions.TextFormattingMode="Display" />
+                                        </StackPanel>
+                                    </Grid>
                                 </Grid>
                             </Border>
                         </Grid>

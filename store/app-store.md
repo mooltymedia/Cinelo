@@ -45,5 +45,5 @@ La publication sur l'App Store se fait ensuite à la main dans App Store Connect
 | Prix et pays | Gratuit, partout sauf en Chine continentale |
 | Sortie | Manuelle, après la validation d'Apple |
 | Confidentialité et assistance | `https://mooltymovie.mooltymedia.com/confidentialite` et `https://mooltymovie.mooltymedia.com/en/privacy` |
-| Données collectées | "Identifiant de l'utilisateur" et "Identifiant de l'appareil", pour le fonctionnement de l'application, sans lien avec l'identité et sans suivi : le serveur garde en clair les identifiants de groupe et d'appareil, tirés au hasard. Le reste est chiffré et illisible pour MooltyMedia |
+| Données collectées | "Identifiant de l'utilisateur" et "Identifiant de l'appareil", pour le fonctionnement de l'application, sans lien avec l'identité et sans suivi : le serveur garde en clair les identifiants de groupe et d'appareil, tirés au hasard. Le reste de la synchronisation est chiffré et illisible pour MooltyMedia. Ajouter "Contenu de jeu" (score et nombre de duels par film, lisibles par le serveur), mêmes réponses : envoyé seulement si le joueur participe au classement des joueurs |
 | Droits sur le contenu | L'application contient du contenu tiers : les affiches. Apple demande d'en avoir les droits, à régler avant l'envoi |

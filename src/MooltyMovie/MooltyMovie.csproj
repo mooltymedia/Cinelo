@@ -19,6 +19,10 @@
     <AssemblyMetadata Include="MooltyMovieSyncServer" Value="$(MooltyMovieSyncServer)" />
   </ItemGroup>
 
+  <ItemGroup Condition="'$(MooltyMoviePlayersServer)' != ''">
+    <AssemblyMetadata Include="MooltyMoviePlayersServer" Value="$(MooltyMoviePlayersServer)" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\MooltyMovie.Core\MooltyMovie.Core.csproj" />
   </ItemGroup>

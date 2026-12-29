@@ -492,7 +492,7 @@ Diese Rangliste zurücksetzen?</value>
     <value>Bei einer neuen Version Bescheid geben</value>
   </data>
   <data name="Settings_CheckForUpdatesHint" xml:space="preserve">
-    <value>Beim Start fragt MooltyMovie bei GitHub nach der neuesten Version. Über deine Filme und Profile wird nichts gesendet.</value>
+    <value>Beim Start fragt MooltyMovie bei GitHub nach der neuesten Version. Dabei wird nichts über deine Filme und Profile gesendet.</value>
   </data>
   <data name="Settings_ConfirmRestart" xml:space="preserve">
     <value>Die neue Sprache gilt ab dem nächsten Start von MooltyMovie. Jetzt neu starten?</value>
@@ -776,7 +776,7 @@ MooltyMovie behält die aktuelle Version.</value>
     <value>Ganze Seite lesen</value>
   </data>
   <data name="Mobile_PrivacyHint" xml:space="preserve">
-    <value>MooltyMovie sammelt nichts: kein Konto, keine Werbung, kein Tracking. Deine Profile, Duelle und deine Rangliste bleiben auf deinem Handy und in dessen Backup, falls es eingeschaltet ist.</value>
+    <value>Kein Konto, keine Werbung, kein Tracking. Deine Profile, Duelle und deine Rangliste bleiben auf deinem Handy und in dessen Backup, falls es eingeschaltet ist. Wenn du bei der Rangliste der Spieler mitmachst, werden die Punktzahl und die Anzahl der Duelle deiner Filme gesendet, ohne Namen und ohne E-Mail-Adresse.</value>
   </data>
   <data name="Mobile_RestoreTitle" xml:space="preserve">
     <value>Deine Rangliste ist da</value>
@@ -843,5 +843,43 @@ MooltyMovie behält die aktuelle Version.</value>
   </data>
   <data name="Mobile_DateFormat" xml:space="preserve">
     <value>d. MMMM yyyy, HH:mm 'Uhr'</value>
+  </data>
+  <data name="Count_Players_One" xml:space="preserve">
+    <value>{0:N0} Spieler</value>
+  </data>
+  <data name="Count_Players_Other" xml:space="preserve">
+    <value>{0:N0} Spieler</value>
+  </data>
+  <data name="Players_Accept" xml:space="preserve">
+    <value>Mitmachen</value>
+  </data>
+  <data name="Players_Badge" xml:space="preserve">
+    <value>SPIELER {0}</value>
+  </data>
+  <data name="Players_Decline" xml:space="preserve">
+    <value>Nein danke</value>
+  </data>
+  <data name="Players_Empty" xml:space="preserve">
+    <value>Die Rangliste der Spieler erscheint, sobald genug Spieler abgestimmt haben.</value>
+  </data>
+  <data name="Players_Question" xml:space="preserve">
+    <value>MooltyMovie kann höchstens einmal am Tag die Punktzahl und die Anzahl der Duelle deiner Filme senden, ohne Namen und ohne E-Mail-Adresse. Daraus wird die Rangliste aller Spieler berechnet.
+
+Du kannst deine Meinung in den Einstellungen ändern: Deine Punktzahlen werden dann vom Server gelöscht. Auch ohne mitzumachen siehst du die Rangliste.</value>
+  </data>
+  <data name="Players_Share" xml:space="preserve">
+    <value>Bei der Rangliste der Spieler mitmachen</value>
+  </data>
+  <data name="Players_ShareHint" xml:space="preserve">
+    <value>Sendet höchstens einmal am Tag die Punktzahl und die Anzahl der Duelle deiner Filme, ohne Namen und ohne E-Mail-Adresse. Wenn du aufhörst, werden deine Punktzahlen vom Server gelöscht. Mach das, bevor du MooltyMovie deinstallierst: Sonst bleiben sie dort bis zu zwei Jahre.</value>
+  </data>
+  <data name="Players_ShareTitle" xml:space="preserve">
+    <value>Bei der Rangliste der Spieler mitmachen?</value>
+  </data>
+  <data name="Players_Tab" xml:space="preserve">
+    <value>Spieler</value>
+  </data>
+  <data name="Players_You" xml:space="preserve">
+    <value>Du</value>
   </data>
 </root>

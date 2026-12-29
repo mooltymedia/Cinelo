@@ -141,6 +141,11 @@
                                  IsChecked="{Binding IsRankedView}" />
                     <RadioButton GroupName="RankingView"
                                  Style="{StaticResource ViewTabStyle}"
+                                 Content="{x:Static text:Strings.Players_Tab}"
+                                 Visibility="{Binding HasPlayersView, Converter={StaticResource BooleanToVisibilityConverter}, Mode=OneWay}"
+                                 IsChecked="{Binding IsPlayersView}" />
+                    <RadioButton GroupName="RankingView"
+                                 Style="{StaticResource ViewTabStyle}"
                                  Content="{Binding UnrankedTabText}"
                                  IsChecked="{Binding IsUnrankedView}" />
                     <RadioButton GroupName="RankingView"
@@ -183,9 +188,19 @@
             </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Text="#" Style="{StaticResource HeaderTextStyle}" HorizontalAlignment="Center" />
             <TextBlock Grid.Column="2" Text="{x:Static text:Strings.Ranking_MovieColumn}" Style="{StaticResource HeaderTextStyle}" Margin="12,0,0,0" />
-            <TextBlock Grid.Column="3" Text="{x:Static text:Strings.Stats_Elo}" Style="{StaticResource HeaderTextStyle}" HorizontalAlignment="Right" />
-            <TextBlock Grid.Column="4" Text="{x:Static text:Strings.Ranking_DuelsColumn}" Style="{StaticResource HeaderTextStyle}" HorizontalAlignment="Right" />
-            <TextBlock Grid.Column="5" Text="{x:Static text:Strings.Ranking_WinsColumn}" Style="{StaticResource HeaderTextStyle}" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="3" Text="{Binding MainFigureHeader}" Style="{StaticResource HeaderTextStyle}" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="4" Text="{Binding SecondFigureHeader}" Style="{StaticResource HeaderTextStyle}" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="5" Text="{x:Static text:Strings.Ranking_WinsColumn}" HorizontalAlignment="Right">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource HeaderTextStyle}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsPlayersView}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
         </Grid>
 
         <ListBox Grid.Row="3"
@@ -279,12 +294,38 @@
                         </Border>
 
                         <StackPanel Grid.Column="2" Margin="12,0,12,0" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Title}"
-                                       Foreground="{StaticResource TextPrimaryBrush}"
-                                       FontSize="15"
-                                       FontWeight="SemiBold"
-                                       TextTrimming="CharacterEllipsis"
-                                       ToolTip="{Binding Title}" />
+                            <DockPanel HorizontalAlignment="Left">
+                                <Border DockPanel.Dock="Right"
+                                        Height="20"
+                                        Margin="8,0,0,0"
+                                        CornerRadius="10"
+                                        VerticalAlignment="Center"
+                                        Background="{StaticResource PlayersBadgeBrush}"
+                                        ToolTip="{Binding PlayerCountText}"
+                                        Visibility="{Binding HasPlayersBadge, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <StackPanel Orientation="Horizontal" Margin="8,0,9,0" VerticalAlignment="Center">
+                                        <Path Data="{StaticResource PlayersGeometry}"
+                                              Fill="#FF0B2447"
+                                              Width="12"
+                                              Height="10"
+                                              Stretch="Uniform"
+                                              VerticalAlignment="Center" />
+                                        <TextBlock Margin="5,0,0,0"
+                                                   Text="{Binding PlayersText}"
+                                                   VerticalAlignment="Center"
+                                                   FontSize="10"
+                                                   FontWeight="Black"
+                                                   Foreground="#FF0B2447"
+                                                   TextOptions.TextFormattingMode="Display" />
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="{Binding Title}"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           FontSize="15"
+                                           FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding Title}" />
+                            </DockPanel>
                             <TextBlock Text="{Binding Details}"
                                        Style="{StaticResource SubtitleTextStyle}"
                                        FontSize="12"
@@ -292,7 +333,7 @@
                                        TextTrimming="CharacterEllipsis" />
                             <StackPanel Orientation="Horizontal"
                                         Margin="0,6,0,0"
-                                        Visibility="{Binding IsExcluded, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                        Visibility="{Binding CanRestoreInPlace, Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <Button Content="{x:Static text:Strings.Ranking_Restore}"
                                         Padding="10,2"
                                         FontSize="11"
@@ -304,7 +345,7 @@
 
                         <StackPanel Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <TextBlock x:Name="Elo"
-                                       Text="{Binding EloText}"
+                                       Text="{Binding MainFigureText}"
                                        Foreground="{StaticResource TextPrimaryBrush}"
                                        FontSize="17"
                                        FontWeight="Bold"
@@ -312,13 +353,13 @@
                         </StackPanel>
 
                         <TextBlock Grid.Column="4"
-                                   Text="{Binding DuelsText}"
+                                   Text="{Binding SecondFigureText}"
                                    Foreground="{StaticResource TextPrimaryBrush}"
                                    FontSize="14"
                                    HorizontalAlignment="Right"
                                    VerticalAlignment="Center" />
 
-                        <StackPanel Grid.Column="5" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <StackPanel x:Name="Wins" Grid.Column="5" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <TextBlock Text="{Binding WinRateText}"
                                        Foreground="{StaticResource TextPrimaryBrush}"
                                        FontSize="14"
@@ -399,6 +440,9 @@
                         <Trigger SourceName="RowBox" Property="IsMouseOver" Value="True">
                             <Setter TargetName="RowBox" Property="Background" Value="{StaticResource SurfaceBrush}" />
                         </Trigger>
+                        <DataTrigger Binding="{Binding IsPlayersRow}" Value="True">
+                            <Setter TargetName="Wins" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
                         <DataTrigger Binding="{Binding IsExcluded}" Value="True">
                             <Setter TargetName="Poster" Property="Opacity" Value="0.45" />
                         </DataTrigger>

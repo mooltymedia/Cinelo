@@ -18,5 +18,7 @@ public sealed class MooltyMovieSettings
 
     public string SyncServer { get; set; } = string.Empty;
 
+    public string PlayersServer { get; set; } = string.Empty;
+
     public string BackupDirectory { get; set; } = string.Empty;
 }

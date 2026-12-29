@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using MooltyMovie.Core.Localization;
 using MooltyMovie.Core.Movies;
 using MooltyMovie.Core.Profiles;
+using MooltyMovie.Core.Players;
 using MooltyMovie.Core.Ranking;
 
 namespace MooltyMovie.ViewModels;
@@ -11,9 +12,11 @@ namespace MooltyMovie.ViewModels;
 public partial class RankingViewModel(
     IMovieRepository movieRepository,
     ProfileContext profileContext,
+    PlayersService players,
     TimeProvider timeProvider) : ObservableObject
 {
     private IReadOnlyList<RankingRowViewModel> _allRows = [];
+    private IReadOnlyList<RankingRowViewModel> _playersRows = [];
 
     public ObservableCollection<RankingRowViewModel> Rows { get; } = [];
 
@@ -23,7 +26,7 @@ public partial class RankingViewModel(
     public partial string SearchText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRankedView), nameof(IsUnrankedView), nameof(IsExcludedView), nameof(EmptyMessage), nameof(ShowSections))]
+    [NotifyPropertyChangedFor(nameof(IsRankedView), nameof(IsUnrankedView), nameof(IsExcludedView), nameof(IsPlayersView), nameof(EmptyMessage), nameof(ShowSections), nameof(MainFigureHeader), nameof(SecondFigureHeader))]
     public partial RankingView View { get; set; }
 
     [ObservableProperty]
@@ -62,12 +65,25 @@ public partial class RankingViewModel(
         set => SetView(value, RankingView.Excluded);
     }
 
+    public bool IsPlayersView
+    {
+        get => View == RankingView.Players;
+        set => SetView(value, RankingView.Players);
+    }
+
+    public bool HasPlayersView => players.IsAvailable;
+
+    public string MainFigureHeader => IsPlayersView ? Strings.Players_You : Strings.Stats_Elo;
+
+    public string SecondFigureHeader => IsPlayersView ? Strings.Players_Tab : Strings.Ranking_DuelsColumn;
+
     public string EmptyMessage => SearchText.Trim().Length > 0
         ? Strings.Ranking_NoMatch
         : View switch
         {
             RankingView.Ranked => Strings.Ranking_EmptyRanked,
             RankingView.Unranked => Strings.Ranking_EmptyUnranked,
+            RankingView.Players => Strings.Players_Empty,
             _ => Strings.Ranking_EmptyExcluded,
         };
 
@@ -83,7 +99,10 @@ public partial class RankingViewModel(
         var movies = await movieRepository.GetForProfileAsync(profileContext.Current, cancellationToken);
         var entries = RankingBuilder.Build(movies);
 
-        _allRows = CreateRows(entries);
+        var playersRanks = players.RankAmong(movies);
+
+        _allRows = CreateRows(entries, playersRanks);
+        _playersRows = CreatePlayersRows(entries, playersRanks);
 
         var rankedCount = entries.Count(entry => entry.IsRanked);
         var excludedCount = entries.Count(entry => entry.IsExcluded);
@@ -96,7 +115,8 @@ public partial class RankingViewModel(
         ApplyFilter();
     }
 
-    private static List<RankingRowViewModel> CreateRows(IReadOnlyList<RankingEntry> entries)
+    private static List<RankingRowViewModel> CreateRows(
+        IReadOnlyList<RankingEntry> entries, IReadOnlyDictionary<long, PlayerRank> playersRanks)
     {
         var rows = new List<RankingRowViewModel>(entries.Count);
         var previousTier = RankTier.None;
@@ -111,10 +131,30 @@ public partial class RankingViewModel(
                 previousTier = tier;
             }
 
-            rows.Add(new RankingRowViewModel(entry)
+            rows.Add(new RankingRowViewModel(entry, playersRanks.GetValueOrDefault(entry.Movie.Id))
             {
                 SectionTitle = startsSection ? RankTiers.SectionTitle(tier) : null,
             });
+        }
+
+        return rows;
+    }
+
+    private static List<RankingRowViewModel> CreatePlayersRows(
+        IReadOnlyList<RankingEntry> entries, IReadOnlyDictionary<long, PlayerRank> playersRanks)
+    {
+        var rows = new List<RankingRowViewModel>(playersRanks.Count);
+        var previousTier = RankTier.None;
+
+        foreach (var entry in entries.Where(entry => playersRanks.ContainsKey(entry.Movie.Id)).OrderBy(entry => playersRanks[entry.Movie.Id].Rank))
+        {
+            var rank = playersRanks[entry.Movie.Id];
+            var tier = RankTiers.From(rank.Rank);
+            rows.Add(new RankingRowViewModel(entry, rank, isPlayersRow: true)
+            {
+                SectionTitle = tier == previousTier ? null : RankTiers.SectionTitle(tier),
+            });
+            previousTier = tier;
         }
 
         return rows;
@@ -132,7 +172,7 @@ public partial class RankingViewModel(
     private Task RestoreAsync(RankingRowViewModel? row, CancellationToken cancellationToken) =>
         SetExclusionAsync(row, null, cancellationToken);
 
-    public bool ShowSections => View == RankingView.Ranked && SearchText.Trim().Length == 0;
+    public bool ShowSections => View is RankingView.Ranked or RankingView.Players && SearchText.Trim().Length == 0;
 
     partial void OnSearchTextChanged(string value)
     {
@@ -174,8 +214,7 @@ public partial class RankingViewModel(
     {
         var search = SearchText.Trim();
 
-        var visible = _allRows
-            .Where(IsInView)
+        var visible = (IsPlayersView ? _playersRows : _allRows.Where(IsInView))
             .Where(row => search.Length == 0 || row.Matches(search))
             .ToList();
 

@@ -49,7 +49,7 @@ Le compte Particulier existe, le nom "MooltyMovie" est réservé et l'éditeur a
 | Question | Réponse |
 |---|---|
 | Pourquoi `runFullTrust` ? | MooltyMovie est une application de bureau WPF classique. Elle enregistre ses données sur le PC et en garde une copie dans les Documents. |
-| Données personnelles | Aucune collectée. Répondre "Oui" pour pouvoir donner l'adresse de confidentialité. |
+| Données personnelles | Oui : scores des films sans nom, avec un identifiant tiré au hasard, seulement avec l'accord du joueur ; identifiants techniques si on relie des appareils. |
 | Âge obtenu | 12 ans et plus dans le Store, "accord parental recommandé" en Europe (PEGI) |
 
 La tâche GitHub `windows-store.yml` fabrique un paquet de test, l'installe sur un PC jetable, joue un duel, le met à jour, le désinstalle et passe le contrôle de Microsoft (Windows App Certification Kit).

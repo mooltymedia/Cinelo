@@ -23,6 +23,18 @@
                         <Switch x:Name="SoundsSwitch" Grid.Column="1" AutomationId="SoundsSwitch" VerticalOptions="Center" OnColor="{StaticResource AccentColor}" ThumbColor="#F3F6FA" Toggled="OnSoundsToggled" SemanticProperties.Description="{x:Static text:Strings.Settings_Sounds}" />
                     </Grid>
                 </Border>
+                <Border x:Name="PlayersCard" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 16" BackgroundColor="{StaticResource SurfaceColor}" Padding="16,14,12,14">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnPlayersTapped" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                        <VerticalStackLayout Spacing="3" VerticalOptions="Center" InputTransparent="True">
+                            <Label Text="{x:Static text:Strings.Players_Share}" FontFamily="OpenSansSemibold" FontSize="16" />
+                            <Label Text="{x:Static text:Strings.Players_ShareHint}" TextColor="{StaticResource TextSecondaryColor}" FontSize="13" />
+                        </VerticalStackLayout>
+                        <Switch x:Name="PlayersSwitch" Grid.Column="1" AutomationId="PlayersSwitch" VerticalOptions="Center" OnColor="{StaticResource AccentColor}" ThumbColor="#F3F6FA" Toggled="OnPlayersToggled" SemanticProperties.Description="{x:Static text:Strings.Players_Share}" />
+                    </Grid>
+                </Border>
                 <Border x:Name="BackupCard" StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 16" BackgroundColor="{StaticResource SurfaceColor}" Padding="16,14">
                     <VerticalStackLayout Spacing="6">
                         <Label Text="{x:Static local:MobileTexts.Backup}" FontFamily="OpenSansSemibold" FontSize="16" />

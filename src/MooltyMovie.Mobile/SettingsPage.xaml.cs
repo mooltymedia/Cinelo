@@ -1,5 +1,6 @@
 using MooltyMovie.Core.Cloud;
 using MooltyMovie.Core.Localization;
+using MooltyMovie.Core.Players;
 using MooltyMovie.Services;
 
 namespace MooltyMovie.Mobile;
@@ -8,17 +9,21 @@ public partial class SettingsPage : ContentPage
 {
     private readonly MobileSettings _settings;
     private readonly MobileBackup _backup;
+    private readonly PlayersService _players;
     private CloudBackupEntry? _otherBackup;
     private bool _isAboutOpen;
 
-    public SettingsPage(MobileSettings settings, MobileBackup backup)
+    public SettingsPage(MobileSettings settings, MobileBackup backup, PlayersService players)
     {
         ArgumentNullException.ThrowIfNull(settings);
 
         _settings = settings;
         _backup = backup;
+        _players = players;
         InitializeComponent();
         SoundsSwitch.IsToggled = settings.Sounds;
+        PlayersCard.IsVisible = players.IsAvailable;
+        PlayersSwitch.IsToggled = players.IsShared;
     }
 
     protected override async void OnAppearing()
@@ -150,6 +155,27 @@ public partial class SettingsPage : ContentPage
         if (_settings.Sounds != e.Value)
         {
             _settings.Sounds = e.Value;
+        }
+    }
+
+    private void OnPlayersTapped(object? sender, TappedEventArgs e) => PlayersSwitch.IsToggled = !PlayersSwitch.IsToggled;
+
+    private async void OnPlayersToggled(object? sender, ToggledEventArgs e)
+    {
+        if (_players.IsShared == e.Value)
+        {
+            return;
+        }
+
+        try
+        {
+            await _players.AnswerAsync(e.Value);
+            _ = Task.Run(() => _players.RefreshAsync());
+        }
+        catch (Exception exception)
+        {
+            PlayersSwitch.IsToggled = _players.IsShared;
+            await DisplayAlertAsync(MobileTexts.SomethingWrong, TextFormat.Fill(Strings.Common_Error, exception.Message), Strings.Common_Close);
         }
     }
 

@@ -16,6 +16,9 @@ if ($keyPath.StartsWith($root + '\', [StringComparison]::OrdinalIgnoreCase)) { t
 $server = dotnet msbuild $project -getProperty:MooltyMovieSyncServer -p:TargetFramework=net11.0-android
 if ($LASTEXITCODE -ne 0 -or -not "$server".Trim()) { throw "L'adresse du serveur manque dans Local.props : la liaison des appareils serait absente." }
 
+$players = dotnet msbuild $project -getProperty:MooltyMoviePlayersServer -p:TargetFramework=net11.0-android
+if ($LASTEXITCODE -ne 0 -or -not "$players".Trim()) { throw "L'adresse du serveur du classement des joueurs manque dans Local.props : ce classement serait absent." }
+
 $version = ([xml](Get-Content "$root\Directory.Build.props" -Raw)).SelectSingleNode('//Version').InnerText
 $output = (New-Item -ItemType Directory -Force $OutputDirectory).FullName
 $target = Join-Path $output "MooltyMovie-$version-android.aab"

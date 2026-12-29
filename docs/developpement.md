@@ -19,7 +19,7 @@ MooltyMovie.slnx
 src/MooltyMovie/            Application WPF (vues, view models)
 src/MooltyMovie.Core/       Logique métier (Elo, choix des duels, données)
 src/MooltyMovie.Mobile/     Application mobile (.NET MAUI), en préparation
-src/MooltyMovie.Server/     Serveur de synchronisation (ASP.NET Core, base SQLite)
+src/MooltyMovie.Server/     Serveurs de synchronisation et du classement des joueurs (ASP.NET Core, base SQLite)
 tests/MooltyMovie.Tests/    Tests de MooltyMovie.Core et du serveur
 installer/             Setup (Inno Setup), paquet du Microsoft Store et script de fabrication des fichiers de release
 ```
@@ -208,6 +208,21 @@ L'application PC et la version mobile s'en servent depuis "Profils > Relier un a
 - Nom d'un profil, film écarté : la modification la plus récente gagne.
 - `SyncCrypto.FormatVersion` vaut 2 : un appareil resté sur l'ancien format n'est pas reconnu, et le code de liaison est refusé.
 - La version 15 de la base a retiré les films des dossiers et leurs duels, recalculé les classements et défait la liaison des appareils, à refaire.
+
+### Classement des joueurs
+
+- `PlayersService` lit le classement toutes les 6 heures au plus et envoie les scores de chaque profil une fois par jour au plus, s'ils ont changé. `players_state` garde l'accord et le dernier classement reçu, `players_sent` ce qui a été envoyé, pour pouvoir l'effacer.
+- L'identifiant et le secret d'un joueur sont calculés à partir du `sync_id` du profil (`PlayerIdentity`) : des appareils reliés sont un seul joueur, et le serveur ne voit jamais le `sync_id`.
+- Arrêter sur un appareil efface les scores du profil. Un autre appareil relié reçoit alors la réponse 410 et arrête aussi.
+- Une copie restaurée ne fait jamais revenir un accord retiré : la réponse la plus récente gagne.
+- L'adresse vient de la propriété MSBuild `MooltyMoviePlayersServer`, à mettre dans `Local.props`, ou du réglage `MooltyMovie:PlayersServer` de `config.json`. Sans adresse, rien n'est demandé ni affiché. Pour TestFlight, elle vient du secret `MOOLTYMOVIE_PLAYERS_SERVER` de l'environnement `testflight`.
+- Le serveur est le même programme que celui de synchronisation, avec `MooltyMovie__Role=players` et sa propre base. Il calcule le classement toutes les heures (`RankingPublisher`) à partir de la place de chaque film chez chaque joueur (`RankingCalculator`), et le sert comme un seul fichier. Un joueur sans nouvelles depuis deux ans est effacé (`PlayersOptions`). Le conteneur est décrit dans `docker-compose.players.yml`.
+
+Essai en local, à l'adresse http://localhost:5083 :
+
+```
+dotnet run --project src/MooltyMovie.Server --urls http://localhost:5083 -- --MooltyMovie:Role=players --MooltyMovie:MinMoviePlayers=1
+```
 
 ### Serveur de synchronisation
 

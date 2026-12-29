@@ -18,6 +18,7 @@ public partial class RankingPage : ContentPage
         InitializeComponent();
         BindingContext = ranking;
         ranking.PropertyChanged += OnRankingPropertyChanged;
+        PlayersTab.IsVisible = ranking.HasPlayersView;
         UpdateTabs();
     }
 
@@ -92,6 +93,7 @@ public partial class RankingPage : ContentPage
     private void UpdateTabs()
     {
         SetTab(RankedTab, RankedLabel, Ranking.IsRankedView);
+        SetTab(PlayersTab, PlayersLabel, Ranking.IsPlayersView);
         SetTab(UnrankedTab, UnrankedLabel, Ranking.IsUnrankedView);
         SetTab(ExcludedTab, ExcludedLabel, Ranking.IsExcludedView);
     }
@@ -124,6 +126,8 @@ public partial class RankingPage : ContentPage
 
     private void OnRankedTapped(object? sender, TappedEventArgs e) => Ranking.View = RankingView.Ranked;
 
+    private void OnPlayersTapped(object? sender, TappedEventArgs e) => Ranking.View = RankingView.Players;
+
     private void OnUnrankedTapped(object? sender, TappedEventArgs e) => Ranking.View = RankingView.Unranked;
 
     private void OnExcludedTapped(object? sender, TappedEventArgs e) => Ranking.View = RankingView.Excluded;
@@ -147,6 +151,8 @@ public partial class RankingPage : ContentPage
         SheetRank.TextColor = MedalStyle.From(row.Tier)?.TextColor ?? Color.FromArgb("#F5A623");
         SheetTitle.Text = row.Title;
         SheetDetails.Text = row.Details;
+        SheetPlayers.IsVisible = row.Players is not null;
+        SheetPlayersLabel.Text = row.PlayersText;
         SheetFigures.IsVisible = row.Entry.IsRanked;
         SheetElo.Text = row.EloText;
         SheetRate.Text = row.WinRateText;

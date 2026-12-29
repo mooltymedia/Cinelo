@@ -15,6 +15,8 @@ public sealed class CloudBackup : IDisposable
 
     private const string KeyPrefix = "backup.";
 
+    private const string ForgetPlayersRankingSql = "UPDATE players_state SET ranking = NULL, ranking_tag = NULL, ranking_read_at = 0;";
+
     private const string ForgetLinkSql = $"PRAGMA secure_delete = ON; {SyncStore.ForgetLinkSql} UPDATE sync_state SET device_location = '';";
 
     private readonly ICloudStore _store;
@@ -122,6 +124,7 @@ public sealed class CloudBackup : IDisposable
 
                 await using (var snapshot = await OpenFileAsync(path, cancellationToken))
                 {
+                    await snapshot.ExecuteAsync(new CommandDefinition(ForgetPlayersRankingSql, cancellationToken: cancellationToken));
                     if (!_keepsLink)
                     {
                         await snapshot.ExecuteAsync(new CommandDefinition(ForgetLinkSql, cancellationToken: cancellationToken));

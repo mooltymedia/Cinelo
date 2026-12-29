@@ -20,11 +20,15 @@ public static class AppInfo
 
     public static string Title { get; } = $"{Name} {Version}";
 
-    public static string SyncServer { get; } =
-        typeof(AppInfo).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
-            .FirstOrDefault(metadata => metadata.Key == "MooltyMovieSyncServer")?.Value ?? string.Empty;
+    public static string SyncServer { get; } = ReadMetadata("MooltyMovieSyncServer");
+
+    public static string PlayersServer { get; } = ReadMetadata("MooltyMoviePlayersServer");
 
     public static string UserAgent { get; } = $"{Name}/{Version}";
+
+    private static string ReadMetadata(string key) =>
+        typeof(AppInfo).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+            .FirstOrDefault(metadata => metadata.Key == key)?.Value ?? string.Empty;
 
     private static string ReadVersion()
     {

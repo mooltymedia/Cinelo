@@ -77,8 +77,10 @@ jobs:
       - name: Build the signed package
         env:
           MooltyMovieSyncServer: ${{ secrets.CINELO_SYNC_SERVER }}
+          MooltyMoviePlayersServer: ${{ secrets.MOOLTYMOVIE_PLAYERS_SERVER }}
         run: |
           [ -n "$MooltyMovieSyncServer" ] || { echo "::error::The CINELO_SYNC_SERVER secret is missing"; exit 1; }
+          [ -n "$MooltyMoviePlayersServer" ] || { echo "::error::The MOOLTYMOVIE_PLAYERS_SERVER secret is missing"; exit 1; }
           dotnet publish src/MooltyMovie.Mobile -f net11.0-ios -c Release -p:RuntimeIdentifier=ios-arm64 -p:ArchiveOnBuild=true "-p:ApplicationVersion=$BUILD_NUMBER" "-p:CodesignKey=$IDENTITY" "-p:CodesignProvision=$PROFILE"
           package=$(find src/MooltyMovie.Mobile/bin/Release/net11.0-ios/ios-arm64/publish -name '*.ipa' | head -1)
           [ -n "$package" ] || { echo "::error::No package"; exit 1; }

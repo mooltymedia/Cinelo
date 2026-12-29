@@ -1,5 +1,6 @@
 using MooltyMovie.Core.Catalog;
 using MooltyMovie.Core.Data.Migrations;
+using MooltyMovie.Core.Players;
 using MooltyMovie.Services;
 using MooltyMovie.ViewModels;
 
@@ -10,6 +11,7 @@ public sealed class AppStartup(
     ProfileSwitcher profiles,
     ICatalogSynchronizer catalogSynchronizer,
     MobileSync sync,
+    PlayersService players,
     DuelViewModel duel)
 {
     private DatabaseMigrationResult? _migration;
@@ -26,10 +28,12 @@ public sealed class AppStartup(
         {
             _migration ??= await migrator.MigrateAsync();
             await catalogSynchronizer.SynchronizeAsync();
+            await players.InitializeAsync();
         });
         await profiles.InitializeAsync(_migration!);
         _isStarted = true;
         await duel.LoadNextAsync();
         await sync.StartAsync();
+        _ = Task.Run(() => players.RunAsync(CancellationToken.None));
     }
 }

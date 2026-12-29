@@ -47,7 +47,7 @@ YOUR DUELS FOLLOW YOU
 Link your devices with a code: same profiles, same duels, same ranking everywhere. Everything is encrypted before it leaves. Your duels are also in your phone's backup, if it is turned on.
 
 NOTHING TO HIDE
-Free, no ads, no purchases, no tracking. MooltyMedia cannot read your data.
+Free, no ads, no purchases, no tracking. The players' ranking is optional: nothing is sent without your consent.
 
 In English, French, Spanish, Portuguese, German and Italian, following your phone's language.
 
@@ -63,6 +63,6 @@ Same description, with these changes:
 
 Keywords (7 at most): movie ranking app, cinema, ranking, duel, top, elo, family
 
-## What's new in version 1.2.2 (mobile)
+## What's new in version 1.3.0 (mobile)
 
 First version of MooltyMovie on phones.

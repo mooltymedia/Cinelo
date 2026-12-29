@@ -492,7 +492,7 @@ Durante 30 días, "Deshacer el reinicio" la recupera.
     <value>Avisarme cuando haya una nueva versión</value>
   </data>
   <data name="Settings_CheckForUpdatesHint" xml:space="preserve">
-    <value>Al iniciarse, MooltyMovie pregunta a GitHub cuál es la última versión. No se envía nada sobre tus películas ni tus perfiles.</value>
+    <value>Al iniciarse, MooltyMovie pregunta a GitHub cuál es la última versión. Esta comprobación no envía nada sobre tus películas ni tus perfiles.</value>
   </data>
   <data name="Settings_ConfirmRestart" xml:space="preserve">
     <value>El nuevo idioma se aplicará la próxima vez que se inicie MooltyMovie. ¿Reiniciarlo ahora?</value>
@@ -776,7 +776,7 @@ Durante 30 días, puedes deshacer el reinicio desde la ficha del perfil.</value>
     <value>Leer la página completa</value>
   </data>
   <data name="Mobile_PrivacyHint" xml:space="preserve">
-    <value>MooltyMovie no recopila nada: sin cuenta, sin publicidad, sin seguimiento. Tus perfiles, tus duelos y tu clasificación se quedan en tu teléfono y en su copia de seguridad, si está activada.</value>
+    <value>Sin cuenta, sin publicidad, sin seguimiento. Tus perfiles, tus duelos y tu clasificación se quedan en tu teléfono y en su copia de seguridad, si está activada. Si participas en la clasificación de los jugadores, se envían la puntuación y el número de duelos de tus películas, sin nombre ni correo electrónico.</value>
   </data>
   <data name="Mobile_RestoreTitle" xml:space="preserve">
     <value>Tu clasificación está aquí</value>
@@ -843,5 +843,43 @@ Durante 30 días, puedes deshacer el reinicio desde la ficha del perfil.</value>
   </data>
   <data name="Mobile_DateFormat" xml:space="preserve">
     <value>d 'de' MMMM 'de' yyyy, HH:mm</value>
+  </data>
+  <data name="Count_Players_One" xml:space="preserve">
+    <value>{0:N0} jugador</value>
+  </data>
+  <data name="Count_Players_Other" xml:space="preserve">
+    <value>{0:N0} jugadores</value>
+  </data>
+  <data name="Players_Accept" xml:space="preserve">
+    <value>Participar</value>
+  </data>
+  <data name="Players_Badge" xml:space="preserve">
+    <value>JUGADORES {0}</value>
+  </data>
+  <data name="Players_Decline" xml:space="preserve">
+    <value>No, gracias</value>
+  </data>
+  <data name="Players_Empty" xml:space="preserve">
+    <value>La clasificación de los jugadores aparecerá cuando hayan votado suficientes jugadores.</value>
+  </data>
+  <data name="Players_Question" xml:space="preserve">
+    <value>MooltyMovie puede enviar, como máximo una vez al día, la puntuación y el número de duelos de tus películas, sin nombre ni correo electrónico. Sirven para calcular la clasificación de todos los jugadores.
+
+Puedes cambiar de opinión en los ajustes: tus puntuaciones se borran entonces del servidor. Si no participas, también ves la clasificación.</value>
+  </data>
+  <data name="Players_Share" xml:space="preserve">
+    <value>Participar en la clasificación de los jugadores</value>
+  </data>
+  <data name="Players_ShareHint" xml:space="preserve">
+    <value>Como máximo una vez al día, envía la puntuación y el número de duelos de tus películas, sin nombre ni correo electrónico. Si lo dejas, tus puntuaciones se borran del servidor. Hazlo antes de desinstalar MooltyMovie: si no, se quedan ahí hasta dos años.</value>
+  </data>
+  <data name="Players_ShareTitle" xml:space="preserve">
+    <value>¿Participar en la clasificación de los jugadores?</value>
+  </data>
+  <data name="Players_Tab" xml:space="preserve">
+    <value>Jugadores</value>
+  </data>
+  <data name="Players_You" xml:space="preserve">
+    <value>Tú</value>
   </data>
 </root>

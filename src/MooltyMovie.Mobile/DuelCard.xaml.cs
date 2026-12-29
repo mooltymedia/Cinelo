@@ -51,7 +51,7 @@ public partial class DuelCard : ContentView
                 label.HorizontalTextAlignment = value ? TextAlignment.End : TextAlignment.Start;
             }
 
-            ExcludeChip.HorizontalOptions = value ? LayoutOptions.End : LayoutOptions.Start;
+            PlayersPill.HorizontalOptions = ExcludeChip.HorizontalOptions = value ? LayoutOptions.End : LayoutOptions.Start;
         }
     }
 

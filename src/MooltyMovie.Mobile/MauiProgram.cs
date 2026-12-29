@@ -8,6 +8,7 @@ using MooltyMovie.Core.Data.Migrations;
 using MooltyMovie.Core.Duels;
 using MooltyMovie.Core.Localization;
 using MooltyMovie.Core.Movies;
+using MooltyMovie.Core.Players;
 using MooltyMovie.Core.Profiles;
 using MooltyMovie.Core.Sync;
 using MooltyMovie.Services;
@@ -105,6 +106,7 @@ public static class MauiProgram
         builder.Services.AddTransient<RankingPage>();
         builder.Services.AddSingleton<ProfileSwitcher>();
         AddSync(builder.Services, paths);
+        AddPlayers(builder.Services);
         builder.Services.AddTransient<DevicesPage>();
         builder.Services.AddTransient<ProfilesPage>();
         builder.Services.AddSingleton<AppStartup>();
@@ -115,19 +117,9 @@ public static class MauiProgram
 
     private static void AddSync(IServiceCollection services, MooltyMoviePaths paths)
     {
-        var address = typeof(MauiProgram).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
-            .FirstOrDefault(metadata => metadata.Key == "MooltyMovieSyncServer")?.Value;
-#if DEBUG
-        address = Environment.GetEnvironmentVariable("MooltyMovie__SyncServer") ?? address;
-#endif
-        if (HttpSyncServer.ParseAddress(address) is { } server)
+        if (ReadServer("SyncServer") is { } server)
         {
-            services.AddSingleton<ISyncServer>(_ =>
-            {
-                var client = new HttpClient { BaseAddress = server, Timeout = TimeSpan.FromMinutes(1) };
-                client.DefaultRequestHeaders.UserAgent.ParseAdd($"MooltyMovie/{AppInfo.Current.VersionString}");
-                return new HttpSyncServer(client);
-            });
+            services.AddSingleton<ISyncServer>(_ => new HttpSyncServer(CreateServerClient(server)));
         }
 
         services.AddSingleton<ISyncStore, SyncStore>();
@@ -139,6 +131,37 @@ public static class MauiProgram
         services.AddSingleton<SyncRunner>();
         services.AddSingleton<DeviceLinkViewModel>();
         services.AddSingleton<MobileSync>();
+    }
+
+    private static void AddPlayers(IServiceCollection services)
+    {
+        if (ReadServer("PlayersServer") is { } server)
+        {
+            services.AddSingleton<IPlayersServer>(_ => new HttpPlayersServer(CreateServerClient(server)));
+        }
+
+        services.AddSingleton<PlayersStore>();
+        services.AddSingleton(provider => new PlayersService(
+            provider.GetRequiredService<PlayersStore>(),
+            provider.GetService<IPlayersServer>(),
+            provider.GetRequiredService<TimeProvider>()));
+    }
+
+    private static Uri? ReadServer(string name)
+    {
+        var address = typeof(MauiProgram).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+            .FirstOrDefault(metadata => metadata.Key == $"MooltyMovie{name}")?.Value;
+#if DEBUG
+        address = Environment.GetEnvironmentVariable($"MooltyMovie__{name}") ?? address;
+#endif
+        return HttpSyncServer.ParseAddress(address);
+    }
+
+    private static HttpClient CreateServerClient(Uri server)
+    {
+        var client = new HttpClient { BaseAddress = server, Timeout = TimeSpan.FromMinutes(1) };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd($"MooltyMovie/{AppInfo.Current.VersionString}");
+        return client;
     }
 
     private static ICloudStore CreateCloudStore()

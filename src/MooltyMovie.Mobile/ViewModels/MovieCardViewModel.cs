@@ -35,6 +35,12 @@ public sealed partial class MovieCardViewModel(Movie movie, ImageSource? poster,
 
     public string EloText => $"{Strings.Stats_Elo} {Stats?.EloText}";
 
+    public bool HasPlayersRank => Stats?.HasPlayersRank == true;
+
+    public string? PlayersText => Stats?.PlayersText;
+
+    public double PlayersBorder => HasPlayersRank ? 2.5 : 0;
+
     public bool IsFavorite => Stats?.IsFavorite == true;
 
     public string FavoriteText => $"★ {Strings.Card_Favorite} {Stats?.ChancePercentText}";

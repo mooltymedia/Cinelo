@@ -47,7 +47,7 @@ TES DUELS TE SUIVENT
 Relie tes appareils avec un code : mêmes profils, mêmes duels, même classement partout. Tout est chiffré avant de partir. Tes duels sont aussi dans la sauvegarde de ton téléphone, si elle est activée.
 
 RIEN À CACHER
-Gratuit, sans publicité, sans achat, sans suivi. MooltyMedia ne peut pas lire tes données.
+Gratuit, sans publicité, sans achat, sans suivi. Le classement des joueurs est facultatif : rien n'est envoyé sans ton accord.
 
 En français, anglais, espagnol, portugais, allemand et italien, selon la langue du téléphone.
 
@@ -63,6 +63,6 @@ Même description, avec ces changements :
 
 Mots-clés (7 au plus) : film, cinéma, classement, duel, top, elo, famille
 
-## Nouveautés de la version 1.2.2 (mobile)
+## Nouveautés de la version 1.3.0 (mobile)
 
 Première version de MooltyMovie sur téléphone.

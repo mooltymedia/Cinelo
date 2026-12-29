@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using MooltyMovie.Core.Cloud;
 using MooltyMovie.Core.Localization;
+using MooltyMovie.Core.Players;
 using MooltyMovie.Services;
 using MooltyMovie.ViewModels;
 
@@ -17,6 +18,7 @@ public partial class DuelPage : ContentPage, IDuelAnimator
     private readonly MobileSettings _settings;
     private readonly MobileBackup _backup;
     private readonly MobileSync _sync;
+    private readonly PlayersService _players;
     private CloudBackupEntry? _offered;
     private bool _isOffering;
     private bool _isRankingOpen;
@@ -25,10 +27,11 @@ public partial class DuelPage : ContentPage, IDuelAnimator
     private bool _isHistoryOpen;
     private bool _isDevicesOpen;
     private bool _isStarting;
+    private bool _isAskingPlayers;
     private DuelSide _winner;
     private Task _animation = Task.CompletedTask;
 
-    public DuelPage(DuelViewModel duel, AppStartup startup, ProfileSwitcher profiles, MobileSettings settings, MobileBackup backup, MobileSync sync, IServiceProvider services)
+    public DuelPage(DuelViewModel duel, AppStartup startup, ProfileSwitcher profiles, MobileSettings settings, MobileBackup backup, MobileSync sync, PlayersService players, IServiceProvider services)
     {
         Duel = duel;
         _startup = startup;
@@ -36,6 +39,7 @@ public partial class DuelPage : ContentPage, IDuelAnimator
         _settings = settings;
         _backup = backup;
         _sync = sync;
+        _players = players;
         _services = services;
         InitializeComponent();
         BindingContext = duel;
@@ -137,6 +141,7 @@ public partial class DuelPage : ContentPage, IDuelAnimator
             UpdateEmptyPanel();
             await OfferRestoreAsync();
             await ShowWelcomeAsync();
+            await AskToShareScoresAsync();
         }
         catch (Exception exception)
         {
@@ -151,6 +156,27 @@ public partial class DuelPage : ContentPage, IDuelAnimator
     }
 
     private async void OnStartupRetryClicked(object? sender, EventArgs e) => await StartAsync();
+
+    private async Task AskToShareScoresAsync()
+    {
+        if (_isAskingPlayers || !_players.IsAvailable || !_players.NeedsAnswer
+            || WelcomeLayer.IsVisible || RestoreLayer.IsVisible || Navigation.ModalStack.Count > 0)
+        {
+            return;
+        }
+
+        _isAskingPlayers = true;
+        try
+        {
+            var isShared = await DisplayAlertAsync(Strings.Players_ShareTitle, Strings.Players_Question, Strings.Players_Accept, Strings.Players_Decline);
+            await _players.AnswerAsync(isShared);
+            _ = Task.Run(() => _players.RefreshAsync());
+        }
+        finally
+        {
+            _isAskingPlayers = false;
+        }
+    }
 
     private async Task ShowWelcomeAsync()
     {
@@ -321,6 +347,7 @@ public partial class DuelPage : ContentPage, IDuelAnimator
 
         RestoreLayer.IsVisible = false;
         await ShowWelcomeAsync();
+        await AskToShareScoresAsync();
     }
 
     private async Task CloseWelcomeAsync()
@@ -328,6 +355,7 @@ public partial class DuelPage : ContentPage, IDuelAnimator
         _settings.IsWelcomeSeen = true;
         await Task.WhenAll(WelcomeShade.FadeToAsync(0, 160), WelcomeSheet.TranslateToAsync(0, WelcomeSheet.Height, 180, Easing.CubicIn));
         WelcomeLayer.IsVisible = false;
+        await AskToShareScoresAsync();
     }
 
     private async void OnWelcomeClicked(object? sender, EventArgs e) => await CloseWelcomeAsync();

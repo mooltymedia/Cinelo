@@ -45,11 +45,11 @@ Tout ce que demande la Play Console, dans l'ordre. Règles lues sur l'aide de Go
 | Annonces | Non |
 | Accès à l'application | "Oui", avec des instructions en anglais : relier un appareil est facultatif et sans compte, un appareil affiche un code ("Show a code"), l'autre le lit ("Scan a code") |
 | Âge visé | 18 ans et plus. Google ajoute les règles des contenus familiaux dès qu'une tranche plus jeune est cochée |
-| Sécurité des données | "ID utilisateur" et "Appareil ou autres ID", pour le fonctionnement de l'application, facultatifs, chiffrés pendant l'envoi, non partagés. Pas de compte. Suppression : la page de confidentialité |
+| Sécurité des données | "ID utilisateur" et "Appareil ou autres ID", pour le fonctionnement de l'application, facultatifs, chiffrés pendant l'envoi, non partagés. Ajouter "Activité dans les applications" > "Autres actions" (score et nombre de duels par film), mêmes réponses. Pas de compte. Suppression : dans les Paramètres pour les scores, et la page de confidentialité |
 | Identifiant publicitaire | Non |
 | Actualités, administration, finance, santé | Non |
 
-Sécurité des données : les profils et les duels restent sur le téléphone. Les affiches sont dans l'application. Si on relie des appareils, le serveur garde en clair les identifiants de groupe et d'appareil, tirés au hasard. Le reste est chiffré de bout en bout et illisible pour MooltyMedia. La sauvegarde d'Android va dans son propre compte Google.
+Sécurité des données : les profils et les duels restent sur le téléphone. Les affiches sont dans l'application. Si on relie des appareils, le serveur garde en clair les identifiants de groupe et d'appareil, tirés au hasard. Le reste de la synchronisation est chiffré de bout en bout et illisible pour MooltyMedia. Si le joueur participe au classement des joueurs, le serveur reçoit le score et le nombre de duels de ses films, qu'il peut lire, avec un identifiant tiré au hasard. Arrêter dans les Paramètres efface ces scores. La sauvegarde d'Android va dans son propre compte Google.
 
 ### Classification du contenu (IARC)
 
@@ -95,7 +95,7 @@ Google garde la clé finale (Play App Signing). La clé créée ici sert seuleme
 3. Demander l'accès à la production. Google pose des questions sur les testeurs, leurs retours et les corrections faites : noter les retours pendant le test.
 4. Publier dans tous les pays.
 
-### Nouveautés de la version 1.2.2
+### Nouveautés de la version 1.3.0
 
 | Français | Anglais |
 |---|---|

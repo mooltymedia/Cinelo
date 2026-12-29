@@ -72,9 +72,15 @@ Every movie starts with 1500 points. After a duel, each movie wins or loses `K Ã
 - Its opponent is one it hasn't faced yet, preferably with a close Elo.
 - Any movie can appear on the left or on the right.
 
+## Players' ranking
+
+A movie can have a rank among all players. It shows in a blue "Players 12th" label, with a blue border around the poster during duels, and next to the title in the ranking. The "Players" tab of the ranking lists every movie that has a rank, with the number of players and your own rank. A movie's score is the same for everyone, but its rank is counted among the movies your profile has chosen ("Worldwide", "French" or "English"). A movie judged by fewer than 20 players has no rank, so nothing is shown.
+
+MooltyMovie asks for your agreement the first time it starts. If you take part, at most once a day and for each profile with at least 30 duels, it sends the score and number of duels of its movies, without any name or e-mail. Profile names are never sent. Linked devices count as one player. Unticking "Take part in the players' ranking" in the Settings deletes these scores from the server, as soon as the device is online. Do it before uninstalling MooltyMovie: otherwise the scores stay for up to two years after the last time they were sent. If you don't take part, you still see the ranking. Without internet, the last one received stays.
+
 ## Ranking
 
-The "Ranking" button (Ctrl+L) lists the movies by Elo, with their duels and win rate. Movies with the same Elo share the same rank. The top three get a gold, silver or bronze medal, as long as they have won at least one duel. Three tabs separate the ranked movies, those without duels and those set aside. The search looks at the title, in French and in English, the original title and the director.
+The "Ranking" button (Ctrl+L) lists the movies by Elo, with their duels and win rate. Movies with the same Elo share the same rank. The top three get a gold, silver or bronze medal, as long as they have won at least one duel. Tabs separate the ranked movies, those without duels and those set aside; the "Players" tab is described below. The search looks at the title, in French and in English, the original title and the director.
 
 At the top left of the duel screen, a bar shows how far you've come: ranked movies (at least 1 duel), stable (10 duels) and reliable (30 duels).
 
@@ -92,4 +98,4 @@ MooltyMovie opens only once on your PC, even if you have both the Microsoft Stor
 
 When it starts, MooltyMovie asks GitHub for the latest version. If there is a newer one, a message appears at the bottom of the window. "Update" downloads it while you keep playing, then "Restart" installs it and opens MooltyMovie again. "What's new" opens the page of that version and "Later" hides the message until the next start. Your duels and settings are not touched.
 
-Nothing about your movies or profiles is sent. You can turn this off in the Settings, with "Tell me when a new version is available". Without internet, nothing is shown.
+This check sends nothing about your movies or profiles. You can turn this off in the Settings, with "Tell me when a new version is available". Without internet, nothing is shown.

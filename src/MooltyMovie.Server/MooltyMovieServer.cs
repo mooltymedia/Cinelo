@@ -1,23 +1,18 @@
 using System.Buffers.Text;
-using System.Reflection;
-using System.Security.Cryptography;
-using System.Text;
 using System.Threading.RateLimiting;
-using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Options;
 
 namespace MooltyMovie.Server;
 
 public static class MooltyMovieServer
 {
+    public const string Role = "sync";
+
     private const string JoinPolicy = "join";
     private const string CreatePolicy = "create";
-    private const int IdLength = 32;
     private const int HashLength = 43;
     private const int MaxKeyBytes = 512;
     private const int MaxAnswerBytes = 1024;
-    private const int MaxTokenLength = 100;
-    private const string BearerPrefix = "Bearer ";
 
     public static WebApplication Create(string[] args, Action<WebApplicationBuilder>? configure = null)
     {
@@ -36,9 +31,9 @@ public static class MooltyMovieServer
         {
             limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             limiter.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(
-                context => Window(context, options.RequestsPerMinute, TimeSpan.FromMinutes(1)));
-            limiter.AddPolicy(JoinPolicy, context => Window(context, options.JoinsPerMinute, TimeSpan.FromMinutes(1)));
-            limiter.AddPolicy(CreatePolicy, context => Window(context, options.GroupsPerHour, TimeSpan.FromHours(1)));
+                context => ServerSetup.Window(context, options.RequestsPerMinute, TimeSpan.FromMinutes(1)));
+            limiter.AddPolicy(JoinPolicy, context => ServerSetup.Window(context, options.JoinsPerMinute, TimeSpan.FromMinutes(1)));
+            limiter.AddPolicy(CreatePolicy, context => ServerSetup.Window(context, options.GroupsPerHour, TimeSpan.FromHours(1)));
         });
 
         var app = builder.Build();
@@ -46,19 +41,7 @@ public static class MooltyMovieServer
 
         if (options.TrustProxy)
         {
-            var forwarded = new ForwardedHeadersOptions
-            {
-                ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
-            };
-            forwarded.KnownIPNetworks.Clear();
-            forwarded.KnownProxies.Clear();
-            app.UseForwardedHeaders(forwarded);
-            app.Use((context, next) =>
-            {
-                context.Connection.RemoteIpAddress = ClientAddress.Resolve(
-                    context.Connection.RemoteIpAddress, context.Request.Headers[ClientAddress.CloudflareHeader]);
-                return next(context);
-            });
+            app.UseClientAddress();
         }
 
         app.UseRateLimiter();
@@ -68,8 +51,7 @@ public static class MooltyMovieServer
 
     private static void Map(WebApplication app)
     {
-        var version = typeof(MooltyMovieServer).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0";
-        app.MapGet("/", () => Results.Text($"MooltyMovie {version}"));
+        app.MapGet("/", () => Results.Text($"MooltyMovie {ServerSetup.Version}"));
 
         var api = app.MapGroup("/v1");
 
@@ -87,7 +69,7 @@ public static class MooltyMovieServer
     private static async Task<IResult> CreateGroupAsync(
         CreateGroupRequest request, ServerStore store, TimeProvider time, CancellationToken cancellationToken)
     {
-        if (!IsId(request.GroupId) || !IsHash(request.AccessHash))
+        if (!ServerSetup.IsId(request.GroupId) || !IsHash(request.AccessHash))
         {
             return Results.BadRequest();
         }
@@ -124,7 +106,7 @@ public static class MooltyMovieServer
             return Results.Unauthorized();
         }
 
-        if (!IsId(request.DeviceId) || request.Changes is null || request.Changes.Count > options.Value.MaxBatch)
+        if (!ServerSetup.IsId(request.DeviceId) || request.Changes is null || request.Changes.Count > options.Value.MaxBatch)
         {
             return Results.BadRequest();
         }
@@ -333,14 +315,6 @@ public static class MooltyMovieServer
     private static TimeSpan WaitTime(int seconds, ServerOptions options) =>
         TimeSpan.FromSeconds(Math.Clamp(seconds, 0, options.MaxWaitSeconds));
 
-    private static RateLimitPartition<string> Window(HttpContext context, int permits, TimeSpan window) =>
-        RateLimitPartition.GetFixedWindowLimiter(
-            ClientAddress.LimitKey(context.Connection.RemoteIpAddress),
-            _ => new FixedWindowRateLimiterOptions { PermitLimit = permits, Window = window });
-
-    private static bool IsId(string? value) =>
-        value is { Length: IdLength } && value.All(character => character is (>= '0' and <= '9') or (>= 'a' and <= 'f'));
-
     private static bool IsHash(string? value) => value is { Length: HashLength } && Base64Url.IsValid(value);
 
     private static bool TryDecode(string? value, int maxBytes, out byte[] bytes)
@@ -365,30 +339,17 @@ public static class MooltyMovieServer
 
     private static async Task<bool> IsAuthorizedAsync(HttpContext context, ServerStore store, string groupId, CancellationToken cancellationToken)
     {
-        if (!IsId(groupId))
+        if (!ServerSetup.IsId(groupId))
         {
             return false;
         }
 
-        var header = context.Request.Headers.Authorization.ToString();
-        if (!header.StartsWith(BearerPrefix, StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        var token = header[BearerPrefix.Length..].Trim();
-        if (token.Length is 0 or > MaxTokenLength)
+        if (ServerSetup.ReadToken(context) is not { } token)
         {
             return false;
         }
 
         var expected = await store.FindAccessHashAsync(groupId, cancellationToken);
-        if (expected is null)
-        {
-            return false;
-        }
-
-        var actual = Base64Url.EncodeToString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
-        return CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(actual), Encoding.UTF8.GetBytes(expected));
+        return expected is not null && ServerSetup.AreSame(ServerSetup.HashToken(token), expected);
     }
 }

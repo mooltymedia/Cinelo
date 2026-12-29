@@ -30,6 +30,17 @@ public static class RankTiers
         _ => RankTier.Other,
     };
 
+    public static RankTier From(int rank) => rank switch
+    {
+        1 => RankTier.Gold,
+        2 => RankTier.Silver,
+        3 => RankTier.Bronze,
+        <= 10 => RankTier.Top10,
+        <= 20 => RankTier.Top20,
+        <= 50 => RankTier.Top50,
+        _ => RankTier.Other,
+    };
+
     public static string? SectionTitle(RankTier tier) => tier switch
     {
         RankTier.Top10 => Strings.Tier_Top10,

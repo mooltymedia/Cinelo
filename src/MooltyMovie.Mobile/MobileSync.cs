@@ -1,4 +1,5 @@
 using MooltyMovie.Core.Configuration;
+using MooltyMovie.Core.Players;
 using MooltyMovie.Core.Sync;
 using MooltyMovie.Services;
 using MooltyMovie.ViewModels;
@@ -10,6 +11,7 @@ public sealed class MobileSync(
     SyncRunner runner,
     ProfileSwitcher profiles,
     DuelViewModel duel,
+    PlayersService players,
     MobileSettings settings,
     MooltyMoviePaths paths)
 {
@@ -83,7 +85,7 @@ public sealed class MobileSync(
         await runner.StopAsync();
         try
         {
-            await replace();
+            await players.ReplaceDatabaseAsync(replace);
         }
         finally
         {

@@ -17,6 +17,7 @@ using MooltyMovie.Core.Data.Migrations;
 using MooltyMovie.Core.Duels;
 using MooltyMovie.Core.Localization;
 using MooltyMovie.Core.Movies;
+using MooltyMovie.Core.Players;
 using MooltyMovie.Core.Profiles;
 using MooltyMovie.Core.Sync;
 using MooltyMovie.Core.Updates;
@@ -79,11 +80,16 @@ public partial class App : Application
 
             await _host.Services.GetRequiredService<SyncService>().InitializeAsync($"{Environment.MachineName}|{paths.DatabasePath}", stopping);
 
+            var players = _host.Services.GetRequiredService<PlayersService>();
+            await players.InitializeAsync(stopping);
+
             MainWindow = _host.Services.GetRequiredService<MainWindow>();
             MainWindow.Show();
 
             await _host.Services.GetRequiredService<MainViewModel>().InitializeAsync(migrationResult, stopping);
             _host.Services.GetService<AutomaticBackup>()?.Start();
+            await AskToShareScoresAsync(players, stopping);
+            _ = Task.Run(() => players.RunAsync(stopping), stopping);
         }
         catch (OperationCanceledException) when (stopping.IsCancellationRequested)
         {
@@ -124,6 +130,16 @@ public partial class App : Application
 
         backup.Confirm();
         return isAccepted;
+    }
+
+    private async Task AskToShareScoresAsync(PlayersService players, CancellationToken cancellationToken)
+    {
+        if (players is { IsAvailable: true, NeedsAnswer: true } && MainWindow is { } window)
+        {
+            var answer = MessageBox.Show(
+                window, $"{Strings.Players_ShareTitle}\n\n{Strings.Players_Question}", "MooltyMovie", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+            await players.AnswerAsync(answer == MessageBoxResult.Yes, cancellationToken);
+        }
     }
 
     private static bool ConfirmRestore(CloudBackupInfo info)
@@ -301,6 +317,7 @@ public partial class App : Application
         builder.Services.AddSingleton<IProfileRepository, ProfileRepository>();
         builder.Services.AddSingleton<IMovieRepository, MovieRepository>();
         AddSync(builder.Services, settings, paths);
+        AddPlayers(builder.Services, settings);
         AddBackup(builder.Services, settings, paths);
         builder.Services.AddSingleton<ICatalogSynchronizer, CatalogSynchronizer>();
 
@@ -332,16 +349,7 @@ public partial class App : Application
         var address = string.IsNullOrWhiteSpace(settings.SyncServer) ? AppInfo.SyncServer : settings.SyncServer;
         if (HttpSyncServer.ParseAddress(address) is { } server)
         {
-            services.AddSingleton<ISyncServer>(_ =>
-            {
-                var client = new HttpClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(15) })
-                {
-                    BaseAddress = server,
-                    Timeout = TimeSpan.FromMinutes(1),
-                };
-                client.DefaultRequestHeaders.UserAgent.ParseAdd(AppInfo.UserAgent);
-                return new HttpSyncServer(client);
-            });
+            services.AddSingleton<ISyncServer>(_ => new HttpSyncServer(CreateServerClient(server)));
         }
 
         services.AddSingleton<ISyncStore, SyncStore>();
@@ -352,6 +360,32 @@ public partial class App : Application
             provider.GetRequiredService<TimeProvider>()));
         services.AddSingleton<SyncRunner>();
         services.AddSingleton<DeviceLinkViewModel>();
+    }
+
+    private static void AddPlayers(IServiceCollection services, MooltyMovieSettings settings)
+    {
+        var address = string.IsNullOrWhiteSpace(settings.PlayersServer) ? AppInfo.PlayersServer : settings.PlayersServer;
+        if (HttpSyncServer.ParseAddress(address) is { } server)
+        {
+            services.AddSingleton<IPlayersServer>(_ => new HttpPlayersServer(CreateServerClient(server)));
+        }
+
+        services.AddSingleton<PlayersStore>();
+        services.AddSingleton(provider => new PlayersService(
+            provider.GetRequiredService<PlayersStore>(),
+            provider.GetService<IPlayersServer>(),
+            provider.GetRequiredService<TimeProvider>()));
+    }
+
+    private static HttpClient CreateServerClient(Uri server)
+    {
+        var client = new HttpClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(15) })
+        {
+            BaseAddress = server,
+            Timeout = TimeSpan.FromMinutes(1),
+        };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(AppInfo.UserAgent);
+        return client;
     }
 
     private static void AddBackup(IServiceCollection services, MooltyMovieSettings settings, MooltyMoviePaths paths)

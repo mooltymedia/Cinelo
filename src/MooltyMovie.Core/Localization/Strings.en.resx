@@ -492,7 +492,7 @@ Reset this ranking?</value>
     <value>Tell me when a new version is available</value>
   </data>
   <data name="Settings_CheckForUpdatesHint" xml:space="preserve">
-    <value>When it starts, MooltyMovie asks GitHub for the latest version. Nothing about your movies or profiles is sent.</value>
+    <value>When it starts, MooltyMovie asks GitHub for the latest version. This check sends nothing about your movies or profiles.</value>
   </data>
   <data name="Settings_ConfirmRestart" xml:space="preserve">
     <value>The new language applies the next time MooltyMovie starts. Restart it now?</value>
@@ -776,7 +776,7 @@ For 30 days, you can undo the reset from the profile's sheet.</value>
     <value>Read the full page</value>
   </data>
   <data name="Mobile_PrivacyHint" xml:space="preserve">
-    <value>MooltyMovie collects nothing: no account, no ads, no tracking. Your profiles, duels and ranking stay on your phone and in its backup, if it is turned on.</value>
+    <value>No account, no ads, no tracking. Your profiles, duels and ranking stay on your phone and in its backup, if it is turned on. If you take part in the players' ranking, the score and number of duels of your movies are sent, without any name or e-mail.</value>
   </data>
   <data name="Mobile_RestoreTitle" xml:space="preserve">
     <value>Your ranking is here</value>
@@ -843,5 +843,43 @@ For 30 days, you can undo the reset from the profile's sheet.</value>
   </data>
   <data name="Mobile_DateFormat" xml:space="preserve">
     <value>MMMM d, yyyy 'at' h:mm tt</value>
+  </data>
+  <data name="Count_Players_One" xml:space="preserve">
+    <value>{0:N0} player</value>
+  </data>
+  <data name="Count_Players_Other" xml:space="preserve">
+    <value>{0:N0} players</value>
+  </data>
+  <data name="Players_Accept" xml:space="preserve">
+    <value>Take part</value>
+  </data>
+  <data name="Players_Badge" xml:space="preserve">
+    <value>PLAYERS {0}</value>
+  </data>
+  <data name="Players_Decline" xml:space="preserve">
+    <value>No thanks</value>
+  </data>
+  <data name="Players_Empty" xml:space="preserve">
+    <value>The players' ranking will appear once enough players have voted.</value>
+  </data>
+  <data name="Players_Question" xml:space="preserve">
+    <value>MooltyMovie can send, at most once a day, the score and number of duels of your movies, without any name or e-mail. They are used to work out the ranking of all players.
+
+You can change your mind in the settings: your scores are then deleted from the server. If you don't take part, you still see the ranking.</value>
+  </data>
+  <data name="Players_Share" xml:space="preserve">
+    <value>Take part in the players' ranking</value>
+  </data>
+  <data name="Players_ShareHint" xml:space="preserve">
+    <value>At most once a day, sends the score and number of duels of your movies, without any name or e-mail. If you stop, your scores are deleted from the server. Do it before uninstalling MooltyMovie: otherwise they stay there for up to two years.</value>
+  </data>
+  <data name="Players_ShareTitle" xml:space="preserve">
+    <value>Take part in the players' ranking?</value>
+  </data>
+  <data name="Players_Tab" xml:space="preserve">
+    <value>Players</value>
+  </data>
+  <data name="Players_You" xml:space="preserve">
+    <value>You</value>
   </data>
 </root>

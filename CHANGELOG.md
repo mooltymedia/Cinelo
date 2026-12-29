@@ -2,6 +2,15 @@
 
 Le numéro de version est le même sur PC, Microsoft Store, Android et iPhone. Seule la dernière release reste téléchargeable sur GitHub.
 
+## 1.3.0 - 29/12/2026
+
+### PC et mobile
+
+- Le classement des joueurs : chaque film montre son rang parmi tous les joueurs, dans une étiquette bleue "Joueurs" pendant les duels et dans le classement. Rien ne s'affiche tant qu'un film n'a pas été jugé par assez de joueurs.
+- Un nouvel onglet "Joueurs" dans le classement : le rang de chaque film pour tous les joueurs, le nombre de joueurs et ton propre rang à côté.
+- MooltyMovie demande ton accord avant d'envoyer quoi que ce soit. Au plus une fois par jour, il envoie le score et le nombre de duels de tes films, sans nom ni e-mail. Arrêter dans les paramètres efface tes scores du serveur.
+- Sans internet, le dernier classement reçu reste affiché.
+
 ## 1.2.2 - 29/12/2026
 
 ### PC et mobile

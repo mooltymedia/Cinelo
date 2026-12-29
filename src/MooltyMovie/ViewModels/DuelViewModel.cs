@@ -4,6 +4,7 @@ using MooltyMovie.Core.Configuration;
 using MooltyMovie.Core.Duels;
 using MooltyMovie.Core.Localization;
 using MooltyMovie.Core.Movies;
+using MooltyMovie.Core.Players;
 using MooltyMovie.Core.Ranking;
 using MooltyMovie.Core.Sounds;
 using MooltyMovie.Services;
@@ -14,6 +15,7 @@ public partial class DuelViewModel(
     IDuelService duelService,
     IPosterImageLoader posterImageLoader,
     ISoundPlayer soundPlayer,
+    PlayersService players,
     MooltyMovieSettings settings) : ObservableObject
 {
     private DuelPair? _pair;
@@ -401,13 +403,15 @@ public partial class DuelViewModel(
         var ranking = await Task.Run(() => duelService.GetRankingAsync(cancellationToken), cancellationToken);
         _rankedMovieCount = ranking.Values.Count(entry => entry.IsRanked);
 
+        var playersRanks = players.RankAmong(ranking.Values.Select(entry => entry.Movie));
+
         double? leftChance = pair.Left.DuelCount > 0 || pair.Right.DuelCount > 0
             ? EloCalculator.ExpectedScore(pair.Left.EloRating, pair.Right.EloRating)
             : null;
 
         return (
-            new MovieCardViewModel(pair.Left, await leftPoster, CreateStats(ranking, pair.Left.Id, leftChance), ranking.GetValueOrDefault(pair.Left.Id)?.Rank),
-            new MovieCardViewModel(pair.Right, await rightPoster, CreateStats(ranking, pair.Right.Id, 1 - leftChance), ranking.GetValueOrDefault(pair.Right.Id)?.Rank));
+            new MovieCardViewModel(pair.Left, await leftPoster, CreateStats(ranking, playersRanks, pair.Left.Id, leftChance), ranking.GetValueOrDefault(pair.Left.Id)?.Rank),
+            new MovieCardViewModel(pair.Right, await rightPoster, CreateStats(ranking, playersRanks, pair.Right.Id, 1 - leftChance), ranking.GetValueOrDefault(pair.Right.Id)?.Rank));
     }
 
     private void ApplyPair(DuelPair? pair, (MovieCardViewModel Left, MovieCardViewModel Right)? cards)
@@ -533,6 +537,12 @@ public partial class DuelViewModel(
             lossCount);
     }
 
-    private static MovieStatsViewModel? CreateStats(IReadOnlyDictionary<long, RankingEntry> ranking, long movieId, double? winChance) =>
-        ranking.GetValueOrDefault(movieId) is { } entry ? new MovieStatsViewModel(entry, winChance) : null;
+    private static MovieStatsViewModel? CreateStats(
+        IReadOnlyDictionary<long, RankingEntry> ranking,
+        IReadOnlyDictionary<long, PlayerRank> playersRanks,
+        long movieId,
+        double? winChance) =>
+        ranking.GetValueOrDefault(movieId) is { } entry
+            ? new MovieStatsViewModel(entry, winChance, playersRanks.GetValueOrDefault(movieId))
+            : null;
 }

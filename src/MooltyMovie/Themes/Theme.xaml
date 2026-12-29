@@ -31,6 +31,13 @@
     </LinearGradientBrush>
     <SolidColorBrush x:Key="AvatarTextBrush" Color="#FF2A1E00" />
 
+    <LinearGradientBrush x:Key="PlayersBadgeBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFF2F9FF" Offset="0" />
+        <GradientStop Color="#FFA9D3FF" Offset="0.5" />
+        <GradientStop Color="#FF5E9BF7" Offset="1" />
+    </LinearGradientBrush>
+    <Geometry x:Key="PlayersGeometry">M 8,3 A 4,4 0 1 1 7.99,3 Z M 0,19 C 0,14 3,12 8,12 C 13,12 16,14 16,19 Z M 17,4 A 3.3,3.3 0 1 1 16.99,4 Z M 18,19 C 18,15.5 17,13.5 15.5,12.2 C 16,12 16.5,12 17,12 C 21.5,12 24,14 24,19 Z</Geometry>
+
     <Geometry x:Key="StarGeometry">M 12,2 L 14.9,8.3 L 21.8,9 L 16.6,13.6 L 18.1,20.4 L 12,16.9 L 5.9,20.4 L 7.4,13.6 L 2.2,9 L 9.1,8.3 Z</Geometry>
 
     <Style x:Key="FavoriteBadgeStyle" TargetType="ContentControl">

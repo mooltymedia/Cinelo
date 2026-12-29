@@ -1,0 +1,26 @@
+services:
+  mooltymovie-players:
+    image: mcr.microsoft.com/dotnet/aspnet:11.0
+    container_name: mooltymovie-players
+    restart: unless-stopped
+    working_dir: /app
+    command: ["dotnet", "MooltyMovie.Server.dll"]
+    environment:
+      ASPNETCORE_HTTP_PORTS: "5083"
+      MooltyMovie__Role: players
+      MooltyMovie__DataDirectory: /data
+      MooltyMovie__TrustProxy: "true"
+      DOTNET_gcServer: "0"
+    ports:
+      - "127.0.0.1:5083:5083"
+    volumes:
+      - ./app:/app:ro
+      - ./data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
