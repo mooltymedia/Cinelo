@@ -20,15 +20,11 @@
     <SolidColorBrush x:Key="StableLevelBrush" Color="#FFB07A10" />
     <SolidColorBrush x:Key="AccentPressedBrush" Color="#FFC88A08" />
 
-    <LinearGradientBrush x:Key="AdultAvatarBrush" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="AvatarBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#FFFFD978" Offset="0" />
         <GradientStop Color="#FFE5A00D" Offset="1" />
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="AdultAvatarTextBrush" Color="#FF2A1E00" />
-    <LinearGradientBrush x:Key="ChildAvatarBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FF4DD0E1" Offset="0" />
-        <GradientStop Color="#FF7C5CFF" Offset="1" />
-    </LinearGradientBrush>
+    <SolidColorBrush x:Key="AvatarTextBrush" Color="#FF2A1E00" />
 
     <LinearGradientBrush x:Key="IceBadgeBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#FFF2F9FF" Offset="0" />

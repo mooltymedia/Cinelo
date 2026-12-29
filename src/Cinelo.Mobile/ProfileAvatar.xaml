@@ -5,13 +5,14 @@
              WidthRequest="44"
              HeightRequest="44">
     <Grid InputTransparent="True">
-        <Grid x:Name="Ears" IsVisible="False">
-            <Ellipse Fill="#4DD0E1" WidthRequest="18" HeightRequest="18" HorizontalOptions="Start" VerticalOptions="Start" />
-            <Ellipse Fill="#FFC2DD" WidthRequest="8" HeightRequest="8" HorizontalOptions="Start" VerticalOptions="Start" Margin="5,5,0,0" />
-            <Ellipse Fill="#62A4F0" WidthRequest="18" HeightRequest="18" HorizontalOptions="End" VerticalOptions="Start" />
-            <Ellipse Fill="#FFC2DD" WidthRequest="8" HeightRequest="8" HorizontalOptions="End" VerticalOptions="Start" Margin="0,5,5,0" />
-        </Grid>
-        <Ellipse x:Name="Disc" WidthRequest="38" HeightRequest="38" HorizontalOptions="Center" VerticalOptions="End" />
-        <Label x:Name="Initial" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="19" HeightRequest="38" HorizontalOptions="Center" VerticalOptions="End" VerticalTextAlignment="Center" />
+        <Ellipse WidthRequest="38" HeightRequest="38" HorizontalOptions="Center" VerticalOptions="Center">
+            <Ellipse.Fill>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#FFD978" Offset="0" />
+                    <GradientStop Color="#E5A00D" Offset="1" />
+                </LinearGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+        <Label x:Name="Initial" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="19" TextColor="#2A1E00" HeightRequest="38" HorizontalOptions="Center" VerticalOptions="Center" VerticalTextAlignment="Center" />
     </Grid>
 </ContentView>

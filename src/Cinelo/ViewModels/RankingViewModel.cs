@@ -21,8 +21,6 @@ public partial class RankingViewModel(
 
     public string ProfileName => profileContext.Current.Name;
 
-    public bool ShowAudienceOptions => profileContext.Current.Kind == ProfileKind.General;
-
     [ObservableProperty]
     public partial string SearchText { get; set; } = string.Empty;
 
@@ -78,7 +76,6 @@ public partial class RankingViewModel(
     public Task RefreshAsync()
     {
         OnPropertyChanged(nameof(ProfileName));
-        OnPropertyChanged(nameof(ShowAudienceOptions));
         return LoadCommand.IsRunning ? Task.CompletedTask : LoadCommand.ExecuteAsync(null);
     }
 
@@ -116,7 +113,7 @@ public partial class RankingViewModel(
                 previousTier = tier;
             }
 
-            rows.Add(new RankingRowViewModel(entry, posterResolver.Resolve(entry.Movie), ShowAudienceOptions)
+            rows.Add(new RankingRowViewModel(entry, posterResolver.Resolve(entry.Movie))
             {
                 SectionTitle = startsSection ? RankTiers.SectionTitle(tier) : null,
             });
@@ -136,38 +133,6 @@ public partial class RankingViewModel(
     [RelayCommand(CanExecute = nameof(CanRestore))]
     private Task RestoreAsync(RankingRowViewModel? row, CancellationToken cancellationToken) =>
         SetExclusionAsync(row, null, cancellationToken);
-
-    private bool CanMarkForChildren(RankingRowViewModel? row) => ShowAudienceOptions && row is { IsForChildren: false };
-
-    [RelayCommand(CanExecute = nameof(CanMarkForChildren))]
-    private Task MarkForChildrenAsync(RankingRowViewModel? row, CancellationToken cancellationToken) =>
-        SetForChildrenAsync(row, true, cancellationToken);
-
-    private bool CanMarkNotForChildren(RankingRowViewModel? row) => ShowAudienceOptions && row is { IsForChildren: true };
-
-    [RelayCommand(CanExecute = nameof(CanMarkNotForChildren))]
-    private Task MarkNotForChildrenAsync(RankingRowViewModel? row, CancellationToken cancellationToken) =>
-        SetForChildrenAsync(row, false, cancellationToken);
-
-    private async Task SetForChildrenAsync(RankingRowViewModel? row, bool forChildren, CancellationToken cancellationToken)
-    {
-        if (row is null)
-        {
-            return;
-        }
-
-        try
-        {
-            ErrorMessage = string.Empty;
-            var value = forChildren == row.Entry.Movie.IsForChildrenByDefault ? (bool?)null : forChildren;
-            await movieRepository.SetForChildrenAsync(row.MovieId, value, timeProvider.GetUtcNow(), cancellationToken);
-            await LoadAsync(cancellationToken);
-        }
-        catch (Exception exception) when (exception is not OperationCanceledException)
-        {
-            ErrorMessage = TextFormat.Fill(Strings.Common_Error, exception.Message);
-        }
-    }
 
     public bool ShowSections => View == RankingView.Ranked && SearchText.Trim().Length == 0;
 

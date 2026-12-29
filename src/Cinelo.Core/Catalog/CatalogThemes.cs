@@ -12,9 +12,4 @@ public static class CatalogThemes
     public const string Classic = "classic";
 
     public static IReadOnlyList<string> All { get; } = [Child, Teen, Comedy, Action, Fantasy, Thriller, Arthouse, Classic];
-
-    public static IReadOnlyList<string> Split(string? themes) =>
-        themes?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
-
-    public static bool Contains(string? themes, string theme) => Split(themes).Contains(theme, StringComparer.Ordinal);
 }

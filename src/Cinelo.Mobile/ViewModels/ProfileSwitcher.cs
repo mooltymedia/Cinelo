@@ -30,7 +30,7 @@ public sealed partial class ProfileSwitcher(
         {
             foreach (var profile in await repository.GetAllAsync())
             {
-                await repository.UpdateAsync(profile.Id, Strings.Profiles_FirstName, profile.Kind, profile.Source, timeProvider.GetUtcNow());
+                await repository.UpdateAsync(profile.Id, Strings.Profiles_FirstName, profile.Source, timeProvider.GetUtcNow());
             }
         }
 
@@ -52,7 +52,7 @@ public sealed partial class ProfileSwitcher(
         var previous = Current;
         await Task.Run(() => catalogSynchronizer.SynchronizeAsync());
         await RefreshAsync(previous.Id);
-        if (Current.Id == previous.Id && Current.Kind == previous.Kind && Current.Source == previous.Source)
+        if (Current.Id == previous.Id && Current.Source == previous.Source)
         {
             return false;
         }
@@ -96,24 +96,20 @@ public sealed partial class ProfileSwitcher(
             : null;
     }
 
-    public async Task AddAsync(string name, ProfileKind kind)
+    public async Task AddAsync(string name)
     {
-        await repository.AddAsync(name, kind, ProfileSource.Catalog, timeProvider.GetUtcNow());
+        await repository.AddAsync(name, ProfileSource.Catalog, timeProvider.GetUtcNow());
         await Task.Run(() => catalogSynchronizer.SynchronizeAsync());
         await RefreshAsync(Current.Id);
         posters.Start();
     }
 
-    public async Task UpdateAsync(Profile profile, string name, ProfileKind kind)
+    public async Task UpdateAsync(Profile profile, string name)
     {
         ArgumentNullException.ThrowIfNull(profile);
 
-        await repository.UpdateAsync(profile.Id, name, kind, profile.Source, timeProvider.GetUtcNow());
+        await repository.UpdateAsync(profile.Id, name, profile.Source, timeProvider.GetUtcNow());
         await RefreshAsync(Current.Id);
-        if (profile.Id == Current.Id && profile.Kind != kind)
-        {
-            await duel.StartOverAsync();
-        }
     }
 
     public async Task ResetAsync(Profile profile)

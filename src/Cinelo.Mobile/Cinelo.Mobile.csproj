@@ -11,9 +11,8 @@
     <NeutralLanguage>fr</NeutralLanguage>
     <ApplicationTitle>Cinelo</ApplicationTitle>
     <ApplicationId>com.mooltymedia.cinelo</ApplicationId>
-    <Version>1.0.0</Version>
     <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationVersion>$([MSBuild]::Add($([MSBuild]::Add($([MSBuild]::Multiply($(Version.Split('.')[0]), 10000)), $([MSBuild]::Multiply($(Version.Split('.')[1]), 100)))), $(Version.Split('.')[2])))</ApplicationVersion>
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <CineloSources>..\</CineloSources>

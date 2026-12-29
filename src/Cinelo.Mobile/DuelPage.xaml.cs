@@ -382,7 +382,7 @@ public partial class DuelPage : ContentPage, IDuelAnimator
     {
         if (e.PropertyName == nameof(ProfileSwitcher.Current))
         {
-            Avatar.Show(_profiles.Current.Name, _profiles.Current.Kind);
+            Avatar.Show(_profiles.Current.Name);
         }
     }
 

@@ -9,18 +9,12 @@
     <Grid>
         <Viewbox>
             <Canvas Width="24" Height="24">
-                <Canvas x:Name="Ears" Visibility="Collapsed">
-                    <Ellipse Canvas.Left="-1" Canvas.Top="-2" Width="10" Height="10" Fill="#FF4DD0E1" />
-                    <Ellipse Canvas.Left="1.5" Canvas.Top="0.5" Width="5" Height="5" Fill="#FFFFC2DD" />
-                    <Ellipse Canvas.Left="15" Canvas.Top="-2" Width="10" Height="10" Fill="#FF62A4F0" />
-                    <Ellipse Canvas.Left="17.5" Canvas.Top="0.5" Width="5" Height="5" Fill="#FFFFC2DD" />
-                </Canvas>
-                <Ellipse x:Name="Disc" Width="24" Height="24" Fill="{StaticResource AdultAvatarBrush}" />
+                <Ellipse Width="24" Height="24" Fill="{StaticResource AvatarBrush}" />
             </Canvas>
         </Viewbox>
         <TextBlock x:Name="Initial"
                    FontWeight="Bold"
-                   Foreground="#FF2A1E00"
+                   Foreground="{StaticResource AvatarTextBrush}"
                    HorizontalAlignment="Center"
                    VerticalAlignment="Center"
                    TextAlignment="Center" />

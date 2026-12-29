@@ -18,6 +18,10 @@ function Test-Recent([string]$Path) {
     (Test-Path $Path) -and (Get-Item $Path).LastWriteTime -gt $limit
 }
 
+if (Test-Path $posters) {
+    Get-ChildItem $posters -Recurse -Filter *.jpg | Where-Object { $_.BaseName -notin $movies.id } | Remove-Item
+}
+
 if ($Check) {
     $missing = @($movies | Where-Object { -not (Test-Recent (Join-Path $posters "$($_.id).jpg")) })
     if ($missing.Count -gt 0 -or -not (Test-Recent $complete)) {

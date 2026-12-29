@@ -67,14 +67,13 @@ appId: com.mooltymedia.cinelo
 - tapOn:
     id: "ProfileNameEntry"
 - inputText: "Lou"
-- tapOn: "Ne propose que les films pour les enfants"
 - takeScreenshot: 8-new-profile
 - tapOn: "Enregistrer"
 - extendedWaitUntil:
-    visible: "Enfant · Aucun duel"
+    visible: "Aucun duel"
     timeout: 15000
 - takeScreenshot: 9-two-profiles
-- tapOn: "Enfant · Aucun duel"
+- tapOn: "Aucun duel"
 - extendedWaitUntil:
     visible: "Passer"
     timeout: 15000
@@ -88,7 +87,7 @@ appId: com.mooltymedia.cinelo
       - tapOn: "C'est parti"
       - waitForAnimationToEnd:
           timeout: 3000
-- takeScreenshot: 10-child-duel
+- takeScreenshot: 10-second-profile-duel
 - tapOn:
     id: "SettingsButton"
 - extendedWaitUntil:

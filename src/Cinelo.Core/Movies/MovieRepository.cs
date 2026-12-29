@@ -23,11 +23,11 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
     {
         ArgumentNullException.ThrowIfNull(profile);
 
-        var (availability, filter) = profile.Source switch
+        var (availability, filter, usesFolder) = profile.Source switch
         {
-            ProfileSource.Catalog => ("m.is_in_catalog", "m.catalog_id IS NOT NULL"),
-            ProfileSource.Both => ("MAX(m.is_present, m.is_in_catalog)", "1 = 1"),
-            _ => ("m.is_present", "m.file_name IS NOT NULL"),
+            ProfileSource.Catalog => ("m.is_in_catalog", "m.catalog_id IS NOT NULL", 0),
+            ProfileSource.Both => ("MAX(m.is_present, m.is_in_catalog)", "1 = 1", 1),
+            _ => ("m.is_present", "m.file_name IS NOT NULL", 1),
         };
 
         await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
@@ -36,7 +36,7 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
             $"""
             SELECT m.id, m.tmdb_id, m.file_name, m.catalog_id, m.catalog_themes, m.is_in_catalog, m.title, m.original_title,
                    m.release_year, m.runtime_minutes, m.genres, m.director, m.overview, m.tmdb_poster_path, m.poster_file_name, m.is_adult,
-                   m.metadata_updated_at, m.tmdb_language, m.for_children, m.created_at, m.updated_at,
+                   m.metadata_updated_at, m.tmdb_language, m.created_at, m.updated_at,
                    {availability} AS is_present,
                    CAST(COALESCE(p.elo_rating, {Movie.InitialEloRating.ToString(System.Globalization.CultureInfo.InvariantCulture)}) AS REAL) AS elo_rating,
                    COALESCE(p.duel_count, 0) AS duel_count,
@@ -49,14 +49,15 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
             FROM movies m
             LEFT JOIN profile_movies p ON p.movie_id = m.id AND p.profile_id = @ProfileId
             WHERE {filter}
+              AND m.is_adult IS NOT 1
+              AND ((m.is_present = 1 AND {usesFolder} = 1)
+                OR (COALESCE(m.catalog_id, '') NOT IN @WithdrawnCatalogIds AND COALESCE(m.tmdb_id, 0) NOT IN @WithdrawnTmdbIds))
             ORDER BY m.id;
             """,
-            new { ProfileId = profile.Id },
+            new { ProfileId = profile.Id, WithdrawnCatalogIds = WithdrawnMovies.CatalogIds, WithdrawnTmdbIds = WithdrawnMovies.TmdbIds },
             cancellationToken: cancellationToken));
 
-        return profile.Kind == ProfileKind.Child
-            ? [.. movies.Where(movie => movie.IsForChildren)]
-            : [.. movies];
+        return [.. movies];
     }
 
     public async Task SetExclusionAsync(
@@ -78,20 +79,6 @@ public sealed class MovieRepository(ISqliteConnectionFactory connectionFactory) 
                 updated_at = excluded.updated_at;
             """,
             new { ProfileId = profileId, MovieId = movieId, ExclusionReason = MovieExclusionCodes.ToCode(exclusion), Timestamp = timestamp },
-            cancellationToken: cancellationToken));
-    }
-
-    public async Task SetForChildrenAsync(
-        long movieId,
-        bool? forChildren,
-        DateTimeOffset timestamp,
-        CancellationToken cancellationToken = default)
-    {
-        await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
-
-        await connection.ExecuteAsync(new CommandDefinition(
-            $"UPDATE movies SET for_children = @ForChildren, for_children_updated_at = {ChangeDates.Next("for_children_updated_at")}, updated_at = @Timestamp WHERE id = @MovieId;",
-            new { MovieId = movieId, ForChildren = forChildren, Timestamp = timestamp },
             cancellationToken: cancellationToken));
     }
 

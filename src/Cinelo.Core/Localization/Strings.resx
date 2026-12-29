@@ -346,23 +346,6 @@ Ensuite, tes duels et tes classements restent les mêmes partout, tout seuls.</v
   <data name="Profiles_Add" xml:space="preserve">
     <value>Ajouter un profil</value>
   </data>
-  <data name="Profiles_Child" xml:space="preserve">
-    <value>Enfant</value>
-  </data>
-  <data name="Profiles_ChildName" xml:space="preserve">
-    <value>Profil enfant</value>
-  </data>
-  <data name="Profiles_ChildToolTip" xml:space="preserve">
-    <value>Ne propose que les films pour les enfants</value>
-  </data>
-  <data name="Profiles_ChildWithSource" xml:space="preserve">
-    <value>Profil enfant · {0}</value>
-  </data>
-  <data name="Profiles_ConfirmChild" xml:space="preserve">
-    <value>Le profil "{0}" a déjà {1}. En le passant en profil enfant, son classement ne montrera plus que les films d'animation et familiaux, et les duels joués ensuite s'ajouteront à ce classement.
-
-Pour une autre personne, utilise plutôt "Ajouter un profil". Le passer quand même en profil enfant ?</value>
-  </data>
   <data name="Profiles_ConfirmDelete_One" xml:space="preserve">
     <value>Le profil {0} va être supprimé avec ses duels et son classement. Ce n'est pas réversible. Continuer ?</value>
   </data>
@@ -388,7 +371,7 @@ Pour garder tous les films, choisis plutôt "Les deux". Continuer ?</value>
     <value>Supprimer ce profil</value>
   </data>
   <data name="Profiles_Description" xml:space="preserve">
-    <value>Chaque profil a ses propres duels, son classement et ses films écartés. Renommer un profil garde son classement : pour une autre personne, utilise "Ajouter un profil". Coche "Enfant" pour ne proposer que les films d'animation et familiaux ; le menu d'un film, dans le classement d'un autre profil, corrige ce choix. "Mon dossier" propose tes propres films, "Films connus" la liste fournie avec Cinelo.</value>
+    <value>Chaque profil a ses propres duels, son classement et ses films écartés. Renommer un profil garde son classement : pour une autre personne, utilise "Ajouter un profil". "Mon dossier" propose tes propres films, "Films connus" la liste fournie avec Cinelo.</value>
   </data>
   <data name="Profiles_DuplicateName" xml:space="preserve">
     <value>Deux profils s'appellent "{0}".</value>
@@ -453,17 +436,8 @@ Pour garder tous les films, choisis plutôt "Les deux". Continuer ?</value>
   <data name="Ranking_ExcludedTab" xml:space="preserve">
     <value>Écartés</value>
   </data>
-  <data name="Ranking_ForChildren" xml:space="preserve">
-    <value>pour les enfants</value>
-  </data>
   <data name="Ranking_Hint" xml:space="preserve">
     <value>Clic droit ou ⋯ sur un film pour l'écarter (pas vu, sans intérêt) ou le réintégrer.</value>
-  </data>
-  <data name="Ranking_MarkForChildren" xml:space="preserve">
-    <value>Proposer aux profils enfants</value>
-  </data>
-  <data name="Ranking_MarkNotForChildren" xml:space="preserve">
-    <value>Ne pas proposer aux profils enfants</value>
   </data>
   <data name="Ranking_MovieColumn" xml:space="preserve">
     <value>Film</value>

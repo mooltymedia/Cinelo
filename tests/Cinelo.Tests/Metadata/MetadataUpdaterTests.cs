@@ -174,7 +174,6 @@ public sealed class MetadataUpdaterTests : IDisposable
         await AddMoviesAsync("Jurassic Park (1993) [tmdbid=329].mkv");
         await CreateUpdater().UpdateAsync(cancellationToken: CancellationToken);
         await _database.ExecuteAsync("""
-            UPDATE movies SET for_children = 1;
             INSERT INTO profile_movies (profile_id, movie_id, elo_rating, duel_count, win_count, updated_at) SELECT 1, id, 1520, 1, 1, '2026-01-10' FROM movies;
             """);
         _tmdbClient.Movies[329] = _tmdbClient.Movies[329] with { Overview = "Nouveau résumé", PosterPath = "/nouvelle.jpg" };
@@ -185,7 +184,7 @@ public sealed class MetadataUpdaterTests : IDisposable
         Assert.Equal(1, await CreateUpdater().RefreshExpiredAsync(new SynchronousProgress(reports.Add), CancellationToken));
 
         var movie = Assert.Single(await _repository.GetAllAsync(CancellationToken));
-        Assert.Equal(("Nouveau résumé", "/nouvelle.jpg", "329.jpg", true), (movie.Overview, movie.TmdbPosterPath, movie.PosterFileName, movie.ForChildren));
+        Assert.Equal(("Nouveau résumé", "/nouvelle.jpg", "329.jpg"), (movie.Overview, movie.TmdbPosterPath, movie.PosterFileName));
         Assert.Equal(_timeProvider.Now, movie.MetadataUpdatedAt);
         Assert.Equal([1, 2, 3], await File.ReadAllBytesAsync(Path.Combine(_paths.PostersDirectory, "329.jpg"), CancellationToken));
         Assert.Equal(1520, await _database.ExecuteScalarAsync("SELECT elo_rating FROM profile_movies;"));

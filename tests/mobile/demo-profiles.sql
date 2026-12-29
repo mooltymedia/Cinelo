@@ -1,6 +1,6 @@
-INSERT INTO profiles (name, kind, source, created_at, updated_at, last_used_at)
-VALUES ('Lou', 'child', 'catalog', '2026-12-20T10:00:00Z', '2026-12-20T10:00:00Z', '2026-12-20T10:00:00Z'),
-       ('Alex', 'general', 'catalog', '2026-12-20T10:00:00Z', '2026-12-20T10:00:00Z', '2026-12-20T10:00:00Z');
+INSERT INTO profiles (name, source, created_at, updated_at, last_used_at)
+VALUES ('Lou', 'catalog', '2026-12-20T10:00:00Z', '2026-12-20T10:00:00Z', '2026-12-20T10:00:00Z'),
+       ('Alex', 'catalog', '2026-12-20T10:00:00Z', '2026-12-20T10:00:00Z', '2026-12-20T10:00:00Z');
 
 INSERT INTO profile_movies (profile_id, movie_id, elo_rating, duel_count, win_count, last_duel_at, updated_at)
 SELECT profiles.id, demo.movie_id, demo.elo_rating, demo.duel_count, demo.win_count, demo.last_duel_at, demo.updated_at

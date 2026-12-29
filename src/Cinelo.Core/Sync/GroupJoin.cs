@@ -11,7 +11,7 @@ public enum JoinOutcome
     Failed,
 }
 
-public sealed record SharedProfile(string SyncId, string Name, bool IsChild, int DuelCount);
+public sealed record SharedProfile(string SyncId, string Name, int DuelCount);
 
 public sealed record LocalProfile(long Id, string SyncId, string Name, int DuelCount, bool IsUntouched);
 
@@ -77,7 +77,6 @@ public sealed class GroupJoin
                 return new SharedProfile(
                     latest.Id,
                     latest.Name!.Trim(),
-                    latest.Kind == ProfileKindCodes.Child,
                     duels[latest.Id].Count(duel => duel.Position > resetPosition));
             })];
     }

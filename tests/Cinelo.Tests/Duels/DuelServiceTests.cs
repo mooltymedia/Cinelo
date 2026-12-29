@@ -222,7 +222,7 @@ public sealed class DuelServiceTests : IDisposable
         await _service.SetExclusionAsync(pair.Right.Id, MovieExclusion.NotSeen, CancellationToken);
 
         var profiles = new ProfileRepository(_database.ConnectionFactory);
-        _profileContext.Set(await profiles.AddAsync("Léa", ProfileKind.General, ProfileSource.Library, _timeProvider.GetUtcNow(), CancellationToken));
+        _profileContext.Set(await profiles.AddAsync("Léa", ProfileSource.Library, _timeProvider.GetUtcNow(), CancellationToken));
 
         var movies = await GetMoviesAsync();
         Assert.All(movies.Values, movie =>
@@ -241,32 +241,6 @@ public sealed class DuelServiceTests : IDisposable
         Assert.Equal(1, await _service.CountDecidedAsync(CancellationToken));
 
         Assert.Equal([1, 0], (await profiles.GetAllAsync(CancellationToken)).Select(profile => profile.DuelCount));
-    }
-
-    [Fact]
-    public async Task ChildProfile_OnlyGetsChildrenMoviesAndHonoursTheOverride()
-    {
-        await AddMoviesAndGetPairAsync(4);
-        await _database.ExecuteAsync("UPDATE movies SET genres = 'Animation, Familial' WHERE id = 1;");
-        await _database.ExecuteAsync("UPDATE movies SET genres = 'Familial' WHERE id = 2;");
-        await _database.ExecuteAsync("UPDATE movies SET genres = 'Horreur' WHERE id = 3;");
-        await _database.ExecuteAsync("UPDATE movies SET genres = 'Comédie' WHERE id = 4;");
-
-        var profiles = new ProfileRepository(_database.ConnectionFactory);
-        var child = await profiles.AddAsync("Tom", ProfileKind.Child, ProfileSource.Library, _timeProvider.GetUtcNow(), CancellationToken);
-
-        Assert.Equal([1L, 2L], (await _movieRepository.GetForProfileAsync(child, CancellationToken)).Select(movie => movie.Id));
-
-        await _movieRepository.SetForChildrenAsync(2, false, _timeProvider.GetUtcNow(), CancellationToken);
-        await _movieRepository.SetForChildrenAsync(4, true, _timeProvider.GetUtcNow(), CancellationToken);
-
-        Assert.Equal([1L, 4L], (await _movieRepository.GetForProfileAsync(child, CancellationToken)).Select(movie => movie.Id));
-        Assert.Equal(4, (await _movieRepository.GetForProfileAsync(Profile.Default, CancellationToken)).Count);
-
-        _profileContext.Set(child);
-        var pair = await _service.GetNextPairAsync(CancellationToken);
-        Assert.NotNull(pair);
-        Assert.Equal([1L, 4L], new[] { pair.Left.Id, pair.Right.Id }.Order());
     }
 
     [Fact]

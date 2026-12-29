@@ -29,7 +29,7 @@ Two films. One choice. Your true ranking.
 Rating a film out of 10 is hard. Choosing between two is a game. Cinelo shows you two posters: tap the one you prefer, and repeat. Duel after duel, the ranking of your favorite films builds itself.
 
 READY RIGHT AWAY
-302 well-known films, from around the world and from France, are already there. No account, nothing to set up, no internet needed.
+292 well-known films, from around the world and from France, are already there. No account, nothing to set up, no internet needed.
 
 ONE TAP IS ENOUGH
 Tap the film you prefer. Haven't seen it? Set it aside. Too hard to choose? Skip. Changed your mind? Undo your last vote.
@@ -64,6 +64,6 @@ Same description, with these changes:
 
 Keywords (7 at most): movie ranking app, cinema, ranking, duel, top, elo, family
 
-## What's new in version 1.0.0
+## What's new in version 1.1.0 (mobile)
 
 First version of Cinelo on phones.

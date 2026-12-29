@@ -98,7 +98,7 @@ public sealed class TmdbClient : ITmdbClient
             : null;
 
         var genres = movie.Genres is { Count: > 0 }
-            ? string.Join(", ", movie.Genres.Select(genre => ChildrenMovies.StoredGenreName(genre.Id, genre.Name)))
+            ? string.Join(", ", movie.Genres.Select(genre => genre.Name))
             : null;
 
         var directors = movie.Credits?.Crew?

@@ -54,13 +54,13 @@ internal sealed class SyncMerger(
     {
         var movies = (await QueryAsync<SyncMovieRow>(
             """
-            SELECT id, sync_id, catalog_id, tmdb_id, title, release_year, for_children, for_children_updated_at,
+            SELECT id, sync_id, catalog_id, tmdb_id, title, release_year,
                    file_name, is_present, in_library, in_library_updated_at
             FROM movies
             ORDER BY id;
             """)).ToList();
         var aliases = await QueryAsync<(string SyncId, long MovieId)>("SELECT sync_id, movie_id FROM movie_aliases;");
-        var profiles = await QueryAsync<ProfileState>("SELECT id, sync_id, name, kind, source, reset_position, updated_at FROM profiles;");
+        var profiles = await QueryAsync<ProfileState>("SELECT id, sync_id, name, source, reset_position, updated_at FROM profiles;");
 
         _hasFolder = movies.Any(movie => movie.IsInFolder);
         _movies = new SyncMovieResolver(movies, aliases);
@@ -84,20 +84,10 @@ internal sealed class SyncMerger(
             movie ??= await AddMovieAsync(record);
             await MergeLibraryAsync(record, movie);
 
-            if (record.UpdatedAt is { } updatedAt
-                && Compare(updatedAt, Rank(record.ForChildren), movie.ForChildrenUpdatedAt, Rank(movie.ForChildren)) > 0)
+            if (record.IsAdult == true
+                && await ExecuteAsync("UPDATE movies SET is_adult = 1, updated_at = @Now WHERE id = @Id AND is_adult IS NULL;", new { movie.Id, Now = now }) > 0)
             {
-                var hasChanged = movie.ForChildren != record.ForChildren;
-                movie.ForChildren = record.ForChildren;
-                movie.ForChildrenUpdatedAt = updatedAt;
-                await ExecuteAsync(
-                    "UPDATE movies SET for_children = @ForChildren, for_children_updated_at = @UpdatedAt, updated_at = @Now WHERE id = @Id;",
-                    new { movie.Id, movie.ForChildren, UpdatedAt = updatedAt, Now = now });
-
-                if (hasChanged)
-                {
-                    _changedProfileIds.UnionWith(_profiles.Values.Where(profile => profile.Kind == ProfileKindCodes.Child).Select(profile => profile.Id));
-                }
+                _changedProfileIds.UnionWith(_profiles.Values.Select(profile => profile.Id));
             }
         }
     }
@@ -263,13 +253,17 @@ internal sealed class SyncMerger(
 
     private void MergeProfile(SyncRecord record)
     {
+        if (record.Kind != SyncRecord.ProfileKind)
+        {
+            _profilesToSend.Add(record.Id);
+        }
+
         if (!_profiles.TryGetValue(record.Id, out var profile))
         {
             _profiles.Add(record.Id, new ProfileState
             {
                 SyncId = record.Id,
                 Name = record.Name!.Trim(),
-                Kind = record.Kind!,
                 Source = record.Source!,
                 ResetPosition = record.ResetPosition ?? 0,
                 UpdatedAt = record.UpdatedAt!.Value,
@@ -283,11 +277,10 @@ internal sealed class SyncMerger(
             record.UpdatedAt!.Value,
             $"{name}\n{record.Kind}\n{record.Source}",
             profile.UpdatedAt,
-            $"{profile.Name}\n{profile.Kind}\n{profile.Source}");
+            $"{profile.Name}\n{SyncRecord.ProfileKind}\n{profile.Source}");
         if (order > 0)
         {
             profile.Name = name;
-            profile.Kind = record.Kind!;
             profile.Source = record.Source!;
             profile.UpdatedAt = record.UpdatedAt.Value;
             profile.HasChanged = true;
@@ -343,7 +336,6 @@ internal sealed class SyncMerger(
             {
                 SyncId = Guid.NewGuid().ToString("N"),
                 Name = Profile.Default.Name,
-                Kind = ProfileKindCodes.General,
                 Source = ProfileSourceCodes.Catalog,
                 UpdatedAt = now,
                 HasChanged = true,
@@ -362,8 +354,8 @@ internal sealed class SyncMerger(
             {
                 profile.Id = await connection.ExecuteScalarAsync<long>(new CommandDefinition(
                     """
-                    INSERT INTO profiles (sync_id, name, kind, source, reset_position, created_at, updated_at)
-                    VALUES (@SyncId, @Name, @Kind, @Source, @ResetPosition, @UpdatedAt, @UpdatedAt)
+                    INSERT INTO profiles (sync_id, name, source, reset_position, created_at, updated_at)
+                    VALUES (@SyncId, @Name, @Source, @ResetPosition, @UpdatedAt, @UpdatedAt)
                     RETURNING id;
                     """,
                     profile,
@@ -375,7 +367,7 @@ internal sealed class SyncMerger(
                 await ExecuteAsync(
                     """
                     UPDATE profiles
-                    SET name = @Name, kind = @Kind, source = @Source, reset_position = @ResetPosition, updated_at = @UpdatedAt
+                    SET name = @Name, source = @Source, reset_position = @ResetPosition, updated_at = @UpdatedAt
                     WHERE id = @Id;
                     """,
                     profile);
@@ -606,8 +598,6 @@ internal sealed class SyncMerger(
         public required string SyncId { get; init; }
 
         public required string Name { get; set; }
-
-        public required string Kind { get; set; }
 
         public required string Source { get; set; }
 

@@ -29,7 +29,7 @@ Deux films. Un seul choix. Ton vrai classement.
 Noter un film sur 10 est difficile. Choisir entre deux, c'est un jeu. Cinelo te montre deux affiches : touche celle que tu préfères, et recommence. Duel après duel, le classement de tes films préférés se construit tout seul.
 
 PRÊT TOUT DE SUITE
-302 films connus, du monde entier et de France, sont déjà là. Pas de compte, rien à régler, pas besoin d'internet.
+292 films connus, du monde entier et de France, sont déjà là. Pas de compte, rien à régler, pas besoin d'internet.
 
 UN GESTE SUFFIT
 Touche ton film préféré. Tu ne l'as pas vu ? Écarte-le. Trop dur de choisir ? Passe. Tu t'es trompé ? Annule ton dernier vote.
@@ -64,6 +64,6 @@ Même description, avec ces changements :
 
 Mots-clés (7 au plus) : film, cinéma, classement, duel, top, elo, famille
 
-## Nouveautés de la version 1.0.0
+## Nouveautés de la version 1.1.0 (mobile)
 
 Première version de Cinelo sur téléphone.

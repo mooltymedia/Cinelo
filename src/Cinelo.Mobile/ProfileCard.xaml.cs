@@ -13,12 +13,11 @@ public partial class ProfileCard : ContentView
 
         _profile = profile;
         InitializeComponent();
-        Avatar.Show(profile.Name, profile.Kind);
+        Avatar.Show(profile.Name);
         NameLabel.Text = profile.Name;
-        var duels = profile.DuelCount == 0
+        DetailsLabel.Text = profile.DuelCount == 0
             ? Strings.Profiles_NoDuel
             : TextFormat.Count(profile.DuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other);
-        DetailsLabel.Text = profile.Kind == ProfileKind.Child ? $"{Strings.Profiles_Child} · {duels}" : duels;
         Box.Stroke = Color.FromArgb(isCurrent ? "#E5A00D" : "#2A2A33");
         Box.BackgroundColor = Color.FromArgb(isCurrent ? "#221D14" : "#1A1A20");
         EditButton.AutomationId = $"EditProfile{profile.Id}";

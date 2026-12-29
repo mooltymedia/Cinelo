@@ -1,6 +1,6 @@
 # Google Play, prêt à copier
 
-Tout ce que demande la Play Console, dans l'ordre. Règles lues sur l'aide de Google le 26 décembre 2026. L'application est créée depuis le 28 décembre 2026 : fiche, images et déclarations sont enregistrées. Le test interne de la 1.0.0 (code 1) est ouvert depuis le 29 décembre 2026. Rien d'envoyé à l'examen de Google. Le prochain paquet doit porter le code 2.
+Tout ce que demande la Play Console, dans l'ordre. Règles lues sur l'aide de Google le 26 décembre 2026. L'application est créée depuis le 28 décembre 2026 : fiche, images et déclarations sont enregistrées. Le test interne de la 1.0.0 (code 1) est ouvert depuis le 29 décembre 2026. Rien d'envoyé à l'examen de Google. Le prochain paquet sera la 1.1.0 (code 10100).
 
 ## 1. Compte
 
@@ -23,14 +23,10 @@ Tout ce que demande la Play Console, dans l'ordre. Règles lues sur l'aide de Go
 | Champ | Français | Anglais (États-Unis) |
 |---|---|---|
 | Description courte | Deux affiches, un choix : classe tes films préférés, duel après duel. | Two posters, one choice: rank your favorite films, one duel at a time. |
-| Description complète | [listing-fr.md](listing-fr.md), sans la phrase sur le profil enfant | [listing-en.md](listing-en.md), sans la phrase sur le profil enfant |
+| Description complète | [listing-fr.md](listing-fr.md) | [listing-en.md](listing-en.md) |
 | Icône | `images/google-icon.png` | la même |
 | Image de présentation | `images/google-banner-fr.png` | `images/google-banner-en.png` |
-| Captures de téléphone | `images/android-fr-1`, `2`, `3` et `5` | `images/android-en-1`, `2`, `3` et `5` |
-
-Phrases à retirer : "Un profil enfant ne propose que des films pour les enfants." et "A child profile only offers films for children."
-
-Ne pas envoyer les images `android-*-4-child.png`. Google [peut refuser](https://support.google.com/googleplay/android-developer/answer/9867159) une application qui ne vise pas les enfants si sa fiche semble s'adresser à eux.
+| Captures de téléphone | `images/android-fr-1` à `4` | `images/android-en-1` à `4` |
 
 ## 4. Paramètres de la fiche
 
@@ -57,7 +53,7 @@ Sécurité des données : les profils et les duels restent sur le téléphone. L
 
 ### Classification du contenu (IARC)
 
-Envoyée le 28 décembre 2026. Catégorie : "Tous les autres types d'applications". Le tableau vaut pour les affiches et les titres livrés, toutes regardées ce jour-là. À refaire si les affiches changent.
+Envoyée le 28 décembre 2026. Catégorie : "Tous les autres types d'applications". Le tableau vaut pour les affiches et les titres livrés, toutes regardées ce jour-là. À refaire si les affiches changent : dix films, dont "Saw", ont été retirés le 29 décembre 2026.
 
 | Thème | Réponse |
 |---|---|
@@ -90,7 +86,7 @@ Google garde la clé finale (Play App Signing). La clé créée ici sert seuleme
 .\store\build-android-bundle.ps1 -KeyStore D:\Cles\cinelo-upload.jks -OutputDirectory D:\Releases
 ```
 
-À chaque nouvel envoi, augmenter `ApplicationVersion` dans `Cinelo.Mobile.csproj`.
+À chaque nouvel envoi, monter `<Version>` dans `Directory.Build.props` : le code interne suit tout seul (1.1.0 donne 10100).
 
 ## 7. Test, puis publication
 
@@ -99,7 +95,7 @@ Google garde la clé finale (Play App Signing). La clé créée ici sert seuleme
 3. Demander l'accès à la production. Google pose des questions sur les testeurs, leurs retours et les corrections faites : noter les retours pendant le test.
 4. Publier dans tous les pays.
 
-### Nouveautés de la version 1.0.0
+### Nouveautés de la version 1.1.0
 
 | Français | Anglais |
 |---|---|

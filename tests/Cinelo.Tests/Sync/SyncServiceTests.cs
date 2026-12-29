@@ -43,7 +43,7 @@ public sealed class SyncServiceTests
             """
             WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM n WHERE i < 5999)
             INSERT INTO duels (profile_id, left_movie_id, right_movie_id, winner_movie_id, left_elo_before, right_elo_before, left_elo_after, right_elo_after, created_at)
-            SELECT (SELECT id FROM profiles), 1 + i % 150, 151 + i % 150, NULL, 1500, 1500, 1500, 1500, strftime('%Y-%m-%dT%H:%M:%SZ', '2026-01-01', '+' || i || ' minutes') FROM n;
+            SELECT (SELECT id FROM profiles), 1 + i % 140, 141 + i % 140, NULL, 1500, 1500, 1500, 1500, strftime('%Y-%m-%dT%H:%M:%SZ', '2026-01-01', '+' || i || ' minutes') FROM n;
             """);
 
         var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -94,9 +94,7 @@ public sealed class SyncServiceTests
         await phone.PlayAsync(12);
         await phone.UndoAsync();
         await phone.ExcludeAsync("Q25188", MovieExclusion.NotInterested);
-        await phone.Movies.SetForChildrenAsync(
-            await phone.Database.ExecuteScalarAsync("SELECT id FROM movies WHERE catalog_id = 'Q44578'"), true, phone.Time.GetUtcNow(), CancellationToken);
-        await phone.Profiles.AddAsync("Invité", ProfileKind.Child, ProfileSource.Catalog, phone.Time.GetUtcNow(), CancellationToken);
+        await phone.Profiles.AddAsync("Invité", ProfileSource.Catalog, phone.Time.GetUtcNow(), CancellationToken);
         await phone.PlayAsync(4, "Invité");
         await SyncBothAsync(phone, computer);
 
@@ -107,7 +105,7 @@ public sealed class SyncServiceTests
         await computer.ResetAsync();
         await computer.PlayAsync(3);
         var guest = await computer.GetProfileAsync("Invité");
-        await computer.Profiles.UpdateAsync(guest.Id, "Petit", ProfileKind.Child, ProfileSource.Catalog, computer.Time.GetUtcNow().AddMinutes(5), CancellationToken);
+        await computer.Profiles.UpdateAsync(guest.Id, "Petit", ProfileSource.Catalog, computer.Time.GetUtcNow().AddMinutes(5), CancellationToken);
         await computer.ExcludeAsync("Q25188", null);
         await SyncBothAsync(computer, phone);
 
@@ -317,7 +315,7 @@ public sealed class SyncServiceTests
         using var computer = await CreateAsync(server, 1);
         using var phone = await CreateAsync(server, 2);
         await computer.PlayAsync(10);
-        await computer.Profiles.AddAsync("Autre", ProfileKind.General, ProfileSource.Catalog, computer.Time.GetUtcNow(), CancellationToken);
+        await computer.Profiles.AddAsync("Autre", ProfileSource.Catalog, computer.Time.GetUtcNow(), CancellationToken);
         await computer.PlayAsync(6, "Autre");
         await phone.LinkAsync(computer);
 
@@ -346,7 +344,7 @@ public sealed class SyncServiceTests
         using var computer = await CreateAsync(server, 1);
         using var phone = await CreateAsync(server, 2);
         await computer.PlayAsync(2);
-        await computer.Profiles.AddAsync("Autre", ProfileKind.General, ProfileSource.Catalog, computer.Time.GetUtcNow(), CancellationToken);
+        await computer.Profiles.AddAsync("Autre", ProfileSource.Catalog, computer.Time.GetUtcNow(), CancellationToken);
         await computer.PlayAsync(6, "Autre");
         await phone.LinkAsync(computer);
         await phone.Service.LeaveAsync(CancellationToken);
@@ -369,12 +367,12 @@ public sealed class SyncServiceTests
         using var computer = await CreateAsync(server, 1);
         using var phone = await CreateAsync(server, 2);
         await computer.PlayAsync(2);
-        await computer.Profiles.AddAsync("Autre", ProfileKind.General, ProfileSource.Catalog, computer.Time.GetUtcNow(), CancellationToken);
+        await computer.Profiles.AddAsync("Autre", ProfileSource.Catalog, computer.Time.GetUtcNow(), CancellationToken);
         await computer.PlayAsync(6, "Autre");
         await phone.LinkAsync(computer);
         await phone.Service.LeaveAsync(CancellationToken);
         await computer.Profiles.DeleteAsync((await computer.GetProfileAsync("Autre")).Id, CancellationToken);
-        await computer.Profiles.AddAsync("Nouveau", ProfileKind.General, ProfileSource.Catalog, computer.Time.GetUtcNow(), CancellationToken);
+        await computer.Profiles.AddAsync("Nouveau", ProfileSource.Catalog, computer.Time.GetUtcNow(), CancellationToken);
         await computer.PlayAsync(3, "Nouveau");
         await computer.SyncAsync();
 

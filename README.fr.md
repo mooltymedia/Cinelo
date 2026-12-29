@@ -20,10 +20,10 @@ Tu préfères Titanic ou Gladiator ? Réponds, recommence,<br>et Cinelo construi
 
 ## Pourquoi c'est bien
 
-- 🎬 **Prêt tout de suite** : 302 films connus, du monde entier et de France. Rien à régler, pas de compte, pas besoin d'internet.
+- 🎬 **Prêt tout de suite** : 292 films connus, du monde entier et de France. Rien à régler, pas de compte, pas besoin d'internet.
 - ⚔️ **Un clic suffit** : noter un film sur 10 est difficile, choisir entre deux est un jeu.
 - 🏆 **Un classement qui te ressemble** : chaque duel fait monter ou descendre les films, avec le même calcul Elo qu'aux échecs.
-- 👨‍👩‍👧 **Un profil par personne** : chacun ses duels et son classement. Un profil enfant ne propose que les films d'animation et familiaux.
+- 👨‍👩‍👧 **Un profil par personne** : chacun ses duels et son classement.
 - 🎵 **Une ambiance de cinéma** : projecteurs, étincelles et musique. Tout se coupe si tu préfères le calme.
 - 🌍 **En français et en anglais** : l'appli, les titres des films et les affiches.
 - 💾 **Installé ou portable** : un setup classique, ou un simple dossier à décompresser. Tes données restent chez toi.

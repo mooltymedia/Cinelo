@@ -4,14 +4,22 @@ namespace Cinelo.Tests.Catalog;
 
 public sealed class MovieCatalogTests
 {
-    private const int MinimumMoviesPerTheme = 40;
+    private const int MinimumMoviesPerTheme = 30;
 
     private readonly IReadOnlyList<CatalogMovie> _catalog = MovieCatalog.LoadEmbedded();
 
     [Fact]
+    public void LoadEmbedded_ContainsNoWithdrawnMovie()
+    {
+        Assert.Equal((10, 10), (WithdrawnMovies.CatalogIds.Distinct().Count(), WithdrawnMovies.TmdbIds.Distinct().Count()));
+        Assert.DoesNotContain(_catalog, movie =>
+            WithdrawnMovies.CatalogIds.Contains(movie.Id) || (movie.TmdbId is { } tmdbId && WithdrawnMovies.TmdbIds.Contains(tmdbId)));
+    }
+
+    [Fact]
     public void LoadEmbedded_ReturnsCompleteMoviesWithUniqueIds()
     {
-        Assert.Equal(302, _catalog.Count);
+        Assert.Equal(292, _catalog.Count);
         Assert.Equal(_catalog.Count, _catalog.Select(movie => movie.Id).Distinct().Count());
         Assert.Equal(_catalog.Count, _catalog.Select(movie => movie.TmdbId).Distinct().Count());
         Assert.All(_catalog, movie =>

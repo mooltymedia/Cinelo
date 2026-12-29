@@ -346,23 +346,6 @@ From then on, your duels and rankings stay the same everywhere, on their own.</v
   <data name="Profiles_Add" xml:space="preserve">
     <value>Add a profile</value>
   </data>
-  <data name="Profiles_Child" xml:space="preserve">
-    <value>Child</value>
-  </data>
-  <data name="Profiles_ChildName" xml:space="preserve">
-    <value>Child profile</value>
-  </data>
-  <data name="Profiles_ChildToolTip" xml:space="preserve">
-    <value>Only offers movies for children</value>
-  </data>
-  <data name="Profiles_ChildWithSource" xml:space="preserve">
-    <value>Child profile · {0}</value>
-  </data>
-  <data name="Profiles_ConfirmChild" xml:space="preserve">
-    <value>The "{0}" profile already has {1}. As a child profile, its ranking will only show animated and family movies, and new duels will add to that ranking.
-
-For someone else, use "Add a profile" instead. Make it a child profile anyway?</value>
-  </data>
   <data name="Profiles_ConfirmDelete_One" xml:space="preserve">
     <value>The {0} profile will be deleted along with its duels and ranking. This can't be undone. Continue?</value>
   </data>
@@ -388,7 +371,7 @@ To keep every movie, pick "Both" instead. Continue?</value>
     <value>Delete this profile</value>
   </data>
   <data name="Profiles_Description" xml:space="preserve">
-    <value>Each profile has its own duels, ranking and movies set aside. Renaming a profile keeps its ranking: for someone else, use "Add a profile". Tick "Child" to only offer animated and family movies; the menu of a movie, in the ranking of another profile, changes that choice. "My folder" offers your own movies, "Famous movies" the list that comes with Cinelo.</value>
+    <value>Each profile has its own duels, ranking and movies set aside. Renaming a profile keeps its ranking: for someone else, use "Add a profile". "My folder" offers your own movies, "Famous movies" the list that comes with Cinelo.</value>
   </data>
   <data name="Profiles_DuplicateName" xml:space="preserve">
     <value>Two profiles are named "{0}".</value>
@@ -453,17 +436,8 @@ To keep every movie, pick "Both" instead. Continue?</value>
   <data name="Ranking_ExcludedTab" xml:space="preserve">
     <value>Set aside</value>
   </data>
-  <data name="Ranking_ForChildren" xml:space="preserve">
-    <value>for children</value>
-  </data>
   <data name="Ranking_Hint" xml:space="preserve">
     <value>Right-click a movie or use ⋯ to set it aside (not seen, not interested) or bring it back.</value>
-  </data>
-  <data name="Ranking_MarkForChildren" xml:space="preserve">
-    <value>Offer to child profiles</value>
-  </data>
-  <data name="Ranking_MarkNotForChildren" xml:space="preserve">
-    <value>Don't offer to child profiles</value>
   </data>
   <data name="Ranking_MovieColumn" xml:space="preserve">
     <value>Movie</value>

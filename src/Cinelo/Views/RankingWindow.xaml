@@ -89,15 +89,6 @@
                         <MenuItem Header="{x:Static text:Strings.Ranking_RestoreToDuels}"
                                   Command="{Binding RestoreCommand}"
                                   CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
-                        <Separator Visibility="{Binding ShowAudienceOptions, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                        <MenuItem Header="{x:Static text:Strings.Ranking_MarkForChildren}"
-                                  Visibility="{Binding ShowAudienceOptions, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                  Command="{Binding MarkForChildrenCommand}"
-                                  CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
-                        <MenuItem Header="{x:Static text:Strings.Ranking_MarkNotForChildren}"
-                                  Visibility="{Binding ShowAudienceOptions, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                  Command="{Binding MarkNotForChildrenCommand}"
-                                  CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
                     </ContextMenu>
                 </Setter.Value>
             </Setter>

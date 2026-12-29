@@ -17,10 +17,6 @@ internal sealed class SyncMovieRow
 
     public int? ReleaseYear { get; init; }
 
-    public bool? ForChildren { get; set; }
-
-    public DateTimeOffset? ForChildrenUpdatedAt { get; set; }
-
     public string? FileName { get; set; }
 
     public bool IsPresent { get; set; }

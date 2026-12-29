@@ -82,7 +82,7 @@ public sealed class RestoredBackupTests
     private static async Task PrepareAsync(SyncDevice computer, SyncDevice phone)
     {
         await computer.PlayAsync(10);
-        await computer.Profiles.AddAsync("Autre", ProfileKind.General, ProfileSource.Catalog, computer.Time.GetUtcNow(), CancellationToken);
+        await computer.Profiles.AddAsync("Autre", ProfileSource.Catalog, computer.Time.GetUtcNow(), CancellationToken);
         await computer.PlayAsync(6, "Autre");
         await phone.LinkAsync(computer);
         await SyncAllAsync(phone, computer);

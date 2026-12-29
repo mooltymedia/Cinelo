@@ -69,19 +69,6 @@ public sealed class TmdbClientTests
     }
 
     [Fact]
-    public async Task GetMovieAsync_KeepsTheStoredChildrenGenresInAnyLanguage()
-    {
-        var json = JurassicParkJson
-            .Replace("\"id\": 12, \"name\": \"Aventure\"", "\"id\": 16, \"name\": \"Animated\"", StringComparison.Ordinal)
-            .Replace("\"id\": 878, \"name\": \"Science-Fiction\"", "\"id\": 10751, \"name\": \"Family\"", StringComparison.Ordinal);
-        var handler = new FakeHttpMessageHandler(_ => FakeHttpMessageHandler.Json(json));
-
-        var movie = await CreateClient(handler, ReadAccessToken).GetMovieAsync(329, CancellationToken);
-
-        Assert.Equal("Animation, Familial", movie?.Genres);
-    }
-
-    [Fact]
     public async Task GetMovieAsync_WithReadAccessToken_SendsBearerHeaderAndFrenchLanguage()
     {
         var handler = new FakeHttpMessageHandler(_ => FakeHttpMessageHandler.Json(JurassicParkJson));

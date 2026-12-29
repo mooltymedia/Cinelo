@@ -84,7 +84,7 @@ internal sealed class SyncDevice : IDisposable
 
     public async Task AddLibraryAsync(params string[] fileNames)
     {
-        await Profiles.UpdateAsync(1, "Moi", ProfileKind.General, ProfileSource.Library, Time.GetUtcNow(), CancellationToken);
+        await Profiles.UpdateAsync(1, "Moi", ProfileSource.Library, Time.GetUtcNow(), CancellationToken);
         var directory = Path.Combine(Database.Directory, "Films");
         Directory.CreateDirectory(directory);
         foreach (var fileName in fileNames)
@@ -197,8 +197,7 @@ internal sealed class SyncDevice : IDisposable
 
     public async Task<List<string>> ReadEverythingAsync() =>
     [
-        .. await Database.QueryStringsAsync("SELECT sync_id || '|' || name || '|' || kind || '|' || source || '|' || reset_position FROM profiles ORDER BY sync_id"),
-        .. await Database.QueryStringsAsync($"SELECT {Name("m")} || '|' || for_children FROM movies m WHERE for_children IS NOT NULL ORDER BY 1"),
+        .. await Database.QueryStringsAsync("SELECT sync_id || '|' || name || '|' || source || '|' || reset_position FROM profiles ORDER BY sync_id"),
         .. await ReadDuelsAsync(),
         .. await ReadFiguresAsync(),
     ];

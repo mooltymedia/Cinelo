@@ -12,6 +12,8 @@ public sealed record SyncRecord
     public const string Duel = "duel";
     public const string Exclusion = "exclusion";
 
+    internal const string ProfileKind = "general";
+
     public string Entity { get; init; } = string.Empty;
 
     public string Id { get; init; } = string.Empty;
@@ -49,8 +51,6 @@ public sealed record SyncRecord
     public string? TmdbPosterPath { get; init; }
 
     public bool? IsAdult { get; init; }
-
-    public bool? ForChildren { get; init; }
 
     public bool? InLibrary { get; init; }
 
@@ -90,7 +90,6 @@ public sealed record SyncRecord
         Profile => IsDeleted == true || (
             !string.IsNullOrWhiteSpace(Name)
             && UpdatedAt is not null
-            && Kind is (ProfileKindCodes.General or ProfileKindCodes.Child)
             && Source is (ProfileSourceCodes.Library or ProfileSourceCodes.Catalog or ProfileSourceCodes.Both)),
         Duel => ProfileId is not null && (IsDeleted == true || (
             LeftMovieId is not null

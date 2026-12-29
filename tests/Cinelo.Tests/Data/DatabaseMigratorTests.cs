@@ -129,16 +129,52 @@ public sealed class DatabaseMigratorTests : IDisposable
     }
 
     [Fact]
-    public async Task MigrateAsync_FromVersion4_KeepsChildProfiles()
+    public async Task MigrateAsync_FromVersion4_KeepsTheProfiles()
     {
-        var upToVersion4 = DatabaseMigration.LoadEmbedded().Where(migration => migration.Version <= 4).ToList();
-        await CreateMigrator(upToVersion4).MigrateAsync(TestContext.Current.CancellationToken);
+        await MigrateUpToAsync(4);
         await _database.ExecuteAsync("INSERT INTO profiles (name, is_child, created_at, updated_at) VALUES ('Tom', 1, '2026-12-22', '2026-12-22');");
 
-        await CreateMigrator(DatabaseMigration.LoadEmbedded()).MigrateAsync(TestContext.Current.CancellationToken);
+        await CreateMigrator().MigrateAsync(TestContext.Current.CancellationToken);
 
-        Assert.Equal(1, await _database.ExecuteScalarAsync("SELECT COUNT(*) FROM profiles WHERE name = 'Tom' AND kind = 'child';"));
-        Assert.Equal(1, await _database.ExecuteScalarAsync("SELECT COUNT(*) FROM profiles WHERE id = 1 AND kind = 'general';"));
+        Assert.Equal(["Moi", "Tom"], await _database.QueryStringsAsync("SELECT name FROM profiles ORDER BY id;"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task MigrateAsync_WithoutChildProfiles_TurnsThemIntoNormalOnesAndKeepsTheirDuels(bool isLinked)
+    {
+        await MigrateUpToAsync(13);
+        await _database.ExecuteAsync(InsertTwoMoviesSql);
+        await _database.ExecuteAsync("""
+            UPDATE movies SET for_children = 1, for_children_updated_at = '2026-12-22' WHERE id = 1;
+            INSERT INTO profiles (id, name, kind, source, created_at, updated_at) VALUES (2, 'Tom', 'child', 'catalog', '2026-12-22', '2026-12-22');
+            INSERT INTO profile_movies (profile_id, movie_id, elo_rating, duel_count, win_count, updated_at) VALUES (2, 1, 1520, 1, 1, '2026-12-22'), (2, 2, 1480, 1, 0, '2026-12-22');
+            INSERT INTO duels (profile_id, left_movie_id, right_movie_id, winner_movie_id, left_elo_before, right_elo_before, left_elo_after, right_elo_after, created_at)
+            VALUES (2, 1, 2, 1, 1500, 1500, 1520, 1480, '2026-12-22');
+            """);
+        if (isLinked)
+        {
+            await _database.ExecuteAsync("UPDATE sync_state SET group_id = 'g', is_tracking = 1;");
+        }
+
+        const string keptSql = """
+            SELECT id || '|' || sync_id || '|' || name || '|' || source || '|' || updated_at FROM profiles
+            UNION ALL SELECT profile_id || '|' || movie_id || '|' || elo_rating || '|' || duel_count FROM profile_movies
+            UNION ALL SELECT sync_id || '|' || position || '|' || winner_movie_id FROM duels
+            UNION ALL SELECT id || '|' || sync_id || '|' || title || '|' || updated_at FROM movies;
+            """;
+        var before = await _database.QueryStringsAsync(keptSql);
+
+        var result = await CreateMigrator().MigrateAsync(TestContext.Current.CancellationToken);
+
+        Assert.NotNull(result.BackupPath);
+        Assert.Equal(before, await _database.QueryStringsAsync(keptSql));
+        Assert.Equal(0, await _database.ExecuteScalarAsync(
+            "SELECT (SELECT COUNT(*) FROM pragma_table_info('profiles') WHERE name = 'kind') + (SELECT COUNT(*) FROM pragma_table_info('movies') WHERE name LIKE 'for_children%');"));
+
+        await _database.ExecuteAsync("UPDATE profiles SET name = 'Thomas' WHERE id = 2; UPDATE movies SET in_library_updated_at = '2026-12-29' WHERE id = 1;");
+        Assert.Equal(isLinked ? ["movie", "profile"] : [], await _database.QueryStringsAsync("SELECT entity FROM sync_outbox ORDER BY entity;"));
     }
 
     [Fact]
@@ -153,7 +189,7 @@ public sealed class DatabaseMigratorTests : IDisposable
             INSERT INTO duels (profile_id, left_movie_id, right_movie_id, winner_movie_id, left_elo_before, right_elo_before, left_elo_after, right_elo_after, created_at)
             VALUES (1, 1, 2, 1, 1500, 1500, 1520, 1480, '2026-12-22');
             """);
-        const string moviesSql = "SELECT id || '|' || tmdb_id || '|' || file_name || '|' || title || '|' || COALESCE(poster_file_name, '') || '|' || COALESCE(for_children, '') || '|' || is_present || '|' || created_at || '|' || updated_at FROM movies ORDER BY id;";
+        const string moviesSql = "SELECT id || '|' || tmdb_id || '|' || file_name || '|' || title || '|' || COALESCE(poster_file_name, '') || '|' || is_present || '|' || created_at || '|' || updated_at FROM movies ORDER BY id;";
         var before = await _database.QueryStringsAsync(moviesSql);
 
         var result = await CreateMigrator().MigrateAsync(TestContext.Current.CancellationToken);
@@ -202,8 +238,8 @@ public sealed class DatabaseMigratorTests : IDisposable
 
         Assert.NotNull(result.BackupPath);
         Assert.Equal(
-            ["general|catalog", "general|library", "child|both"],
-            await _database.QueryStringsAsync("SELECT kind || '|' || source FROM profiles ORDER BY id;"));
+            ["Moi|catalog", "Emma|library", "Tom|both"],
+            await _database.QueryStringsAsync("SELECT name || '|' || source FROM profiles ORDER BY id;"));
         Assert.Equal(2, await _database.ExecuteScalarAsync("SELECT COUNT(*) FROM profile_movies WHERE profile_id = 2;"));
         Assert.Equal(1520, await _database.ExecuteScalarAsync("SELECT elo_rating FROM profile_movies WHERE profile_id = 2 AND movie_id = 1;"));
         Assert.Equal(1, await _database.ExecuteScalarAsync("SELECT COUNT(*) FROM duels WHERE profile_id = 2;"));
@@ -261,6 +297,9 @@ public sealed class DatabaseMigratorTests : IDisposable
         Assert.Equal(0, await _database.ExecuteScalarAsync(
             "SELECT COUNT(*) FROM sqlite_schema WHERE name = 'half_done';"));
     }
+
+    private Task<DatabaseMigrationResult> MigrateUpToAsync(int version) =>
+        CreateMigrator([.. DatabaseMigration.LoadEmbedded().Where(migration => migration.Version <= version)]).MigrateAsync(TestContext.Current.CancellationToken);
 
     private DatabaseMigrator CreateMigrator(
         IReadOnlyList<DatabaseMigration>? migrations = null,

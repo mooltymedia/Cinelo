@@ -50,14 +50,6 @@ public sealed class Movie
 
     public int WinCount { get; init; }
 
-    public bool? ForChildren { get; init; }
-
-    public bool IsForChildren => ForChildren ?? IsForChildrenByDefault;
-
-    public bool IsForChildrenByDefault => FileName is null && CatalogThemes is not null
-        ? Catalog.CatalogThemes.Contains(CatalogThemes, Catalog.CatalogThemes.Child)
-        : ChildrenMovies.MatchesGenres(Genres);
-
     public bool IsPresent { get; init; } = true;
 
     public MovieExclusion? Exclusion { get; init; }

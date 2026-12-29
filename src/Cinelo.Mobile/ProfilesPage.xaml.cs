@@ -155,7 +155,6 @@ public partial class ProfilesPage : ContentPage
         _edited = profile;
         SheetTitle.Text = profile?.Name ?? Strings.Profiles_New;
         NameEntry.Text = profile?.Name ?? string.Empty;
-        ChildSwitch.IsToggled = profile?.Kind == ProfileKind.Child;
         var erasedDuelCount = profile is null ? 0 : await _switcher.CountErasedDuelsAsync(profile);
         UndoResetButton.IsVisible = erasedDuelCount > 0;
         UndoResetButton.Text = TextFormat.Fill(
@@ -182,19 +181,13 @@ public partial class ProfilesPage : ContentPage
         SheetError.IsVisible = message is not null;
     }
 
-    private void UpdateAvatar() => SheetAvatar.Show(NameEntry.Text ?? string.Empty, SelectedKind);
-
-    private ProfileKind SelectedKind => ChildSwitch.IsToggled ? ProfileKind.Child : ProfileKind.General;
+    private void UpdateAvatar() => SheetAvatar.Show(NameEntry.Text ?? string.Empty);
 
     private void OnNameChanged(object? sender, TextChangedEventArgs e)
     {
         ShowError(null);
         UpdateAvatar();
     }
-
-    private void OnChildToggled(object? sender, ToggledEventArgs e) => UpdateAvatar();
-
-    private void OnChildTapped(object? sender, TappedEventArgs e) => ChildSwitch.IsToggled = !ChildSwitch.IsToggled;
 
     private async void OnShadeTapped(object? sender, TappedEventArgs e) => await RunAsync(CloseSheetAsync);
 
@@ -203,7 +196,6 @@ public partial class ProfilesPage : ContentPage
     private async void OnSaveClicked(object? sender, EventArgs e) => await RunAsync(async () =>
     {
         var name = NameEntry.Text ?? string.Empty;
-        var kind = SelectedKind;
         if (_switcher.FindError(_edited, name) is { } error)
         {
             ShowError(error);
@@ -212,17 +204,11 @@ public partial class ProfilesPage : ContentPage
 
         if (_edited is not { } profile)
         {
-            await _switcher.AddAsync(name, kind);
+            await _switcher.AddAsync(name);
         }
         else
         {
-            if (kind == ProfileKind.Child && profile.Kind != ProfileKind.Child && profile.DuelCount > 0
-                && !await ConfirmAsync(TextFormat.Fill(Strings.Profiles_ConfirmChild, profile.Name, CountDuels(profile)), MobileTexts.Continue, false))
-            {
-                return;
-            }
-
-            await _switcher.UpdateAsync(profile, name, kind);
+            await _switcher.UpdateAsync(profile, name);
         }
 
         ShowCards();

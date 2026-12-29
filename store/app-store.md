@@ -27,7 +27,7 @@ Le script vérifie que les fichiers vont ensemble, puis les range dans l'environ
 
 ## À chaque envoi
 
-1. Lancer la tâche "Cinelo Mobile TestFlight" sur la branche `main`. Son numéro devient le numéro de build.
+1. Lancer la tâche "Cinelo Mobile TestFlight" sur la branche `main`. Son numéro devient le numéro de build ; la version est celle de `Directory.Build.props`, à monter avant si le contenu a changé.
 2. Attendre le mail d'Apple, puis ajouter la version à un groupe de test interne dans TestFlight.
 3. L'installer avec l'application TestFlight de l'iPhone.
 
@@ -40,7 +40,7 @@ La publication sur l'App Store se fait ensuite à la main dans App Store Connect
 | Nom | Cinelo ; en anglais (États-Unis), Cinelo: Movie Duels, car "Cinelo" y est déjà pris |
 | Textes | [français](listing-fr.md), [anglais](listing-en.md) |
 | Catégorie | Divertissement |
-| Captures | `iphone-*` 1, 2, 3 et 5. Pas la 4 : Apple [réserve](https://developer.apple.com/app-store/review/guidelines/) les mentions du type "pour les enfants" à sa catégorie Enfants (règle 2.3.8) |
+| Captures | `iphone-*` 1 à 4. Les images 4 (profils) sont à refaire avec les captures de la tâche GitHub `mobile-ios.yml` |
 | Âge | 13+, d'après les affiches livrées. "Fréquent" : armes. "Peu fréquent" : horreur, alcool ou tabac, thèmes suggestifs, nudité, violence animée, violence réaliste. Tout le reste à "Non" ou "Aucun" |
 | Prix et pays | Gratuit, partout sauf en Chine continentale |
 | Sortie | Manuelle, après la validation d'Apple |

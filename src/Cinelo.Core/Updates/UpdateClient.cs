@@ -13,6 +13,8 @@ public sealed class UpdateClient(IHttpClientFactory httpClientFactory) : IUpdate
 
     private const string DigestPrefix = "sha256:";
 
+    private static readonly Version LastVersionOfTheOldNumbering = new(4, 2, 1);
+
     private static readonly TimeSpan ReadTimeout = TimeSpan.FromSeconds(30);
 
     public async Task<AppUpdate?> FindAsync(Version currentVersion, InstallationKind kind, CancellationToken cancellationToken = default)
@@ -24,7 +26,8 @@ public sealed class UpdateClient(IHttpClientFactory httpClientFactory) : IUpdate
 
         if (release?.TagName is not { } tag
             || !Version.TryParse(tag.TrimStart('v'), out var version)
-            || version <= currentVersion)
+            || version <= currentVersion
+            || version == LastVersionOfTheOldNumbering)
         {
             return null;
         }

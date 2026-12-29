@@ -34,7 +34,7 @@ public sealed class CloudBackupTests : IDisposable
     {
         var before = await InstallAsync("a");
         await before.PlayAsync(3);
-        await before.Database.ExecuteAsync("INSERT INTO profiles (name, kind, source, created_at, updated_at) SELECT 'Lou', 'child', source, created_at, created_at FROM profiles LIMIT 1");
+        await before.Database.ExecuteAsync("INSERT INTO profiles (name, source, created_at, updated_at) SELECT 'Lou', source, created_at, created_at FROM profiles LIMIT 1");
         Assert.Equal(CloudBackupSaveResult.Saved, await before.Backup.SaveAsync(CancellationToken));
 
         var after = await InstallAsync("b");
@@ -454,7 +454,7 @@ public sealed class CloudBackupTests : IDisposable
         }
 
         public Task<List<string>> DumpAsync() => Database.QueryStringsAsync(
-            "SELECT 'p' || name || kind || source FROM profiles UNION ALL SELECT 'd' || id || winner_movie_id || left_elo_after FROM duels UNION ALL SELECT 'm' || title FROM movies ORDER BY 1");
+            "SELECT 'p' || name || source FROM profiles UNION ALL SELECT 'd' || id || winner_movie_id || left_elo_after FROM duels UNION ALL SELECT 'm' || title FROM movies ORDER BY 1");
 
         public void Dispose()
         {

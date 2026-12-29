@@ -51,9 +51,6 @@ public partial class MainViewModel(
     public partial string CurrentProfileName { get; private set; } = Profile.Default.Name;
 
     [ObservableProperty]
-    public partial ProfileKind CurrentProfileKind { get; private set; }
-
-    [ObservableProperty]
     public partial string StatusMessage { get; set; } = string.Empty;
 
     [ObservableProperty]
@@ -97,7 +94,7 @@ public partial class MainViewModel(
 
         foreach (var profile in await profileRepository.GetAllAsync(cancellationToken))
         {
-            await profileRepository.UpdateAsync(profile.Id, Strings.Profiles_FirstName, profile.Kind, profile.Source, timeProvider.GetUtcNow(), cancellationToken);
+            await profileRepository.UpdateAsync(profile.Id, Strings.Profiles_FirstName, profile.Source, timeProvider.GetUtcNow(), cancellationToken);
         }
     }
 
@@ -194,7 +191,7 @@ public partial class MainViewModel(
 
         var usesCatalog = await catalogSynchronizer.SynchronizeAsync(_lifetimeToken);
 
-        var startsOver = mustStartOver(current) || current.Id != previous.Id || current.Kind != previous.Kind || current.Source != previous.Source;
+        var startsOver = mustStartOver(current) || current.Id != previous.Id || current.Source != previous.Source;
         if (startsOver)
         {
             await profileRepository.MarkUsedAsync(current.Id, timeProvider.GetUtcNow(), _lifetimeToken);
@@ -225,7 +222,6 @@ public partial class MainViewModel(
         }
 
         CurrentProfileName = current.Name;
-        CurrentProfileKind = current.Kind;
     }
 
     [RelayCommand]
@@ -295,7 +291,7 @@ public partial class MainViewModel(
             return;
         }
 
-        await profileRepository.UpdateAsync(profile.Id, profile.Name, profile.Kind, ProfileSource.Both, timeProvider.GetUtcNow(), cancellationToken);
+        await profileRepository.UpdateAsync(profile.Id, profile.Name, ProfileSource.Both, timeProvider.GetUtcNow(), cancellationToken);
         await LoadProfilesAsync(profile.Id, cancellationToken);
     }
 

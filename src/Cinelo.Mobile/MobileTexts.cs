@@ -20,8 +20,6 @@ public static class MobileTexts
 
     public static string EditProfile => IsFrench ? "Modifier le profil" : "Edit profile";
 
-    public static string Continue => IsFrench ? "Continuer" : "Continue";
-
     public static string Delete => IsFrench ? "Supprimer" : "Delete";
 
     public static string ResetTitle => IsFrench ? "Remettre le classement à zéro ?" : "Reset the ranking?";

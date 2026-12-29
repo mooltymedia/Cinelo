@@ -106,6 +106,44 @@ public sealed class SharedLibraryTests
     }
 
     [Fact]
+    public async Task AMovieTmdbMarksAsAdultDisappearsOnEveryDevice()
+    {
+        await using var server = await LocalServer.StartAsync();
+        using var computer = await CreateAsync(server, 1, Titanic, Rare, Holidays);
+        using var other = await CreateAsync(server, 2, Titanic);
+        using var phone = await CreateAsync(server, 3);
+        await computer.PlayAsync(6);
+        await other.LinkAsync(computer);
+        await phone.LinkAsync(computer);
+        await computer.Database.ExecuteAsync("UPDATE profiles SET source = 'both', updated_at = '2026-12-30T10:00:00Z';");
+        await computer.SyncAsync();
+        await other.SyncAsync();
+        await phone.SyncAsync();
+        foreach (var device in new[] { computer, other, phone })
+        {
+            Assert.Contains(999999, await ReadIdsAsync(device));
+        }
+
+        await computer.Movies.SaveMetadataAsync(
+            await computer.Database.ExecuteScalarAsync("SELECT id FROM movies WHERE tmdb_id = 999999"),
+            new TmdbMovieDetails(999999, "Film rare", null, 1950, 90, null, null, null, null, true),
+            computer.Time.GetUtcNow(),
+            CancellationToken);
+        await computer.SyncAsync();
+        await other.SyncAsync();
+        await phone.SyncAsync();
+
+        foreach (var device in new[] { computer, other, phone })
+        {
+            Assert.DoesNotContain(999999, await ReadIdsAsync(device));
+            Assert.Equal(6, (await device.ReadDuelsAsync()).Count);
+        }
+
+        static async Task<List<int?>> ReadIdsAsync(SyncDevice device) =>
+            [.. (await device.Movies.GetForProfileAsync(await device.GetProfileAsync("Moi"), CancellationToken)).Select(movie => movie.TmdbId)];
+    }
+
+    [Fact]
     public async Task APosterSentByAnOlderVersionIsIgnored()
     {
         using var phone = new SyncDevice(1);

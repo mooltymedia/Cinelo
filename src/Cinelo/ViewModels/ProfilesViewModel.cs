@@ -44,7 +44,7 @@ public partial class ProfilesViewModel(
         var erased = await profileRepository.CountErasedDuelsAsync(timeProvider.GetUtcNow(), cancellationToken);
         foreach (var profile in await profileRepository.GetAllAsync(cancellationToken))
         {
-            Profiles.Add(new ProfileEditViewModel(profile.Id, profile.Name, profile.Kind, profile.Source, profile.DuelCount, erased.GetValueOrDefault(profile.Id)));
+            Profiles.Add(new ProfileEditViewModel(profile.Id, profile.Name, profile.Source, profile.DuelCount, erased.GetValueOrDefault(profile.Id)));
         }
 
         DeleteCommand.NotifyCanExecuteChanged();
@@ -61,7 +61,7 @@ public partial class ProfilesViewModel(
         }
 
         var source = string.IsNullOrWhiteSpace(settings.MoviesDirectory) ? ProfileSource.Catalog : ProfileSource.Library;
-        Profiles.Add(new ProfileEditViewModel(0, name, ProfileKind.General, source));
+        Profiles.Add(new ProfileEditViewModel(0, name, source));
         DeleteCommand.NotifyCanExecuteChanged();
     }
 
@@ -171,16 +171,6 @@ public partial class ProfilesViewModel(
             return;
         }
 
-        foreach (var profile in Profiles.Where(profile => profile.BecomesChildWithRanking))
-        {
-            var message = TextFormat.Fill(Strings.Profiles_ConfirmChild, profile.OriginalName, TextFormat.Count(profile.DuelCount, Strings.Count_Duels_One, Strings.Count_Duels_Other));
-
-            if (!dialogService.Confirm(message))
-            {
-                return;
-            }
-        }
-
         foreach (var profile in Profiles.Where(profile => profile.HidesRankedMovies))
         {
             var label = profile.Source == ProfileSource.Library ? Strings.Source_Library : Strings.Source_Catalog;
@@ -216,12 +206,12 @@ public partial class ProfilesViewModel(
 
             foreach (var profile in Profiles.Where(profile => !profile.IsNew && profile.HasChanges))
             {
-                await profileRepository.UpdateAsync(profile.Id, profile.Name, profile.Kind, profile.Source, now, cancellationToken);
+                await profileRepository.UpdateAsync(profile.Id, profile.Name, profile.Source, now, cancellationToken);
             }
 
             foreach (var profile in Profiles.Where(profile => profile.IsNew))
             {
-                await profileRepository.AddAsync(profile.Name, profile.Kind, profile.Source, now, cancellationToken);
+                await profileRepository.AddAsync(profile.Name, profile.Source, now, cancellationToken);
             }
 
             CloseRequested?.Invoke(this, true);

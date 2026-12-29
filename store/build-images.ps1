@@ -18,7 +18,6 @@ $titles = [ordered]@{
     duel     = @{ fr = 'Deux films.|Un seul choix.'; en = 'Two films.|One choice.' }
     ranking  = @{ fr = 'Ton vrai classement,|duel après duel'; en = 'Your true ranking,|duel after duel' }
     movie    = @{ fr = 'Chaque film|a son palmarès'; en = 'Every film|has its record' }
-    child    = @{ fr = 'Des duels|pour les enfants'; en = 'Duels made|for kids' }
     profiles = @{ fr = 'Un profil|par personne'; en = 'One profile|per person' }
 }
 $sizes = @{ iphone = @(1206, 2622); android = @(1080, 1920) }

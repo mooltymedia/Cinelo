@@ -173,21 +173,49 @@ public sealed class SyncStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task ChildrenChoiceFollows()
+    public async Task AChildProfileOfAnOlderVersionBecomesNormalEverywhere()
     {
         await LinkAsync(0);
-        var id = await _computer.Database.ExecuteScalarAsync($"SELECT id FROM movies WHERE catalog_id = '{Titanic}'");
-        await _computer.Movies.SetForChildrenAsync(id, true, _computer.Time.GetUtcNow(), CancellationToken);
-        await _phone.ReceiveAsync(_computer);
-        Assert.Equal(1, await _phone.Database.ExecuteScalarAsync($"SELECT for_children FROM movies WHERE catalog_id = '{Titanic}'"));
+        await _computer.Profiles.AddAsync("Tom", ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
+        await _computer.PlayAsync(4, "Tom");
+        var records = (await _computer.Store.ReadAllAsync(CancellationToken))
+            .Select(record => record is { Entity: SyncRecord.Profile, Name: "Tom" } ? record with { Kind = "child" } : record)
+            .ToList();
+        var movieJson = Encoding.UTF8.GetString(records.First(record => record.Entity == SyncRecord.Movie).ToJson());
+        var olderMovie = SyncRecord.FromJson(Encoding.UTF8.GetBytes(movieJson.Replace("{", "{\"forChildren\":true,\"updatedAt\":\"2026-12-22T10:00:00+00:00\",", StringComparison.Ordinal)));
 
-        await _phone.Movies.SetForChildrenAsync(
-            await _phone.Database.ExecuteScalarAsync($"SELECT id FROM movies WHERE catalog_id = '{Titanic}'"), null, _phone.Time.GetUtcNow(), CancellationToken);
+        var first = await _phone.Store.MergeAsync([.. records, olderMovie!], CancellationToken);
+        var second = await _phone.Store.MergeAsync(records, CancellationToken);
+
+        Assert.Equal(await _computer.ReadEverythingAsync(), await _phone.ReadEverythingAsync());
+        Assert.All([first, second], result =>
+        {
+            var sent = Assert.Single(result.ToSend);
+            Assert.Equal((SyncRecord.Profile, "Tom", "general"), (sent.Entity, sent.Name, sent.Kind));
+        });
+        Assert.Empty((await _phone.ReceiveAsync(_computer)).ToSend);
+    }
+
+    [Fact]
+    public async Task WithdrawnMoviesReceivedFromAnOlderVersionStayHiddenAndTheirDuelsCount()
+    {
+        await LinkAsync(0);
+        await _computer.Database.ExecuteAsync("""
+            INSERT INTO movies (id, tmdb_id, catalog_id, title, release_year, is_present, is_in_catalog, created_at, updated_at)
+            VALUES (5000, 111, 'Q47075', 'Scarface', 1983, 0, 1, '2026-12-22', '2026-12-22');
+            INSERT INTO duels (profile_id, left_movie_id, right_movie_id, winner_movie_id, left_elo_before, right_elo_before, left_elo_after, right_elo_after, created_at)
+            VALUES (1, 5000, 1, 5000, 1500, 1500, 1520, 1480, '2026-12-22T10:00:00Z');
+            """);
+
+        await _phone.ReceiveAsync(_computer);
+        await _phone.UseCatalogAsync();
+        await _phone.PlayAsync(3);
         await _computer.ReceiveAsync(_phone);
-        await _phone.ReceiveAsync(_computer);
 
-        Assert.Equal(await _phone.ReadEverythingAsync(), await _computer.ReadEverythingAsync());
-        Assert.Equal(1, await _computer.Database.ExecuteScalarAsync($"SELECT for_children IS NULL FROM movies WHERE catalog_id = '{Titanic}'"));
+        Assert.DoesNotContain(await _phone.Movies.GetForProfileAsync(await _phone.GetProfileAsync("Moi"), CancellationToken), movie => movie.TmdbId == 111);
+        Assert.Equal(4, (await _phone.ReadDuelsAsync()).Count);
+        Assert.Equal(4, (await _computer.ReadDuelsAsync()).Count);
+        await _phone.AssertScoresFollowEveryDuelAsync();
     }
 
     [Fact]
@@ -211,12 +239,12 @@ public sealed class SyncStoreTests : IDisposable
     public async Task ProfilesCanSwapNames()
     {
         await LinkAsync(0);
-        var other = await _computer.Profiles.AddAsync("Zoé", ProfileKind.Child, ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
+        var other = await _computer.Profiles.AddAsync("Zoé", ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
         await _phone.ReceiveAsync(_computer);
         _computer.Time.Advance(TimeSpan.FromMinutes(1));
-        await _computer.Profiles.UpdateAsync(1, "Tmp", ProfileKind.General, ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
-        await _computer.Profiles.UpdateAsync(other.Id, "Moi", ProfileKind.Child, ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
-        await _computer.Profiles.UpdateAsync(1, "Zoé", ProfileKind.General, ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
+        await _computer.Profiles.UpdateAsync(1, "Tmp", ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
+        await _computer.Profiles.UpdateAsync(other.Id, "Moi", ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
+        await _computer.Profiles.UpdateAsync(1, "Zoé", ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
 
         await _phone.ReceiveAsync(_computer);
 
@@ -227,7 +255,7 @@ public sealed class SyncStoreTests : IDisposable
     public async Task DeletedProfileDisappearsEverywhereAndNeverComesBack()
     {
         await LinkAsync(0);
-        var other = await _computer.Profiles.AddAsync("Zoé", ProfileKind.Child, ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
+        var other = await _computer.Profiles.AddAsync("Zoé", ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
         await _computer.PlayAsync(3, "Zoé");
         await _phone.ReceiveAsync(_computer);
         await _phone.PlayAsync(2, "Zoé");
@@ -246,7 +274,7 @@ public sealed class SyncStoreTests : IDisposable
     {
         await LinkAsync(3);
         await _phone.ReceiveAsync(_computer);
-        await _computer.Profiles.AddAsync("Zoé", ProfileKind.General, ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
+        await _computer.Profiles.AddAsync("Zoé", ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
         await _computer.Profiles.DeleteAsync(1, CancellationToken);
         var deletion = (await _computer.Store.ReadAllAsync(CancellationToken)).Where(record => record.IsDeleted == true).ToList();
 
@@ -313,7 +341,7 @@ public sealed class SyncStoreTests : IDisposable
         await _computer.ReceiveAsync(_phone);
 
         Assert.Equal(12, await _phone.Duels.CountDecidedAsync(1, CancellationToken));
-        Assert.Equal(304, await _phone.Database.ExecuteScalarAsync("SELECT COUNT(*) FROM movies"));
+        Assert.Equal(294, await _phone.Database.ExecuteScalarAsync("SELECT COUNT(*) FROM movies"));
         Assert.Equal(0, await _phone.Database.ExecuteScalarAsync("SELECT COUNT(*) FROM movies WHERE catalog_id LIKE 'import:%' AND is_in_catalog = 1"));
         Assert.Equal(1, await _phone.Database.ExecuteScalarAsync("SELECT COUNT(*) FROM movies WHERE title = 'Nos vacances' AND is_present = 1"));
         Assert.Equal(3, await _computer.Database.ExecuteScalarAsync("SELECT COUNT(*) FROM movies"));
@@ -372,7 +400,7 @@ public sealed class SyncStoreTests : IDisposable
 
         await _phone.JoinAsync(_computer);
         await tablet.JoinAsync(_computer);
-        await _computer.Profiles.AddAsync("Zoé", ProfileKind.Child, ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
+        await _computer.Profiles.AddAsync("Zoé", ProfileSource.Catalog, _computer.Time.GetUtcNow(), CancellationToken);
         await _phone.ReceiveAsync(_computer);
         await tablet.ReceiveAsync(_computer);
 
@@ -401,7 +429,7 @@ public sealed class SyncStoreTests : IDisposable
                     break;
                 case 9:
                     var current = await device.GetProfileAsync(name);
-                    await device.Profiles.UpdateAsync(current.Id, $"Nom {random.Next(3)} {current.Id}", current.Kind, current.Source, device.Time.GetUtcNow(), CancellationToken);
+                    await device.Profiles.UpdateAsync(current.Id, $"Nom {random.Next(3)} {current.Id}", current.Source, device.Time.GetUtcNow(), CancellationToken);
                     break;
                 default:
                     await device.ReceiveAsync(devices[random.Next(3)]);

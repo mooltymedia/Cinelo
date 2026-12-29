@@ -29,15 +29,15 @@ Animations and sounds can be turned off separately in the Settings. The speaker 
 
 Each profile has its own duels, ranking and movies set aside. The profile button, at the top right, switches profiles, and "Manage profiles..." adds, renames or deletes them, and can reset a ranking: duels, scores and ranks are erased after a warning, movies set aside stay set aside, and "Undo the reset" brings the duels back for 30 days, along with those played since. Renaming a profile keeps its ranking: for someone else, use "Add a profile".
 
-A child profile only offers animated and family movies. If a movie is sorted wrongly, right-click it in the ranking of another profile and choose "Offer to child profiles" or "Don't offer to child profiles".
-
-A profile moves between devices with "Link a device", in the profiles window: duels, movies set aside and the list of movies in the folder stay up to date on both sides, without replacing what was played on either. No poster or video file name is sent. Exporting and importing `.cinelo` files was removed in 4.3.0.
+A profile moves between devices with "Link a device", in the profiles window: duels, movies set aside and the list of movies in the folder stay up to date on both sides, without replacing what was played on either. No poster or video file name is sent.
 
 ## Movies offered
 
 Each profile chooses where its movies come from: "My folder", "Famous movies" or "Both". A new installation starts with "Famous movies". Changing this choice never deletes duels: hidden movies come back with their ranking if you switch back.
 
-The famous movies list comes with Cinelo: 302 movies, including 101 from France. A movie in your folder is recognized by its TMDB number, or by its French or English title and its year.
+The famous movies list comes with Cinelo: 292 movies, including 100 from France. A movie in your folder is recognized by its TMDB number, or by its French or English title and its year.
+
+Movies that are too adult (sex, gore, extreme violence) are not offered. Ten famous movies were removed for this reason: Saw, Friday the 13th, A Clockwork Orange, The Exorcist, Kill Bill: Volume 1, The Fly, The Thing, A Nightmare on Elm Street, Going Places and Scarface. They no longer appear in duels or in the ranking, even if you had already ranked them; their duels stay in the database. If they are in your folder, they are still offered. A movie that TMDB marks as adult is never offered, even from your folder.
 
 ## Posters
 

@@ -133,7 +133,6 @@ public partial class MainWindow : Window, IDuelAnimator
             var avatar = new ProfileAvatar
             {
                 ProfileName = choice.Name,
-                Kind = choice.Profile.Kind,
                 Width = 24,
                 Height = 24,
                 VerticalAlignment = VerticalAlignment.Center,
@@ -174,7 +173,7 @@ public partial class MainWindow : Window, IDuelAnimator
             menu.Items.Add(new MenuItem
             {
                 Header = header,
-                ToolTip = choice.KindText,
+                ToolTip = choice.SourceText,
                 Command = _viewModel.SwitchProfileCommand,
                 CommandParameter = choice,
             });

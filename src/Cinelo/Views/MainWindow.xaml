@@ -499,7 +499,6 @@
                         Click="OnProfileButtonClick">
                     <StackPanel Orientation="Horizontal">
                         <local:ProfileAvatar ProfileName="{Binding CurrentProfileName}"
-                                             Kind="{Binding CurrentProfileKind}"
                                              Width="24"
                                              Height="24"
                                              VerticalAlignment="Center" />

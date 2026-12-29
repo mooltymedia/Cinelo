@@ -6,7 +6,7 @@ using Cinelo.Services;
 
 namespace Cinelo.ViewModels;
 
-public sealed class RankingRowViewModel(RankingEntry entry, MoviePoster poster, bool showAudienceTags = false)
+public sealed class RankingRowViewModel(RankingEntry entry, MoviePoster poster)
 {
     public RankingEntry Entry { get; } = entry;
 
@@ -28,12 +28,10 @@ public sealed class RankingRowViewModel(RankingEntry entry, MoviePoster poster, 
 
     public string Details => string.Join(
         " · ",
-        new[] { Entry.Movie.ReleaseYear?.ToString(CultureInfo.InvariantCulture), Entry.Movie.Director, showAudienceTags && IsForChildren ? Strings.Ranking_ForChildren : null }
+        new[] { Entry.Movie.ReleaseYear?.ToString(CultureInfo.InvariantCulture), Entry.Movie.Director }
             .Where(part => !string.IsNullOrEmpty(part)));
 
     public bool IsExcluded => Entry.IsExcluded;
-
-    public bool IsForChildren => Entry.Movie.IsForChildren;
 
     public MovieExclusion? Exclusion => Entry.Movie.Exclusion;
 
@@ -68,7 +66,6 @@ public sealed class RankingRowViewModel(RankingEntry entry, MoviePoster poster, 
         && MovieId == other.MovieId
         && Entry.Rank == other.Entry.Rank
         && Exclusion == other.Exclusion
-        && IsForChildren == other.IsForChildren
         && SectionTitle == other.SectionTitle
         && Entry.Movie.EloRating == other.Entry.Movie.EloRating
         && Entry.Movie.DuelCount == other.Entry.Movie.DuelCount;

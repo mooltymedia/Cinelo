@@ -46,6 +46,18 @@ public sealed class UpdateClientTests : IDisposable
         Assert.Null(await CreateClient(handler).FindAsync(new Version(4, 1, 0), InstallationKind.Setup, TestContext.Current.CancellationToken));
     }
 
+    [Theory]
+    [InlineData("v4.2.1", false)]
+    [InlineData("v1.2.0", true)]
+    public async Task FindAsync_FromTheNewNumbering_IgnoresTheLastOldRelease(string tag, bool isOffered)
+    {
+        var handler = new FakeHttpMessageHandler(_ => FakeHttpMessageHandler.Json(Release(tag, "sha256:abc")));
+
+        var update = await CreateClient(handler).FindAsync(new Version(1, 1, 0), InstallationKind.Setup, TestContext.Current.CancellationToken);
+
+        Assert.Equal(isOffered, update is not null);
+    }
+
     [Fact]
     public async Task FindAsync_WhenTheFileIsMissing_ReturnsNothing()
     {

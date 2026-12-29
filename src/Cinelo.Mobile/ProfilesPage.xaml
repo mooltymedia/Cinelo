@@ -84,16 +84,6 @@
                     <Border StrokeThickness="1" Stroke="{StaticResource SurfaceBorderColor}" StrokeShape="RoundRectangle 12" BackgroundColor="{StaticResource SurfaceColor}" Padding="12,0,8,0" HeightRequest="50">
                         <Entry x:Name="NameEntry" AutomationId="ProfileNameEntry" BackgroundColor="Transparent" VerticalOptions="Fill" VerticalTextAlignment="Center" MaxLength="24" Placeholder="{x:Static text:Strings.Profiles_Name}" PlaceholderColor="{StaticResource TextSecondaryColor}" TextColor="{StaticResource TextPrimaryColor}" FontFamily="OpenSansRegular" FontSize="16" ReturnType="Done" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextChanged="OnNameChanged" />
                     </Border>
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                        <Grid.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnChildTapped" />
-                        </Grid.GestureRecognizers>
-                        <VerticalStackLayout Spacing="2" VerticalOptions="Center" InputTransparent="True">
-                            <Label Text="{x:Static text:Strings.Profiles_Child}" FontFamily="OpenSansSemibold" FontSize="16" />
-                            <Label Text="{x:Static text:Strings.Profiles_ChildToolTip}" TextColor="{StaticResource TextSecondaryColor}" FontSize="13" />
-                        </VerticalStackLayout>
-                        <Switch x:Name="ChildSwitch" Grid.Column="1" AutomationId="ChildSwitch" VerticalOptions="Center" OnColor="{StaticResource AccentColor}" ThumbColor="#F2F2F5" Toggled="OnChildToggled" SemanticProperties.Description="{x:Static text:Strings.Profiles_Child}" />
-                    </Grid>
                     <Label x:Name="SheetError" IsVisible="False" TextColor="#FF8A80" FontSize="13" />
                     <Button x:Name="UndoResetButton" AutomationId="UndoResetButton" Clicked="OnUndoResetClicked" />
                     <Button x:Name="ResetButton" AutomationId="ResetProfileButton" Text="{x:Static text:Strings.Profiles_Reset}" TextColor="#FF8A80" Clicked="OnResetClicked" />

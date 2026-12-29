@@ -28,7 +28,7 @@ public sealed class SyncStore(ISqliteConnectionFactory connectionFactory, TimePr
         """
         SELECT 'movie' AS entity, m.sync_id AS id, m.title, m.original_title, m.release_year, m.runtime_minutes, m.director, m.genres,
                CASE WHEN m.catalog_id NOT LIKE 'import:%' THEN m.catalog_id END AS catalog_id,
-               m.catalog_themes, m.tmdb_id, CASE WHEN m.is_adult = 0 THEN m.tmdb_poster_path END AS tmdb_poster_path, m.is_adult, m.for_children, m.for_children_updated_at AS updated_at,
+               m.catalog_themes, m.tmdb_id, CASE WHEN m.is_adult = 0 THEN m.tmdb_poster_path END AS tmdb_poster_path, m.is_adult,
                m.in_library, m.in_library_updated_at AS library_updated_at
         FROM movies m
         """;
@@ -37,16 +37,15 @@ public sealed class SyncStore(ISqliteConnectionFactory connectionFactory, TimePr
         SelectMoviesSql +
         """
 
-        WHERE m.for_children_updated_at IS NOT NULL
-           OR m.in_library_updated_at IS NOT NULL
+        WHERE m.in_library_updated_at IS NOT NULL
            OR m.id IN (SELECT left_movie_id FROM duels UNION SELECT right_movie_id FROM duels)
            OR m.id IN (SELECT movie_id FROM profile_movies WHERE exclusion_reason IS NOT NULL OR exclusion_updated_at IS NOT NULL)
         ORDER BY m.id;
         """;
 
     private const string SelectProfilesSql =
-        """
-        SELECT 'profile' AS entity, sync_id AS id, name, kind, source, reset_position, updated_at, NULL AS is_deleted FROM profiles
+        $"""
+        SELECT 'profile' AS entity, sync_id AS id, name, '{SyncRecord.ProfileKind}' AS kind, source, reset_position, updated_at, NULL AS is_deleted FROM profiles
         UNION ALL
         SELECT 'profile', sync_id, NULL, NULL, NULL, NULL, NULL, 1 FROM deleted_profiles
         """;
@@ -115,8 +114,7 @@ public sealed class SyncStore(ISqliteConnectionFactory connectionFactory, TimePr
         """
         DELETE FROM sync_outbox;
         UPDATE movies
-        SET is_shared = for_children_updated_at IS NOT NULL
-            OR in_library_updated_at IS NOT NULL
+        SET is_shared = in_library_updated_at IS NOT NULL
             OR id IN (SELECT left_movie_id FROM duels UNION SELECT right_movie_id FROM duels)
             OR id IN (SELECT movie_id FROM profile_movies WHERE exclusion_reason IS NOT NULL OR exclusion_updated_at IS NOT NULL);
         INSERT INTO sync_outbox (entity, record_id) SELECT 'movie', sync_id FROM movies WHERE is_shared = 1 ORDER BY id;
@@ -440,7 +438,7 @@ public sealed class SyncStore(ISqliteConnectionFactory connectionFactory, TimePr
             .SelectMany(record => new[] { record.LeftMovieId, record.RightMovieId, record.MovieId })
             .OfType<string>()
             .ToHashSet(StringComparer.Ordinal);
-        var toSend = missing.Where(record => record.Entity != SyncRecord.Movie || record.UpdatedAt is not null || record.LibraryUpdatedAt is not null || movieIds.Contains(record.Id)).ToList();
+        var toSend = missing.Where(record => record.Entity != SyncRecord.Movie || record.LibraryUpdatedAt is not null || movieIds.Contains(record.Id)).ToList();
 
         await connection.ExecuteAsync(new CommandDefinition("UPDATE movies SET is_shared = 0;", transaction: transaction, cancellationToken: cancellationToken));
         await connection.ExecuteAsync(new CommandDefinition(

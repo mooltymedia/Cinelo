@@ -112,8 +112,6 @@ jobs:
           sqlite3 -bail "$RUNNER_TEMP/ranking.db" ".read tests/mobile/demo.sql" ".read tests/mobile/demo-profiles.sql"
           cp "$RUNNER_TEMP/ranking.db" "$RUNNER_TEMP/duel.db"
           sqlite3 -bail "$RUNNER_TEMP/duel.db" ".read tests/mobile/demo-duel.sql"
-          cp "$RUNNER_TEMP/ranking.db" "$RUNNER_TEMP/child.db"
-          sqlite3 -bail "$RUNNER_TEMP/child.db" ".read tests/mobile/demo-child.sql"
           mkdir -p "$RESULTS/store"
           start() {
             xcrun simctl terminate "$DEVICE" "$APP_ID" || true
@@ -130,8 +128,6 @@ jobs:
               xcrun simctl io "$DEVICE" screenshot "$RESULTS/$language-duel-$attempt.png"
             done
             cp "$RESULTS/$language-duel-1.png" "$RESULTS/store/iphone-$language-duel.png"
-            start child "$language"
-            xcrun simctl io "$DEVICE" screenshot "$RESULTS/store/iphone-$language-child.png"
             start ranking "$language"
             maestro --device "$DEVICE" test tests/mobile/ios-ranking.yaml
             xcrun simctl io "$DEVICE" screenshot "$RESULTS/$language-ranking.png"
