@@ -108,7 +108,7 @@ appId: com.mooltymedia.cinelo
 - tapOn: "Fermer"
 - extendedWaitUntil:
     visible:
-      id: "StatsSwitch"
+      id: "SoundsSwitch"
     timeout: 15000
 - tapOn: "Fermer"
 - extendedWaitUntil:

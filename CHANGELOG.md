@@ -16,7 +16,8 @@ Cinelo devient MooltyMovie, comme la chaîne YouTube, avec son logo et ses coule
 - "Relier un appareil" : les mêmes profils, duels et classements sur plusieurs appareils, avec un code à scanner ou à taper. Tout se met à jour tout seul, même après avoir joué sans réseau, et tout est chiffré avant de partir. Rien n'est envoyé tant qu'aucun appareil n'est relié.
 - Si l'appareil relié a déjà des duels, MooltyMovie demande à quel profil les ajouter, ou les garde à part.
 - Les films trop adultes (sexe, gore, ultra violence) ne sont pas proposés.
-- Sons et statistiques pendant les duels, à couper dans les paramètres pour jouer au calme ou voter à l'aveugle.
+- Le rang, l'Elo et le bilan de chaque film sont toujours affichés pendant les duels.
+- Des sons, à couper dans les paramètres pour jouer au calme.
 - Six langues, pour l'application et les titres des films : français, anglais, espagnol, portugais, allemand et italien. MooltyMovie suit la langue de l'appareil.
 
 ### PC

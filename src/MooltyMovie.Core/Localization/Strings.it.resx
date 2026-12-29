@@ -521,12 +521,6 @@ Azzerare questa classifica?</value>
   <data name="Settings_SaveFailed" xml:space="preserve">
     <value>Impossibile salvare {0}: {1}</value>
   </data>
-  <data name="Settings_ShowDuelStats" xml:space="preserve">
-    <value>Mostra la posizione e le statistiche dei film durante i duelli</value>
-  </data>
-  <data name="Settings_ShowDuelStatsHint" xml:space="preserve">
-    <value>Le statistiche possono influenzare la tua scelta: senza, voti alla cieca.</value>
-  </data>
   <data name="Settings_Sounds" xml:space="preserve">
     <value>Suoni</value>
   </data>

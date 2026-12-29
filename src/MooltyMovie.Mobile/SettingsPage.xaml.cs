@@ -19,7 +19,6 @@ public partial class SettingsPage : ContentPage
         _backup = backup;
         InitializeComponent();
         SoundsSwitch.IsToggled = settings.Sounds;
-        StatsSwitch.IsToggled = settings.DuelStats;
     }
 
     protected override async void OnAppearing()
@@ -146,21 +145,11 @@ public partial class SettingsPage : ContentPage
 
     private void OnSoundsTapped(object? sender, TappedEventArgs e) => SoundsSwitch.IsToggled = !SoundsSwitch.IsToggled;
 
-    private void OnStatsTapped(object? sender, TappedEventArgs e) => StatsSwitch.IsToggled = !StatsSwitch.IsToggled;
-
     private void OnSoundsToggled(object? sender, ToggledEventArgs e)
     {
         if (_settings.Sounds != e.Value)
         {
             _settings.Sounds = e.Value;
-        }
-    }
-
-    private void OnStatsToggled(object? sender, ToggledEventArgs e)
-    {
-        if (_settings.DuelStats != e.Value)
-        {
-            _settings.DuelStats = e.Value;
         }
     }
 

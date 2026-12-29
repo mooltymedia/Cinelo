@@ -6,7 +6,6 @@ namespace MooltyMovie.Services;
 public sealed class MobileSettings(MooltyMovieSettings settings, IPreferences preferences, ISoundPlayer soundPlayer) : ICloudBackupState
 {
     private const string SoundsKey = "sounds";
-    private const string DuelStatsKey = "duel_stats";
     private const string WelcomeKey = "welcome_seen";
     private const string BackupAnsweredKey = "backup_answered";
     private const string LockedBackupKey = "backup_locked_seen";
@@ -31,16 +30,6 @@ public sealed class MobileSettings(MooltyMovieSettings settings, IPreferences pr
             {
                 soundPlayer.StopAll();
             }
-        }
-    }
-
-    public bool DuelStats
-    {
-        get => settings.ShowDuelStats;
-        set
-        {
-            settings.ShowDuelStats = value;
-            preferences.Set(DuelStatsKey, value);
         }
     }
 
@@ -82,7 +71,6 @@ public sealed class MobileSettings(MooltyMovieSettings settings, IPreferences pr
         ArgumentNullException.ThrowIfNull(preferences);
 
         settings.Sounds = preferences.Get(SoundsKey, true);
-        settings.ShowDuelStats = preferences.Get(DuelStatsKey, true);
     }
 
 #if ANDROID

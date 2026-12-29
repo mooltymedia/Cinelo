@@ -21,7 +21,6 @@ public partial class SettingsViewModel : ObservableObject
 
         Language = settings.Language;
         QuickKeyboardChoice = settings.QuickKeyboardChoice;
-        ShowDuelStats = settings.ShowDuelStats;
         Animations = settings.Animations;
         Sounds = settings.Sounds;
         CheckForUpdates = settings.CheckForUpdates;
@@ -36,9 +35,6 @@ public partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool QuickKeyboardChoice { get; set; }
-
-    [ObservableProperty]
-    public partial bool ShowDuelStats { get; set; }
 
     [ObservableProperty]
     public partial bool Animations { get; set; }
@@ -57,14 +53,12 @@ public partial class SettingsViewModel : ObservableObject
     {
         var previousLanguage = _settings.Language;
         var previousQuickKeyboardChoice = _settings.QuickKeyboardChoice;
-        var previousShowDuelStats = _settings.ShowDuelStats;
         var previousAnimations = _settings.Animations;
         var previousSounds = _settings.Sounds;
         var previousCheckForUpdates = _settings.CheckForUpdates;
 
         _settings.Language = Language;
         _settings.QuickKeyboardChoice = QuickKeyboardChoice;
-        _settings.ShowDuelStats = ShowDuelStats;
         _settings.Animations = Animations;
         _settings.Sounds = Sounds;
         _settings.CheckForUpdates = CheckForUpdates;
@@ -77,7 +71,6 @@ public partial class SettingsViewModel : ObservableObject
         {
             _settings.Language = previousLanguage;
             _settings.QuickKeyboardChoice = previousQuickKeyboardChoice;
-            _settings.ShowDuelStats = previousShowDuelStats;
             _settings.Animations = previousAnimations;
             _settings.Sounds = previousSounds;
             _settings.CheckForUpdates = previousCheckForUpdates;

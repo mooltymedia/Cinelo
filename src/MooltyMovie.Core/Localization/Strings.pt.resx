@@ -521,12 +521,6 @@ Reiniciar esta classificação?</value>
   <data name="Settings_SaveFailed" xml:space="preserve">
     <value>Não foi possível salvar {0}: {1}</value>
   </data>
-  <data name="Settings_ShowDuelStats" xml:space="preserve">
-    <value>Mostrar a posição e as estatísticas dos filmes durante os duelos</value>
-  </data>
-  <data name="Settings_ShowDuelStatsHint" xml:space="preserve">
-    <value>As estatísticas podem influenciar sua escolha: sem elas, você vota às cegas.</value>
-  </data>
   <data name="Settings_Sounds" xml:space="preserve">
     <value>Sons</value>
   </data>

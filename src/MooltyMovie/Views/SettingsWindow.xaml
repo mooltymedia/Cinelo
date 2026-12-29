@@ -51,9 +51,6 @@
         </Grid>
 
         <TextBlock Text="{x:Static text:Strings.Settings_Duels}" Style="{StaticResource LabelTextStyle}" Margin="0,0,0,8" />
-        <CheckBox Content="{x:Static text:Strings.Settings_ShowDuelStats}"
-                  IsChecked="{Binding ShowDuelStats}" />
-        <TextBlock Text="{x:Static text:Strings.Settings_ShowDuelStatsHint}" Style="{StaticResource HintTextStyle}" Margin="28,2,0,12" />
         <CheckBox Content="{x:Static text:Strings.Settings_QuickChoice}"
                   IsChecked="{Binding QuickKeyboardChoice}" />
         <TextBlock Text="{x:Static text:Strings.Settings_QuickChoiceHint}" Style="{StaticResource HintTextStyle}" Margin="28,2,0,0" />

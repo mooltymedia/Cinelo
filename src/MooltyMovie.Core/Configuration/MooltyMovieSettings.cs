@@ -10,8 +10,6 @@ public sealed class MooltyMovieSettings
 
     public bool QuickKeyboardChoice { get; set; }
 
-    public bool ShowDuelStats { get; set; }
-
     public bool Animations { get; set; } = true;
 
     public bool Sounds { get; set; } = true;

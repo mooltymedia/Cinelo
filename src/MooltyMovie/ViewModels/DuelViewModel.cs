@@ -399,7 +399,6 @@ public partial class DuelViewModel(
         var leftPoster = posterImageLoader.LoadAsync(pair.Left, cancellationToken);
         var rightPoster = posterImageLoader.LoadAsync(pair.Right, cancellationToken);
         var ranking = await Task.Run(() => duelService.GetRankingAsync(cancellationToken), cancellationToken);
-        var stats = settings.ShowDuelStats ? ranking : null;
         _rankedMovieCount = ranking.Values.Count(entry => entry.IsRanked);
 
         double? leftChance = pair.Left.DuelCount > 0 || pair.Right.DuelCount > 0
@@ -407,8 +406,8 @@ public partial class DuelViewModel(
             : null;
 
         return (
-            new MovieCardViewModel(pair.Left, await leftPoster, CreateStats(stats, pair.Left.Id, leftChance), ranking.GetValueOrDefault(pair.Left.Id)?.Rank),
-            new MovieCardViewModel(pair.Right, await rightPoster, CreateStats(stats, pair.Right.Id, 1 - leftChance), ranking.GetValueOrDefault(pair.Right.Id)?.Rank));
+            new MovieCardViewModel(pair.Left, await leftPoster, CreateStats(ranking, pair.Left.Id, leftChance), ranking.GetValueOrDefault(pair.Left.Id)?.Rank),
+            new MovieCardViewModel(pair.Right, await rightPoster, CreateStats(ranking, pair.Right.Id, 1 - leftChance), ranking.GetValueOrDefault(pair.Right.Id)?.Rank));
     }
 
     private void ApplyPair(DuelPair? pair, (MovieCardViewModel Left, MovieCardViewModel Right)? cards)
@@ -534,6 +533,6 @@ public partial class DuelViewModel(
             lossCount);
     }
 
-    private static MovieStatsViewModel? CreateStats(IReadOnlyDictionary<long, RankingEntry>? ranking, long movieId, double? winChance) =>
-        ranking?.GetValueOrDefault(movieId) is { } entry ? new MovieStatsViewModel(entry, winChance) : null;
+    private static MovieStatsViewModel? CreateStats(IReadOnlyDictionary<long, RankingEntry> ranking, long movieId, double? winChance) =>
+        ranking.GetValueOrDefault(movieId) is { } entry ? new MovieStatsViewModel(entry, winChance) : null;
 }

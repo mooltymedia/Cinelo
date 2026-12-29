@@ -521,12 +521,6 @@ Reset this ranking?</value>
   <data name="Settings_SaveFailed" xml:space="preserve">
     <value>Couldn't save {0}: {1}</value>
   </data>
-  <data name="Settings_ShowDuelStats" xml:space="preserve">
-    <value>Show each movie's rank and stats during duels</value>
-  </data>
-  <data name="Settings_ShowDuelStatsHint" xml:space="preserve">
-    <value>Stats can sway your choice: without them, you vote blind.</value>
-  </data>
   <data name="Settings_Sounds" xml:space="preserve">
     <value>Sounds</value>
   </data>

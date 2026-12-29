@@ -8,7 +8,7 @@ Click the poster of the movie you prefer. With the keyboard, the ← → arrows 
 
 "Set aside" removes a movie you haven't seen or don't care about: it leaves the duels and the ranking, but its past duels are kept. The other movie stays and gets a new opponent. You can bring a movie back from the ranking.
 
-After each choice, the "Last duel" strip shows the new rank, Elo and record of both movies. During a duel, nothing is shown by default, so that your choice stays yours. The option "Show each movie's rank and stats during duels" adds:
+After each choice, the "Last duel" strip shows the new rank, Elo and record of both movies. During a duel, you always see:
 
 - the rank, Elo and record of each movie;
 - a golden "Favorite" badge on the movie most likely to win according to its Elo, with the percentage;

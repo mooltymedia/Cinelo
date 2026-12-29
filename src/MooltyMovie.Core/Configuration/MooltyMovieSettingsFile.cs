@@ -35,7 +35,6 @@ public static class MooltyMovieSettingsFile
         {
             section[nameof(MooltyMovieSettings.Language)] = settings.Language;
             section[nameof(MooltyMovieSettings.QuickKeyboardChoice)] = settings.QuickKeyboardChoice;
-            section[nameof(MooltyMovieSettings.ShowDuelStats)] = settings.ShowDuelStats;
             section[nameof(MooltyMovieSettings.Animations)] = settings.Animations;
             section[nameof(MooltyMovieSettings.Sounds)] = settings.Sounds;
             section[nameof(MooltyMovieSettings.CheckForUpdates)] = settings.CheckForUpdates;

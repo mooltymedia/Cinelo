@@ -521,12 +521,6 @@ Durante 30 días, "Deshacer el reinicio" la recupera.
   <data name="Settings_SaveFailed" xml:space="preserve">
     <value>No se ha podido guardar {0}: {1}</value>
   </data>
-  <data name="Settings_ShowDuelStats" xml:space="preserve">
-    <value>Mostrar el puesto y las estadísticas de las películas durante los duelos</value>
-  </data>
-  <data name="Settings_ShowDuelStatsHint" xml:space="preserve">
-    <value>Las estadísticas pueden influir en tu elección: sin ellas, votas a ciegas.</value>
-  </data>
   <data name="Settings_Sounds" xml:space="preserve">
     <value>Sonidos</value>
   </data>

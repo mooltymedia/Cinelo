@@ -521,12 +521,6 @@ Remettre ce classement à zéro ?</value>
   <data name="Settings_SaveFailed" xml:space="preserve">
     <value>Impossible d'enregistrer {0} : {1}</value>
   </data>
-  <data name="Settings_ShowDuelStats" xml:space="preserve">
-    <value>Afficher le rang et les stats des films pendant les duels</value>
-  </data>
-  <data name="Settings_ShowDuelStatsHint" xml:space="preserve">
-    <value>Les stats peuvent influencer ton choix : sans elles, tu votes à l'aveugle.</value>
-  </data>
   <data name="Settings_Sounds" xml:space="preserve">
     <value>Sons</value>
   </data>

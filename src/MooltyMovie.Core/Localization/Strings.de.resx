@@ -521,12 +521,6 @@ Diese Rangliste zurücksetzen?</value>
   <data name="Settings_SaveFailed" xml:space="preserve">
     <value>{0} konnte nicht gespeichert werden: {1}</value>
   </data>
-  <data name="Settings_ShowDuelStats" xml:space="preserve">
-    <value>Rang und Statistik der Filme während der Duelle anzeigen</value>
-  </data>
-  <data name="Settings_ShowDuelStatsHint" xml:space="preserve">
-    <value>Statistiken können deine Wahl beeinflussen: Ohne sie stimmst du blind ab.</value>
-  </data>
   <data name="Settings_Sounds" xml:space="preserve">
     <value>Töne</value>
   </data>
