@@ -2,7 +2,7 @@
 
 Le numéro de version est le même sur PC, Microsoft Store, Android et iPhone. Seule la dernière release reste téléchargeable sur GitHub.
 
-## 1.1.0 - en préparation
+## 1.1.1 - en préparation
 
 Première version commune au PC et au téléphone.
 
@@ -32,7 +32,7 @@ Première version commune au PC et au téléphone.
 
 ### Si tu avais Cinelo 4.2.1 ou plus ancien
 
-- Les numéros repartent de 1.1.0 : elle est plus récente que la 4.2.1, qui ne la proposera pas d'elle-même. Installe-la par-dessus, tes données sont reprises, avec une sauvegarde automatique avant. La 4.2.1 ne sait plus ouvrir ces données ensuite.
+- Les numéros repartent de 1.1.1 : elle est plus récente que la 4.2.1, qui ne la proposera pas d'elle-même. Installe-la par-dessus, tes données sont reprises, avec une sauvegarde automatique avant. La 4.2.1 ne sait plus ouvrir ces données ensuite.
 - Un profil enfant devient un profil normal et garde ses duels.
 - Le dossier de films et la clé TMDB disparaissent : tout le monde joue avec les 292 films de Cinelo. Les autres films de ton dossier quittent l'application avec leurs duels, et ton classement est recalculé sans eux.
 - L'export et l'import d'un profil par fichier disparaissent : "Relier un appareil" les remplace.

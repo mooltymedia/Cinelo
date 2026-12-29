@@ -63,6 +63,6 @@ Même description, avec ces changements :
 
 Mots-clés (7 au plus) : film, cinéma, classement, duel, top, elo, famille
 
-## Nouveautés de la version 1.1.0 (mobile)
+## Nouveautés de la version 1.1.1 (mobile)
 
 Première version de Cinelo sur téléphone.

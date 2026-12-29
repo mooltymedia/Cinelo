@@ -1,6 +1,6 @@
 # Google Play, prêt à copier
 
-Tout ce que demande la Play Console, dans l'ordre. Règles lues sur l'aide de Google le 26 décembre 2026. L'application est créée depuis le 28 décembre 2026 : fiche, images et déclarations sont enregistrées. Le test interne de la 1.0.0 (code 1) est ouvert depuis le 29 décembre 2026. Rien d'envoyé à l'examen de Google. Le prochain paquet sera la 1.1.0 (code 10100).
+Tout ce que demande la Play Console, dans l'ordre. Règles lues sur l'aide de Google le 26 décembre 2026. L'application est créée depuis le 28 décembre 2026 : fiche, images et déclarations sont enregistrées. Le test interne de la 1.0.0 (code 1) est ouvert depuis le 29 décembre 2026. Rien d'envoyé à l'examen de Google. Le prochain paquet sera la 1.1.1 (code 10101).
 
 ## 1. Compte
 
@@ -65,7 +65,7 @@ Envoyée le 28 décembre 2026. Catégorie : "Tous les autres types d'application
 | Langage | Jurons légers et modérés dans des titres, rares |
 | Alcool, tabac, drogue | Alcool en référence, tabac fumé à l'image, rares. Pas de drogue |
 | Jeux d'argent | Thème du casino en image, peu visible, aucun jeu ni pari |
-| Contenu en ligne | Non depuis la 1.1.0 : les affiches sont dans l'application. Répondu "Oui" le 28 décembre 2026, à corriger en refaisant le questionnaire |
+| Contenu en ligne | Non depuis la 1.1.1 : les affiches sont dans l'application. Répondu "Oui" le 28 décembre 2026, à corriger en refaisant le questionnaire |
 | Échanges entre utilisateurs, position, achats | Non |
 
 Âges obtenus : accord parental en Europe (PEGI), 17 ans en Amérique du Nord (ESRB), 16 ans en Allemagne et au Brésil, 12 ans ailleurs.
@@ -95,7 +95,7 @@ Google garde la clé finale (Play App Signing). La clé créée ici sert seuleme
 3. Demander l'accès à la production. Google pose des questions sur les testeurs, leurs retours et les corrections faites : noter les retours pendant le test.
 4. Publier dans tous les pays.
 
-### Nouveautés de la version 1.1.0
+### Nouveautés de la version 1.1.1
 
 | Français | Anglais |
 |---|---|
